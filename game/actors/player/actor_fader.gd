@@ -10,7 +10,8 @@ extends RefCounted
 ##   line  the axis passes within LINE_FULL_M of the lens-to-hero sight line (fading out to LINE_NONE_M),
 ##         anywhere short of the hero himself: it is covering him;
 ##   lens  the axis is within LENS_FULL_M of the lens (fading out to LENS_NONE_M): it is filling the
-##         foreground, whether or not it covers him.
+##         foreground, whether or not it covers him. Not while walls hold the lens at his very head (EYES_M): the man who strikes at him
+##         in a small room was a ghost at the moment of the blow.
 ## The fade stops at MAX_FADE, so a faded enemy is still a readable ghost, and it moves at RATE a second,
 ## so nothing pops. Who lies on the ground covers nobody and never fades (he stands over them, the lens over him:
 ## by the axis they would be a pillar in front of it). The hero, and whatever the caller lists in `keep` (the locked target), never fade.
@@ -19,6 +20,7 @@ const LINE_FULL_M := 0.45
 const LINE_NONE_M := 0.90
 const LENS_FULL_M := 1.30
 const LENS_NONE_M := 2.40
+const EYES_M := 1.0              # a room has pushed the lens this near to him: it sees as his eyes do, and who stands before HIM is no foreground
 const LENS_GONE_M := 0.60         # so near that even the ghost is a screen of dots over half the view: not drawn at all
 const HERO_CLEAR_M := 0.35       # the sight line is tested up to this far short of the hero
 const MAX_FADE := 0.85
@@ -45,6 +47,7 @@ static func wanted(lens: Vector3, hero_point: Vector3, feet: Vector3, height: fl
 	var f := 1.0 - smoothstep(LENS_FULL_M, LENS_NONE_M, near_lens)
 	var sight := hero_point - lens
 	var len := sight.length()
+	f *= smoothstep(EYES_M, EYES_M + 0.6, len)
 	if len > HERO_CLEAR_M + 0.05:
 		var stop := lens + sight * ((len - HERO_CLEAR_M) / len)
 		var pts := Geometry3D.get_closest_points_between_segments(lens, stop, a, b)

@@ -71,6 +71,8 @@ func _maths() -> void:
 	check(is_zero_approx(behind_cam), "a figure 3.6 m behind the camera: solid (%.2f)" % behind_cam)
 	var beside_hero := ActorFader.wanted(lens, chest, Vector3(1.0, 0.0, 0.0), h)
 	check(is_zero_approx(beside_hero), "a figure shoulder to shoulder with the hero, 1 m aside: solid (%.2f)" % beside_hero)
+	var in_a_room := ActorFader.wanted(Vector3(0.0, 1.7, 0.4), chest, Vector3(0.0, 0.0, -1.3), h)
+	check(is_zero_approx(in_a_room), "walls hold the lens at his head, a foe strikes at him: solid (%.2f)" % in_a_room)
 	var prev := 2.0
 	var mono := true
 	var x := 0.0

@@ -7,6 +7,8 @@ extends SceneTree
 ##   FC3  planted: DoorWay.on off: fewer than half of it
 ##   FC4  four walls round him on the same floor: nobody comes through them
 ##   FC5  none of them was ever in a wall, going in or fighting there
+##   FC8  nobody begins a blow while a wall of it stands between him and them
+##   FC9  the pack comes in and bites, and none of it stands with its hind end in the wall (planted: LONG_M as a man's, printed)
 ##   FC7  on dry land, with him moving, FoeWater leaves the walker's own step alone (planted: a way round is claimed: it does not)
 ##   FC6  he is gone: whoever was inside comes out again by the door, and none of them passes a wall
 ## What turns each man away is printed: his way, the top before him, and who bent his step.
@@ -21,6 +23,9 @@ var a: RigActor
 var late := 0
 var in_wall := 0             # steps of theirs that led through something of the world
 var was_at := {}
+var at_walls := 0            # blows begun with a wall between
+var in_windup := {}
+var hind_in := 0             # steps a beast stood with its hind end in a wall
 
 
 func _initialize() -> void:
@@ -108,6 +113,15 @@ func _walls(who: Array) -> void:
 			if in_wall < 8:
 				print("      through a wall: %s %s %s -> %s, through %s" % [f["id"], f["state"], w, p, WalkRound.of(f).through])
 		was_at[f["id"]] = p
+		var wind := String(f["state"]) == "windup"
+		var him := a.global_position + Vector3(0, 1.2, 0)
+		if wind and not bool(in_windup.get(f["id"], false)) and not bool(f.get("ranged", false)) \
+				and not sp.intersect_ray(PhysicsRayQueryParameters3D.create(p, p.move_toward(him, maxf(0.0, p.distance_to(him) - 0.45)), HitSweeper.WORLD_LAYER)).is_empty():
+			at_walls += 1
+		in_windup[f["id"]] = wind
+		if f.has("role"):
+			var mid := (f["pos"] as Vector3) + Vector3(0, 0.75, 0)
+			hind_in += int(not sp.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid - Vector3(sin(float(f["yaw"])), 0, cos(float(f["yaw"]))) * 0.55, HitSweeper.WORLD_LAYER)).is_empty())
 
 
 func _house(who: Array) -> void:
@@ -200,6 +214,7 @@ func _run() -> void:
 	var there := await _stands("the camp's middle", camp + Vector3(1.0, 0.5, -1.0), men)
 	_ok(there >= 3 and there * 2 >= open and late >= 1, "FC2 and on the camp's own ground: %d, %d of them late" % [there, late])
 	_ok(in_wall == 0, "FC5 nobody of them went through a wall (%d steps)" % in_wall)
+	_ok(at_walls == 0, "FC8 no blow begun at a wall: %d" % at_walls)
 	var inside := men.filter(func(f: Dictionary) -> bool: return WalkRound.of(f).through != Vector2.INF).size()
 	lv.world.teleport_player(a, free)
 	was_at.clear()
@@ -217,6 +232,18 @@ func _run() -> void:
 	_ok(old * 2 < open, "FC3 planted: with the tower one block: %d" % old)
 	DoorWay.on = true
 	await _house(men)
+	var pack: Array = ce._wolves.filter(func(w: Dictionary) -> bool: return bool(w["alive"]) and not w.has("pack"))
+	for f: Dictionary in men:
+		f["aggro"] = false
+		f["state"] = "idle"
+		f["pos"] = (f["pos"] as Vector3) + Vector3(50, 0, 50)
+		f["home_pos"] = f["pos"]
+	ce._wolf_home = camp
+	ce._wolf_den = camp
+	hind_in = 0
+	in_wall = 0
+	var bites := await _stands("the pack", camp + Vector3(1.0, 0.5, -1.0), pack)
+	_ok(bites >= 2 and hind_in < 60 and in_wall == 0, "FC9 the pack inside: %d bites, %d steps with a hind end in the wall, %d through one" % [bites, hind_in, in_wall])
 	_dry(free)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(0 if _f == 0 else 1)

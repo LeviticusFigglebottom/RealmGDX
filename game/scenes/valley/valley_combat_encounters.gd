@@ -2631,6 +2631,8 @@ func _attack_start_m(f: Dictionary) -> float:
 func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	if bool(f.get("held", false)):
 		return false                                 # play review 7: its target has a card open
+	if bool(f.get("walled_off", false)):
+		return false                                 # a wall of the house he is in stands between (DoorWay)
 	var actor := f.get("actor", null) as EncounterActor
 	var striker := f.get("striker", null) as BeastStriker
 	if actor != null and not (actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]):
@@ -3607,6 +3609,9 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	_after_him_up(w, WalkRound.of(w, false), w["pos"], player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF)
 	var in_by := _by_the_door(w, WalkRound.of(w, false), w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 0.0 if String(w["state"]) in ["windup", "active", "recover", "staggered", "howl"] else 4.0 * dt, dt)
 	pos = in_by if in_by != Vector3.INF else WalkRound.of(w, false).next(w["pos"], pos, dt)
+	var went := in_by - (w["pos"] as Vector3) if in_by != Vector3.INF else Vector3.ZERO
+	if WalkRound.of(w, false).bent and Vector2(went.x, went.z).length() > 0.3 * dt:      # through a doorway head first, not sideways
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(went.x, went.z), 14.0 * dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
 	var fw := water()

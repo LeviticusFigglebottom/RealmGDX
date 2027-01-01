@@ -13,6 +13,7 @@ const SEEK_M := 12.0                  # so near the house he looks for its door
 const BEFORE_M := 0.85                # the ground before an opening, from the house's edge
 const DEPTHS: Array[float] = [0.7, 1.5, 2.3, 3.1]      # the floor behind it: a house's box may be wider than its walls
 const HALF_M := 0.3                   # half a man's breadth, as he goes through a door
+const LONG_M := 0.55                  # a wolf behind its shoulders
 const KNEE_M := 0.6
 const HEAD_M := 1.6
 const AGAIN_S := 1.0                  # doors are opened and shut: an opening is looked for again so often
@@ -86,6 +87,7 @@ static func way_in(space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Ve
 ## `r.through` is the house that is no block to him in this step. INF: this is none of its business.
 static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, was: Vector3, pos: Vector3, him: Vector3, pace: float, dt: float, now: float) -> Vector3:
 	r.through = Vector2.INF
+	f.erase("walled_off")
 	if not on:
 		f.erase("through")
 		return Vector3.INF
@@ -128,6 +130,9 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 	var inward := (behind - before).normalized()
 	var deep := (a - before).dot(inward)                  # how far he is through the opening
 	var through := before.distance_to(behind)
+	var room := LONG_M if f.has("role") else 0.0           # a beast's hind end would hang in the door frame: it goes in farther
+	if not way.is_empty() and not _sees(space, a, Vector2(him.x, him.z), y):
+		f["walled_off"] = true                            # (no blow at a wall he stands behind)
 	var in_line := absf((a - before).dot(inward.orthogonal())) < 0.3
 	if not inside and a.distance_to(before) > 0.45 and not (in_line and deep > 0.0 and deep < through + 0.1):      # he goes round the house to its door
 		var by := _round(t["box"], a, before)
@@ -135,16 +140,21 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 		var to := a + far.normalized() * minf(pace, far.length())
 		return r.next(was, Vector3(to.x, was.y, to.y), dt, Vector3(by.x, was.y, by.y))
 	r.through = t["c"]
+	r.bent = false
 	var to2 := Vector2(pos.x, pos.z)
-	var past := deep > through - 0.3
+	var past := deep > through - 0.3 + room
 	if not (past and not way.is_empty() and _sees(space, a, Vector2(him.x, him.z), y)):      # (who has him before him fights as anywhere)
-		var goal := Vector2(him.x, him.z) if past else behind
+		var goal := Vector2(him.x, him.z) if past else behind + inward * room
 		if way.is_empty():                                # nobody in here any more: out again
 			goal = before if in_line or not past and a.distance_to(behind) < 0.4 else behind
 		var go := goal - a
 		to2 = a + go.normalized() * minf(pace, go.length())
 		r.bent = true
-	var on_to := walled(space, a, to2, y)
+	elif room > 0.0:                                     # its ring round him is wider than the room: it does not back into the doorway
+		var back := through - 0.3 + room - (to2 - before).dot(inward)
+		if back > 0.0:
+			to2 += inward * back
+	var on_to := walled(space, a, to2, y, HALF_M + room * 0.6)
 	return Vector3(on_to.x, pos.y, on_to.y)
 
 
@@ -175,13 +185,13 @@ static func _round(box: Dictionary, a: Vector2, to: Vector2) -> Vector2:
 
 
 ## `to`, or as far beside it as the walls leave him a way.
-static func walled(space: PhysicsDirectSpaceState3D, a: Vector2, to: Vector2, y: float) -> Vector2:
+static func walled(space: PhysicsDirectSpaceState3D, a: Vector2, to: Vector2, y: float, half := HALF_M) -> Vector2:
 	var go := to - a
 	if go.length() < 1e-5:
 		return to
 	for turn: float in TURNS:
 		var w := go.rotated(turn)
-		var ahead := a + w + w.normalized() * HALF_M
+		var ahead := a + w + w.normalized() * half
 		if _ray(space, a, ahead, y + KNEE_M) and _ray(space, a, ahead, y + HEAD_M):
 			return a + w
 	return a
