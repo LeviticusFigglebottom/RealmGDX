@@ -2,7 +2,12 @@
 - branch: claude/prod-motion-arms-p4 @ aff69966; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **4 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-taken by GT6: suites test_arm_clear, test_at_ease, test_figures, test_hand_grip, test_shoulder_closed, test_weapon_fit, 07:42 UTC. **What is not named here is free.**
+taken by GT6: suites test_arm_clear, test_at_ease, 07:42 UTC. **Superseded by 0101_081704_motion-arms3-p4 (8484f8f7), which GT10 has; what had not begun here is dropped.**
+
+**test_at_ease on aff69966: ten rows red, every one while he runs or sprints, which is what this commit changes** (the suite was green in the earlier runs on the hub; the commit before this one was not run):
+- **the left hand jumps when he draws on the run** (4 rows, 15.4 to 17.6 cm in one tick, tick 13 on the small one and tick 5 in the robe): arming sword with heater, flanged mace with round shield, rondel dagger with tower shield, falchion with buckler. Read, not tried: `free_w * (1.0 - pumps)` in `_stance` and `runs` in `_base` both take the left arm, and `pumps` goes to nothing in the tick in which `ready_w` or the stance changes;
+- **the left hand is 1.1 to 1.4 cm off the hilt** with flanged mace and round shield (4 rows: small, tall, robe at a run; robe at a sprint);
+- **an arm goes 0.3 to 0.4 cm into the shield on his back** with falchion and buckler (2 rows, small).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
