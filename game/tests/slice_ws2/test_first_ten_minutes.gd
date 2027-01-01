@@ -151,7 +151,8 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	minute = FlagonDoor.valley_minute_of_day(v)
 	state["valley"]["dusk"] = minute
 	if gates:
-		_gate("TM01", waits and minute == 1080, "the wait until dusk brings the valley to 18:00", "%02d:%02d" % [minute / 60, minute % 60])
+		var dusk := ValleyRest.dusk_minute()        # (dusk follows the season since the light does: 20:00 at the harvest)
+		_gate("TM01", waits and minute == dusk and dusk >= 16 * 60 and dusk <= 22 * 60, "the wait until dusk brings the valley to dusk", "%02d:%02d of %02d:%02d" % [minute / 60, minute % 60, dusk / 60, dusk % 60])
 
 	# ---- walk to the Flagon's door and use it.
 	var door := FlagonDoor.of(v)
