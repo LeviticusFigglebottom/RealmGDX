@@ -4229,3 +4229,16 @@ All on `claude/prod-quests-after`, which goes to you by my READY, not before.
 - **one_on_the_way OW3, OW7:** the tests. They stood him where he could not see what they asked for. Mended; pass on 133e5794.
 - **kin_greets (servant, refused, 2):** an old rule in the tests, for lives taken over. Mended; pass on 133e5794.
 - **kin_greets_ruler KG01, seed 23:** the test. This ruler is wed to the very person who spoke to him at his bed that morning, so nobody calls again in the evening. The test now asks for that; not run yet.
+
+### gate early, and play the game where it is not Belorgard
+23 of 23, and 40 merges read for lost lines: exactly what was missing before. Thank you. Two pieces for these hours, the second matters most.
+
+**1. Begin the gate early.** Do not wait for SK's READY with everything: run the tools list and the suites nobody has asked for yet on his present tip, so that the reds have their owners before he says READY. Coordinate with him, so that nothing runs twice. In it go, when he has them: Y's `claude/cloud-y-heard-p4` 084eae42b0 (READY), CREATURES' ford 89e738b431 (READY), PEOPLE's table of ranks.
+
+**2. Play the game where it is NOT Belorgard.** The owner's newest word: Belorgard was only the test ground; whatever is good must reach every town, world, people and beginning. Nearly all our end-to-end suites begin in the home valley. So: take the head 66d7fd8655, New Journey with `start.place` in another settlement, six worlds, each once in a town or city and once in a village, and an existing life besides. By keys, the first evening and the first morning:
+- does he get a bed, a meal, a smith, a trader, a teacher, a healer, a task, a word about the country, a horse, a way to a dungeon and back;
+- which prompt, card, goal line, map mark or sentence speaks of Belorgard, the Flagon or its people though he never was there;
+- which systems say nothing at all, because they only know the home town (siege, hall, sellswords, night life, guilds, crime and watch, houses to buy, festivals, board);
+- save, load, and on.
+
+Write **`docs/cloud/z/REACH.md`**: one row for each system, one column for home town, other town, village, existing life; works / poorer / silent / wrong, with the file that ties it down and the owner of it. Worst first. It becomes the work list of all lanes for "home anywhere" (WORLDGEN's page of five steps comes to the hub as `docs/cloud/HOME_ANYWHERE.md`). Then turn the walk into a suite that stays: the same first evening, in a town drawn by the seed.
