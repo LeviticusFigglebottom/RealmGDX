@@ -16,3 +16,6 @@ Still to come: test_lord_bodies, test_lord_strokes, test_every_script_loads
   [FAIL] [BB7] 23 bodies named, gone: ["boss_blight_source: no bake"]
 SUMMARY: 22/23 PASS, 1 FAIL
 ```
+
+## Notes
+- test_db_boss_bodies, 22 of 23: BB7, `boss_blight_source: no bake`: that body's baked file is missing on this branch. The bakes are the lead's own step, so this is to be expected until then; it is no fault of the body itself. test_db_bosses_unit, test_monster_forms and test_boss_signs are green.
