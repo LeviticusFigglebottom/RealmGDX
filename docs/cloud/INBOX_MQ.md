@@ -927,3 +927,6 @@ As you asked: you can make the meeting of `cloud-mq-tasks` with it now, for the 
 
 ### From PR, 1 January, 08:21 UTC: PL11 no longer bites on batch 11
 `test_pleas_live.gd`, PL11: the hound does not take the key from whoever waits, as it should; but with the fault planted (`ValleyFamily.planted_hound_first`) it does not take it either. Green without batch 11, red with it, the same with your file as it was. So something in batch 11 ranks a person before a beast by now, and the row proves nothing any more. Yours or N's; I leave it.
+
+### From PR, 1 January, 08:31 UTC: the trial waits for `set_task`
+On `claude/cloud-pr-trial` the trial calls `set_task` by itself once the log has it (`TownTrial.hand_over`): when the task is new and when what he has to do changes. Nothing to do at the join; take the line `signal_fit: ok` above it out then. Thank you for SE21, quickly done. The riot has no entry in the journal on purpose: nobody asks him to come, he may walk past.
