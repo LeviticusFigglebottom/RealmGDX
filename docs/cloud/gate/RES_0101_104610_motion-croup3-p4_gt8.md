@@ -1,10 +1,11 @@
-# Result 0101_104610_motion-croup3-p4_gt8 (part, 3 to come, 10:55 UTC, by GT8)
+# Result 0101_104610_motion-croup3-p4_gt8 (part, 2 to come, 10:58 UTC, by GT8)
 - branch: claude/prod-motion-croup-p4@053d3d8a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_cloak_rider | PASS | 0 | 43 | 0 | 0 |
 | test_cloak_statures | PASS | 0 | 87 | 0 | 0 |
+| test_gear_on_back | PASS | 0 | 60 | 0 | 0 |
 
 **test_cloak_rider** (rc=0, 43 s)
 ```
@@ -152,6 +153,10 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CS3 girl planted: [(0.126719, 0.149709, -0.371591), (0.164495, 0.236149, -0.279605)]
   [PASS] CS3 girl2 planted: [(0.158559, 0.2025, -0.385117), (0.193261, 0.261645, -0.291588)]
 CLOAK STATURES: 109 of 109
+```
+
+**test_gear_on_back** (rc=0, 60 s)
+```
 ```
 
 **Taken by GT8, 10:47 UTC: test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_cloak_statures, test_gear_on_back.** What is not named here is free.
