@@ -85,6 +85,7 @@ var max_usec: int = 0
 var last_refresh_usec: int = 0
 var max_refresh_usec: int = 0
 var _text: Dictionary = {}
+static var planted_two_names := false  # op_lint: static ok, a test's planted fault
 var _adapter: SaveAdapter = null
 var _ms_bump: Dictionary = {}       # slot -> notices pushed in this update (spacing of their toasts)
 
@@ -227,6 +228,18 @@ class _World extends RefCounted:
 	var armies: Array = []         # army party dicts, by id
 
 
+## The towns of `setl` that lie in this country go by the name the player knows them by: the town he lives in had two, the Chronicle's
+## in every word of a war and its own everywhere else (docs/cloud/w/WAR_PLAYED.md).
+static func name_towns(p_session: Object, setl: Dictionary) -> void:
+	var vm: Variant = p_session.get(&"valley_map") if p_session != null else null
+	if planted_two_names or not (vm is Object) or vm == null:
+		return
+	for h: Dictionary in (vm as Object).get(&"hamlets"):
+		var st: Dictionary = setl.get(int(h.get("settlement_id", 0)), {})
+		if not st.is_empty() and String(h.get("name", "")) != "":
+			st["name"] = String(h["name"])
+
+
 func _read_world(ch: Object) -> _World:
 	var w := _World.new()
 	for r_v: Variant in ch.call(&"get_realms"):
@@ -235,6 +248,7 @@ func _read_world(ch: Object) -> _World:
 	for s_v: Variant in ch.call(&"get_settlements"):
 		if s_v is Dictionary:
 			w.setl[int(s_v["id"])] = s_v
+	name_towns(session, w.setl)
 	for p_v: Variant in ch.call(&"get_parties"):
 		if p_v is Dictionary and String((p_v as Dictionary).get("kind", "")) == "army":
 			w.armies.append(p_v)
@@ -295,7 +309,7 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 		var days := maxi(0, (now - st) / TICKS_PER_DAY)
 		var fresh := days <= 1 and not ongoing
 		var tpl := "war_new" if (fresh or days <= 1) else "war_ongoing"
-		var vars := {"realm": rname, "enemy": String(e.get("name", "the enemy")), "date": _date(st), "days": days,
+		var vars := {"realm": rname, "enemy": String(e.get("name", "the enemy")), "date": _date(st), "days": _days(days), "why": _why(r, eid),
 			"enemy_settlements": int(e.get("settlements", 0)), "enemy_pop": _num(int(e.get("population", 0))),
 			"realm_settlements": int(r.get("settlements", 0)), "realm_pop": _num(int(r.get("population", 0)))}
 		n += _herald(hid, tpl, vars, rid, now, 0.9, "event.WarDeclared")
@@ -310,7 +324,7 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 			continue                                   # the enemy fell: RealmFell is the clock's news
 		var hid2 := "peace|%d|%d|%d" % [rid, eid2, int(rec.since)]
 		n += _herald(hid2, "peace", {"realm": rname, "enemy": String(e2.get("name", "the enemy")),
-			"days": maxi(0, (now - int(rec.since)) / TICKS_PER_DAY)}, rid, now, 0.7, "event.Peace")
+			"days": _days(maxi(0, (now - int(rec.since)) / TICKS_PER_DAY))}, rid, now, 0.7, "event.Peace")
 	# The ruler.
 	var leader := int(r.get("leader", 0))
 	var lname := String(r.get("leader_name", ""))
@@ -326,7 +340,7 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 		var recent := RealmKnobs.i(session, RealmKnobs.RECENT_SUCCESSION_DAYS)
 		if ls >= 0 and (now - ls) <= recent * TICKS_PER_DAY:
 			n += _herald("ruler|%d|%d" % [rid, leader], "ruler_recent", {"realm": rname, "ruler": lname, "capital": cap,
-				"date": _date(ls), "days": maxi(0, (now - ls) / TICKS_PER_DAY)}, rid, now, 0.6, "event.Succession")
+				"date": _date(ls), "days": _days(maxi(0, (now - ls) / TICKS_PER_DAY))}, rid, now, 0.6, "event.Succession")
 	# A succession crisis (public: a rival claimant's plot).
 	var claimant := int(r.get("crisis_claimant", 0))
 	if claimant != 0:
@@ -395,7 +409,7 @@ func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bo
 		var concerned: Array[int] = [int(a.get("owner", 0)), int(gs.get("owner", 0))]
 		if besieging:
 			n += _herald("siege|%d|%d" % [goal, int(a.id)], "siege", vars, 0, now, 0.75, "event.Siege", concerned, reach)
-		elif goal != 0:
+		elif goal != 0 and _comes_as_foe(w, a, gs):
 			n += _herald("army|%d|%d" % [int(a.id), goal], "army_near", vars, 0, now, 0.6, "event.ArmyNear", concerned, reach)
 	# Refugees: captured, sacked, besieged, starving.
 	var migration_on := is_migration_enabled()
@@ -422,6 +436,16 @@ func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bo
 		elif not fam:
 			famine_seen.erase(sid)
 	return n
+
+
+## A host marches "on" a town that is not its own realm's and not at peace with it. After a peace it stands about there for days and
+## goes home: that is no news to frighten a town with that has just paid for its peace.
+func _comes_as_foe(w: _World, army: Dictionary, goal: Dictionary) -> bool:
+	var a := int(army.get("owner", 0))
+	var b := int(goal.get("owner", 0))
+	if goal.is_empty() or b == 0 or a == b:
+		return goal.is_empty() or b == 0
+	return b in Array((w.realms.get(a, {}) as Dictionary).get("enemies", PackedInt64Array()))
 
 
 func _besieger(w: _World, sid: int) -> int:
@@ -670,7 +694,7 @@ func _levy_home(aid: int, lv: Dictionary, lr: Dictionary, valley_sid: int, now: 
 		parts.append(_fill(_line("levy_return_hurt"), {"names": _join(hurt)}))
 	if not fell.is_empty():
 		parts.append(_fill(_line("levy_return_fell"), {"names": _join(fell)}))
-	var vars := {"realm": rname, "days": maxi(0, (now - int(lv.levied_tick)) / TICKS_PER_DAY), "returned": " ".join(parts)}
+	var vars := {"realm": rname, "days": _days(maxi(0, (now - int(lv.levied_tick)) / TICKS_PER_DAY)), "returned": " ".join(parts)}
 	var hid := "levy_return|%d" % aid
 	if proclaimed.has(hid):
 		return 0
@@ -904,6 +928,22 @@ func _texts() -> Dictionary:
 		d = DataRoot.load_json(HERALDS_DEFAULT)
 	_text = d if d is Dictionary else {"titles": {}, "lines": {}, "rumours": {}}
 	return _text
+
+
+## "1 day", "3 days", in the theme's words.
+func _days(n: int) -> String:
+	return String((_texts().get("spans", {}) as Dictionary).get("day" if n == 1 else "days", "{n} days")).replace("{n}", str(n))
+
+
+## Why the enemy `eid` made war on realm `r`, as its herald gave it out (ValleyWarCampaign.why_war); "" where our own realm declared it.
+func _why(r: Dictionary, eid: int) -> String:
+	var ch: Object = session.chronicle
+	if not ch.has_method(&"war_terms"):
+		return ""
+	for row: Dictionary in ch.call(&"war_terms", int(r.get("leader", 0))):
+		if int(row.get("realm", 0)) == eid and int(row.get("declared_by", 0)) == eid:
+			return ValleyWarCampaign._after(ValleyWarCampaign.why_war(row))
+	return ""
 
 
 func _title(k: String) -> String:
