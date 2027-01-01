@@ -1,4 +1,4 @@
-# Result 1231_202827_interface-trade-p4_gt3 (FINAL, 00:02 UTC, by GT3)
+# Result 1231_202827_interface-trade-p4_gt3 (FINAL, 00:03 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ cce2f2115; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_talk_menu does not exist on fd14ed76d5** (no such file in the tree; it is of claude/prod-people-p4-menu, where it is asked for and answered). Not run, nothing to wait for.
@@ -9,7 +9,9 @@
 **What runs from 22:25 UTC on runs on 8d2411221, the branch's newest commit (three merges of prod-pointer later); what stands here with an earlier time ran on 2aac040f0.**
 **test_z_first_hour: superseded by 1231_231225_interface-notices1-p4 (b19345b26), where GT3 runs it. The other three run on b19345b26 too.**
 
-Free for all again (23:41 UTC): test_sk_might, test_sk_magic_tutor, test_orientation_live (on 078869488, claude/prod-interface-build). GT3 has nothing more of this list.
+Free for all again (23:41 UTC): test_sk_might, test_sk_magic_tutor, test_orientation_live (on 078869488, claude/prod-interface-build).
+
+GT3 has nothing more of this list.
 
 3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_ws3_valley_talk_live
 
