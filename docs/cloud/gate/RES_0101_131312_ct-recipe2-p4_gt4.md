@@ -1,6 +1,6 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:52 UTC, 1 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (FINAL)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a, 19b49d40; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 30 pass, 3 not green; SCRIPT ERROR 0
+- 30 pass, 4 not green; SCRIPT ERROR 0
 
 **The recipe brings no red row of its own, as far as it has been played. 30 of 32 runs are green on 04d6c84a (house_fill in four parts, house_kinds, all of the houses, towns and keepers). The two others have the same reds on the base 19b49d40:**
 - test_town_towns_journey: TT3 (Wynric Tanner) and TTcA (four notices at Varaholt), word for word the same.
@@ -44,6 +44,7 @@
 | test_hamlet_hours | - | PASS | 256 | 3.7 | 0 | - | 04d6c84a |
 | test_settlement_planner | - | PASS | 584 | 3.7 | 0 | - | 04d6c84a |
 | test_town_towns_journey (the base 19b49d40) | - | RED (exit 1) | 922 | 5.9 | 0 | 2 | 19b49d40 |
+| test_town_every_house (the base 19b49d40) | - | RED (exit 1) | 1786 | 6.4 | 0 | 2 | 19b49d40 |
 
 test_town_every_house, the failing lines:
 ```
@@ -67,4 +68,10 @@ FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are wa
 SUMMARY 16/18
 ```
 
-To come: test_town_every_house (the base 19b49d40)
+test_town_every_house (the base 19b49d40), the failing lines:
+```
+FAIL EHa2 Draamere: every one of 47 doors has its keeper and its words  [["The Kiwiru Bequest (library): no card: \'[@interact] Trade with Kiwiru Kana\'"]]
+FAIL EHa4 Draamere: what was not used was shut all day by its hours or the rest day  [["bakery 04-14", "cooper 07-18"]; unexplained ["The Sign of the Peel", "The Tight Hoop"]]
+FAIL EHc2 Keliawyn: every one of 29 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Wynric Tanner\'", "The Hog in Armour (tavern): no card: \'[@interact] Ask Pru Fairweather for a bed\'"]]
+TOWN EVERY HOUSE: 12/15 passed
+```
