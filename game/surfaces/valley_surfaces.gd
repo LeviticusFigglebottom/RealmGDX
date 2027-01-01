@@ -800,6 +800,24 @@ func flush() -> int:
 	return bus.flush()
 
 
+var _as_one := false
+var _told_after: Array[Dictionary] = []
+
+
+## Several trades as one (cloud W, CounterDeal): what `trades` submits passes against the market as it stood when it was called; who
+## listens (the glut, the Chronicle, the skills) hears of each of them afterwards, in their order. One by one, the market was laid out
+## anew after every sale, and the next good of the same deal met another stock and another price than he had been told.
+func as_one(trades: Callable) -> void:
+	_as_one = true
+	trades.call()
+	flush()
+	_as_one = false
+	var told := _told_after
+	_told_after = []
+	for rec: Dictionary in told:
+		command_applied.emit(rec)
+
+
 ## Direct SIM-command entrypoint for external routers (e.g., GameSession) sharing a CommandBus.
 func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	tick += 1
@@ -818,7 +836,10 @@ func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	if command_log.size() > COMMAND_LOG_KEEP:       # cloud Z: in memory for replay tests; the newest only in a long game
 		command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	if bool(res.ok):
-		command_applied.emit(rec)
+		if _as_one:
+			_told_after.append(rec)
+		else:
+			command_applied.emit(rec)
 	else:
 		command_rejected.emit(cmd.slot, cmd.op, rec.reason)
 	return res

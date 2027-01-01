@@ -26,6 +26,8 @@ extends SceneTree
 ##               the granary burnt with grain bought before it: at most LIMIT honest weeks, with the best roguery
 ##   NL12 STRIP  every crop on the rented strip, by a good hand on good soil: ten days of it against ten shifts at the forge,
 ##            and an hour of its work against an honest one
+##   NL13 SWAP   things and goods over one counter (CounterDeal): a thing taken for goods, given back for goods, the goods made even
+##            at the same stall: never a copper more than before, whatever thing, whatever good
 ##   NLP         planted faults, each a value loosened or a rule taken out: each must be caught by the check named
 ##   NL_SEEDS=11,42 NL_YEARS=3,8 pick worlds; NL_TALK=1 prints every row.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_no_money_loop.gd
@@ -903,6 +905,53 @@ func _deeds() -> Dictionary:
 	return out
 
 
+## A thing of the keeper's paid for in goods, handed back to him for goods, and what is over or wanting of them sold or bought at the
+## stall: the best of it in coppers. {best, what, rounds}
+func _swap(sid: int) -> Dictionary:
+	var out := {"best": -INF, "what": "", "rounds": 0}
+	var none: Array[int] = []
+	var nothing: Array[ItemModel] = []
+	for keeper: String in ["smith", "market"]:
+		for k in 5:
+			for g: StringName in ValleySurfaces.BASE_PRICES:
+				_fresh()
+				_go(0, sid)
+				sf.market["merchant_coin"] = PURSE
+				sf.credit_goods(SLOT, g, LOT_MAX * 10)
+				var trade := ItemTrade.open(s, SLOT, keeper, sid)
+				var shelf := trade.stock.duplicate()
+				shelf.sort_custom(func(a: ItemModel, b: ItemModel) -> bool: return trade.ask(a) < trade.ask(b))
+				if k >= shelf.size():
+					continue
+				var it: ItemModel = shelf[k]
+				var n := 1
+				while n < LOT_MAX * 10 and sf.trade_total(SLOT, &"sell", g, n) < trade.ask(it):
+					n += 1
+				var c0 := sf.coin_of(SLOT)
+				var one: Array[ItemModel] = [it]
+				if not bool(CounterDeal.new(trade).deal(none, one, {String(g): n})["ok"]):
+					continue
+				trade = ItemTrade.open(s, SLOT, keeper, sid)          # he comes in again: it is stock like any other
+				var had: Array[int] = [it.item_id]
+				var back := CounterDeal.new(trade)
+				var worth := int(back.offer(had, nothing)["things_cp"])
+				var m := sf.units_for(SLOT, &"buy", g, n, worth)
+				if not bool(back.deal(had, nothing, {}, {String(g): m} if m > 0 else {})["ok"]):
+					s.m9_world.item_ledger.remove_item(SLOT, it.item_id)
+					continue
+				var over := sf.goods_of(SLOT, g) - LOT_MAX * 10
+				# (what is wanting he buys one by one as long as the stall has any; what it has not is counted at its price)
+				for _k in absi(over):
+					_do(&"sell" if over > 0 else &"buy", g, 1)
+				over = sf.goods_of(SLOT, g) - LOT_MAX * 10
+				out["rounds"] += 1
+				var gain := float(sf.coin_of(SLOT) - c0 - (sf.trade_total(SLOT, &"buy", g, -over) if over < 0 else 0))
+				if gain > float(out["best"]):
+					out["best"] = gain
+					out["what"] = "%s of the %s for %d %s, back for %d" % [it.display_name, keeper, n, g, m]
+	return out
+
+
 # ------------------------------------------------------------------ the planted faults
 
 func _plants(honest: float) -> void:
@@ -923,6 +972,10 @@ func _plants(honest: float) -> void:
 	trips = _trips()
 	_ok("NLP", float(trips["best"]) > most and String(trips["what"]).begins_with("luxury"), "luxury's steps back to a staple's are caught by NL2's cart", trips)
 	ValleyLand.data()["market"] = kept
+	CounterDeal.planted_fond = true
+	var fair := _swap(home)
+	CounterDeal.planted_fond = false
+	_ok("NLP", float(fair["best"]) > 0.0, "a keeper who pays four times what a thing is worth to him is caught by NL13", fair)
 	plant = "strip"
 	var craft := _craft(0, home, true)
 	_ok("NLP", float(craft["best"]) > most, "a smith's board that takes his work without end is caught by NL5", craft["what"])
@@ -1011,6 +1064,8 @@ func _run() -> void:
 		_ok("NL5", float(craft["best"]) <= most, "CRAFT: %.0f a day at best, at most %.0f" % [craft["best"], most], craft["what"])
 		_ok("NL6", float(gear["best"]) <= most, "GEAR: %.0f a trip at best, at most %.0f" % [gear["best"], most], gear["what"])
 		_ok("NL6", float(resale["best"]) <= 0.0, "RESALE: nothing off the boards sells for more than it cost in the same town", resale)
+		var swap := _swap(home)
+		_ok("NL13", float(swap["best"]) <= 0.0 and int(swap["rounds"]) >= 40, "SWAP: things for goods and back over one counter, %d rounds, the best of them %.0f" % [swap["rounds"], swap["best"]], swap["what"])
 		var shops := _shops(0, home)
 		var falls := (shops["flat"] as Array).all(func(r: Array) -> bool: return int(r[2]) < int(r[1]))
 		_ok("NL7", float(shops["best"]) <= most and falls, "SHOPS: a shop's shelf brings %.0f at the stalls, at most %.0f, and a shop pays less for the next" % [shops["best"], most], [shops["what"], shops["flat"]])
