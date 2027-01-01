@@ -345,6 +345,10 @@ func _fit_cols() -> void:
 
 
 func _first() -> Control:
+	if shop.one_at_a_time() and _focus != "" and _pick != null:      # a line is framed: the keys begin on the deal's button
+		var b := _acts.get_node_or_null(^"ActButton") as Button
+		if b != null and b.is_visible_in_tree():
+			return b
 	for r: Dictionary in _their_rows + _my_rows:
 		if is_instance_valid(r["row"]) and (r["row"] as Control).is_visible_in_tree():
 			return r["row"]
