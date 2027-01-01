@@ -58,6 +58,8 @@ static func _make(kind: StringName) -> Node3D:
 		mi.mesh = VoxelGear._mesh(String(fit["arm"]), "iron")
 		var fine := mi.mesh.get_aabb()
 		lift = coarse.end.z - fine.end.z if fit.has("head") else coarse.position.z - fine.position.z
+		if fit.has("hang"):                       # (a form stands along z, its pivot the place the fist takes)
+			mi.basis = UPRIGHT
 	if fit.has("size"):
 		mi.scale = Vector3.ONE * float(TableWare.HELD.get(kind, fit["size"]) if RoomsSwitch.at() else fit["size"])
 	if kind == &"ledger":
@@ -101,12 +103,15 @@ static func _make(kind: StringName) -> Node3D:
 ## model's origin (metres), so the head is at the ground and not in it. `size`: the whole model against
 ## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp). `arm`: drawn as
 ## this thing of the armoury's forms (VoxelGear), its butt, or with `head` its far end, where the model's was.
+const UPRIGHT := Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP)
 const HANGING := preload("res://ai/hanging_prop.gd")
 const FIT := {
 	&"tankard": {size = 0.42},
 	&"ledger": {size = 1.0},
-	&"lantern": {size = 0.55, hang = true},
-	&"pail": {size = 0.45, hang = true},
+	&"lantern": {arm = "lantern", hang = true},
+	&"pail": {arm = "pail", hang = true},
+	&"basket": {arm = "basket", hang = true},
+	&"ladle": {arm = "ladle"},
 	&"broom": {arm = "broom", head = true, down = true, grip_l = 0.46, up = 0.5},
 	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0, roll = 90.0},
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
@@ -127,16 +132,20 @@ static func _sack() -> Node3D:
 	var belly := Node3D.new()
 	belly.name = "Belly"
 	mi.name = "Mesh"
-	var box := mi.mesh.get_aabb() if mi.mesh != null else AABB()
-	mi.position = -box.get_center()
+	mi.mesh = VoxelGear._mesh("sack", "iron")
+	mi.transform = Transform3D(UPRIGHT, -(UPRIGHT * mi.mesh.get_aabb().get_center()))
 	belly.add_child(mi)
 	out.add_child(belly)
 	var neck := MeshInstance3D.new()
 	neck.name = "Neck"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.0, 1.0 / AiVoxelModels.S, 0.9) * AiVoxelModels.S
+	var bm := CylinderMesh.new()                       # one metre of gathered cloth, drawn out between two points (back_sack.gd)
+	bm.height = 1.0
+	bm.top_radius = 0.024
+	bm.bottom_radius = 0.028
+	bm.radial_segments = 7
+	bm.rings = 0
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#84745a")
+	mat.albedo_color = Color("#8f7f62")
 	mat.roughness = 1.0
 	bm.material = mat
 	neck.mesh = bm

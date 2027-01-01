@@ -1,13 +1,14 @@
 extends SceneTree
 ## What people drill and walk with is made as the armoury's weapons are, not of 1/16 m blocks.
 ##   godot --headless --path game --script res://rig/tests/test_practice_arms.gd [-- plant=1]
-##   PA1  a practice sword, a spear, a staff, a poker and a broom from AiProps: the armoury's mesh, no face wider than 12 cm across the thing, and
+##   PA1  a practice sword, a spear, a staff, a poker, a broom and a ladle from AiProps: the armoury's mesh, no face wider than 12 cm across the thing, and
 ##        the grip (the fist's own place) inside it
 ##   PA2  a loan whose maker says "waster" is drawn as one, in the hand and put away; a plain club stays a club
 ##   PA3  the yard's rack holds them in every town's yard: three swords and two staves stand on its foot and lean on its rails,
 ##        none under the ledge, in the rail or in another
 ##   PA4  so do the racks of watchtower, gaol, barracks, manor, motte, keep, hillfort and of a watchman's house (RackArms): each
 ##        thing touches what it leans on, none goes into wood, wall or floor, none through another, and the building draws them
+##   PA5  a pail, a lantern and a basket hang from the fist by their handles, and a sack is one
 ## plant=1: the old prop in PA1 and arms pushed 6 cm toward what they lean on in PA3 and PA4: all must be red.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -34,7 +35,7 @@ func _initialize() -> void:
 
 
 func _props() -> void:
-	for kind: StringName in [&"waster", &"spear", &"staff", &"poker", &"broom"]:
+	for kind: StringName in [&"waster", &"spear", &"staff", &"poker", &"broom", &"ladle"]:
 		var n: Node3D = AiVoxelModels.make(String(kind)) if _plant else AiProps.make_prop(kind)
 		var mi := (n if n is MeshInstance3D else n.get_node("Mesh")) as MeshInstance3D
 		var a := mi.mesh.surface_get_arrays(0)
@@ -56,6 +57,23 @@ func _props() -> void:
 					thin = minf(thin, maxf(absf(q.x), absf(q.z)))
 		_ok(v.size() > 300 and shades.size() >= 5, "PA1 %s has the armoury's faces" % kind, "%d points, %d shades" % [v.size(), shades.size()])
 		_ok(near > 0 and thin < 0.03, "PA1 %s lies in the fist" % kind, "%d points by the grip, the nearest %.3f m from its line" % [near, thin])
+		n.free()
+	for kind: StringName in [&"pail", &"lantern", &"basket", &"sack"]:
+		var n: Node3D = AiVoxelModels.make(String(kind)) if _plant else AiProps.make_prop(kind)
+		root.add_child(n)
+		var mi := n as MeshInstance3D if n is MeshInstance3D else n.find_child("Mesh", true, false) as MeshInstance3D
+		var a := mi.mesh.surface_get_arrays(0)
+		var shades := {}
+		for c: Color in (a[Mesh.ARRAY_COLOR] as PackedColorArray):
+			shades[c.to_rgba32()] = true
+		var to := n.global_transform.affine_inverse() * mi.global_transform
+		var box := to * mi.mesh.get_aabb()
+		var fist := INF
+		for p: Vector3 in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			fist = minf(fist, (to * p).length())
+		_ok(shades.size() >= 9, "PA5 %s has the armoury's faces" % kind, "%d shades" % shades.size())
+		if kind != &"sack":
+			_ok(fist < 0.05 and box.end.y < 0.05 and box.position.y < -0.3, "PA5 %s hangs by its handle" % kind, "the nearest %.3f m from the fist, from %.2f to %.2f m" % [fist, box.position.y, box.end.y])
 		n.free()
 
 
