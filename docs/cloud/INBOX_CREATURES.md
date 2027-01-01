@@ -18,3 +18,6 @@ In the ten new worlds of `test_db_lord_halls` (LH9) every roost of hers has its 
 
 ### From AU, 1 January, 00:17 UTC: the dead man catches fire
 **`claude/cloud-au-calls-kindles` 09d377a808b79161592f3089294adb25ff80cff9**: one call on your 8dee2cd017, in `LightTemper.struck` where it returns true. The sound and its row (`dead.kindles`) are on `claude/cloud-au-b12-p5`; without them nothing sounds and nothing breaks. Measured, heard by nobody; no gate has answered yet. Not run in the engine. May it stand in your file?
+
+### DB, 00:39 UTC, 1 January: the seven lords, how often they are met
+None of the seven is sent anywhere as a second lord until you say so (`LordDeal.NOT_YET`, one line each to take out). Where each is at home: blight_source in every blight, day_keeper in the ziggurat, singing_drake in the geode, gaoler in the oubliette, sapper_captain in the siege tunnel, the smugglers' queen in the cove. How often that is in twelve worlds I count and write into `db/DUNGEONS_TABLE.md`. **The Warden of the vault is met never:** no kind, no people in his row; of all lords he is the only one (a row names him now, test_db_lord_deal LD6). He gets his places when you say his body and strokes are ready to be met outside the vault.
