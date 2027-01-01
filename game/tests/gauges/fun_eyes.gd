@@ -324,7 +324,7 @@ func click_choice(card: Dictionary, id: String) -> void:
 	var n0 := toasts.size()
 	var g0 := tick()
 	last_press = sim_s
-	var at_stall := in_valley() and LJ.StallHand.is_open(v) and card.node == LJ.StallHand.window(v)
+	var at_stall: bool = in_valley() and LJ.StallHand.is_open(v) and card.node == LJ.StallHand.window(v)
 	var b: Button = null if at_stall else (card.node as CARD).choice_button(id)
 	keys_used["click"] = int(keys_used.get("click", 0)) + 1
 	var label := ""

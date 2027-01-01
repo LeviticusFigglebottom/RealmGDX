@@ -173,7 +173,7 @@ func _card_ids(v: LivingValley) -> Array[String]:
 
 
 func _card_text(v: LivingValley) -> String:
-	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	var card: Node = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	var out: PackedStringArray = []
 	if StallHand.is_open(v):
 		card = StallHand.window(v)
