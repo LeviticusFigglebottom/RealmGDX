@@ -166,12 +166,12 @@ func _run() -> void:
 		LJ.press_card(v, "board:next")
 		await _frames(1)
 	var ql: PlayerQuestLog = s.quest_log
-	var before: bool = ValleyVillains.open_bounty(v, chief).is_empty()
+	var none_yet: bool = ValleyVillains.open_bounty(v, chief).is_empty()
 	var took := LJ.press_card(v, "board:bounty")
 	await _frames(2)
 	var mine: Array = ql.tasks(0).filter(func(k: Dictionary) -> bool: return String(k["quest_id"]) == ValleyVillains.bounty_task(chief))
 	var task: Dictionary = mine[0] if not mine.is_empty() else {}
-	_gate("VJ10a", before and took and task.get("tracked", false) and ["aim", "who", "why", "if_late", "gain", "loss"].all(func(k: String) -> bool: return String(task.get(k, "")) != "" and not String(task[k]).contains("{")) \
+	_gate("VJ10a", none_yet and took and task.get("tracked", false) and ["aim", "who", "why", "if_late", "gain", "loss"].all(func(k: String) -> bool: return String(task.get(k, "")) != "" and not String(task[k]).contains("{")) \
 		and int(task["scale"]) == PlayerQuestLog.SCALE_TOWN, "taken up, it is the goal he follows, with every word of the record; planted: before, there is none", str(task.get("aim", "")))
 	_gate("VJ10b", not "board:bounty" in LJ.card_ids(v), "it is not offered twice", str(LJ.card_ids(v)))
 	LJ.press_card(v, "close")
