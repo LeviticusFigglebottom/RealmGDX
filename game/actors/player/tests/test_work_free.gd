@@ -492,7 +492,10 @@ func _dungeons(rows: Array = [["crypt", 3], ["barrow", 2], ["sewer", 3]]) -> voi
 			for d: Vector3 in [Vector3.DOWN, Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
 				seen.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(m0 + Vector3.UP * 0.8, m0 + Vector3.UP * 0.8 + d * 30.0, 1)).get("position", "nothing"))
 			print("FAIL-LIST %s: %d rooms, %d corners of the body, volume %s, from the first room's middle %s one sees %s" % [row[0], mids.size(), skin.size(), sz, m0, seen])
-		var up := await _climbers(places, sides)
+		var up: Array = []
+		for k in range(0, places.size(), 40):
+			up.append_array(await _climbers(places.slice(k, k + 40), sides.slice(k, k + 40)))
+			print("WF3 %s: %d of %d places tried, %d climbed, %d s" % [row[0], mini(k + 40, places.size()), places.size(), up.size(), Time.get_ticks_msec() / 1000])
 		_ok(up.is_empty() and places.size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], places.size(), up.slice(0, 6)])
 		body.free()
 
