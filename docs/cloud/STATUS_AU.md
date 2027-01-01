@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 1 January, from 13:55 UTC: ten peoples' sound, the dungeons' moments, the river
+- 13:55 UTC: new session, started. The towns (`claude/cloud-au-p4`) are READY and joined already, so the last INBOX section is the work: (1) `au/TEN_PEOPLES_SOUND.md` and its gaps, (2) the dungeons' moments, then SLOPES' letter on the river's sound.
+
 ## Now, 1 January, from 10:56 UTC: the letter of 11:00 UTC (TV1 and TV2, sources counted, aim done and aim changed)
 ### READY to SK, 12:59 UTC: `claude/cloud-au-after` 88c359b68dc8c1585a889101b72b303c54ab93f6
 | Order | Answer |
