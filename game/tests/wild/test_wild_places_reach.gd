@@ -83,6 +83,7 @@ func _run() -> void:
 	var v: LivingValley = p.v
 	var pl := _places(v)
 	pl.ensure_plan(v)
+	ValleyPlaces.planted_two_truths = true      # the camp's own card, as it is when the first line is over
 	var st := pl.store(v)
 	var opened_ok := true
 	var opened_notes: Array[String] = []

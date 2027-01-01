@@ -31,6 +31,7 @@ extends RefCounted
 
 const PROVIDER := "places"
 const CAND := "places:"
+const CRAG_CAMP := "bandit_camp"            # the valley's own camp on the crag (wild_places.json `fixed`)
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
 const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)
@@ -1085,6 +1086,14 @@ func vantage_pos(lv: Node, id: String) -> Vector3:
 	return Vector3(x, float(w.call(&"ground_y_at", x, z)) if w.has_method(&"ground_y_at") else 0.0, z)
 
 
+static var planted_two_truths := false      # test plant: the camp's own card is open beside the line
+
+## While Wilkin is missing the crag is his story's: three men who stand there, and a wagon. The camp's own card (raid it while they
+## sleep, buy a safe passage) tells of others, and stays shut until the matter is over.
+func _crag_is_the_lines(lv: Node) -> bool:
+	return ValleyWagon.stands(lv)
+
+
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
 	_ensure_plan_index()
@@ -1105,6 +1114,9 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
 	var has_thing := not at_thing.is_empty()
+	var crag_shut := not planted_two_truths and _crag_is_the_lines(lv)
+	if crag_shut:
+		out = out.filter(func(c: Dictionary) -> bool: return not String(c["id"]).begins_with(CAND + CRAG_CAMP))
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
 		var at: Vector3 = p["pos"]
@@ -1115,7 +1127,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			reach = run_m
 		if dx * dx + dz * dz <= reach * reach:
 			var pid := String(p["id"])
-			if has_thing and at_thing.has(pid):
+			if has_thing and at_thing.has(pid) or crag_shut and pid == CRAG_CAMP:
 				continue
 			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
