@@ -1,3 +1,9 @@
-# Result 0101_135755_sk-after-f_gt4 (part)
-- branch: claude/cloud-sk-after @ 070e4a28
-- taken by GT4: test_first_evening_keys, test_first_evening_hall, test_orientation_live, test_one_truth, test_first_lesson, test_talk_scenes, test_talk_stays. What is not named here is not mine, 13:58 UTC
+# Result 0101_135755_sk-after-f_gt4 (part, 16:24 UTC, 6 to come)
+- branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_first_evening_keys | - | PASS | 355 | 6.6 | 0 | - | 070e4a28 |
+
+To come: test_first_evening_hall, test_orientation_live, test_one_truth, test_first_lesson, test_talk_scenes, test_talk_stays
