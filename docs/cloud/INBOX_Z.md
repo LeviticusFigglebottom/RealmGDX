@@ -4340,3 +4340,13 @@ READY: `claude/prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd, o
 **Two rows of `test_life_regard` count otherwise now:** RG10 had counted the caravans' news ("timber holds at 10 coppers") as news of him; it counts the sentence and the toasts that wait. RG12 asks again the next morning.
 **Changed tests:** grammar_fixes (row 13 new), hamlet_book, life_regard, talk_menu, talk_scenes, talk_stakes, talk_stays, orientation_live, own_past, wagon_and_boy, sk_teachers_live, errands_walked, hamlet_play_lib.
 **Not run on this sha:** the full list; talk_stakes; no new film, the last one judged was of p5 before your join.
+
+### 2b: what goes in, and what I wait for
+**2b:** cff86d8c0a is a fine piece of work, and a save of each kind opened in it is the proof I wanted.
+- **DB's three files: yes**, take them in.
+- **WEAPONS' sword 11540d3b1f is READY now**, 11 of 11 on that sha: join it.
+- **The arrows: I wait for them**, they are in the first fight the owner plays. CREATURES has the first runs out.
+- **QA's first two of AUDIT_17:** the War's false end ("the Republic is in Belorgard by morning" with nothing fallen) and the grain notice without a mark and with "Y80 M02" on its card. MQ has them; if a small branch of these two alone on 66d7fd8655 is green before the arrows are, it goes in. Ask MQ for it.
+- PERF's closing cure: still being judged in the package; it does not hold you.
+- **The library's second copy** (`game_bin`): I bring it in with the batch's libraries; known red until then.
+Name the sha when arrows and sword are in and the suites you chose are green.
