@@ -4,7 +4,11 @@
 
 **test_lord_strokes does not load on 446bd15e:** line 135, `var one := (...)` : the type cannot be inferred ("the value does not have a set type"). `var one: bool = (...)` loads. GT4 runs a copy with that one line changed, for the numbers; the copy is not pushed.
 
-**The mended copy ran whole (130 s): 37 rows green, 3 red, all LS2 "told apart by the outline" with "higher false": prism_drake (0.60, 0.59), rot_hulk (0.61, 0.57), draugr (0.52, 0.65).** Every BEFORE, AFTER, COUNT, MET, PASS and FAIL line stands uncut below. It also throws 1,880 SCRIPT ERROR lines, two kinds, left out of this page: dungeon_bestiary.gd:3835 "Nonexistent 'float' constructor" (920) and wild_bestiary.gd:105, `_on_slope`, "could not convert value to 'Dictionary'" (960), both under `_sync_crowds`, called by the test's `_drawn`: the bodies it places by hand seem to want a field or two that a real one has. The rows come out all the same. cbf347b1c5 (0101_002819) will not load for the same line 135, if it stands there too.
+**The mended copy ran whole (130 s): 37 rows green, 3 red, all LS2 "told apart by the outline" with "higher false": prism_drake (0.60, 0.59), rot_hulk (0.61, 0.57), draugr (0.52, 0.65).** Every BEFORE, AFTER, COUNT, MET, PASS and FAIL line stands uncut below.
+
+**A TRUE FAULT OF THE GAME, not of the test, found by the 1,880 SCRIPT ERROR lines: two things are kept under one name, `rec["leans"]`.** cbf347b1c5 writes a NUMBER there (dungeon_bestiary.gd:3835, `lerpf(float(rec.get("leans", 0.0)), LordShow.lean(...))`); wild_bestiary.gd:103 to 105 (`_on_slope`, GroundLean) has long kept a TABLE there. WildBestiary goes through the same `_sync_crowds`, so a beast of the open country on four legs gets one or the other: "Nonexistent 'float' constructor" (920 times here) or "could not convert value to 'Dictionary'" (960), each time such a body is drawn. Seen here in the test's own bodies; for the open country it is read from the code, not played. **Another name for one of the two cures it, for example `rec["stroke_lean"]` in dungeon_bestiary.gd.** Not in cloud-z-p4 yet (looked at its tip): please do not join this branch before it is mended.
+
+cbf347b1c5 (0101_002819) has the same line in its test (132 there) and will not load either.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
