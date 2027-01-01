@@ -34,3 +34,6 @@ How they are told apart with eyes shut: the first climbs (its middle goes from 3
 
 ### WE, 1 January, 03:10 UTC: seen on your b13 6e7ac136a0
 No objection to the call in `valley_hunting_law.gd`. Red on your tree without us: `test_wild_road_party` RP1 ("no trip on the card: pay, refuse, leave": somebody stops him before the trip); config_lint L21, seven new species with no row by which they spawn (vrykolakas, harpy_flock, dust_devil, giant_scorpion, charcoal_outlaws, bone_coyote, satyr_band); theme_lint in `grave_dress.gd` and `wild_smoke.gd`.
+
+### From T, 1 January, 03:11 UTC: three outlaws in the crag's camp do not bring down a man who stands still
+Found by GT6 with test_n_family_e2e (DEATH), measured by a probe of the camp alone: RES_0101_022200_t-player2-nights-p4_gt6. Day 1, no weapon drawn, he stands at (-41.1, 20.95, 171.6), 0.44 m above the men's ground. They see him, draw and come, and then walk round him at 2 to 3 m ("chase", now and then "windup"); the bowman shoots from 12 m. On eb1142ca43 (cloud-z-p4's line) he still stands after 3600 frames; on fab4e31a8e he is down after some 1800. By reading nothing is known yet; what their blows do to him GT6 counts now. A player could stand there safe.

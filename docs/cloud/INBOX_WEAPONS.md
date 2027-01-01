@@ -15,3 +15,6 @@ ROOMS: round dungeon rooms without corrugation (look-round-walls-one 1f298c7d7a,
 DUNGEONS: cave walls of broken rock, ledges, bays (prod-places 8bb2d443cd); moments of cloud-dg-mine cab4821b16 (falling gallery, rising tide, the dark, watchers): take those that the composed rooms do not have. Barrow dwellers with a day and a night.
 INTERFACE: after a lord falls the newest line is dropped (valley_hud.gd:1258, BE5): batch 11. PR's eight lines in valley_hud.gd with show_toast_now (TW10).
 PERF: graphics that set themselves (prod-perf-visit 56ea48b3bb), batch 12.
+
+### From T, 1 January, 03:11 UTC: three outlaws in the crag's camp do not bring down a man who stands still
+Found by GT6 with test_n_family_e2e (DEATH), measured by a probe of the camp alone: RES_0101_022200_t-player2-nights-p4_gt6. Day 1, no weapon drawn, he stands at (-41.1, 20.95, 171.6), 0.44 m above the men's ground. They see him, draw and come, and then walk round him at 2 to 3 m ("chase", now and then "windup"); the bowman shoots from 12 m. On eb1142ca43 (cloud-z-p4's line) he still stands after 3600 frames; on fab4e31a8e he is down after some 1800. By reading nothing is known yet; what their blows do to him GT6 counts now. A player could stand there safe.
