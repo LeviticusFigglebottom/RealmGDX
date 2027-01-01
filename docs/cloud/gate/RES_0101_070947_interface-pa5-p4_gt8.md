@@ -1,4 +1,4 @@
-# Result 0101_070947_interface-pa5-p4_gt8 (part, 2 to come, 07:59 UTC, by GT8)
+# Result 0101_070947_interface-pa5-p4_gt8 (part, 1 to come, 08:31 UTC, by GT8)
 - branch: claude/prod-interface-p4@65c32f75; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_life_thief_country | **FAIL** | 1 | 1153 | 0 | 1 |
 | test_siege_seen | PASS | 0 | 234 | 0 | 1 |
 | test_town_market_day | PASS | 0 | 184 | 0 | 0 |
+| test_w_trading_days_live | PASS | 0 | 626 | 0 | 1 |
 
 **test_country_errand** (rc=0, 589 s)
 ```
@@ -34,6 +35,11 @@ SIEGE SEEN: 14/14 passed
 **test_town_market_day** (rc=0, 184 s)
 ```
 TOWN MARKET DAY: 12/12 passed
+```
+
+**test_w_trading_days_live** (rc=0, 626 s)
+```
+TRADING DAYS: 4 passed, 0 failed
 ```
 
 **Taken by GT8, 07:10 UTC: test_w_trading_days_live, test_siege_seen, test_country_errand, test_life_law_country, test_life_thief_country, test_town_services_gate, test_town_market_day.** What is not named here is free.
