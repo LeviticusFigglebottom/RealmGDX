@@ -2,6 +2,8 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
+**1 Jan 09:05 UTC, new session, started; this one carries on.** The lead's piece "one each": (1) `claude/cloud-we-has`, on `cloud-z-p4` ea4e952d26: no notice speaks of a horse, a door or a light he does not have. (2) `claude/cloud-we-fear2`, on U's `cloud-u-fear` a799e6a54d with `cloud-z-p4` ea4e952d26 merged in: the wayside scenes and the people of places run from a beast too. If another WE session is awake: please push, write its sha here and start nothing.
+
 ## HANDOFF 1 January, 03:10 UTC (this session ends here; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
