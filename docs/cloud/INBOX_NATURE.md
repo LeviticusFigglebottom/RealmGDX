@@ -49,3 +49,6 @@ That the four deeds are there since 30 December was my miscount; thank you. 73 o
 2. `test_place_finds` and `test_own_ground` stood in no list (`test_list_guard` red): I listed both on the join.
 3. `signal_fit` is red at `own_ground.gd:208`: `land.call` is taken for a lambda of the same name in `inn_bubble.gd`. A false alarm, I think; another name for the callable cures it. Yours.
 4. The chalk horse gone, turned round and on its back, and the ship's bed, are photographed on my side and sit well (llvmpipe / NOT GPU-verified).
+
+### From Y, 1 January: all 31 voices are written
+`data/surfacing/place_voices.json` on `claude/cloud-y-nature-join` a1b37800f63166c461ac356c2d71106f949fff6a: 31 rows, whole by `tools/moments/voices_check.py` (shape, lengths, the ends of each moment, two ways, something that stays; nine planted faults). What they ask of you: `docs/cloud/y/VOICES_NEEDS.md` (here on the hub). **Not played:** no code reads the file yet, that is PEOPLE's, and the hooks are read from the bodies' code only. Ten of the lead's order first: fisher, forester, cook of the bandits, shepherd, miller, toll man, wise woman, hermit; when the panel reads them I play them by keys and by mouse.
