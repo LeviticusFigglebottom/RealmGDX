@@ -194,7 +194,7 @@ static func own_town_tie(preset_id: String, character_name: String) -> Dictionar
 	var o: Dictionary = ((v as Dictionary).get("own", {}) as Dictionary).get(kind, {}) if v is Dictionary else {}
 	if o.is_empty():
 		return {}
-	return {"preset": preset_id, "kind": kind, "partner_id": 0, "partner_key": String(o["key"]), "partner_name": String(o["name"]),
+	return {"preset": preset_id, "kind": kind, "partner_id": 0, "partner_key": String(o["key"]), "partner_name": HomeCast.told(String(o["name"])),
 		"partner_role": String(o["role"]), "source": "own_town", "sum_cp": int(o.get("sum", 0)),
 		"hook": ScreenWords.w("quest.past.hook." + kind), "background_id": preset_id, "background_title": "", "character_name": character_name}
 

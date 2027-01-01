@@ -115,6 +115,10 @@ func _words() -> void:
 	for doc: Array in [["matters", TownMatters.data()], ["giver_work", ValleyErrands.giver_doc()], ["mounts", AiData.load_doc("mounts")], ["orientation", OrientationLine.data()], ["stories", StoryEngine.words()], ["lines", StoryEngine.lines()]]:
 		_scan(String(doc[0]), doc[1], re, left)
 	_check(left.is_empty(), "HC7 no table still names one of them", [left.size(), left.slice(0, 12)])
+	var start := load("res://scenes/valley/journey_start.gd") as Script
+	var pasts: Array = ["sellsword", "pilgrim", "hedge_witch", "smuggler"].map(func(p: String) -> Dictionary: return start.call(&"own_town_tie", p, "Ivo"))
+	_scan("his past", pasts, re, left)
+	_check(left.is_empty() and pasts.any(func(d: Dictionary) -> bool: return not d.is_empty()), "HC7 nor his own past", left)
 	left = []
 	var strings := UiPanelModel.shared_strings()
 	for k: String in strings.all_keys():           # (no word to set in, or some: both ways through the table)
