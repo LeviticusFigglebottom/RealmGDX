@@ -16,3 +16,4 @@ FAIL HB3 the town comes with water  [["about", 10, "came", 1, "buckets", 0, "cal
 
 ## Notes
 - Not begun; the lane asks for its suites on the joined tree 5dffb480 now (0101_012802 and 0101_015157_people-SET-ENV-REALM_ROOMS-2), they go on there.
+- test_sk_house_burns, HB3 twice, two different things. **(1) 'the town comes with water': not this branch's.** About 10, came 1, buckets 0, called 11: the very same figures at GT4 on c689ab75 (0101_003441_sk-burn-p4), which does not have the menu. **(2) 'whom he talks with says there is a fire, and goes': this branch's row.** She does leave, but with words of called_away 'other' ('I have to go. Walk with me, if you like.') where the row wants one of 'fire'. So the talk does not know yet, at that moment, that it is the fire that calls her away.
