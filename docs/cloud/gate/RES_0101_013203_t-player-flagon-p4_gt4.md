@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 03:17 UTC, 3 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 03:20 UTC, 4 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 4 pass, 3 not green; SCRIPT ERROR 0
 
@@ -11,6 +11,8 @@ By the code FD01 is not the hall's doing: since 6bb5f6e359 (X, 31 December, "his
 test_killing_in_the_hall is green in the new hall (1483 s).
 
 From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_night_counts, test_martas_room. The last column says the commit.
+
+**test_flagon_night_counts on eb1142ca: 1 of 5, FN1, FN2, FN3, FN5 red.** The suite is written for the old door: it waits at the forecourt for "Rest at the Tavern" and presses E there. The new hall has no such words at its door, so no night is taken and everything after it follows. The run as before is going; if it is green the suite wants `FD.as_before()`, and the night in the new hall counting for the first line needs a row of its own (test_night_in_the_hall does not look at the line).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -42,4 +44,4 @@ test_flagon_night_counts, the failing lines:
   [FAIL] FN5 :: planted: the night alone does not pass FN1, and a stranger's words are told apart -- Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.
 ```
 
-To come: test_martas_room, test_inn_town, test_n_own_bar
+To come: test_martas_room, test_inn_town, test_n_own_bar, test_flagon_night_counts (as before)
