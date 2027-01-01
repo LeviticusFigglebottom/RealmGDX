@@ -1,7 +1,7 @@
 {
  "format": "realm-house-recipe",
  "schema_version": 1,
- "doc": "Cloud CT (docs/cloud/ct/RECIPE.md): what a home has of its people, in a country whose homes have a trade (data/world/house_trades.json; HouseRecipe). `crafts`: the twenty commonest trades, by their id there: `model` where the head of the house works (data/ai/voxel_props.json), `look` what it tells, for a poor, a plain and a well-off house, `act` the one thing he can do there (minutes of his day; `done` once it is done, `again` how he is greeted at that door from then on), `away` the hours the head of the house is out at the trade, `at` the kinds of house he goes to (none: about the middle of the place). `odd`: one odd thing to a home, no two neighbours the same: `trades` whose own it is (without it: anybody's), `means` from and to how well off. `kin`: who lives there, with an act of its own for a trade the table does not know. `kinds`: a business that took an ordinary home has the room of this trade. {keeper}: the head of the house.",
+ "doc": "Cloud CT (docs/cloud/ct/RECIPE.md): what a home has of its people, in a country whose homes have a trade (data/world/house_trades.json; HouseRecipe). `crafts`: the commonest trades, by their id there: `model` where the head of the house works (data/ai/voxel_props.json), `look` what it tells, for a poor, a plain and a well-off house, `act` the one thing he can do there (minutes of his day; `done` once it is done, `again` how he is greeted at that door from then on), `away` the hours the head of the house is out at the trade, `at` the kinds of house he goes to (none: about the middle of the place). `odd`: one odd thing to a home, no two neighbours the same: `trades` whose own it is (without it: anybody's), `means` from and to how well off. `kin`: who lives there, with an act of its own for a trade the table does not know. `kinds`: a business that took an ordinary home has the room of this trade. {keeper}: the head of the house.",
  "words": {
   "prompt": "[@interact] Look at the {thing}",
   "not_now": "{keeper} is out. Somebody in the back calls that you may look, and that they have counted everything.",
@@ -369,6 +369,139 @@
     13
    ],
    "at": []
+  },
+  "shepherd": {
+   "model": "hw_shepherd",
+   "name": "lamb in the kitchen",
+   "look": [
+    "One lamb, by the wall, where it is warmest. It has the blanket.",
+    "Two crooks, a pot of tar, and a lamb in a pen of hurdles who believes that it lives here.",
+    "New hurdles and good shears. The lamb has a ribbon, and nobody owns up to the ribbon."
+   ],
+   "act": {
+    "text": "Feed the lamb",
+    "hint": "A quarter of an hour, with a rag and warm milk",
+    "minutes": 15,
+    "done": "It drinks, and butts, and drinks, and falls asleep on your boot. You stay as you are until {keeper} says that one can simply move one's foot.",
+    "again": "\"The lamb has grown. It looked up at the door just now, before you knocked.\""
+   },
+   "away": [
+    6,
+    16
+   ],
+   "at": []
+  },
+  "scales_keeper": {
+   "model": "hw_weigher",
+   "name": "great balance",
+   "look": [
+    "An old balance, trued every morning with a stone that everybody has agreed on.",
+    "The great balance, its weights in a row from large to small, and ledgers tied up by the year.",
+    "Brass, polished daily. Merchants who shout in the market speak quietly in here."
+   ],
+   "act": {
+    "text": "Check the weights against each other",
+    "hint": "A quarter of an hour",
+    "minutes": 15,
+    "done": "You set them one against the other. The smallest is light by a hair. {keeper} thanks you, and writes it down, and then writes down who brought it in last.",
+    "again": "\"That light weight you found. There has been a conversation about it.\""
+   }
+  },
+  "painter": {
+   "model": "hw_painter",
+   "name": "easel",
+   "look": [
+    "Three colours, and a face made out of them that one would know again.",
+    "An easel, colours ground on a slab, and a second face waiting behind, turned half away.",
+    "Good linen and dear blue. The face is somebody important, before the chin has been discussed."
+   ],
+   "act": {
+    "text": "Sit for the hands",
+    "hint": "Twenty minutes; do not scratch",
+    "minutes": 20,
+    "done": "{keeper} needs hands for somebody whose own were too busy to come. Yours will hang in a great house, holding a glove that you do not own.",
+    "again": "\"Your hands were much admired. They asked who he was.\""
+   }
+  },
+  "healer": {
+   "model": "hw_healer",
+   "name": "healer's table",
+   "look": [
+    "A scrubbed board, a boiled cloth, and a lamp that the whole street gave.",
+    "A clean cloth, bandages rolled, a bowl, and a bright lamp. The bench is for whoever comes next.",
+    "White linen and good steel. People who could send for a healer come here themselves."
+   ],
+   "act": {
+    "text": "Roll the bandages",
+    "hint": "A quarter of an hour; wash first",
+    "minutes": 15,
+    "done": "You roll, and they come out like cabbages. {keeper} undoes every one of them, shows you once, and then yours come out like somebody else's cabbages.",
+    "again": "\"You are on your feet. Good. Most people only knock here when they are not.\""
+   }
+  },
+  "spice_seller": {
+   "model": "hw_spices",
+   "name": "wall of small drawers",
+   "look": [
+    "Most of the drawers are empty. The full ones have been counted.",
+    "Forty-two small drawers and four sacks with their mouths open. The air has a taste.",
+    "Every drawer full, and not one with a name on it. To ask is to admit that you cannot tell."
+   ],
+   "act": {
+    "text": "Guess what is in a drawer",
+    "hint": "Ten minutes, with your eyes shut",
+    "minutes": 10,
+    "done": "Bark, you say. Then pepper. Then you sneeze, and {keeper} counts the sneezes and says that it was the good pepper.",
+    "again": "\"Mind your nose. I have moved the pepper, for your sake.\""
+   }
+  },
+  "cook": {
+   "model": "hw_cook",
+   "name": "two fires",
+   "look": [
+    "Two pots, and what is in them is the same, and one is for whoever is late.",
+    "Two fires where other houses have one, a ham overhead, and pans on the wall by size.",
+    "Copper on the wall, and a ham that has come farther than most people here."
+   ],
+   "act": {
+    "text": "Stir, and do not stop",
+    "hint": "Twenty minutes. Do not stop",
+    "minutes": 20,
+    "done": "You stop, once, to push back your sleeve. {keeper} says nothing at all, and hands you the larger spoon.",
+    "again": "\"It did not catch. I told them it was luck.\""
+   }
+  },
+  "nail_maker": {
+   "model": "hw_nails",
+   "name": "little anvil",
+   "look": [
+    "Old nails, drawn out straight and pointed again. They are as good as new, and half as dear.",
+    "An anvil no bigger than a loaf, three trays by size, and rod iron in the corner.",
+    "Trays of nails by the thousand, and one tray with heads like small flowers."
+   ],
+   "act": {
+    "text": "Head a dozen nails",
+    "hint": "A quarter of an hour; mind your thumb",
+    "minutes": 15,
+    "done": "Eleven, and a thing that used to be a nail. {keeper} keeps the thing, and says that it will hold up a picture of you.",
+    "again": "\"Your eleven are in a roof. It has not rained in.\""
+   }
+  },
+  "lamp_maker": {
+   "model": "hw_lamps",
+   "name": "lamps",
+   "look": [
+    "Lamps made out of other lamps. One of them is lit, and that is the light the family eats by.",
+    "Lamps in every state of being made, and one that is done, and lit, so that one may see the others.",
+    "Brass and clear horn. In the evening one can find this house from the far end of the street."
+   ],
+   "act": {
+    "text": "Scrape the horn thin",
+    "hint": "Twenty minutes, until one sees a finger through it",
+    "minutes": 20,
+    "done": "It is cloudy, and cloudy, and then all at once there is {keeper} on the other side of it, yellow, looking back at you.",
+    "again": "\"Your pane is in the lamp by the bridge. Go past it at night.\""
+   }
   }
  },
  "odd": {
@@ -695,13 +828,13 @@
  "kinds": {
   "tailor": "stitcher",
   "bakery": "baker_woman",
-  "cookshop": "baker_woman",
+  "cookshop": "cook",
   "apothecary": "herb_woman",
   "alchemist": "herb_woman",
-  "hospital": "herb_woman",
+  "hospital": "healer",
   "bowyer": "wood_carver",
   "pawnbroker": "rag_picker",
   "general_shop": "carter",
-  "money_changer": "scribe"
+  "money_changer": "scales_keeper"
  }
 }

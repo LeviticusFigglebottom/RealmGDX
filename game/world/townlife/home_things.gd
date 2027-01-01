@@ -10,6 +10,7 @@ const DRAW_M := 22.0
 const DROP_M := 30.0
 const PER_TICK := 1                     # houses furnished in one tick: nothing is made for a whole street at once
 const REACH_M := 1.7
+const IN_IT_M := 1.1
 const PART := "homes"
 
 var _root: Node3D = null
@@ -35,6 +36,8 @@ func sync(lv: Node, at: Vector3, houses: Array) -> void:
 			continue
 		if made >= PER_TICK:
 			return
+		if spots.any(func(s: Dictionary) -> bool: return (s["pos"] as Vector3).distance_to(at) < IN_IT_M):
+			continue                            # he stands where a thing goes (a journey opened in the house): not on top of him
 		if _build(bid2, h, spots):
 			made += 1
 

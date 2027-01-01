@@ -3,7 +3,7 @@ extends SceneTree
 ##   HR1  the table: every trade one of the country's, every model there, three means, a deed, an odd thing of its own or anybody's
 ##   HR2  each model stands on the floor its slot has (HomeSpots.SLOTS), no higher than a man can look over from the door
 ##   HR3  every home has an odd thing, and no two neighbours the same; planted: the same for everybody
-##   HR4  the twenty trades of the table are the commonest, and most homes have one of them
+##   HR4  most homes have a trade the table knows (printed: every trade by how often it is met, "-" for one it does not know)
 ##   HR5  twice the same; a country of number 3 has none of it
 ##   HR6  who is out at his trade is out by day and home by night; who works at home is at home
 ##   HR7  a business that took a home took one of its own trade, where there is one
@@ -74,7 +74,7 @@ func _table() -> void:
 			var room: Vector2i = Spots.SLOTS[g[1]] * per
 			if int(sz[0]) > room.x or int(sz[2]) > room.y or int(sz[1]) > TALL:
 				big.append("%s %s" % [row["model"], sz])
-	_ok("HR1", bad.is_empty() and (t["crafts"] as Dictionary).size() == 20, "%d trades, %d odd things" % [(t["crafts"] as Dictionary).size(), (t["odd"] as Dictionary).size()], str(bad))
+	_ok("HR1", bad.is_empty() and (t["crafts"] as Dictionary).size() >= 20, "%d trades, %d odd things" % [(t["crafts"] as Dictionary).size(), (t["odd"] as Dictionary).size()], str(bad))
 	_ok("HR2", big.is_empty(), "each stands on the floor it was given", str(big))
 
 

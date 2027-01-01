@@ -13,11 +13,11 @@ hours, the things in the room and the business that takes the house all say the 
 | CT | the recipe: what follows from it | `game/world/settlement/house_recipe.gd`, `data/themes/fantasy/towns/house_recipe.json` |
 | CT | where there is room for it in a grown house | `game/world/grammar/home_spots.gd` |
 | CT | the things, set down in the world, and what he can do with them | `game/world/townlife/home_things.gd`, `home_visits.gd` |
-| CT | the models | `tools/ai_props/aip_homes.py` (55, at 1/32 m) |
+| CT | the models | `tools/ai_props/aip_homes.py` (63, at 1/32 m) |
 
 ## 2. The table
 A home has up to three things, each on a spot of its own:
-- **The work place** (slot `work`): one model for each of twenty trades, and three sentences for it: poor, plain, well off.
+- **The work place** (slot `work`): one model for each of twenty-eight trades, and three sentences for it: poor, plain, well off.
 - **The odd thing** (`odd`): thirty. Twenty belong to trades (the joiner's door to nowhere, the baker's first loaf in its cage, the scribe's chest of letters never sent), ten may be anybody's. `settle` deals them: none beside its like
   within 26 m, its own trade's before anybody's, the one this place has least of first.
 - **Who lives there** (`kin`): alone, a pair, children, an old one, many. A table for one; a bench worn to two; a cart with three wheels; a deep chair that looks at the door; boots in a row by size.
@@ -45,4 +45,4 @@ floor: its ground floor is furnished, **its upper floors have no way up**.
 ## 5. For ROOMS and others
 - A new trade: a row in `crafts` and a model of at most 40 x 20 voxels of floor at 1/32 m, its back at -z. `test_house_recipe` says if anything is missing.
 - Names, looks and deeds are words of the table, in the theme's data; no code knows a trade.
-- Pictures of all 55 models: `docs/cloud/ct/recipe/` (the model tool's own drawing, not the game, **NOT GPU-verified**).
+- Pictures of the models: `docs/cloud/ct/recipe/` (the model tool's own drawing, not the game, **NOT GPU-verified**).

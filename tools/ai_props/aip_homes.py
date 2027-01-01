@@ -603,6 +603,210 @@ def hw_trapper():
     return s
 
 
+def hw_shepherd():
+    """Crooks against the wall, a pen of hurdles with a lamb in it, shears and a pot of tar."""
+    s = _h()
+    _rack(s, -19, 19, -10, 30, 42)
+    for i, x in enumerate((-16, -12)):
+        s.box(x, 1, -7, x, 46 + i * 3, -7, "oak_l")
+        s.box(x, 47 + i * 3, -7, x + 3, 47 + i * 3, -7, "oak_l")
+        s.box(x + 3, 44 + i * 3, -7, x + 3, 47 + i * 3, -7, "oak_l")
+    for z in (-6, 7):
+        for x in (-8, 4, 17):
+            s.box(x, 0, z, x + 1, 14, z, "oak")
+        for y in (4, 8, 12):
+            s.box(-8, y, z, 18, y, z, "wicker")
+    for x in (-8, 18):
+        for y in (4, 8, 12):
+            s.box(x, y, -6, x, y, 7, "wicker")
+    s.blob((6.0, 7.0, 0.5), (6.0, 3.6, 3.6), lambda a, b, c: "wool" if hash3(int(a * 5), int(b * 5), int(c * 5), 2) % 4 else "wool_d")
+    s.blob((-1.0, 10.5, 0.5), (2.4, 2.4, 2.0), "wool_d")
+    s.box(-1, 7, 0, 2, 10, 1, "wool_d")
+    s.box(-4, 9, 0, -2, 10, 1, "catw_d")
+    for (x, z) in ((3, -2), (3, 2), (9, -2), (9, 2)):
+        s.box(x, 0, z, x, 4, z, "catw_d")
+    _pot(s, -14, 1, 3, 3, 6, "inkw")
+    s.line((2, 36, -8), (10, 36, -8), "steelw")
+    s.line((2, 39, -8), (10, 35, -8), "steelw")
+    s.box(0, 35, -8, 2, 40, -8, "ironw")
+    s.box(1, 41, -8, 1, 42, -8, "hemp")
+    return s
+
+
+def hw_weigher():
+    """The great balance, a case of weights from large to small, ledgers tied by the year."""
+    s = _h()
+    _bench(s, -19, 19, -9, 5, 20, 12, 2, "oak_d", "oak_l", "oak")
+    s.box(-7, 21, -3, 7, 22, 2, "oak_d")
+    s.box(-1, 23, -1, 0, 46, 0, "brassw")
+    s.box(-14, 45, -1, 13, 46, 0, "brassw")
+    for c, low in ((-13, 30), (12, 27)):
+        for dx in (-3, 3):
+            s.line((c, 45, 0), (c + dx, low, 0), "ironw")
+        for (a, b, d) in disc_cells(4.6):
+            s.put(c + a, low - (1 if d < 3 else 0), b, "brassw_d" if d < 3 else "brassw")
+    for i in range(4):
+        h = 5 - i
+        s.box(-17 + i * 3, 21, 1, -16 + i * 3, 20 + h, 3, "iron_l")
+    for i, m in enumerate(("redc", "greenc", "leather", "bluec")):
+        _book(s, 9 + (i % 2), 21 + i, -7, 8, 6, 1, m) if i < 3 else None
+    return s
+
+
+def hw_painter():
+    """An easel turned to the wall's light, colours ground on a slab, faces looking out from behind."""
+    s = _h()
+    s.line((-14, 0, 5), (-9, 46, -4), "pine_d")
+    s.line((2, 0, 5), (-3, 46, -4), "pine_d")
+    s.line((-6, 0, -8), (-6, 44, -4), "pine_d")
+    s.box(-14, 15, 1, 2, 16, 4, "pine")
+    s.box(-13, 17, 0, 1, 39, 1, "linen")
+    s.box(-13, 17, 2, 1, 24, 2, "greenc")
+    s.box(-13, 25, 2, 1, 38, 2, "waterw")
+    s.blob((-5.5, 29.0, 2.0), (3.4, 4.6, 1.0), "skinw")
+    s.box(-9, 22, 2, -3, 25, 2, "redc")
+    s.box(-9, 32, 2, -3, 34, 2, "furw_d")
+    _bench(s, 6, 19, -8, 5, 20, 2)
+    s.box(7, 21, -5, 15, 21, 3, "stonew")
+    for (x, z, m) in ((8, -3, "redc"), (11, 0, "bluec"), (13, -3, "ochrec"), (9, 2, "greenc")):
+        s.box(x, 22, z, x + 1, 22, z + 1, m)
+    _pot(s, 17, 21, 2, 2, 4, "clayw")
+    for i in range(3):
+        s.box(16 + i, 25, 2, 16 + i, 31 + i, 2, "pine_l")
+    s.box(7, 21, -8, 19, 40, -8, "oak_l")
+    s.box(8, 23, -7, 18, 38, -7, "linen_d")
+    s.blob((13.0, 31.0, -7.0), (3.0, 4.0, 1.0), "skinw")
+    return s
+
+
+def hw_healer():
+    """A clean table with a cloth on it, bandages rolled and boiled, a bright lamp, a bench for who waits."""
+    s = _h()
+    _bench(s, -19, 7, -9, 5, 21, 3)
+    s.box(-18, 22, -8, 6, 22, 4, "linen")
+    s.box(-18, 15, 6, 6, 22, 6, "linen")
+    s.box(-18, 22, 5, 6, 22, 5, "linen")
+    for i in range(6):
+        s.box(-16 + (i % 3) * 4, 23 + (i // 3) * 3, -6, -14 + (i % 3) * 4, 25 + (i // 3) * 3, -2, "wool" if i % 2 else "linen_d")
+    _turned(s, 1, -2, [(23, 2.0), (27, 4.2)], "brassw", 1.4)
+    for (a, b, d) in disc_cells(2.8):
+        s.put(1 + a, 25, -2 + b, "waterw")
+    s.box(-6, 23, 1, 0, 23, 1, "steelw")
+    _rack(s, -19, 19, -10, 36, 48)
+    s.box(-4, 38, -8, -2, 47, -8, "ironw")
+    s.box(-5, 32, -8, -1, 38, -4, "glassw")
+    s.box(-4, 33, -3, -2, 36, -3, "flamew")
+    s.box(11, 0, -6, 12, 11, 6, "oak")
+    s.box(17, 0, -6, 18, 11, 6, "oak")
+    _planks(s, 10, 12, -7, 19, 13, 7, "pine", "pine_d", 4)
+    s.box(7, 3, -2, 11, 4, -1, "oak")
+    return s
+
+
+def hw_spices():
+    """A wall of small drawers, sacks with their mouths open, a pair of scales no bigger than a hand."""
+    s = _h()
+    s.box(-19, 0, -10, 19, 50, -7, "oak")
+    for i in range(7):
+        for k in range(6):
+            x, y = -18 + i * 5 + i // 2, 14 + k * 6
+            s.box(x, y, -6, x + 3, y + 3, -6, "oak_l" if hash3(i, k, 0, 3) % 4 else "pine")
+            s.put(x + 1, y + 1, -5, "brassw")
+    s.box(-19, 50, -10, 19, 51, -6, "oak_d")
+    for i, m in enumerate(("ochrec", "redc", "crustw", "inkw")):
+        x = -14 + i * 9
+        for y in range(0, 10):
+            for (a, b, d) in disc_cells(4.3 if 1 < y < 7 else 3.9):
+                s.put(x + a, y, 1 + b, m if y == 9 and d < 3 else ("hemp" if (a + y) % 4 else "hemp_d"))
+        s.box(x - 1, 10, 0, x, 10, 1, m)
+    s.box(-18, 0, -6, 17, 0, -4, "oak_d")
+    for x in (-14, -5, 4, 13):
+        s.box(x, 0, -6, x, 1, -2, "oak_d")
+    return s
+
+
+def hw_cook():
+    """Two pots over two fires, a ham and onions overhead, copper by size on the wall."""
+    s = _h()
+    s.box(-19, 0, -9, 9, 9, 7, "stonew")
+    for x in (-13, 1):
+        s.box(x - 4, 10, -6, x + 5, 10, 5, "stonew_d")
+        s.box(x - 2, 11, -3, x + 3, 11, 2, "burntl")
+        s.put(x, 11, 0, "flamew")
+        s.put(x + 2, 11, -1, "flamew")
+        for dx in (-3, 4):
+            s.box(x + dx, 11, -1, x + dx, 13, 0, "ironw")
+        _turned(s, x + 1, 0, [(14, 4.0), (18, 5.2), (22, 4.8)], "ironw" if x < 0 else "brassw", 1.5)
+        for (a, b, d) in disc_cells(3.6):
+            s.box(x + 1 + a, 15, b, x + 1 + a, 20, b, "crustw" if x < 0 else "leafw")
+    _rack(s, -19, 19, -10, 38, 52)
+    for i in range(4):
+        r = 4.6 - i * 0.7
+        x = -14 + i * 8
+        for (a, b, d) in disc_cells(r):
+            s.put(x + a, 43 + b, -8, "brassw" if d < r - 1.2 else "brassw_d")
+        s.box(x, 43 + int(r), -8, x, 51, -8, "ironw")
+    s.box(13, 30, -8, 16, 51, -8, "hemp")
+    s.blob((15.0, 28.0, -6.0), (3.4, 5.0, 2.6), "redc")
+    _basketw(s, 15, 0, 1, 4, 8, "wool")
+    s.box(9, 0, 0, 11, 1, 1, "stonew_d")
+    return s
+
+
+def hw_nails():
+    """A little anvil on its stump, trays of nails by size, rod iron in the corner."""
+    s = _h()
+    for (a, b, d) in disc_cells(5.6):
+        s.box(-10 + a, 0, b, -10 + a, 13, b, "oak" if d < 4.8 else "oak_d")
+    s.box(-13, 14, -2, -7, 15, 1, "ironw")
+    s.box(-12, 16, -1, -8, 17, 0, "ironw")
+    s.box(-15, 18, -2, -5, 20, 1, "iron_l")
+    s.box(-4, 19, -1, -3, 19, 0, "iron_l")
+    s.box(-12, 21, -1, -10, 23, 1, "steelw")
+    s.box(-11, 22, 2, -11, 22, 7, "oak_l")
+    _bench(s, 1, 19, -8, 5, 18, 6)
+    for i in range(3):
+        x = 2 + i * 6
+        s.box(x, 19, -6, x + 4, 21, 3, "pine_d")
+        s.box(x + 1, 20, -5, x + 3, 21, 2, None)
+        for k in range(14):
+            s.put(x + 1 + hash3(i, k, 0, 2) % 3, 20, -5 + hash3(i, k, 1, 2) % 8, "steelw" if k % 2 else "iron_l")
+    _rack(s, -19, 19, -10, 32, 44)
+    for i in range(5):
+        s.line((-18 + i, 1, -4), (-18 + i, 42 - i * 3, -8), "ironw" if i % 2 else "iron_l")
+    return s
+
+
+def hw_lamps():
+    """Lamps in every state of being made, one of them lit, sheets of horn and tin, snips and a brazier."""
+    s = _h()
+    _bench(s, -19, 19, -9, 5, 22, 8)
+    def lamp(x, y, z, lit, done):
+        s.box(x, y, z, x + 4, y, z + 4, "iron_l")
+        for (a, b) in ((0, 0), (4, 0), (0, 4), (4, 4)):
+            s.box(x + a, y + 1, z + b, x + a, y + 7, z + b, "ironw")
+        if done:
+            s.box(x + 1, y + 1, z + 1, x + 3, y + 7, z + 3, "waxw" if not lit else "honeyw")
+            s.box(x, y + 8, z, x + 4, y + 8, z + 4, "ironw")
+            s.box(x + 1, y + 9, z + 1, x + 3, y + 10, z + 3, "ironw")
+        if lit:
+            s.box(x + 2, y + 3, z + 4, x + 2, y + 4, z + 4, "flamew")
+    lamp(-17, 23, -4, True, True)
+    lamp(-9, 23, -5, False, True)
+    lamp(-1, 23, -4, False, False)
+    for i in range(3):
+        s.box(7, 23 + i, -6 + i, 16, 23 + i, 2 + i, "waxw_d" if i % 2 else "steelw")
+    s.line((6, 23, 4), (12, 23, 3), "ironw")
+    s.line((6, 23, 3), (12, 23, 4), "ironw")
+    _rack(s, -19, 19, -10, 40, 50)
+    for i in range(4):
+        x = -15 + i * 9
+        s.box(x + 1, 47, -8, x + 1, 50, -7, "ironw")
+        s.box(x, 41 - i % 2 * 2, -8, x + 3, 47, -6, "ironw" if i % 2 else "brassw")
+        s.box(x + 1, 42, -5, x + 2, 45, -5, "waxw")
+    return s
+
+
 # ------------------------------------------------------------------ the one odd thing
 
 def ho_milestone():
@@ -1182,7 +1386,7 @@ MODELS = [v for k, v in sorted(globals().items()) if k[:3] in ("hw_", "ho_", "hk
 ROOM = {"hw": (40, 20), "ho": (24, 16), "hk": (24, 16)}      # floor in voxels: HomeSpots.SLOTS times two
 
 
-MATTED = ("hw_boat", "hw_carter", "hw_plough", "hw_saddler", "hw_scribe", "hw_shoemaker", "hw_stitcher", "hw_trapper", "hw_washer", "hw_baskets", "hw_joiner")
+MATTED = ("hw_boat", "hw_carter", "hw_plough", "hw_saddler", "hw_scribe", "hw_shoemaker", "hw_stitcher", "hw_trapper", "hw_washer", "hw_baskets", "hw_joiner", "hw_shepherd", "hw_painter")
 
 
 def _mat(s):
