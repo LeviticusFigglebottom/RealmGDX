@@ -1,11 +1,17 @@
-# Result 0101_012805_people-GV4-SET-ENV-REALM_ROOMS-2-run-it-FIVE-times-p4_gt8 (part, 4 to come, 02:31 UTC, by GT8)
+# Result 0101_012805_people-GV4-SET-ENV-REALM_ROOMS-2-run-it-FIVE-times-p4_gt8 (part, 3 to come, 02:35 UTC, by GT8)
 - branch: claude/prod-people-p4-join@a501e123; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_town_givers_rooms2_run1 | PASS | 0 | 262 | 0 | 1 |
+| test_town_givers_rooms2_run2 | PASS | 0 | 249 | 0 | 1 |
 
 **test_town_givers_rooms2_run1** (rc=0, 262 s)
+```
+TOWN GIVERS: 17/17 passed
+```
+
+**test_town_givers_rooms2_run2** (rc=0, 249 s)
 ```
 TOWN GIVERS: 17/17 passed
 ```
