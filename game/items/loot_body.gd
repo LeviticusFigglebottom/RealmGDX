@@ -176,7 +176,7 @@ func take_all(slot: int) -> Dictionary:
 		var r := take(it, slot)
 		if bool(r.get("ok", false)):
 			ids.append(int(r.get("item_id", it.item_id)))
-			names.append(it.display_name)
+			names.append(GearCatalog.plain(it))
 	return {"ok": true, "count": ids.size(), "coin_cp": take_purse(slot) if away_id == "" or found else 0, "item_ids": ids, "names": names, "spoil": spoil}
 
 

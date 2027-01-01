@@ -1,7 +1,7 @@
 extends SceneTree
 ## 29 December: the first evening as a new player plays it, by keys, from New Journey to the morning after a killing.
 ##   FE1  New Journey by the title's own buttons; the goal says to go into the Flagon; W and E take him in
-##   FE2  the card inside asks for Marta; E and the number keys talk through every row she has; the card has moved on when
+##   FE2  E and the number keys talk through every row Marta has, her own scene's first; the line has moved on when
 ##        she has welcomed him (it said "be welcomed by Marta" for the whole evening)
 ##   FE3  the lens is set once for a conversation and not again while nobody has moved
 ##   FE4  the opening's own card never names nobody
@@ -27,6 +27,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://tests/slice_ws2/test_flagon_door.gd").as_before()      # this suite plays the room behind the Flagon's door, as journeys begun before the hall have it
 	AudioServer.set_bus_mute(0, true)
 	_go.call_deferred()
 
@@ -157,7 +158,11 @@ func _walk(to: Vector3, stop: float) -> String:
 	away.y = 0.0
 	a.global_position = _free_beside(a, Vector3(to.x, a.global_position.y, to.z), away.normalized(), stop)
 	a.velocity = Vector3.ZERO
-	await _frames(6)
+	for _i in 180:                     # he came down from the height he was set at while the talk opened, and the lens went after him (AU's trace, FE3)
+		await physics_frame
+		if a.is_on_floor():
+			break
+	await _frames(20)
 	_face(to)
 	await _frames(4)
 	return "set down (%.1f m short)" % best
@@ -284,16 +289,16 @@ func _go() -> void:
 		await _end()
 		return
 
-	var card0 := _card()
-	print("INFO inside: card '%s', horizon %s" % [card0, _horizon()])
+	print("INFO inside: card '%s', horizon %s" % [_card(), _horizon()])
 	var no_name: Array = []
 	var m := await _talk(&"marta")
 	print("INFO marta: ", m)
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
-	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
-	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
+	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and _card() == "", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
+	var ln := OrientationLine.of((_launcher().get(&"_parked_valley") as LivingValley).session)
+	_ok("FE2", ln.fact(0, "yes") == 1 and ln.current_step_id(0) == "aldric", "her own scene was gone through by its rows: he has heard of Wilkin and will go", [ln.facts(0), ln.current_step_id(0)])
 	await _stuck_save()
 	if inn != null and "room" in OS.get_cmdline_user_args():
 		await _nobody_stares()
@@ -928,7 +933,7 @@ func _stuck_save() -> void:
 	var v := _launcher().active_world as LivingValley
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
 	var line := ValleyOrientation.of(v).line()
-	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "rest", "saved in her room after her welcome, the journey goes on from there when it is loaded",
+	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "aldric", "saved in her room after her talk, the journey goes on from there when it is loaded",
 		[line.current_step_id(0), line.marta_knows(0)])
 	_ok("FE8", await _enter(), "and he comes in again by E")
 

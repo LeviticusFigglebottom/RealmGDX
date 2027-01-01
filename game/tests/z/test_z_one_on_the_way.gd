@@ -13,6 +13,7 @@ extends SceneTree
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
+const FDoor := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var _failed := 0
@@ -27,7 +28,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
-	RoomsSwitch.new_journeys = RoomsSwitch.OLD      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
+	FDoor.as_before()      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	_go.call_deferred()
 
 
@@ -147,7 +148,7 @@ func _go() -> void:
 	_ok("OW6a", dusk.has("rest"), "from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not", dusk)
 
 	o = v.get_node("ValleyOrientation") as ValleyOrientation
-	o._event("welcomed")
+	o.line().set_fact(0, "spoke")
 	var verbs1 := await _verbs()
 	_ok("OW6b", verbs1.has("enter") and verbs1.has("rest"), "after it a bed can be asked for at the step again (this is what OW6 would see)", verbs1)
 	var l := o.line()

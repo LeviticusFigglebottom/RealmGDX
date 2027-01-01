@@ -597,6 +597,16 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 func _step_town(lv: Node, h: Dictionary, inward: bool) -> void:
 	if not h.is_empty():
 		set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
+		if not inward:
+			before_steps(lv, (h["door"] as Dictionary)["outside"])
+
+
+## Out of a house that may stand on piles: down its own steps, not under its deck (SettlementDoors' `outside`).
+static func before_steps(lv: Node, outside: Vector3) -> void:
+	var w := lv.get(&"world") as ValleyWorld
+	var pc := lv.get(&"player_actor") as RigActor
+	if w != null and pc != null:
+		w.teleport_player(pc, Vector3(outside.x, float(w.ground_y_at(outside.x, outside.z)) + 0.1, outside.z))
 
 
 ## Two things its record knows of the house: how well off it is, and how many it holds.

@@ -1,0 +1,99 @@
+{
+ "id": "past_kin",
+ "doc": "The creator's kin: the one who wrote the letter.",
+ "who": "wendel_marsh",
+ "owner": "past",
+ "starts_when": [
+  "raised == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    "You'll be {name}. You've your mother's way of standing in a door.",
+    "I'm Wendel. It was me that wrote.",
+    "It's your grandmother's day, and my knees won't take me up the highroad. Would you set this candle down for her, at the wayside shrine? I wouldn't ask a stranger."
+   ],
+   "again": [
+    "It's you. Sit, if you can find where."
+   ],
+   "rows": [
+    {
+     "id": "accept",
+     "say": "I'll set it down for her.",
+     "do": "accept",
+     "answer": [
+      "Up the highroad, where the shrine is. She liked it there. You could hear everybody's business go by."
+     ],
+     "ends": true
+    },
+    {
+     "id": "refuse",
+     "say": "I can't.",
+     "do": "refuse",
+     "answer": [
+      "No. Well. It's a long way for one candle."
+     ],
+     "ends": true
+    },
+    {
+     "id": "why",
+     "say": "Why did you write to me?",
+     "answer": [
+      "There was nobody else left to write to.",
+      "That, and the roof leaks. It's mostly the roof."
+     ]
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "It's you. Sit, if you can find where."
+   ],
+   "rows": [
+    {
+     "id": "report",
+     "say": "The candle is lit.",
+     "when": [
+      "found == true"
+     ],
+     "do": "report",
+     "answer": [
+      "Good. She'd have said you're too thin.",
+      "Here, {gift}. She left it for whoever came back."
+     ],
+     "ends": true
+    },
+    {
+     "id": "accept",
+     "say": "I'll set it down for her.",
+     "when": [
+      "taken == false"
+     ],
+     "do": "accept",
+     "answer": [
+      "Up the highroad, where the shrine is. She liked it there. You could hear everybody's business go by."
+     ],
+     "ends": true
+    },
+    {
+     "id": "remind",
+     "say": "Where was that again?",
+     "when": [
+      "taken == true",
+      "found == false"
+     ],
+     "answer": [
+      "Up the highroad, where the shrine is. She liked it there. You could hear everybody's business go by."
+     ],
+     "once": false
+    },
+    {
+     "id": "later_then",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

@@ -8,6 +8,7 @@ extends SceneTree
 ##   RO5  planted: a post in the middle of the floor is reported, and so is a beam across the lens
 ##   RO6  nobody is posted where the way in comes down, and the dens beside it are held; planted: without its "quiet" somebody is
 ##   RO7  who has slain it need not walk back: a lift goes up from the roost to the way in (that it is reached on foot is RO2's walk)
+##   RO8  a riddle's great thing in the middle of a room leaves the room's marked spot beside it, where a man can come (planted: buried)
 ## godot --headless --path game --script res://world/dungeons/tests/test_dungeon_roost.gd [-- seeds=8]
 
 var _p := 0
@@ -53,6 +54,7 @@ func _run() -> void:
 		var sts: Array = (small.levels as Array).map(func(l: Dictionary) -> String: return String(l.style))
 		_ok("RO1", bool(fine.ok) and sts.size() == (1 if one else 2) and sts.has("roost") != one, "tier 1%s: %s %s" % [", one level at most" if one else "", str(sts), str(fine.violations)])
 	_landing(knobs, th)
+	_spot_beside(knobs)
 	for s in seeds:
 		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "r%d" % s, seed = 700 + s * 37, kind = "lair", tier = 3 + s % 4, biome = "badlands"}),
 			knobs, SiteDungeonPlanner.rules(), th)
@@ -150,3 +152,15 @@ func _top(vol: VoxelVolume, at: Vector3i, fy: int) -> int:
 				q += 1
 			y = maxi(y, q)
 	return y
+
+
+## The great dragon's own place in the first world (site_11): the hall of the burnt army has a riddle in its middle.
+func _spot_beside(knobs: Dictionary) -> void:
+	for planted: bool in [false, true]:
+		SitePuzzlePieces.planted_buried = planted
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "site_11", seed = 95128562, kind = "dragon_roost", tier = 3}), knobs)
+		var b := SiteDungeonBuilder.build_level(p, 0)
+		SitePuzzlePieces.lay(b, p, 0)
+		var why: Array = SiteDungeonWalk.lint(b, p, 0).violations
+		_ok("RO8", why.is_empty() != planted, "%s %s" % ["planted: the spot lies under it" if planted else "every marked spot can be come to", str(why).left(200)])
+	SitePuzzlePieces.planted_buried = false

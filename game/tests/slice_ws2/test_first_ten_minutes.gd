@@ -34,6 +34,7 @@ var stall_ms := 0
 
 
 func _initialize() -> void:
+	preload("res://tests/slice_ws2/test_flagon_door.gd").as_before()      # this suite plays the room behind the Flagon's door, as journeys begun before the hall have it
 	AudioServer.set_bus_mute(0, true)
 	call_deferred(&"_run")
 
@@ -108,7 +109,7 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	var t_run := Time.get_ticks_msec()
 	var launcher := DoorTest.make_launcher(self, _tmp_root, tag)
 	await _frames(3)
-	var j: Dictionary = DoorTest.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
+	var j: Dictionary = DoorTest.wizard_journey(launcher, "old_empire", 11, 0, "culture_kin")
 	await _frames(4)
 	var v := launcher.active_world as LivingValley
 	if v == null or v.session == null:

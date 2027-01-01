@@ -2,8 +2,8 @@
   "id": "pack_load",
   "doc": "A carrier's load: a striped blanket, a wicker pannier either side, a bedroll lashed on top and a halter.",
   "parts": [
-    {"name": "blanket", "mat": "blanket", "wrap": "torso", "s": [-7.0, 4.6], "grow": 0.25, "sides": [7, 0, 1, 2, 6], "cut": {"2": [0, 0.7], "6": [0.3, 1]}},
-    {"name": "girth", "mat": "strap", "wrap": "torso", "s": [1.4, 2.4], "grow": 0.2, "sides": [2, 3, 4, 5, 6]},
+    {"name": "blanket", "smooth": 2, "mat": "blanket", "wrap": "torso", "s": [-7.0, 4.6], "grow": 0.25, "sides": [7, 0, 1, 2, 6], "cut": {"2": [0, 0.7], "6": [0.3, 1]}},
+    {"name": "girth", "smooth": 2, "mat": "strap", "wrap": "torso", "s": [1.4, 2.4], "grow": 0.2, "sides": [2, 3, 4, 5, 6]},
     {"name": "pannier_l", "mat": "wicker", "bone": "body", "mirror": true, "dir": -90, "c": 0.5, "rings": [
       {"s": -26.2, "v": -1.4, "x": 6.4, "w": 2.1, "h": 4.6}, {"s": -24.4, "v": -1.4, "x": 6.3, "w": 2.1, "h": 4.7}, {"s": -18.2, "v": -1.4, "x": 5.9, "w": 1.6, "h": 4.0}]},
     {"name": "cover_l", "mat": "sack", "bone": "body", "mirror": true, "dir": -90, "c": 0.7, "rings": [

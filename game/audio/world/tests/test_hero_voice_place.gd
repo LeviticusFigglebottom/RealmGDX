@@ -50,6 +50,24 @@ func _run() -> void:
 	_check(not hv._player.playing or _off(hv) < 0.1, "and goes with him: %.1f m off" % _off(hv))
 	await _say(hv, &"greet")
 	_check(hv._player.bus == SoundBank.BUS_VOICE and _off(hv) < 0.1, "a greeting is speech: %s" % hv._player.bus)
+	# Made-up words only for him who wants them: off (the default) leaves the caption alone.
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	bank.setup()
+	bank.bind_prefs(ClientPrefsStore.new())
+	hv.sound_bank = bank
+	_check(not hv._wanted(&"greet") and hv._wanted(&"hurt") and hv._wanted(&"effort"), "off: no made-up greeting; breath and pain are heard")
+	hv._player.stop()
+	bank.clear_slot_logs()
+	hv.speak(&"greet")
+	for i in 60:
+		await process_frame
+	_check(not hv._player.playing and bank.captions_for_slot(0).size() == 1, "off: his greeting is only written")
+	bank._prefs.set_pref(0, "audio.passing_voices", "few")
+	await _say(hv, &"greet")
+	_check(hv._player.playing, "planted: asked for, it is heard")
+	hv.sound_bank = null
+	bank.free()
 	# One word cuts off another that is still being made: no frame waits for the one nobody will hear.
 	var gate := Semaphore.new()
 	hv._player.stop()

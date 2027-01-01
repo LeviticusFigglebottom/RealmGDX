@@ -15,11 +15,17 @@
   "tap": "Let water in", "plug": "Let the water out", "gate": "Let it run to basin {n}",
   "sign": "Read what is cut here", "clue": "Read what is cut here", "heart": "Break the old bolt ({n} of {of})"
  },
+ "names": {
+  "bell": "the bell with {n}", "fire": "the {n} bowl", "lever": "the {n} lever", "handle": "the handle", "pan": "the {n} pan", "weight": "the weight of {n} stone",
+  "mirror": "the {n} mirror", "ring": "the {n} ring", "dial": "the {n} ring of the seal", "press": "the heart of the seal", "niche": "the bones in the {n} niche",
+  "lock": "the great lock", "plate": "the plates", "gutter": "the {n} gutter", "statue": "the statue", "winch": "the winch",
+  "tap": "the wheel over the {n} basin", "plug": "the plug of the {n} basin", "gate": "the sluice of the {n} basin"
+ },
  "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"],
  "notches": ["one notch", "two notches", "three notches", "four notches", "five notches", "six notches", "seven notches"],
  "sides": ["left", "right"],
  "say": {
-  "hands_full": "Your hands are full.", "nothing_there": "The pan is empty: take up a weight first.", "no_use": "It does not move.",
+  "hands_full": "Your hands are full.", "hunted": "Not while you are hunted", "nothing_there": "The pan is empty: take up a weight first.", "no_use": "It does not move.",
   "no_key": "It wants its key. Something of that shape must hang elsewhere.", "stuck": "It will not go that way.",
   "too_far": "The plates come up again: only the next one beside your foot counts.",
   "foe_darts": "The darts fly at whoever ran over a sunken plate, and the plates come up.", "stepped_off": "Behind you the plates come up again.", "sunken_twice": "A plate already down gives under you. Darts fly, and the plates come up.",
@@ -29,12 +35,13 @@
   "tone": "The bell with {n} sounds. {of} of the verse is sung.", "discord": "That voice was wrong; the verse begins again with it, or not at all.", "needle": "The needle climbs to {n} of {of}.",
   "tilt.0": "The beam hangs level.", "tilt.1": "The left pan is heavier by {n}.", "tilt.2": "The right pan is heavier by {n}.",
   "water": "Basin {n} stands at {of} hands.", "wrong": "The seal grinds, bites your hand and does not give.",
+  "needle_at": "The needle rests at {n} of {of}.",
   "strain": "It cracks: {n} of {of}.", "broken": "The old bolt gives way.", "wound_back": "The statue stands where it stood.", "key": "You take the key from its nail."
  },
  "sounds": {
   "bell": ["hand_bell", 1.0, 0.0], "fire": ["hand_fire", 1.0, 0.0], "out": ["hand_out", 1.0, 0.0], "grind": ["hand_grind", 1.0, 0.0],
   "water": ["hand_water", 1.0, 0.0], "lift": ["hand_lift", 1.0, 0.0], "bones": ["hand_bones", 1.0, 0.0], "plate": ["hand_plate", 1.0, 0.0],
-  "darts": ["hand_darts", 1.0, 0.0], "scrape": ["hand_scrape", 1.0, 0.0], "solved": ["hand_solved", 1.0, 0.0], "no": ["hand_no", 1.0, 0.0],
+  "darts": ["hand_darts", 1.0, 0.0], "scrape": ["hand_scrape", 1.0, 0.0], "solved": ["hand_solved", 1.0, 0.0], "no": ["hand_no", 1.0, 0.0], "wrong": ["impact_stone", 0.4, 3.0],
   "tilt": ["hand_tilt", 1.0, 0.0], "wheel": ["hand_wheel", 1.0, 0.0], "lever": ["hand_lever", 1.0, 0.0], "key": ["hand_key", 1.0, 0.0], "needle": ["hand_needle", 1.0, 0.0], "strain": ["hand_strain", 1.0, 0.0],
   "bell.face": ["hand_pipe", 1.0, 0.0], "hand.face": ["hand_wheel", 1.0, 0.0], "bell.chair": ["hand_glass", 1.0, 0.0], "bones.peg": ["hand_peg", 1.0, 0.0]
  },

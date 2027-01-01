@@ -1,0 +1,91 @@
+{
+ "id": "past_compass",
+ "doc": "The creator's heirloom: his grandfather's compass, and who bought it.",
+ "who": "maelis_coin",
+ "owner": "past",
+ "starts_when": [
+  "raised == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    "That's a compass case you carry, and there's nothing in it. I think I know what's missing.",
+    "I gave {sum} for it, to a man in a hurry. Give me {sum} and it goes home with you."
+   ],
+   "again": [
+    "It's still in the drawer. It's still {sum}."
+   ],
+   "rows": [
+    {
+     "id": "pay",
+     "say": "Here are your {sum}.",
+     "when": [
+      "can_pay == true"
+     ],
+     "do": "pay",
+     "answer": [
+      "There. It pulls a little to the west. I had it looked at, and it can't be cured."
+     ],
+     "ends": true
+    },
+    {
+     "id": "later",
+     "say": "Keep it for me. I'll be back.",
+     "do": "later",
+     "answer": [
+      "I'll keep it in the drawer. I keep everything in the drawer."
+     ],
+     "ends": true
+    },
+    {
+     "id": "refuse",
+     "say": "It's mine. I won't pay for it.",
+     "do": "refuse",
+     "answer": [
+      "Then we both think so, and I'm the one with the drawer."
+     ],
+     "ends": true
+    },
+    {
+     "id": "stolen",
+     "say": "It was stolen from me.",
+     "answer": [
+      "I believe you. I'm still {sum} the poorer."
+     ]
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "It's still in the drawer. It's still {sum}."
+   ],
+   "rows": [
+    {
+     "id": "pay",
+     "say": "Here are your {sum}.",
+     "when": [
+      "can_pay == true"
+     ],
+     "do": "pay",
+     "answer": [
+      "There. It pulls a little to the west. I had it looked at, and it can't be cured."
+     ],
+     "ends": true
+    },
+    {
+     "id": "stolen",
+     "say": "It was stolen from me.",
+     "answer": [
+      "I believe you. I'm still {sum} the poorer."
+     ]
+    },
+    {
+     "id": "later_then",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

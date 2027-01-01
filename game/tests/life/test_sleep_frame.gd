@@ -30,7 +30,7 @@ const LIMIT_MS := 100.0
 const REPEATS := 3
 ## Beside test_defeat_frame's: what is learnt by walking, who walks the roads and what they called out follow real seconds too.
 const REAL_TIME := ["/skill_book", "/wild_encounters", "/line_memory"]
-const WOKE := "You take a room for the night"
+const WOKE := "You wake warm and dry"
 
 ## SF4's planted fault.
 class Slow extends Node:

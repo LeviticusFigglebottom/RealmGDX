@@ -102,7 +102,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var best := {}
 	var least := 1 << 20
 	var far := INF
-	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES):
+	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES) * (4 if LordHalls.called(record) else 1):
 		var p := _draw(record, knobs, p_rules, theme, t)
 		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
 			return p
@@ -110,7 +110,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
 			have.erase("ways")
 			have.erase("bare")
-		var lacks := SiteContent.lacks(p, have).size()
+		var lacks := SiteContent.lacks(p, have).size() + (0 if LordHalls.stands(p, record) else 100)      # (his hall before all, where a lord was called)
 		if lacks > least:
 			continue
 		var round := SiteContent.longest_round(p)      # of two that lack as little, the one whose ways round are nearer
@@ -171,7 +171,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	if family == "":
 		family = biome_family(String(record.biome))
 	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
-	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	var K: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[kind], kind, RU.geometry)
 	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
 	var tier := clampi(int(record.tier), 1, 6)
 	var TR: Dictionary = (RU.tiers as Dictionary)[str(tier)]
@@ -234,9 +234,9 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		if i == breach_level:
 			lk = breach_kind
 			layer = "breach"
-		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
+		var LK: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[lk], lk, RU.geometry)
 		var st := String(LK.get("last_style", LK.style)) if ends and i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
-		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
+		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = LordHalls.geo(record, RU.geometry), first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio, second_way = not den and loop_ratio > 0.0,
 			variants = variant_weights(RU, LK) if st == String(LK.style) else {}}
 		var over := SiteSize.layout(RU, band)
@@ -268,11 +268,13 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
+	LordHalls.call_in(p, record)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	LordHalls.furnish(p, record)
 	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
