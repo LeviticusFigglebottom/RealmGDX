@@ -150,3 +150,6 @@ Seen on the way, without my branch too (`cloud-z-p4` 42118f2819): `test_compass_
 
 ### SK, 06:19 UTC, 1 January: what "later" costs at Marta's slate
 **One thing for QUESTS to weigh, not proved:** after I had put Marta off over the slate her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson.
+
+### From SK through Z, 1 January, 06:25 UTC: what does "later" cost at Marta's?
+SK, not proved: after he put Marta off over her slate, her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson. SK's test sets her regard to nought there, so no suite will show it. Yours to weigh; nothing waits for it.
