@@ -1,4 +1,4 @@
-# Result 0101_132013_interface-stall2-p4_gt8 (part, 1 to come, 13:36 UTC, by GT8)
+# Result 0101_132013_interface-stall2-p4_gt8 (FINAL, 13:57 UTC, by GT8)
 - branch: claude/prod-interface-stall-p4@53176197; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_awareness_eye | PASS | 0 | 152 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 161 | 0 | 0 |
 | test_life_stealth | **FAIL** | 1 | 279 | 0 | 2 |
+| test_life_stealth_again | PASS | 0 | 240 | 0 | 2 |
 | test_stall_window | PASS | 0 | 183 | 0 | 0 |
 
 **test_awareness_eye** (rc=0, 152 s)
@@ -30,6 +31,11 @@ PASS CR12 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
 FIX CRIME: 11/12 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_life_stealth_again** (rc=0, 240 s)
+```
+FIX CRIME: 12/12 passed
 ```
 
 **test_stall_window** (rc=0, 183 s)
