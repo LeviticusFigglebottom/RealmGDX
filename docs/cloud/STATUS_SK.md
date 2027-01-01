@@ -7,8 +7,9 @@
 | The three ways: the first lesson of magic, bow and light hand, the licence; the head of the skills page (model only) | `claude/cloud-sk-ways` 36cd61874ff3d50afe01f6a17498a7340e008824 | `cloud-z-p4` 42118f2819 | **READY for the batch after this build** |
 | The fire crew: who sees a house burn stops, comes, throws | in the branch above: d285a9b34d, d69c82c7b3 | | **in this build** (`cloud-z-p4` 20f38f4450) |
 
+**07:08 UTC:** the branch's tip is 9db60453abdbbbf0b4f4cc2105899afea7b2b681, one page more than the READY sha (no code). Two walks of 45 minutes were asked, mage and archer, seed 1; the archer's ended at 12:42, when nobody new was left to speak to. The lead has answered: "later" at Marta's slate shall cost no goodwill, PEOPLE has it.
 What is proved, red and not run: INBOX_LEAD, the same hour. **Nothing here is GPU-verified;** the photo list is at the end of `sk/reach/ways.md`.
-**Next, in order:** (1) a red of Z's or the runners' (REQ_0101_004805_sk-ways); (2) (done: the teachers' two suites are mended); (3) INTERFACE's answer on the head of the skills page; QUESTS' on Marta's row; (4) longer walks, with a player who fights with what he has learned: two hours each were ordered, 31 minutes were the longest.
+**Next, in order:** (1) a red of Z's or the runners' (REQ_0101_004805_sk-ways); (2) (done: the teachers' two suites are mended); (3) INTERFACE's answer on the head of the skills page; QUESTS' on Marta's row; (4) longer walks, with a player who fights with what he has learned: two hours each were ordered, 45 minutes were the longest; the walker must stand nearer with a staff, and learn to shoot at the crag.
 **Traps:** two valley games at once is the most this machine bears. A card of the first evening holds F9 back. Who casts the Fan with somebody before him is wanted for assault. An INBOX that two write at once clashes: `docs/cloud/INBOX_*.md merge=union` in .git/info/attributes.
 
 **2027-01-01 03:17 UTC, `claude/cloud-sk-ways` 5466a8c1af646f43990be74c8181e5c94542b69d: all 19 rows of `test_sk_ways` green (in two halves), NOT READY yet** (base `cloud-z-p4` 57b938acb7).

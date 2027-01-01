@@ -402,12 +402,10 @@ func days_() -> void:
 			spoken.clear()
 			continue
 		var g := p.goal()
-		if g != "" and goal_at() != Vector3.INF and int(tried.get(g, 0)) < 1:
+		var wait_: bool = (g.contains("Crag") or g.contains("Barrow")) and not firsts.has("one thing of his way done by his own hand") and wall() < minutes * 24.0      # he wants his way first, and stays in the town
+		if g != "" and not wait_ and goal_at() != Vector3.INF and int(tried.get(g, 0)) < 1:
 			tried[g] = 1
 			if await way_goal(g):
-				continue
-			if (g.contains("Crag") or g.contains("Barrow")) and not firsts.has("something that changes how he fights") and wall() < minutes * 40.0:
-				print("[goal] %s | %s | '%s': he wants his way first, and stays in the town" % [mm(), p.clock_str(), g])
 				continue
 			print("[goal] %s | %s | '%s'" % [mm(), p.clock_str(), g])
 			if in_hall():
@@ -502,10 +500,70 @@ func night_() -> void:
 
 func fight_(where: String) -> void:
 	var b := able()
+	await his_way(where)
 	var r: Dictionary = await p.duel("guard", 120.0, where, 45.0)
 	print("[fight] %s | %s | with %s: %s" % [mm(), where, str(b.get("arms", "")).left(200), str(r).left(600)])
 	if int(r.get("swings", 0)) > 0:
 		first("his first fight", where)
+
+
+## First with what he has learned: spells from his staff, or arrows, as long as Will or quiver last and nobody is upon him.
+func his_way(where: String) -> void:
+	var v := p.v
+	var hp0 := v.player_actor.hp
+	var seen := {}
+	for f: Dictionary in p.foes():
+		seen[String(f.id)] = float(f.hp)
+	var did := 0
+	var failed := {}
+	var end := wall() + 100.0
+	if want == "mage" and await J.staff(self, v):
+		while wall() < end and did < 24:
+			var f := p.nearest_foe(26.0)
+			if f.is_empty() or v.player_actor.is_down():
+				break
+			var near: float = v.player_actor.global_position.distance_to(f.pos)
+			await J.ready(self, v, "Flame Fan" if near < 5.0 else "Flame")
+			await J.look(self, v, (f.pos as Vector3) + Vector3.UP)
+			var r := await J.cast(self, v, 4000)
+			if not bool(r.get("ok", false)):
+				var why := String(r.get("why", "nothing came"))
+				failed[why] = int(failed.get(why, 0)) + 1
+				if int(failed[why]) >= 5:
+					break
+				await p.idle(1.5)
+			else:
+				did += 1
+	elif want == "archer":
+		for c in 9:
+			if v._active_archetype() == "recurve_bow":
+				break
+			await J.press(self, QuickBar.action_of(c))
+			await p.idle(0.4)
+		while v._active_archetype() == "recurve_bow" and wall() < end and did < 24:
+			var f := p.nearest_foe(40.0)
+			if f.is_empty() or v.player_actor.is_down() or v.player_actor.global_position.distance_to(f.pos) < 3.0:
+				break
+			p.look_at(f.pos)
+			p.mouse(MOUSE_BUTTON_LEFT, true)
+			for k in 75:
+				if k % 15 == 0:
+					await J.look(self, v, (f.pos as Vector3) + Vector3.UP * 1.1)
+				await physics_frame
+			p.mouse(MOUSE_BUTTON_LEFT, false)
+			await p.idle(0.8)
+			did += 1
+	if did + failed.size() == 0:
+		return
+	var took := 0.0
+	var left := {}
+	for f: Dictionary in p.foes():
+		left[String(f.id)] = float(f.hp)
+	var fell := seen.keys().filter(func(id: String) -> bool: return not left.has(id)).size()      # (the list holds the living)
+	for id: String in seen:
+		took += maxf(0.0, float(seen[id]) - float(left.get(id, 0.0)))
+	first("he fights in his own way", "%s: %d %s" % [where, did, "spells" if want == "mage" else "arrows"])
+	print("[way-fight] %s | %s | %d times, not: %s; it cost the foes %.0f and him %.0f; fallen %s" % [mm(), where, did, failed, took, hp0 - v.player_actor.hp, fell])
 
 
 func the_end() -> void:
