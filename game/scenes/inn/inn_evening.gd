@@ -3000,6 +3000,7 @@ func _dialogue_camera(talking: bool) -> void:
 		_shot = compose_shot(pc.actor, n)
 		if speaker_changed:
 			(dialogue_cam as TalkLens).cut()
+	(dialogue_cam as TalkLens).skin = TalkLens.skin_of(n.rig)
 	(dialogue_cam as TalkLens).frame(_shot.at, face_point(n), float(_shot.face_yaw), _panel_top(), head_top(n))
 
 
@@ -3022,6 +3023,7 @@ func _placed_camera() -> bool:
 	if rig == null:
 		return false
 	rig.glance(dialogue_cam.global_position, 0.5)
+	(dialogue_cam as TalkLens).skin = TalkLens.skin_of(rig)
 	(dialogue_cam as TalkLens).frame(_shot.at, TalkLens.face_of(rig), float(_shot.face_yaw), _panel_top(), 0.3)
 	return true
 

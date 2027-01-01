@@ -928,9 +928,9 @@ func candidate(key: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
-func _sun() -> DirectionalLight3D:
+func _suns() -> Array:
 	var air: Variant = host.get("atmosphere_rig") if host != null else null
-	return air.get("sun_light") as DirectionalLight3D if air is Node else null
+	return [air.get("sun_light"), air.get("fill_light")] if air is Node else []
 
 
 func _speaker() -> Dictionary:
@@ -1063,7 +1063,7 @@ func _hold_begin() -> bool:
 func _body_told() -> String:
 	var r := _residents()
 	var a := r.agent(talking_key) if r != null else null
-	return "" if a == null else "held '%s' by %s, seated %s, %s, pose '%s', yaw %.2f, wanted %.2f, stand-in %s" % [held_key, r.external_hold.get(a.eid, {}), a.seated, a.activity, a.pose_kind, a.yaw, float(shot.get("face_yaw", 0.0)), not _stand_in(a).is_empty()]
+	return "" if a == null else "held '%s' by %s, seated %s, %s, pose '%s', yaw %.2f, wanted %.2f, stand-in %s" % [held_key, r.external_hold.get(a.eid, {}), a.seated, a.activity, a.pose_kind, a.yaw, float(shot.get("face_yaw", 0.0)), not _stand_in(a).is_empty()]      # l10n: ok (a trace of the camera for the tests, never on the screen)
 
 
 func _hold_tick(dt: float) -> void:

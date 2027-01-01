@@ -30,10 +30,16 @@
  "nodes": {
   "start": {
    "says": [
-    "You've been up there. Is he alive?"
+    {
+     "say": "You've been up there. Is he alive?",
+     "feel": "afraid"
+    }
    ],
    "again": [
-    "Is he alive?"
+    {
+     "say": "Is he alive?",
+     "feel": "afraid"
+    }
    ],
    "rows": [
     {
@@ -42,7 +48,10 @@
      "do": "yes",
      "ends": true,
      "answer": [
-      "On a rope. In there. He's sixteen. ... Go, then. Don't stand here with me."
+      {
+       "say": "On a rope. In there. He's sixteen. ... Go, then. Don't stand here with me.",
+       "feel": "afraid"
+      }
      ]
     },
     {
@@ -50,7 +59,10 @@
      "say": "I don't know. Who is he?",
      "do": "heard",
      "answer": [
-      "Wilkin. My sister's boy. I sent him for oil and salt."
+      {
+       "say": "Wilkin. My sister's boy. I sent him for oil and salt.",
+       "feel": "worried"
+      }
      ],
      "when": [
       "heard == false"

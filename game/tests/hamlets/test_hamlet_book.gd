@@ -365,6 +365,7 @@ func _heard() -> void:
 	var knew := HamletBook.heard_of(rich)
 	HamletBook.planted_wealth_tells = false
 	_gate("HB10", not knows and knew, "that a village is rich tells him nothing of its matter; planted: it does", str([knows, knew]))
+	_gate("HB10", HamletBook.heard_of({"state": "seen", "marks": ["rich"], "heard": 1}), "two of the village overheard: now he knows of it")
 
 
 func _planted(d: Dictionary, props: Array) -> void:

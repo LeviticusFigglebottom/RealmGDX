@@ -410,6 +410,9 @@ static func problems(d: Dictionary) -> Array:
 			if r.has("check"):
 				out.append(at + "\"check\" is not built yet")
 			plain += int(not deciding(r))
+		for l: Variant in _all_said(nodes[n] as Dictionary):
+			if l is Dictionary and (l as Dictionary).has("feel") and not FacePlay.MOODS.has(StringName(String((l as Dictionary)["feel"]))):
+				out.append("%s: no face feels \"%s\"" % [n, (l as Dictionary)["feel"]])
 		if rows.is_empty():
 			out.append(n + ": no rows")
 		elif not rows.any(deciding):
@@ -420,6 +423,15 @@ static func problems(d: Dictionary) -> Array:
 			for a: Variant in r2.get("after", []):
 				if not ids.has(String(a)):
 					out.append("%s/%s: after a row that is not there: %s" % [n, r2.get("id", ""), a])
+	return out
+
+
+## Everything a node has the person say, in any case.
+static func _all_said(node: Dictionary) -> Array:
+	var out: Array = []
+	for l: Variant in [node.get("says", []), node.get("again", [])] + (node.get("rows", []) as Array).map(func(r: Dictionary) -> Variant: return r.get("answer", [])) \
+			+ (node.get("rows", []) as Array).map(func(r: Dictionary) -> Variant: return r.get("then", [])):
+		out.append_array(l if l is Array else [l])
 	return out
 
 
@@ -565,7 +577,8 @@ func _enter(slot: int, scene: String) -> Array:
 	return _said(slot, scene, node["again"] if back and node.has("again") else node.get("says", []))
 
 
-## The sentences of `list` that hold: a string, or {"when": [...], "say": "..."}.
+## The sentences of `list` that hold: a string, or {"when": [...], "say": "...", "feel": "worried"}. `feel`, one of FacePlay.MOODS, is how
+## it is meant; without it the face goes by the words and by how the speaker likes him.
 func _said(slot: int, scene: String, list: Variant) -> Array:
 	var out: Array = []
 	for l: Variant in (list if list is Array else [list]):
@@ -573,6 +586,7 @@ func _said(slot: int, scene: String, list: Variant) -> Array:
 			out.append(_filled(slot, scene, l))
 		elif l is Dictionary and _holds(slot, scene, (l as Dictionary).get("when", [])):
 			out.append(_filled(slot, scene, String((l as Dictionary).get("say", ""))))
+			_feels[out[-1]] = String((l as Dictionary).get("feel", ""))
 	return out
 
 
@@ -596,12 +610,20 @@ func _page(slot: int, _person_key: String, scene: String, npc: int, pid: int, sp
 	return {"npc": npc, "player": pid, "speaker": speaker, "lines": _lines(npc, says), "menu": _menu(slot, scene), "closed": false, "outcome": "", "scene": scene}
 
 
-static func _over(npc: int, pid: int, speaker: String, says: Array) -> Dictionary:
+func _over(npc: int, pid: int, speaker: String, says: Array) -> Dictionary:
 	return {"npc": npc, "player": pid, "speaker": speaker, "lines": _lines(npc, says), "menu": [], "closed": false, "outcome": "", "scene_over": true}
 
 
-static func _lines(npc: int, says: Array) -> Array:
-	return says.map(func(t: String) -> Dictionary: return {"who": npc, "text": t, "kind": "scene"})
+func _lines(npc: int, says: Array) -> Array:
+	return says.map(func(t: String) -> Dictionary:
+		var l := {"who": npc, "text": t, "kind": "scene"}
+		if String(_feels.get(t, "")) != "" and not planted_no_feel:
+			l["feel"] = _feels[t]
+		return l)
+
+
+static var planted_no_feel := false                # tests only: as it was, whoever likes him laughs at every word
+var _feels: Dictionary = {}              # a sentence as it is said -> how it is meant
 
 
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)

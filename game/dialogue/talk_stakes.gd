@@ -181,12 +181,16 @@ static func _starts(t: String) -> bool:
 	return t.begins_with("{cost}") or t.contains(". {cost}")
 
 
+static var _thrown := 0      # tests only, the planted dice
+
+
 ## 0 to 1, the same however often it is asked.
 static func throw(ctx: Dictionary, kind: String) -> float:
 	if planted in ["won", "lost"]:
 		return 0.0 if planted == "won" else 1.0
-	if planted == "dice":
-		return randf()
+	if planted == "dice":                     # another throw each time he asks (by a count: the game rolls no dice of its own, raw_rng_lint)
+		_thrown += 1
+		return float(posmod(hash(["dice", _thrown]), 100000)) / 100000.0
 	var s: Variant = ctx.get("session")
 	var seed := int((s as Object).get(&"world_seed")) if s is Object and s != null else 1
 	return float(posmod(hash([seed, _key(ctx, kind), TalkMenu._day(ctx)]), 100000)) / 100000.0
