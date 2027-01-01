@@ -386,6 +386,11 @@ func _sweep() -> void:
 			if want != ["line"]:
 				break
 			want = await _try(aid, _press_action(StringName(aid)))
+		for _i in 2:                 # an order's line may wait for the line before it: seen in one of three presses it does something
+			if not want.is_empty():
+				break
+			await u.physics(60)
+			want = await _try(aid, _press_action(StringName(aid)))
 		if want.is_empty():
 			unseen.append(aid)
 		for tok: String in (rec["default_keys"] as Array):

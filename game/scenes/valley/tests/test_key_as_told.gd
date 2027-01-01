@@ -281,6 +281,7 @@ func _boot(tag: String) -> void:
 ## Stands in rings about each place ([name, point]) and presses E wherever the HUD is empty: {silent, bad, seen}.
 func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 	var silent := 0
+	var later := 0                         # what came up by itself a moment after the press
 	var shut := 0                          # spots lost to a page that would not go away
 	var bad: Array[String] = []
 	var seen := {}
@@ -300,12 +301,22 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 				if _words() != "":
 					seen[_words()] = int(seen.get(_words(), 0)) + 1
 					continue
+				# The press asks the world anew before it acts, and words that come up in that instant are words (KT5c). They are read here, just
+				# before it: a card that the press then opens hides them again, and the spot was called silent (the bed at the bar, 7 of 20).
+				lv.hud.ask_prompt_now()
+				if _words() != "":
+					seen[_words()] = int(seen.get(_words(), 0)) + 1
+					continue
 				silent += 1
 				var s0 := _state()
 				_press_now()
 				var came := _words()
+				var by_key := _state() != s0       # the key acts in the instant of the press; who calls him over, or a card of the first line, comes later and by itself
 				await _settle(2)
-				if _state() != s0 and came != "":
+				if _state() != s0 and not by_key:
+					later += 1
+					print("INFO it came after the press, not by it: %.1f m from %s: %s -> %s, '%s'" % [r, place[0], s0, _state(), came])
+				if _state() != s0 and (came != "" or not by_key):
 					# Somebody walked up in this very instant and his words came with the press: that is told. But a spot
 					# where the screen is empty again and again and the key does something is a fault: he stands there anew.
 					await _clear()
@@ -318,9 +329,11 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 					_press_now()
 					await _settle(2)
 				if _state() != s0:
-					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
+					var card: Control = lv.hud_orchestrator.interaction_card
+					bad.append("%.1f m from %s, he at %s looks %s: %s -> %s; the card %s, after the press '%s', the key is for %s" % [r, place[0], lv.player_actor.global_position.snappedf(0.01),
+						lv.interact_forward().snappedf(0.01), s0, _state(), (card.get(&"_spec") as Dictionary).get("title", "") if card != null and bool(card.call(&"is_open")) else "none", came, lv.key_use()])
 					await _clear()
-	return {"silent": silent, "bad": bad, "seen": seen, "shut": shut}
+	return {"silent": silent, "bad": bad, "seen": seen, "shut": shut, "later": later}
 
 
 ## Round every place the words of the pieces against the words of the whole: {n, worded, differ, frames}.
@@ -443,6 +456,10 @@ func _run() -> void:
 	var old: Array = [["the Flagon", door], ["the bar", bar], ["the forge", forge], ["the stair", stair], ["the green", green]]
 	var sw := await _sweep(old, [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0])
 	_ok("KT5", int(sw.silent) > 30 and (sw.bad as Array).is_empty(), "the old uses: where the HUD is empty E changes nothing (%d such spots)" % int(sw.silent), "%d bad: %s" % [(sw.bad as Array).size(), "; ".join((sw.bad as Array).slice(0, 5))])
+	for a: String in OS.get_cmdline_user_args():             # bar=20: that many more rounds about the bar, for a spot that is red once in many
+		for k in int(a.trim_prefix("bar=")) if a.begins_with("bar=") else 0:
+			var more := await _sweep([["the bar", bar]], [2.5 + 0.1 * k, 3.5, 4.5 - 0.1 * k], 12)
+			print("INFO bar round %d: %d silent, bad %s" % [k, int(more.silent), more.bad])
 	var own := _own_key_places()
 	var sw2 := await _sweep(own, [1.0, 2.0, 3.0, 4.5, 6.0])
 	_ok("KT5b", own.size() >= 6 and int(sw2.silent) > 30 and (sw2.bad as Array).is_empty(), "%d places that hear the key themselves: the same (%d such spots)" % [own.size(), int(sw2.silent)],
