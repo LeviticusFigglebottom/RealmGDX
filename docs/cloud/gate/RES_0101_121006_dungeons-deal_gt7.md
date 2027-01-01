@@ -1,5 +1,5 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 8 to go**, GT7, 2027-01-01 14:16 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 8 to go**, GT7, 2027-01-01 14:22 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **13 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -22,6 +22,9 @@ basilisk  SUMMARY: 21 PASS, 0 FAIL
 bog_hag  SUMMARY: 21 PASS, 0 FAIL
     bog_hag: 20 falls of 20, by { "plain": 15, "sweep": 5 }
   [PASS] LW4 20 falls, each told why; 5 by a stroke with its name -- []
+roost_dragon  SUMMARY: 21 PASS, 0 FAIL
+    roost_dragon: 20 falls of 20, by { "plain": 14, "sweep": 5, "heavy": 1 }
+  [PASS] LW4 20 falls, each told why; 6 by a stroke with its name -- []
 ```
 
 ## Lines asked for
