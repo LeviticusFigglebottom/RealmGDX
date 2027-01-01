@@ -425,11 +425,6 @@ func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary
 	return out
 
 
-## The last word of the guided road: a village, the way there, and why anybody would go. "" where the country is closed.
-static func way_out(lv: Node) -> String:
-	return _words_of_nearest(lv, "out_there")
-
-
 static func _words_of_nearest(lv: Node, key: String) -> String:
 	if SettlementTalk.crowd_of(lv) == null or book(lv) == null:
 		return ""
