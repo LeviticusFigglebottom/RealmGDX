@@ -823,19 +823,20 @@ func _save() -> void:
 	_ok("H11", FileAccess.file_exists(path) and not v.pause_menu.visible, "View + Menu quick saves (%s; '%s'), the pause menu stays shut" % [path.get_file(), _toast()],
 		"file before %s" % str(had))
 	var c0 := _coin()
+	var w0 := v.player_actor.global_position
 	_axis(JOY_AXIS_LEFT_Y, -1.0)
 	for _i in 60:
 		await physics_frame
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
 	await _frames(4)
-	var walked := v.player_actor.global_position.distance_to(p0)
+	var walked := v.player_actor.global_position.distance_to(w0)
 	await _chord(JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_START)
 	await _frames(30)
 	var lv := _launcher.active_world as LivingValley
 	if lv != null:
 		v = lv
 	var back := v.player_actor.global_position.distance_to(p0)
-	_ok("H11", not v.pause_menu.visible and _coin() == c0 and walked > 1.0 and back < walked * 0.5,
+	_ok("H11", not v.pause_menu.visible and _coin() == c0 and walked > 1.0 and back < 0.3,
 		"LB + Menu quick loads it: the hero is back where he was saved (walked %.1f m on, %.1f m off after the load; '%s')" % [walked, back, _toast()])
 
 
