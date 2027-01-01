@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 3 to come, 12:29 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (part, 4 to come, 12:29 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,7 +6,6 @@
 | test_big_foe_camera | PASS | 0 | 77 | 0 | 0 |
 | test_lock_choice | PASS | 0 | 46 | 0 | 0 |
 | test_room_lens | PASS | 0 | 403 | 0 | 0 |
-| test_room_lens_places | **FAIL** | 2 | 413 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 1 | 54 | 0 | 0 |
 
 **test_big_foe_camera** (rc=0, 77 s)
@@ -19,21 +18,6 @@
 
 **test_room_lens** (rc=0, 403 s)
 ```
-```
-
-**test_room_lens_places** (rc=2, 413 s)
-```
-  [FAIL] RP2 :: delve: 8 changes, his own eyes 4 % 1103 out at -33.6/0.0/-3.2 yaw 79 O arm 0.78 of 1.93 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +14, belt 0.89 of 0.87 up, lens 1.44 up, 0.16 off | 1510 out at -32.4/0.0/-0.3 yaw 180 O arm 1.31 of 1.90 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +11, belt 0.86 of 0.88 up, lens 1.38 up, 0.20 off | 1560 out at -31.2/0.0/-0.0 yaw 254 O arm 0.89 of 1.90 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +11, belt 0.87 of 0.88 up, lens 1.42 up, 0.08 off | 3722 out at -34.2/0.0/-3.1 yaw 638 O arm 0.12 of 0.58 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +17, belt 0.92 of 0.90 up, lens 1.47 up, 0.17 off
-  [FAIL] RP8 :: the Flagon, between the settle and the window: he is not to be seen on 1 of 12 looks: yaw 760 20 ticks at his head arm 0.44 of 2.83 raise 0.00 | he stood 0.20 m from there, room 2.5
-(tail)
-  [PASS] RP7 :: delve: forward goes 0.9 degrees beside the middle of the picture 
-  [PASS] RP4 :: delve: in or behind a wall in 0 ticks  
-  [PASS] RP5 :: delve: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
-  [FAIL] RP8 :: the Flagon, between the settle and the window: he is not to be seen on 1 of 12 looks: yaw 760 20 ticks at his head arm 0.44 of 2.83 raise 0.00 | he stood 0.20 m from there, room 2.5
-  [PASS] RP8 :: the Flagon, behind the settle: he is not to be seen on 0 of 12 looks: he stood 0.01 m from there, room 3.6
-ROOM LENS PLACES: 2 failed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_tall_foe_in_hall** (rc=1, 54 s)
@@ -56,10 +40,5 @@ TALL FOE IN HALL: 7 checks, 1 failed
 
 **test_tall_foe_in_hall on 081c7f1d: one row red, TF1 for the host without a view of its own:** one place of 24, the corner at 3.0 m with a foe 2.1 m tall, his crest 6 % past the side of the picture (30 % on 3f0d66a2). The host with its own view is whole in all 24 (13 % past on 3f0d66a2).
 
-**test_room_lens_places on 081c7f1d: 36 of 38 rows green, two red.** First whole run of this version of the lens (on 3f0d66a2 the suite did not parse).
-
-- **RP2, the delve:** the picture changes 8 times between him and his own eyes (5 allowed); his own eyes 4 % of the ticks (5 allowed). Cottage, home and the Flagon: 0; the home by hand: 2.
-- **RP8, the Flagon, between the settle and the window:** on 1 of 12 looks (yaw 760) he is not to be seen; he stood 0.20 m from the wanted spot. Behind the settle: seen on all 12.
-
-On cf0649ba (GT7, 10:18 request, another branch, without the rule of this morning for big foes) the suite was green.
+**test_room_lens_places on 081c7f1d: the first run (2 red, RP2 in the delve and RP8 by the settle) is VOID, GT8's fault.** The suite's own head asks for `--fixed-fps 60`, and my runner left it out (it knew the words in one order only). It runs again with it; please do not act on those two rows.
 
