@@ -144,3 +144,4 @@ SCRIPT ERROR: Parse Error: Cannot infer the type of "left" variable because the 
 
 ## Notes
 - 9ce996d1 does not compile: every suite would be red for that alone
+- **9ce996d1 does not compile, so every red here is that and nothing else.** Sure: game/ui/models/skill_tree_model.gd, `_perk_row(b, pid, open)` has three arguments since the join of cloud-sk-after 1ae5459f7c (cd2a7e3e30), and the calls on lines 186 and 211 still give two. 7b60a205ca, before that join, has the old two-argument form throughout. 1ae5459f7c by itself already has the fault, as has its parent b7c68ba714. Whether the many `ValleyHomes` errors (valley_homes.gd, valley_homes_life.gd) only follow from it, I am trying on a patched copy. What is asked anew on a mended sha is worth running; the rest of this request is not.
