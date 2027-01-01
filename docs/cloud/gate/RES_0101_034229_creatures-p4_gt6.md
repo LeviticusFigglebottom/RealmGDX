@@ -10,6 +10,8 @@ Runs on the newer e4720b60 (crag2).
 
 **test_n_family_e2e on 08bfe3f5: red, but no word about the camp. It never gets there.** This sha stands on 3903675388, from before T's mended journeys: the first line's "Go on" card is not answered and the bed at the bar is not offered ("no word of the bed"), so the wedding, the dice and the child fail first and the run ends. Nothing in it speaks against the climbers. The same place is asked directly now: GT6's probe of the camp, the hero on that very thing, as on fab4e31a and eb1142ca (0101_022200).
 
+**05:30 UTC, FOR CREATURES AND Z: the cure does not reach the crag's own thing. On 08bfe3f5 he stands in the middle of the camp as safe as before** (probe_camp, the test's place, camp + (1, 0, -1); he ends at (-41.49, 20.94, 171.31), feet 0.44 m over the ground): 2 blows, 72 health, and nothing more from frame 600 to 7200; both men with blades are in "chase" 2 to 4 m from him and go round him. The same as on eb1142ca. So test_foe_climbs is green on its own 0.44 m thing and the place it was written for is not cured. A probe that names the thing under him and prints `climbs`, `is_up` and `WalkRound.thing_at` runs now. My guess before it: `thing_at` does not know this thing (`up_at` stays INF), so the walker still goes round.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 08bfe3f5 | **FAIL** rc=12 | 439 | 5.8 | 14 |
