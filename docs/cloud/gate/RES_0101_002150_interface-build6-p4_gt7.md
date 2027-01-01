@@ -1,5 +1,5 @@
 # RES 0101_002150_interface-build6-p4_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 01:38 UTC. claude/prod-interface-build c46dc4d61. **Taken by GT7, 00:35 UTC: test_quests_integrated, test_map_country, test_every_place_page, test_map_truth, test_mouse_every_page.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 01:40 UTC. claude/prod-interface-build c46dc4d61. **Taken by GT7, 00:35 UTC: test_quests_integrated, test_map_country, test_every_place_page, test_map_truth, test_mouse_every_page.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -16,7 +16,7 @@
     - CHECK FAIL CM16: on the smallest frame 16 moved; planted: names placed by what he knows alone go about 22 times
     - CHECK FAIL CM13: the column stands at the beginning of the chosen place, at both text sizes and written anew [[false, 350], [true, 530], [true, 461], [true, 461]]
     - TEST map_country FAIL (73 checks, 3 failed)
-    - base fab4e31a8: still to run
+    - base fab4e31a8: RED too (rc 1): CHECK FAIL CM16: no town is without its name [["Belorgard", (450.0, 370.0), 1.5]] // CHECK FAIL CM16: on the smallest frame 16 moved; planted: names placed by what he knows alone go about 22 times // TEST map_country FAIL (73 checks, 2 failed) 285 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
