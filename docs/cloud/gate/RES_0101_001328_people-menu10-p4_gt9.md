@@ -1,15 +1,26 @@
-# Result 0101_001328_people-menu10-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_001328_people-menu10-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p4-menu2 @ a2af0c5b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
 **Taken by GT9, 00:18 UTC: test_talk_menu, test_talk_face_hamlet, test_watch_comes, test_flagon_first_minute.** What is not named here is free.
 
+test_watch_comes: no file of that name on a2af0c5b, so not run. If it exists in the lane's tree, it has not been pushed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_talk_menu | a2af0c5b | **FAIL** rc=1 | 453 | 5.9 | 0 |
 | test_talk_face_hamlet | a2af0c5b | pass | 128 | 4.8 | 0 |
 | test_watch_comes | a2af0c5b | **NOT RUN** | 0 |  | 0 |
+
+**test_talk_menu** @ a2af0c5b (rc=1, 453 s)
+```
+  [FAIL] MU21 :: what has just come over the place is said first; idle talk leaves the greeting its place -- [["place!"], ["hook"]]
+  [FAIL] MU12 :: greetings are sentences, and none comes twice within eight (country) -- [52, 35, [["again", "Here you are again."]]]
+TALK MENU: FAIL (39 checks, 2 failed; 116 talks, 1498 pages, 18 rows at most)
+SUMMARY 0/0
+```
 
 **test_watch_comes** @ a2af0c5b (rc=-2, 0 s)
 ```
