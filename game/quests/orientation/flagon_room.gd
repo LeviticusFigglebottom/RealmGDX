@@ -43,8 +43,10 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 	if choice == ASK and why != "":
 		said = _words(why)
 	elif choice == ASK and have >= rate:
-		said = _words("offer", rate, have, wake) + (" " + terms if terms != "" else "")
-		out["menu"] = [{"id": TAKE, "label": _words("take", rate, have, wake)}, {"id": NOT_NOW, "label": _words("not_now")}]
+		var paid := "_paid" if rate == 0 and terms != "" else ""      # for nothing, and not for her boy's sake: somebody else pays (ValleyRegard.room_words)
+		said = _words("offer" + paid, rate, have, wake) + (" " + terms if terms != "" else "")
+		out["paid"] = paid != ""
+		out["menu"] = [{"id": TAKE, "label": _words("take" + paid, rate, have, wake)}, {"id": NOT_NOW, "label": _words("not_now")}]
 	elif choice == ASK:
 		said = _words("too_poor", rate, have, wake)
 	out["lines"] = [{"who": int(resp.get("npc", 0)), "text": said, "kind": "room"}]
@@ -55,7 +57,7 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 static func row_for_key(resp: Dictionary, rate: int) -> void:
 	for r: Dictionary in resp.get("menu", []):
 		if String(r["id"]) == TAKE:
-			r["label"] = _words("take_key", rate)
+			r["label"] = _words("take_key_paid" if bool(resp.get("paid", false)) else "take_key", rate)
 
 
 static func words_of(id: String) -> String:

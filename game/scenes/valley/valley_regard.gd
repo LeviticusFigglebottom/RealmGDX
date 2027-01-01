@@ -343,9 +343,24 @@ static func room_terms(session: Object, slot: int, inn_id: StringName, rate: int
 		return 0                                         # "Sleep here, and put your purse away."
 	if inn_id != FlagonRoom.INN_ID:
 		return rate
+	if on_the_roll(session, slot):
+		return 0                                         # "A bed, a wage and a place in the line": the realm pays the bed
 	if room_rank(session, slot) != "":
 		rate = maxi(1, rate * clampi(int(rule("room_share_bp", 5000)), 0, 10000) / 10000)
 	return TalkStakes.bed(session, slot, rate)          # what he talked her down to tonight
+
+
+## Cloud PR (five lives, point 2): does he serve in the host of the realm this town belongs to, and does it pay its men? The serjeant signs men on
+## with "a bed, a wage and a place in the line", and the wage of ten did not pay the bed of twelve. While the pay is late the bed is late as well.
+static func on_the_roll(session: Object, slot: int) -> bool:
+	var lg := ServiceLog.of(session)
+	var st: Dictionary = lg.slot(slot) if lg != null else {}
+	if String(st.get("status", "")) != ServiceTerms.SERVING or bool(st.get("late", false)) or int(st.get("realm", 0)) == 0:
+		return false
+	for t: Dictionary in (session.get(&"chronicle") as Object).call(&"get_settlements"):
+		if int(t["id"]) == int(session.get(&"active_settlement_id")):
+			return int(t["owner"]) == int(st["realm"])
+	return false
 
 
 ## The rank the room is let on, "" when the slot pays as anyone does.
@@ -358,5 +373,8 @@ static func room_rank(session: Object, slot: int) -> String:
 
 ## What is said about it: on the door's card ("room_card") or by Marta ("room_said"). "" when it does not hold.
 static func room_words(session: Object, slot: int, key: String) -> String:
+	var first := OrientationLine.of(session)
+	if on_the_roll(session, slot) and not (first != null and first.room_is_free(slot)):
+		return word(key + "_roll", {"realm": String(ServiceLog.of(session).slot(slot)["realm_name"])})
 	var rk := room_rank(session, slot)
 	return word(key, {"rank": rk}) if rk != "" else ""

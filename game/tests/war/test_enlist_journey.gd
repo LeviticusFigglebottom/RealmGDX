@@ -655,7 +655,19 @@ func _journey_peace() -> void:
 	var rid := await _enlist("PEACE", 7)
 	var regard0 := _regard(rid)
 	_ok("PEACE", "the terms said honestly that there is no war and what a garrison is for", _sv()._war_line(_sv().war_of(_sv()._read(), rid)).begins_with("No war now"))
+	# Cloud PR (five lives, point 2): "a bed, a wage and a place in the line" is kept: the nights until the roll cost him nothing at the Flagon; late pay, no bed.
+	var sf: ValleySurfaces = v.session.surfaces
+	var bed := sf.room_rate(&"sunken_flagon", v.local_slot)
+	var said := ValleyRegard.room_words(v.session, v.local_slot, "room_card")
+	var hers: Dictionary = FlagonRoom.answer({"npc": 1, "menu": []}, FlagonRoom.ASK, [], bed, 0, "07:00", "", ValleyRegard.room_words(v.session, v.local_slot, "room_said"))
+	_st()["late"] = true
+	var unpaid := sf.room_rate(&"sunken_flagon", v.local_slot)
+	_st()["late"] = false
+	_ok("BED", "the realm pays his bed while he serves, and the card and Marta say why; planted: while its pay is late he pays for himself", bed == 0 and unpaid > 0 and said.contains("roll of") and String(hers["lines"][0]["text"]).contains("serjeant pays")
+		and not String(hers["lines"][0]["text"]).contains("copper") and (hers["menu"] as Array).all(func(r: Dictionary) -> bool: return not String(r["label"]).contains("copper") and not String(r["label"]).contains("{")), "%d, late %d; %s; %s" % [bed, unpaid, said, str(hers["lines"])])
+	var purse0 := p.purse()
 	await _wait(func() -> bool: return _day() - int(_st().roll) >= 3, 90)
+	_ok("BED", "three nights at the inn, and his purse is as it was", p.purse() == purse0, "%d -> %d" % [purse0, p.purse()])
 	var due := (_day() - int(_st().start)) * 10
 	var coin0 := p.purse()
 	await _to_post()
@@ -696,6 +708,7 @@ func _journey_peace() -> void:
 	var owed := int(_st().owed)
 	_ok("DISCHARGE", "the card offers the discharge with both sums, and no more to walk out from", _card_text().contains("Take your discharge: %d copper owed and 14 on top" % owed) and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id) == "desert"), _card_text().left(500))
 	await _click("discharge")
+	_ok("BED", "and from the day he is free he pays for it again", sf.room_rate(&"sunken_flagon", v.local_slot) == unpaid, str(sf.room_rate(&"sunken_flagon", v.local_slot)))
 	_ok("DISCHARGE", "discharged with honour: paid, thought well of, on nobody's roll, free to sign again", String(_st().status) == "" and p.purse() == coin0 + owed + 14 and _regard(rid) > regard0
 		and _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("terms:")) and String(((_st().record as Array).back() as Dictionary).how) == "discharged",
 		"purse %d -> %d, regard %d -> %d" % [coin0, p.purse(), regard0, _regard(rid)])
