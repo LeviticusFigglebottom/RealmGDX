@@ -82,6 +82,7 @@ func _shop(keeper: String) -> void:
 	if not h.ok(w != null, "%s the window opens" % tag):
 		return
 	await h.fit("ST2 %s" % keeper, w.win)
+	_flat(h.vp)
 	var got: Dictionary = await Mouse.reach(w.win, h.vp)
 	h.ok((got["missed"] as Array).is_empty(), "%s the pointer gets hold of all %d things %s" % [tag, int(got["all"]), Mouse.summary(got["missed"])])
 	var deal := w._acts.get_node("ActButton") as Button
@@ -103,9 +104,13 @@ func _shop(keeper: String) -> void:
 		mine = w._my_rows.filter(func(p: Dictionary) -> bool: return String(p.get("no", "")) == "" and w.gear.slot_of((p["items"][0] as ItemModel).item_id) == "")
 		var what := (mine[0]["items"][0] as ItemModel).display_name
 		var before := _mine(w)
+		var left := w.shop.day_purse() - w.shop.paid_today()
 		why += await _click(mine[0]["row"])
-		why += await _click(deal)
-		h.ok(why == "" and int(_mine(w).get(what, 0)) == int(before[what]) - 1, "%s '%s' is sold %s" % [tag, what, why])
+		if int(mine[0]["price"]) > left:            # he has paid out what he had for today (the round before this one sold to him too)
+			h.ok(why == "" and deal.disabled and w._line.is_visible_in_tree() and w._line.text != "", "%s '%s' at %d is not sold to one with %d left, and the window says so: %s" % [tag, what, int(mine[0]["price"]), left, w._line.text])
+		else:
+			why += await _click(deal)
+			h.ok(why == "" and int(_mine(w).get(what, 0)) == int(before[what]) - 1, "%s '%s' is sold %s" % [tag, what, why])
 	var why2 := await _click(Mouse.way_out(w.win))
 	h.ok(why2 == "" and not v.valley_gear.is_exchange_open(), "%s a click shuts it %s" % [tag, why2])
 	if v.valley_gear.is_exchange_open():
@@ -164,3 +169,11 @@ func _planted() -> void:
 	h.ok(await _click(deal) != "", "ST4 planted: a deal button below the window's edge is missed")
 	w.close()
 	await h.settle(4)
+
+
+func _flat(n: Node) -> void:
+	if n is CanvasItem and (n as CanvasItem).is_visible_in_tree() and absf((n as CanvasItem).get_global_transform().determinant()) < 0.0000001:
+		print("INFO squeezed to nothing: %s, scale %s" % [n.get_path(), (n as Node2D).scale if n is Node2D else (n as Control).scale])
+		return
+	for c: Node in n.get_children(true):
+		_flat(c)
