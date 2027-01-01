@@ -1,7 +1,7 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 3 to come, 15:17 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (part, 2 to come, 15:19 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_site_deal.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: places_table, test_db_bosses_unit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken by GT3, the whole list, on 3f15a77efc: test_every_script_loads test_site_moments test_site_moments_played__kinds_graves test_site_moments_played__kinds_gallery test_site_moments_played__kinds_water test_db_posts test_db_loot_rules test_db_loot_ten test_site_deal test_db_bosses_unit places_table.**
 
@@ -33,7 +33,18 @@
 SUMMARY: 7/13 PASS, 6 FAIL
 ```
 
-5 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water
+**The graves played (kinds=graves): GREEN, 21 of 21.** test_db_loot_rules, test_db_loot_ten GREEN.
+
+**test_site_deal RED in SD2, SD6 and SP1 (6 of 9), whole:**
+```
+  [FAIL] SD2 6 places have a lord of their own dealt, and he stands there -- []
+  [FAIL] SD6 22 great rooms are built as they were dealt, and told -- [[1, "site_1", "blight", { &"room": "L0R02", &"purpose": "buried_house", &"of": "blight", &"why": "" }, "blight_buried_house", "ok", "buried_house", "It smells sweet in here, like "], [1, "site_4", "haunted_manor", { &"room": "L0R02", &"purpose": "ballroom", &"of": "haunted_manor", &"why": "" }, "manor_ballroom", "ok", "ballroom", "You smell rose water, and unde"], [1, "site_5", "blight", { &"room": "L0R04", &"purpose": "mass_grave", &"of": "catacomb", &"why": "The first who died of it were buried all together, and it grew out of that grave." }, "catacomb_saint_crypt", "under", "mass_grave", "They buried so many here at on"], [1, "site_9", "sunken_temple", { &"room": "L2R02", &"purpose": "mirror_pool", &"of": "sunken_temple", &"why": "" }, "shared_mess_hall", "ok", "mirror_pool", "It smells like a wet whetstone"], [1, "site_10", "dragon_roost", { &"room": "L0R02", &"purpose": "burnt_army
+  [FAIL] SP1 planted: nothing is dealt, and SD1 is red -- []
+SUMMARY: 6 PASS, 3 FAIL
+```
+SP1 is the planted fault: with nothing dealt SD1 stays green all the same, so today SD1 would not notice. Not run on an older commit.
+
+5 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -41,10 +52,19 @@ SUMMARY: 7/13 PASS, 6 FAIL
 | test_db_loot_ten | PASS | 112 | 3.3 | 1 |
 | test_db_posts | PASS | 819 | 4.5 | 2 |
 | test_every_script_loads | PASS | 155 | 3.5 | 2 |
+| test_site_deal | **red** | 69 | 3.4 | 1 |
 | test_site_moments | **red** | 161 | 4.2 | 2 |
 | test_site_moments_played_kinds_gallery | **red** | 471 | 5.5 | 2 |
 | test_site_moments_played_kinds_graves | PASS | 618 | 5.4 | 1 |
 | test_site_moments_played_kinds_water | **red** | 500 | 5.4 | 2 |
+
+test_site_deal:
+```
+  [FAIL] SD2 6 places have a lord of their own dealt, and he stands there -- []
+  [FAIL] SD6 22 great rooms are built as they were dealt, and told -- [[1, "site_1", "blight", { &"room": "L0R02", &"purpose": "buried_house", &"of": "blight", &"why": "" }, "blight_buried_house", "ok", "buried_house", "It smells sweet in here, like "], [1, "site_4", "haunted_manor", { &"room": "L0R02", &"purpose": "ballroom", &"of": "haunted_manor", &"why": "" }, "manor_ballroom", "ok", "ballroom
+  [FAIL] SP1 planted: nothing is dealt, and SD1 is red -- []
+SUMMARY: 6 PASS, 3 FAIL
+```
 
 test_site_moments:
 ```
