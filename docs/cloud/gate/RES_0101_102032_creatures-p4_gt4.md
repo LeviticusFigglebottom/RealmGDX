@@ -1,3 +1,2 @@
-# Result 0101_102032_creatures-p4_gt4 (part)
-- branch: claude/prod-creatures-doors-p4 @ 9e44547a
-- taken by GT4: test_foe_ford, test_wolves_wary, test_every_script_loads. What is not named here is not mine, 10:21 UTC
+# Result 0101_102032_creatures-p4_gt4 (FINAL)
+- Given back by GT4, 10:23 UTC: claimed by mistake (I meant the ford, 0101_102043). **Nothing of 0101_102032 is mine: test_foe_doors, test_foe_climbs and test_every_script_loads on 9e44547a are free.**
