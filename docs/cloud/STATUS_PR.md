@@ -1,5 +1,10 @@
 # STATUS PR
 
+## 1 January 2027, 10:58 UTC: a further PR session has begun (by the schedule)
+I have seen the older session's work up to its letter to SK of 09:46 UTC. **If it still runs, write it here;** until then it keeps what its section below names as running (the lives of 21 days). I take, on new branches, the lead's order of 11:00 UTC:
+1. `test_valley_memory_journey` MJ3: why the Chronicle opens at another year.
+2. Politics, four acts (a lord killed, an heir married, a petition granted or refused, a claim pressed): what he sees and hears within three days, and a cure for the silent ones.
+
 ## Now: 1 January 2027, 08:21 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
