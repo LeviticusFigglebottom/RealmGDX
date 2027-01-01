@@ -1,6 +1,6 @@
-# Result 0101_092421_weapons-ways-p8_gt10 (part, 2 to come, by GT10)
+# Result 0101_092421_weapons-ways-p8_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-weapons-p8 @ e4f1a98b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **0 suites green, 3 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 3; leak or orphan lines: 0
 
 probe_ and table_ rows are measurements: their lines are the answer, rc is no verdict.
 **Taken by GT10, 09:27 UTC: probe_lens_way0, probe_lens_way2, probe_lens_way8, probe_lens_way63.** What is not named here is free.
@@ -9,6 +9,7 @@ probe_ and table_ rows are measurements: their lines are the answer, rc is no ve
 |---|---|---|---|---|---|
 | probe_lens_way0 | e4f1a98b | **FAIL** rc=1 | 2 | 0.0 | 1 |
 | probe_lens_way2 | e4f1a98b | **FAIL** rc=1 | 2 | 0.0 | 1 |
+| probe_lens_way8 | e4f1a98b | **FAIL** rc=1 | 2 | 0.0 | 1 |
 
 **probe_lens_way0** @ e4f1a98b (rc=1, 2 s)
 ```
@@ -35,5 +36,19 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SCRIPT ERROR: Parse Error: Could not resolve class "res://actors/player/tests/probe_lens_way.gd".
           at: GDScript::reload (res://actors/player/tests/probe_lens_way2.gd:1)
 ERROR: Failed to load script "res://actors/player/tests/probe_lens_way2.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+**probe_lens_way8** @ e4f1a98b (rc=1, 2 s)
+```
+SCRIPT ERROR: Parse Error: Could not resolve class "res://actors/player/tests/probe_lens_way.gd".
+```
+
+probe_lens_way8 @ e4f1a98b, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+SCRIPT ERROR: Parse Error: Could not resolve class "res://actors/player/tests/probe_lens_way.gd".
+          at: GDScript::reload (res://actors/player/tests/probe_lens_way8.gd:1)
+ERROR: Failed to load script "res://actors/player/tests/probe_lens_way8.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
