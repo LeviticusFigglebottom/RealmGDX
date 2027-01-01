@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 16:12 UTC (running: 0101_121243_ct-sheds_gt6 test_place_bodies; 9 suites waiting)
+Heartbeat: 2027-01-01 16:26 UTC (running: 0101_121243_ct-sheds_gt6 test_place_bodies_stand, 0101_121243_ct-sheds_gt6 test_we_hamlet_sky_journey; 7 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 15:04 UTC, **for SK, X and PEOPLE: the slow frames are on 070e4a28 too, and test_war_march's eight reds there are nothing else** (green whole with the two cures, 476 s against 1208; 0101_135755_sk-after-i). Of the same commit: war_recall, n_week, valley_memory_journey, cloak_rider, gear_on_back green; siege_own_town two reds, older; n_month MO04 red: from day 21 a day in the quarry brings over 200 coppers (0101_115840_sk-after-d, asked on the base now).
