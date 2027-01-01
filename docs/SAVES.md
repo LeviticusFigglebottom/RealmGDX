@@ -611,6 +611,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/motion/roll_film.gd` | `none:tooling` | - | MOTION: what a roll did, written beside the run; no player data |
 | `game/tools/motion/ride_probe.gd` | `none:tooling` | - | MOTION: what the rider and his lens did on a ride, written beside the run; no player data |
+| `game/tools/motion/ride_side_film.gd` | `none:tooling` | - | MOTION: what the cloak and the rider did on a ride seen from the side, written beside the run; no player data |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
 | `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
 | `game/world/region/tools/biome_look_frames.gd` | `none:tooling` | - | cloud L looks: numbers beside its frames, under the out folder |

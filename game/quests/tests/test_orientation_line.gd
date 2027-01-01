@@ -208,4 +208,16 @@ func _initialize() -> void:
 	_facts(l9, ["tally"])
 	u.check(l9.is_active(0) and l9.current_step_id(0) == "barrow" and s9.quest_log.get_entries(0, "active").size() == 1 and _pops == ["tally_first"],
 		"WL09 and the wagon begins it all the same", [l9.status(0), _pops])
+
+	# ---- WL10
+	var sx := _boot()
+	var lx := _line(sx, "staff")
+	for row: Array in WHOLE:
+		lx.set_fact(0, String(row[0]), int(row[1]))
+	var end: Dictionary = lx._slots[0]
+	var seen := []
+	for ago: int in [0, LineT.JUST_HOME_MIN - 1, LineT.JUST_HOME_MIN]:
+		end["finished_tick"] = lx._tick() - ago
+		seen.append([lx.home_for(0) if lx._tick() >= ago else ago, lx.holds_others(0) if lx._tick() >= ago else ago < LineT.JUST_HOME_MIN])
+	u.check(seen == [[0, true], [LineT.JUST_HOME_MIN - 1, true], [LineT.JUST_HOME_MIN, false]], "WL10 the evening he brought Wilkin home is his still, for three hours", seen)
 	quit(u.finish())
