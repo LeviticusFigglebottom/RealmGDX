@@ -1495,3 +1495,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 01:25 UTC: GT3 takes of 0101_012418_people-join4-p4 (e62a2598): test_every_script_loads test_first_evening_hall. Results in RES_0101_012418_people-join4-p4_gt3.md.
 - 2027-01-01 01:25 UTC: GT3 takes of 0101_012450_quests-yf (fab4e2cf): test_to_the_crag test_orientation_live test_every_script_loads. Results in RES_0101_012450_quests-yf_gt3.md.
 - 2027-01-01 01:26 UTC: GT3 takes of 0101_012611_worldgen-out3-p4 (0809dc0e): test_every_script_loads test_second_mouths zz_out. Results in RES_0101_012611_worldgen-out3-p4_gt3.md.
+- 2027-01-01 01:27 UTC: GT3 takes of 0101_012637_people-join5-p4 (df6ebeac): test_every_script_loads test_life_thief_country test_talk_named. Results in RES_0101_012637_people-join5-p4_gt3.md.
