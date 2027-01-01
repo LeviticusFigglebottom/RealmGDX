@@ -1594,3 +1594,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 05:46 UTC: heartbeat (running: 0101_013209_t-player-rest-p4_gt3 test_pleas_left, 0101_013209_t-player-rest-p4_gt3 test_war_brought; 13 waiting)
 - 2027-01-01 05:58 UTC: GT3 takes of 0101_055407_people-ready4-p4 (fa30e14e): test_talk_stays test_one_truth test_talk_scenes. Results in RES_0101_055407_people-ready4-p4_gt3.md.
 - 2027-01-01 05:58 UTC: GT3 takes of 0101_055450_quests-zm (ac61d050): test_task_card_live test_pad_first_hour. Results in RES_0101_055450_quests-zm_gt3.md.
+- 2027-01-01 05:59 UTC: GT3 takes of 0101_055735_weapons-slow-mine2-p4 (678aacd2): probe_gear_slow_ride. Results in RES_0101_055735_weapons-slow-mine2-p4_gt3.md.
