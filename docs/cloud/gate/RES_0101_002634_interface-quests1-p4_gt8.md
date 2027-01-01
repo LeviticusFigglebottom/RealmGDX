@@ -14,3 +14,5 @@ HURT_SUMMARY: passed=12 failed=2 cut=0
 
 **Taken by GT8, 00:27 UTC: test_toast_whole, test_room_words, test_riddle_memory, test_killing_in_the_hall, test_one_event_one_notice, test_hurt_and_fight, test_quest_pages, test_task_card_live.** What is not named here is free.
 
+**test_hurt_and_fight: 12 of 14; HF2 "after it" and "the journey keeps it" are one fault, the hint is not said after the fight.** `_hurt_hint` came back before `note_hinted`, so nothing was shown and nothing could be kept (the rows of 45951284 about keeping are not judged by this). By reading, not probed: the test ends the fight with `set_blade(false, 60.0)`, but `set_blade` (valley_hud.gd:1403) fills `_aside_s` again while `_vitals_in_combat` is true; the test has just set the hero's hp to a fifth, and if that flag is up, `in_the_thick()` stays true. In play the same would hold the hint back until that flag falls.
+
