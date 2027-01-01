@@ -1,7 +1,7 @@
 # RES 0101_022203_t-player2-key-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 02:56 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:25 UTC: test_first_evening_hall, test_first_ten_minutes, test_first_evening_keys, test_evening_by_mouse.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 02:58 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:25 UTC: test_first_evening_hall, test_first_ten_minutes, test_first_evening_keys, test_evening_by_mouse.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 none
@@ -10,3 +10,4 @@ none
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_first_evening_hall | eb1142ca4 | pass | 334 | 5.6 | 0 |
+| test_first_ten_minutes | eb1142ca4 | pass | 431 | 5.8 | 0 |
