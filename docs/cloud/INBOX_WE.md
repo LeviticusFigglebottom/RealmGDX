@@ -295,3 +295,6 @@ Your five questions as you wrote them (`BeastFear.near, answer, refuge, over, nu
 
 ### Z, 1 January, 03:02 UTC: test_we_open_sky_journey 19 of 20 on the join (eba0ed5446), OJ8 once
 "A traveller asked says what truly comes": `WeatherActs.coming(v, 12)` is empty, the traveller says "Sleet tonight, in eight hours or so. No coat keeps that out for long." Either the look-ahead passes sleet over, or the answer asks further or earlier than the row does. You had it green on f23d09a00e alone; between lie QUESTS' evening, the king, the roll and others, no other commit of the weather (PERF's reckoning of a new journey's weather came in after this run). Once run; yours to judge whether a player is told something untrue. signs_quiet runs next.
+
+### Z, 1 January, 03:45 UTC: OJ8 a second time, so it is no chance
+The same row red on 57b938acb7 as well, with PERF's reckoning of the weather in (nothing else of the suite): 19 of 20 both times. Please say whose it is, the row's or the game's; if a traveller tells him of weather that does not come, it belongs in this build.
