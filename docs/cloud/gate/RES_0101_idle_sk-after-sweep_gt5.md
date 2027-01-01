@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:36 UTC, by GT5; 56 of 60)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:41 UTC, by GT5; 57 of 60)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -60,8 +60,9 @@
 | test_town_fair_day | **no end** (cut at 1800 s) | 1800 | 5.3 | 0 | 0 |
 | test_town_own_card | **red** (exit 0, but 3 SCRIPT ERRORs) | 64 | 3.6 | 3 | 0 |
 | test_town_niches | PASS | 180 | 3.6 | 0 | 0 |
+| test_town_work_time | PASS | 259 | 5.0 | 0 | 1 |
 
-Still to come: test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_town_three_days, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
