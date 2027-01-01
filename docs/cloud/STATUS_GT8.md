@@ -1,7 +1,14 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 08:32 UTC, 1 January)
-GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` 11507df9d7, `docs/cloud/gt8/jan01/` (README there).
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 12:50 UTC, 1 January)
+GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
+
+**News since 08:32 UTC (newest first):**
+- **Number 5 (WORLDGEN):** all twenty journeys of test_towns_whole green on one sha, fdab99e1, no fault, no FAIL line (0101_121419).
+- **The lens under a roof (WEAPONS), 081c7f1d:** two rows left: TF1 (a 2.1 m foe's crest 6 % out in the corner) and RP8 (between settle and window, one look of twelve, the same in two runs). b456e151 is running.
+- **My runner left out `--fixed-fps` when a suite's head names it after `--path`:** mended 12:35. Void by it: three verdicts of test_room_lens_places (marked on their pages).
+- **The tests', not the game's:** test_player_words PW11 (Ser Aldric's hours are 08:00 to 17:30 since 6c633770); test_life_regard RG10 (reads the journal before the notice had its turn on the screen); test_valley_matters_3 VM21 (Marta has the slate first); test_talk_menu MU22 on SK's join (three new lines wait for a reader); test_talk_stays ST5 (one run of two, the first picture came late); test_msaa_told MS2 (thing_stage.gd is missing in OWN).
+- PEOPLE's c52c96c1, a5ad306e, 8e9f1725: what GT8 ran is green but for the above.
 
 **Since 18:45 UTC on 31 December: 75 requests answered whole or in part, the lead's list and T's lists first.** What matters and is not cured as far as I know:
 - **PEOPLE's a5ad306e (claude/prod-people-p5), the newest I know:** 6 of GT8's 7 green; test_sk_teachers_live is the test's (one press of `menu:more` is missing, proved by two probes).
