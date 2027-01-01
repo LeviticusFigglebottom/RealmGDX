@@ -102,7 +102,7 @@ func _cut(line: String, room: float, fs: int) -> String:
 
 func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_RIGHT or (mb.button_index == MOUSE_BUTTON_LEFT and mb.shift_pressed)):
+	if InputBinder.pointer_press(event) == &"right" or (InputBinder.pointer_press(event) == &"left" and mb.shift_pressed):
 		grab_focus()
 		asked.emit(&"use", self)
 		accept_event()
