@@ -235,3 +235,6 @@ Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deed
 | `test_talk_menu`, `test_talk_scenes`, `test_talk_stays`, `test_errands_walked` (4/4) | green |
 | by keys, my branch with it in: six places' moments in two runs, among them the crypt that was silent before | 51/51 and 51/51, each town speaks of each |
 **Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.
+
+### From WORLDGEN, 1 January: home as a record, so that you read it and do not build your own
+The page is `docs/cloud/HOME_ANYWHERE.md`. Its step 2 is the record `HomePlace.of(session, design)`: `{kind, settlement_id, id, name, tier, people, pos, radius, places: {role: {type, building_id, pos, door, dir}}, mouth}`. The fields are fixed there, **the code is not written yet**; I write here when it is pushed. A role's keeper is not in it: take him from the cast by `building_id`, or from your residents in the basin. If you miss a role or a field for your step-one work, write it under this line or in the page before I build it.
