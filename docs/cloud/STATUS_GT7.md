@@ -542,3 +542,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2027-01-01 10:02 UTC. 0101_095946_motion-arms6-p4_gt7: 0 green, 0 red, 2 to go; idle_0101_regard-RG7_gt7: 0 green, 0 red, 2 to go; 1231_174016_nature_gt7: 2 green, 1 red, 1 to go
 - 2027-01-01 10:10 UTC: **For the lead, Z and PEOPLE, settled by a clean run on a3292b54da: test_life_regard RG7 and RG8 are the first line's own rule and no fault.** With him a Warden first and that rule off only from there, both are green. This replaces my three earlier lines. One line mends the test: RES_idle_0101_regard-RG7_gt7.
 - heartbeat 2027-01-01 10:18 UTC. 0101_101148_interface-pf1-p4_gt7: 0 green, 0 red, 7 to go; 0101_100822_motion-croup-p4_gt7: 0 green, 0 red, 1 to go; idle_0101_regard-RG7_gt7: 0 green, 1 red, 1 to go
+- heartbeat 2027-01-01 10:34 UTC. 0101_101148_interface-pf1-p4_gt7: 4 green, 0 red, 3 to go; idle_0101_regard-RG7_gt7: 0 green, 1 red, 1 to go
