@@ -63,6 +63,7 @@ var _crossings: Dictionary = {}   # slot -> Array of {herd, species, born, pos, 
 var _style: RigStyle = null
 var _growing: Dictionary = {}     # scene id -> {task, out, root}: its things on a worker
 var _place_styles: Dictionary = {}      # "culture|biome" -> PoiStyle's
+var fright := StayingFright.new()  # cloud WE: who of them runs from a beast of the wild
 
 
 # ------------------------------------------------------------------ the world under the player
@@ -358,7 +359,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var sp: Vector2 = sc["pos"]
 		var crowd := bool(sc["unique"])
 		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else scene_reach_m()
-		if sp.distance_to(p2) > reach + 1.0:
+		if sp.distance_to(p2) > reach + 1.0 or fright.away(String(sc["id"])):      # they have run: nobody is there to be spoken to
 			continue
 		var cp := _ground_v3(lv, sp)
 		if crowd:
@@ -407,6 +408,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_t += dt
 	var pos: Vector3 = (pa as Node3D).global_position
 	_tick_animals(lv, pos, dt)
+	_tick_fright(lv, pos, dt)
 	_think -= dt
 	if _think <= 0.0:
 		_think = THINK_S
@@ -417,6 +419,44 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _pose_acc >= POSE_S:
 		_pose_bodies(_pose_acc)
 		_pose_acc = 0.0
+
+
+# ------------------------------------------------------------------ a beast of the wild (cloud WE)
+
+## Every scene with people near him minds the beasts (StayingFright); the watch at a hanging stands, its crowd runs as anybody does.
+func _tick_fright(lv: Node, pos: Vector3, dt: float) -> void:
+	fright.lv = lv
+	fright.tick(dt)
+	var p2 := Vector2(pos.x, pos.z)
+	var reach := float(WaysideModel.dens(WaysideModel.doc()).get("draw_m", 95.0))
+	var near := {}
+	for sc: Dictionary in _res.get("scenes", []):
+		var id := String(sc["id"])
+		if int(sc["people"]) <= 0 or (sc["pos"] as Vector2).distance_to(p2) > reach:
+			continue
+		near[id] = true
+		if not _spots.has(id):
+			_spots[id] = _people_of(lv, sc)
+		fright.mind(id, _spots[id], String(_open.get("id", "")) == id and is_card_open())
+	for id: String in _spots.keys():
+		if not near.has(id):
+			_spots.erase(id)
+			fright.drop(id)
+
+
+var _spots: Dictionary = {}            # scene id -> its people as StayingFright asks for them
+
+func _people_of(lv: Node, sc: Dictionary) -> Array:
+	var out: Array = []
+	var spots := WaysideThings.spots(sc, out_of(sc), _seed(lv))
+	for i in (sc["cast"] as Array).size():
+		var c: Dictionary = sc["cast"][i]
+		var at := (sc["pos"] as Vector2) + (spots[i]["off"] as Vector2)
+		var role := String(c["role"])
+		if role == "guard" and String(c["pose"]) != "guard":
+			role = "villager"
+		out.append({"pos": _ground_v3(lv, at), "yaw": float(spots[i]["yaw"]), "role": role, "age": "child" if bool(c["child"]) else "adult"})
+	return out
 
 
 # ------------------------------------------------------------------ the card
@@ -957,12 +997,31 @@ func _pose_bodies(dt: float) -> void:
 			if rig == null or not is_instance_valid(rig) or i >= cast.size():
 				continue
 			var anim: RigAnimator = b["anims"][i]
-			var sits := String((cast[i] as Dictionary)["pose"]).begins_with("sit")      # on what WaysideThings set there
+			var f := fright.at(id, i)
+			if not f.is_empty() or anim.fear != &"" or rig.has_meta(&"ran"):      # cloud WE: on the run, or just back
+				_pose_fright(rig, anim, f, sc, i)
+			var sits := f.is_empty() and String((cast[i] as Dictionary)["pose"]).begins_with("sit")      # on what WaysideThings set there
 			anim.sit = &"sit" if sits else &""
 			var pose := anim.evaluate(dt)
 			pose = NpcAssembler.apply_posture(pose, b["looks"][i], sits, 7.0)
-			ResidentPoses.apply(pose, StringName(String((cast[i] as Dictionary)["pose"])), _t + float(i) * 1.7, rig.leg_drop_m)
+			if f.is_empty():
+				ResidentPoses.apply(pose, StringName(String((cast[i] as Dictionary)["pose"])), _t + float(i) * 1.7, rig.leg_drop_m)
 			rig.set_pose(pose)
+
+
+func _pose_fright(rig: CrowdRig, anim: RigAnimator, f: Dictionary, sc: Dictionary, i: int) -> void:
+	var back := f.is_empty()
+	var w: Dictionary = (_spots[String(sc["id"])] if _spots.has(String(sc["id"])) else _people_of(fright.lv, sc))[i] if back else f
+	rig.global_position = w["pos"]
+	rig.rotation.y = float(w["yaw"]) if back else lerp_angle(rig.rotation.y, float(w["yaw"]), 0.6)
+	rig.visible = back or not bool(f["inside"])
+	anim.fear = &"" if back else StringName(f["fear"])
+	anim.speed = 0.0 if back else float(f["mps"])
+	anim.local_vel = Vector3(0.0, 0.0, anim.speed)
+	if back:
+		rig.remove_meta(&"ran")
+	else:
+		rig.set_meta(&"ran", true)
 
 
 func _free_body(b: Dictionary) -> void:

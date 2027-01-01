@@ -3973,7 +3973,7 @@ func _cands_near(pos: Vector3) -> Array:
 	if tsites != null:
 		out.append_array(tsites.interact_candidates(pos))
 	var poi := PoiHooks.find(PoiHooks.design_of(self), pos)      # cloud L pois: a place's chest, clue or person (region on only)
-	if not poi.is_empty():
+	if not poi.is_empty() and not (ai_director != null and is_instance_valid(ai_director) and ai_director.poi_people != null and ai_director.poi_people.fright.away(String(poi["id"]))):      # cloud WE: who ran from a beast is not there
 		var hp: Vector2 = (poi["poi"] as Dictionary)["hook_pos"]
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
