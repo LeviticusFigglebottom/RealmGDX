@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: 
+
+## Notes
+- test_room_lens: not run: green on e4f1a98b, nothing that reaches it changed. test_whole_or_gone: not run: green on e4f1a98b, nothing that reaches it changed. 
