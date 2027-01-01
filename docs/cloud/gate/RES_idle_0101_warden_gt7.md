@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
+**The step that fails is the first: the hall's card does not open.** In run 1 he stood at (10.77, -27.34), 1.0 m from the hall's door, pressed E, and no card came; he was not raised to rank 1, and that is why RG3 ("joined") is red too. At the next visit, at (10.52, -27.30), the card opened at once and he was raised to Warden, step by step. So RG3, and RG4 to RG6, each hang on one press of E at that door. Run 2 prints what the key finds there.
+
 ## Red
 none
 
