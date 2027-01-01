@@ -1618,9 +1618,36 @@
    ]
   },
   {
+   "id": "dialogue.everyday",
+   "match": "dialogue/everyday.json",
+   "collections": []
+  },
+  {
    "id": "dialogue.quirk_hooks",
    "match": "dialogue/quirk_hooks.json",
    "collections": []
+  },
+  {
+   "id": "dialogue.talk_menu",
+   "match": "dialogue/talk_menu.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.talk_stakes",
+   "match": "dialogue/talk_stakes.json",
+   "collections": [
+    {
+     "path": "stakes",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "dialogue.topics",
@@ -2989,6 +3016,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.quests.matter_words",
+   "match": "themes/*/quests/matter_words.json",
+   "collections": []
   },
   {
    "id": "themes.quests.nouns",
@@ -4362,6 +4394,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
   },
   {
    "id": "ai.valley_family",

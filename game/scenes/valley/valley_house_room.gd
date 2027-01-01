@@ -50,8 +50,8 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
 		var kept: Dictionary = _frames[site]
-		if not kept.has("room"):
-			HouseFloor.read(lv, kept)          # (CountryRoom has read its own)
+		if not kept.is_empty():               # {}: read, and without floor behind its door (CountryRoom)
+			HouseFloor.read(lv, kept)
 		return kept
 	if site.contains(":"):
 		return _country_frame(lv, w, site)      # a house in a town of the country
@@ -105,7 +105,10 @@ func _read_frame(lv: Node, w: ValleyWorld, site: String) -> Dictionary:
 		WorkerThreadPool.wait_for_task_completion(_lay_task)
 		_lay_task = -1
 		if int(_laying["world"]) == _frames_of:
-			_frames[String(_laying["site"])] = CountryRoom.frame(_laying["b"], _laying["door"], _laying["room"])
+			var read := CountryRoom.frame(_laying["b"], _laying["door"], _laying["room"])
+			if not read.is_empty():
+				read["half"] = Vector2.ONE * (read["half"] as Vector2).length()        # it stands at any angle, as a room of its own
+			_frames[String(_laying["site"])] = read
 		_laying = {}
 		return _frames.get(site, {})
 	var kit: Object = w.region.sites_kit
@@ -140,7 +143,9 @@ static func in_house(f: Dictionary, p: Vector3) -> bool:
 		return q.z > 0.1 and f.has("floor") and HouseFloor.holds(f, p)        # the room behind the first one is his too
 	if f.has("room"):
 		var q := to_house(f, p)
-		return q.z > 0.2 and absf(q.y) < HomeVisits.FLOOR_H_M and (f["room"] as Rect2).has_point(Vector2(q.x, q.z))
+		if q.z > 0.2 and absf(q.y) < HomeVisits.FLOOR_H_M and (f["room"] as Rect2).has_point(Vector2(q.x, q.z)):
+			return true
+		return q.z > 0.1 and f.has("floor") and HouseFloor.holds(f, p)
 	if f.has("floor"):
 		return HouseFloor.holds(f, p)
 	if int(f.get("reads", 0)) == 0 and not f.has("by_plot"):

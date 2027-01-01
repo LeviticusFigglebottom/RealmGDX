@@ -1,6 +1,6 @@
 # Lane N: a week of plain work feeds a man again
 
-Branch `claude/cloud-n-living`, on `claude/cloud-n-b13`. T's finding of 1 January, 05:00 UTC (`test_n_week_e2e`, five rows red). Linux headless. Data only: `data/ai/land.json`; no script of the game.
+Branch `claude/cloud-n-living`, on `claude/cloud-n-b13`. T's finding of 1 January, 05:00 UTC (`test_n_week_e2e`, five rows red). Linux headless. `data/ai/land.json`, and one rule in `valley_land.gd`.
 
 ## The cause
 A day costs 24 coppers: a bed 20, a meal 4. The yields of water, wood and pen were set on 22 December, when meat stood at four times its base in the home town, so low that no trade printed money. W's truer prices have since brought meat to about 8 coppers, and W raised the quarry for it. Nobody raised the others.
@@ -13,11 +13,12 @@ A day costs 24 coppers: a bed 20, a meal 4. The yields of water, wood and pen we
 | Quarry, forge | as they were | as they were | |
 
 - **Where meat is dear** it falls with each measure he sells (`market.want_goods`, W's rule for stone), so that the old loop does not come back. W's search for loops, `test_w_no_money_loop`, is green with it.
+- **Winter paid less for dearer meat.** The season lifts it from 1.28 to 1.54 of its base, over the mark (1.5) at which a town counts as in want. There each measure sold takes 15 points off, down to a fifth: the hunter got 3 coppers a measure, where autumn paid 7. Now a full stall in want pays no less than a full stall short of want (`ValleyLand.want_floor_glut`, for `want_goods` alone; grain keeps W's rule). Winter pays 9.
 - **Strip and pen were never a living:** 45 minutes of a day. The pen's card says so before he buys ("Hens pay for your supper, she says, and not for your bed."), and the test's farmer works the rest of his day.
 - `WK07` asked that her purse of 320 should not stretch to 40 measures; at today's price it does. The cartload is 120 now.
 
 ## Proof (1 January)
-`test_n_week_e2e` fish, hunt, farm, quarry, forge: all rows green. `test_n_land_unit`, `test_n_land_e2e`, `test_n_home_pen_e2e`, `test_w_no_money_loop` green. Autumn, seed of the test only; no other season was played.
+`test_n_week_e2e` fish, hunt, farm, quarry, forge: all rows green. `test_n_land_unit`, `test_n_land_e2e`, `test_n_home_pen_e2e`, `test_w_no_money_loop` green. Fish and hunt also in winter (195 and 259 from 150), spring and summer, quarry and strip in winter: green. The seed of the test only. `test_n_copper_ahead` NOCLIFF keeps the winter rule, with the old fall planted; `test_w_grain_run_live` green. `test_w_trading_days_live` TD1, TD2 are red with and without this.
 
 ## Open
-**Two hunts stand side by side.** Y's `BeastHunt` meets every arrow first, so a player's deer falls by Y's rules and is dressed by Y's; N's `ValleyHunt` never gets one, and `test_n_hunt_e2e` HU02 to HU04 watch the wrong one (red on the base too). N's is to be retired, with its rows in the save read over.
+**Two hunts stood side by side:** BeastHunt took the arrows meant for ValleyHunt. The cure is on `claude/cloud-n-hunt`, offered to Y, CREATURES and WE.
