@@ -56,6 +56,7 @@ const STAGGER_MIN := 25
 const SKY_STAGGER_MIN := 7
 ## Who opens a house or a stall is there so many clock minutes after the hour he is due, which is one before it opens (CityDay's early_h).
 const THERE_BY_MIN := 50
+const AHEAD_H := 2                      # and sets out for it up to so many hours before
 const STALL_ASIDE_M := 0.4
 ## The bench of a square seats two (VoxelCraft._bench: two metres long, its front to local +z).
 const BENCH := "bench"
@@ -190,6 +191,7 @@ class Agent extends RefCounted:
 	var aside := StepAside.new()
 	var base := Vector2.ZERO            # their place without the room they give others
 	var tool_held: StringName = &""     # a hoe or a scythe, in the fields (_take_tool)
+	var prompt_h := PackedInt32Array()  # the hours he is not late for (_prompt)
 	var opens := ""                     # the anchor of the house that is his to open (CityDay), or "stall": he sets out in time for it
 	var stall := -1                     # the centre piece that is their stall (Town.keeps)
 	var vel := Vector2.ZERO             # how they moved in the last frame, m/s
@@ -806,6 +808,7 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	if not tw.ctx.is_empty():
 		a.idle = CityDay.work_of(a.r, tw.ctx) == "" or a.age == "child"
 		a.opens = "" if not (tw.ctx.get("opens", {}) as Dictionary).has(a.key) else "stall" if a.stall >= 0 else "b:" + CityDay.work_of(a.r, tw.ctx)
+	a.prompt_h = _prompt(a, tw.day)
 	a.routes = {}
 	a.hours = _hours_under(a, sky_asks)
 	a.hours_was = _hours_under(a, sky_asked)
@@ -1111,6 +1114,22 @@ func _hide(a: Agent) -> void:
 		a.synced = false
 
 
+## The hours of this day he is not late for, however long his way: in line before the baker's in a dearth, and home under a curfew. In a large
+## city a way can take two hours: the line stood empty till eight, and people were met on the street long after the bell.
+static func _prompt(a: Agent, st: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if planted == "late":
+		return out
+	var cf := int(st.get("curfew_from", -1))
+	if cf < 0:
+		cf = int(st.get("law_from", -1))
+	for h in 24:
+		var kind := String((a.spots[a.by_hour[h]] as Dictionary)["kind"])
+		if a.by_hour[h] != a.by_hour[posmod(h - 1, 24)] and (kind == "queue" or cf >= 0 and kind == "home" and h >= cf - 3 and h <= cf):
+			out.append(h)
+	return out
+
+
 func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.t += dt
 	var was := a.pos2
@@ -1413,10 +1432,15 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 		var was := a.hours_was[int(sky_since / 60.0)]
 		if since < SKY_WALK_MIN and was != cur:
 			return _walk_plan(a, was, cur, since - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
-	if _goes_early(a, (h + 1) % 24, cur, a.hours[(h + 1) % 24]):      # his way is longer than the time from the hour on: he is off before it
-		var off := 60.0 * (h + 1) + sets_out(a, (h + 1) % 24, cur, a.hours[(h + 1) % 24], budgeted)
-		if m >= off:
-			return _walk_plan(a, cur, a.hours[(h + 1) % 24], m - off, budgeted)
+	for on in AHEAD_H if a.opens != "" or not a.prompt_h.is_empty() else 1 if String((a.spots[a.hours[(h + 1) % 24]] as Dictionary)["kind"]) == WorksCrew.KIND else 0:      # his way is longer than the time from the hour on: he is off before it
+		var hn := (h + on + 1) % 24
+		if a.hours[hn] == cur:
+			continue
+		if _in_time(a, cur, hn) and (on == 0 or hn in a.prompt_h):      # (who opens a house is due an hour before its door: he need not be out in the dead of night)
+			var off := 60.0 * (h + on + 1) + sets_out(a, hn, cur, a.hours[hn], budgeted)
+			if m >= off:
+				return _walk_plan(a, cur, a.hours[hn], m - off, budgeted)
+		break
 	if a.hour_at != h:                  # asked by everyone in every frame, and another only once an hour (sky: anew)
 		a.hour_at = h
 		a.hour_from = _since(a.hours, h)
@@ -1426,18 +1450,19 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var before := a.hours[posmod(h0 - 1, 24)]
 	if h0 == int(CityDay.rules()["turn_h"]) and "lodging" in [String((a.spots[before] as Dictionary)["kind"]), String((a.spots[cur] as Dictionary)["kind"])]:
 		return {"entry": cur}      # he did not come from there tonight: yesterday was another day (NeighbourWalk)
-	var dep := float(h0 * 60) + (sets_out(a, h0, before, a.hours[h0], budgeted) if _goes_early(a, h0, before, a.hours[h0]) else float(a.stag[h0]))
+	var dep := float(h0 * 60) + (sets_out(a, h0, before, a.hours[h0], budgeted) if _in_time(a, before, h0) else float(a.stag[h0]))
 	if h0 > h:
 		dep -= 1440.0
 	return _walk_plan(a, a.hours[posmod(h0 - 1, 24)], cur, m - dep, budgeted)
 
 
-## Whether `a`, at entry `from` until hour `h`, sets out for `to` in good time and not at the stroke: to the house he opens, and to the crown's
-## works of a morning (some stood there at a quarter past ten who were wanted at eight). After an hour at home at noon he goes at his own minute.
-static func _goes_early(a: Agent, h: int, from: int, to: int) -> bool:
-	if String((a.spots[to] as Dictionary)["kind"]) == WorksCrew.KIND:
-		return from != to and a.hours[posmod(h - 2, 24)] == from
-	return a.opens != "" and _to_open(a, from, to)
+## Whether `a` has to be in time for what hour `h` calls him to from entry `from`: what he opens, an hour of prompt_h, or the crown's works of a
+## morning (some stood there at a quarter past ten who were wanted at eight; after an hour at home at noon he goes at his own minute).
+static func _in_time(a: Agent, from: int, h: int) -> bool:
+	var to := a.hours[h]
+	if String((a.spots[to] as Dictionary)["kind"]) == WorksCrew.KIND and from != to and a.hours[posmod(h - 2, 24)] == from:
+		return true
+	return a.opens != "" and _to_open(a, from, to) or h in a.prompt_h and to != from
 
 
 ## Whether going from entry `from` to `to` takes `a` to the house or the stall he opens.
