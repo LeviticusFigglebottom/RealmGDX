@@ -1,12 +1,14 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 8 to go**, GT7, 2027-01-01 17:45 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
+- **in work, 7 to go**, GT7, 2027-01-01 17:47 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **13 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **13 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_pad_first_hour` rc 2, 642 s, 0 SCRIPT ERROR, peak 5831 MB, 1 beside at start
     - FAIL [H09] RB + A calls the horse ('') -- [[], false, [], { 0: { "bramble": "bought" } }, "bramble", Horse_bramble_0:<Node3D#2605099016242>, false, false, <Object#null>]
     - FAIL [H09] the left stick rides her out of the yard (0.0 m; 0.7 m short of where he came from; gait halt) -- hero at (15.3898, 3.310335, 32.63091)
+- `test_pleas_live` rc 1, 218 s, 0 SCRIPT ERROR, peak 5179 MB, 1 beside at start
+    - FAIL PL11 a hound beside him does not take the key from whoever waits (planted: it does); turned to the hound, he has the hound -- ["[@interact] Speak with Aldwin", "[@interact] Speak with Aldwin", "[@interact] Kneel by a stray hound"]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
