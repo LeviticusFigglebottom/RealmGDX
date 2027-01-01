@@ -1,8 +1,8 @@
-# Result 0101_100624_people-p5-d_gt4 (part, 10:38 UTC, 2 to come)
+# Result 0101_100624_people-p5-d_gt4 (part, 10:41 UTC, 2 to come)
 - branch: claude/prod-people-p5; run on 451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 0 not green; SCRIPT ERROR 0
 
-test_talk_menu: superseded by 0101_101855_people-p5-e, see there (9a647eef).
+**test_hamlet_play is all green on 451cd799 (1294 s): MQ's cure of the question asked twice in a day holds**, the village's matter is played to its end and the week after. It was red in HP3, HP4 and HP6 on a5ad306e.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
