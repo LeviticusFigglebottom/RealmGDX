@@ -1,10 +1,11 @@
 # RES 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 01:44 UTC. claude/prod-people-p4-join a501e123d. **Taken by GT7, 01:31 UTC: test_talk_menu, test_talk_stays, test_talk_stakes, test_talk_look, test_look_choices, test_life_regard, test_kin_greets, test_ws3_talk.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2027-01-01 01:46 UTC. claude/prod-people-p4-join a501e123d. **Taken by GT7, 01:31 UTC: test_talk_menu, test_talk_stays, test_talk_stakes, test_talk_look, test_look_choices, test_life_regard, test_kin_greets, test_ws3_talk.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 **test_talk_menu MU10, the planted rows only:** taken without the rule, MU1 and MU3 do not turn red, because what stands on the page in the hall is a scene's own rows (accept, refuse, why, Goodbye). The plant does not reach a scene's page; no row of the rule itself is red.
 **test_talk_stays ST5:** in the hall Marta stays through her ten rows and the hour; what fails is the lens, whose distance reads `nan`. Look there first: a division or a look_at without a length in the measure or in the lens.
+test_look_choices was not begun: superseded by 0101_014231_people-join6-p4 (cf9840d26). test_life_regard, test_kin_greets and test_ws3_talk run on that newer commit, with REALM_ROOMS=2; the table names it.
 
 ## Red
 - `test_talk_menu:REALM_ROOMS=2` rc 1, 458 s, 0 SCRIPT ERROR, peak 6113 MB, 1 beside at start
@@ -19,3 +20,4 @@
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_talk_stakes -- REALM_ROOMS=2 | a501e123d | pass | 100 | 5.0 | 0 |
+| test_talk_look -- REALM_ROOMS=2 | a501e123d | pass | 177 | 5.2 | yes |
