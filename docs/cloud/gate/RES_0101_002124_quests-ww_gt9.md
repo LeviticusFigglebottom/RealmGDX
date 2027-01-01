@@ -4,6 +4,8 @@
 
 **Taken by GT9, 00:27 UTC: test_dismount_hillside, test_getting_down, test_horse_ride, test_hurt_on_the_way, test_ride_smooth.** What is not named here is free.
 
+**test_hurt_on_the_way, HU4 twice: the older test against the new words** ("You are well again. Find Wilkin ..." is the line this lane added). On the newer 2f035b29 (quests-yb) both rows are green already; nothing to do but to join the newer head. test_dismount_hillside, test_getting_down and test_horse_ride are green with MOTION joined.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_dismount_hillside | b7d2a676 | pass | 32 | 3.3 | 0 |
