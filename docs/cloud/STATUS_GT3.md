@@ -1745,3 +1745,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 16:06 UTC: GT3, DUNGEONS please: test_lord_rooms on 4de8439222 RED in LM7 alone: boss_blight_source and boss_last_procession have no row of their measures. lord_roofs GREEN.
 - 2027-01-01 16:12 UTC: heartbeat (running: 0101_133118_n-drill2_gt3 test_towns_whole, 0101_075000_mq-ledger_gt3 test_valley_named; 9 waiting)
 - 2027-01-01 16:29 UTC: GT3: dungeons-truth and mq-ledger FINAL. weapons-waster2: five more GREEN, two to come. weapons-all: homes_inside, town_home_visits GREEN, m5 RED in its old S6. GT3's queue is nearly empty: two heavy suites, then free.
+- 2027-01-01 16:30 UTC: heartbeat (running: 0101_133118_n-drill2_gt3 test_towns_whole, 0101_120821_weapons-all-p4_gt3 test_m7_structures_integrated; 2 waiting)
