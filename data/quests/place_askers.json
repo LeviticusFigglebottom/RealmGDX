@@ -346,7 +346,7 @@
   },
   "stolen_livestock": {
    "by": "trade",
-   "ask": "The whole south pasture was empty in the morning. They were driven up to {place}, you can read it in the mud. I know every one of them by her face. I'd sooner not meet them again as somebody's supper.",
+   "ask": "The whole far pasture was empty in the morning. They were driven up to {place}, you can read it in the mud. I know every one of them by her face. I'd sooner not meet them again as somebody's supper.",
    "jobs": [
     "farmer",
     "carter",

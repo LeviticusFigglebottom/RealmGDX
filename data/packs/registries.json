@@ -2208,6 +2208,28 @@
    ]
   },
   {
+   "id": "quests.place_askers",
+   "match": "quests/place_askers.json",
+   "collections": [
+    {
+     "path": "reasons",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.prehistoric.place_askers",
+   "match": "themes/prehistoric/quests/place_askers.json",
+   "collections": [
+    {
+     "path": "reasons",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "quests.errands",
    "match": "quests/errands.json",
    "collections": [
