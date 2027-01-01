@@ -22,3 +22,6 @@
   [FAIL] TFS a host with its own view :: tick 1328 to 1390; soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles soles so; he at (-1.4, 0.0, 5.0), the foe 2.4 m off, arm 2.50, tight true, fade 0.00
   [FAIL] TF2 :: a host with its own view: 853 of 1238 ticks, at most 5.73 s on end ({ "soles": (0.56, -1.17) })
 ```
+
+## Notes
+- The same measure on the older lens, for comparison with 0101_104137: TF2 930 and 853 of 1238 ticks (5.23 s and 5.73 s on end), TF1 5 and 4 of 24 not whole. With today's lens it is 19 and 28 ticks, and 1 and 1.
