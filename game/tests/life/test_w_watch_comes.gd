@@ -67,11 +67,13 @@ func _speak_of_fire() -> Array:
 		t.close()
 		if lines.is_empty():
 			continue
+		var names_him := false
 		for l: Dictionary in lines:
 			var low := String(l.get("text", "")).to_lower()
 			_praise = _praise or low.contains("harvest i can remember") or low.contains("barns are full") or low.contains("we'll feast")
-			_blame += int(low.contains("since you put the torch"))
+			names_him = names_him or low.contains("since you put the torch") or low.contains("you set fire to") or low.contains("you burned") or low.contains("you torched")      # (the deed's words, lexicon deed.Arson)
 			print("      %s [%s] %s" % [k, String(l.get("kind", "")), String(l.get("text", ""))])
+		_blame += int(names_him)
 		asked += 1
 		_know += int(ValleyDeedConsequences.knows_newest(lv.session, 0, npc))
 		for l: Dictionary in lines:

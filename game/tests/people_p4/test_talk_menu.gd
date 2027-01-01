@@ -240,6 +240,7 @@ func _run() -> void:
 		print("TALK MENU: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 		quit(1 if _failed > 0 else 0)
 		return
+	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the rooms a player has, not the shared drivers' old ones
 	c = LC.new()
 	if not await c.boot_seed(self, "talk_menu", 1, {}):
 		_ok("MU1", false, "setup: a journey")
@@ -256,6 +257,7 @@ func _run() -> void:
 
 ## The Flagon's own room: everybody in it, their pages turned by the panel's own buttons.
 func _inn() -> void:
+	# The room behind the door, as journeys begun before the hall still have it; in the hall Marta is one of the town's people (part=town).
 	var sc: Node = load("res://scenes/inn/inn_evening.tscn").instantiate()
 	sc.call(&"apply_session_config", {"via": "door", "interior": "sunken_flagon", "interior_minute": 1200, "interior_day_tick": 0, "local_place": "Belorgard"})
 	root.add_child(sc)
