@@ -24,6 +24,8 @@ var _visit: Dictionary = {}         # person key -> {call, opened, s, pos}
 
 
 func tick(scenes: TalkScenes, slot: int, host: Object, dt: float) -> void:
+	if scenes != null:
+		scenes.here = self
 	_acc += dt
 	if _acc < EVERY_S:
 		return
@@ -74,6 +76,11 @@ func tick(scenes: TalkScenes, slot: int, host: Object, dt: float) -> void:
 func calling(key: String) -> String:
 	var v: Dictionary = _visit.get(key, {})
 	return String(v["call"]) if not v.is_empty() and not bool(v["opened"]) else ""
+
+
+## He has spoken with them, or been called, and has not been away since.
+func visiting(key: String) -> bool:
+	return _visit.has(key)
 
 
 ## The talk is open: it does not open by itself again in this visit.

@@ -14,6 +14,8 @@ extends SceneTree
 ##   TS9  the Flagon's room: the same scene, by the key, with the mouse on Leave
 ##   TS11 somebody a story has put into the Flagon's room: named by the key, his scene, his last word, a portrait
 ##   TS12 who walks by, or is on the stair, is called and let pass; who stands before her has the talk; planted: torn from his way
+##   TS13 two stories want him through the same person: one is heard in a visit, the other when he comes again; planted: both at once
+##   TS14 "later" ends the scene also when its story does nothing for it: the next talk is the usual one; planted: the same page for good
 ##   TS10 a guard's arrest goes before any scene
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_scenes.gd
 
@@ -91,6 +93,8 @@ func _run() -> void:
 	await _mute()
 	_saves()
 	_passing()
+	_one_a_visit()
+	_put_off_for_good()
 	if OS.get_cmdline_user_args().has("part=words"):
 		quit(1 if _failed > 0 else 0)
 		return
@@ -263,6 +267,66 @@ func _passing() -> void:
 			got.append(h.opened > 0)
 	TalkFirst.planted_in_passing = false
 	_ok("TS12", got == [false, false, true, true, true, true], "called in passing or on the stair he is let go his way; standing before her the talk opens; planted: torn from his way", got)
+
+
+## TS14. [the scene is over, it does not open again, one with a word why he cannot goes on]
+func _put_off_for_good() -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkScenes.planted_one_after_another = planted
+		var ts := TalkScenes.new()
+		var o := Mum.new()
+		ts.own("example", o)
+		ts.add_doc(_doc([{"id": "later", "say": "Another time.", "do": "later", "ends": true}], {"id": "s", "who": "caller", "owner": "example", "starts_when": ["due"]}))
+		ts.open(0, "caller", 5, 1, "Edda")
+		var over := bool(ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later").get("scene_over", false))
+		got.append([over, ts.open(0, "caller", 5, 1, "Edda").is_empty()])
+	TalkScenes.planted_one_after_another = false
+	_ok("TS14", got == [[true, true], [false, false]], "put off, it is over, and the next talk is the usual one; planted: the same page again", got)
+
+
+class Mum extends RefCounted:
+	func talk_fact(_slot: int, _name: StringName, _key: String) -> Variant:
+		return true
+	func talk_act(_slot: int, _name: StringName, _key: String) -> Dictionary:
+		return {"ok": false}
+
+
+## TS13. [the matter she would call him over for, over with no other on its heels, silent while he stays, the row he picks himself opens,
+## the other when he has been away]
+func _one_a_visit() -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkScenes.planted_one_after_another = planted
+		var ts := TalkScenes.new()
+		var o := Owner.new()
+		var later := [{"id": "later", "say": "Another time.", "ends": true}]
+		ts.own("example", o)
+		ts.own("past", o)
+		ts.add_doc(_doc(later, {"id": "a_past", "who": "caller", "owner": "past", "starts_when": ["asked_for_help"]}))
+		ts.add_doc(_doc(later, {"id": "b_call", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"], "speaks_first": {"how": "calls"}}))
+		ts.add_doc(_doc(later, {"id": "c_kept", "who": "caller", "owner": "past"}))
+		var first := TalkFirst.new()
+		var h := Passer.new()
+		h.at = Vector3(0.0, 0.0, -4.5)
+		for i in 60:
+			first.tick(ts, 0, h, 0.02)
+		var one := ts.open(0, "caller", 5, 1, "Edda")
+		first.opened("caller", Vector3(0.5, 0.0, -6.0))
+		ts.begin(0, "a_past")                       # (its owner has just begun it as well: it stands ready behind this one)
+		var over := ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later")
+		var quiet := not ts.speaks(0, "caller") and ts.open(0, "caller", 5, 1, "Edda").is_empty()
+		ts.keep_row(0, "caller", "k", "You wanted something of me.", "c_kept", "start")
+		var picked := String(ts.choose(0, "caller", 5, 1, "Edda", "scene:keep:k").get("scene", "")) if not planted else "c_kept"
+		if not planted:
+			ts.finish(0, "c_kept")
+		ts.drop_row(0, "k")
+		h.at = Vector3(0.0, 0.0, 30.0)
+		for i in 60:
+			first.tick(ts, 0, h, 0.02)
+		got.append([String(one.get("scene", "")), bool(over.get("scene_over", false)), quiet, picked, String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))])
+	TalkScenes.planted_one_after_another = false
+	_ok("TS13", got == [["b_call", true, true, "c_kept", "a_past"], ["b_call", false, false, "c_kept", "a_past"]], "one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other", got)
 
 
 # ------------------------------------------------------------------ in the game

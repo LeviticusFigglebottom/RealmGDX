@@ -83,27 +83,37 @@ func _hall(words: Dictionary) -> void:
 	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return String(m2[1]).begins_with("stood") or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
-	# Her back to him when he speaks to her, eight times: she comes round, and the lens waits for her.
-	var back: Array = []
-	for n in 8:
-		_near(vt, m.pos)
-		await c.seconds(0.5)
-		m.yaw = ResidentTalk.yaw_toward(v.player_actor.global_position, m.pos) + deg_to_rad(20.0 * n - 70.0)
-		await process_frame
-		vt.talking_key = ""
-		vt.use_key(m.key)
-		await process_frame
-		await process_frame
-		var was: Vector3 = vt.shot.get("at", Vector3.INF)
-		for _i in 90:
+	# Her back to him when he speaks to her, eight times, through the turns of her habits: she comes round and looks at him, and the lens keeps its place.
+	var back: Array = [[], []]
+	var at_habit := 0
+	for aside: int in 2:
+		ValleyResidents.planted_looks_aside = aside == 1
+		for n in 8:
+			_near(vt, m.pos)
+			await c.seconds(0.5)
+			m.yaw = ResidentTalk.yaw_toward(v.player_actor.global_position, m.pos) + deg_to_rad(20.0 * n - 70.0)
 			await process_frame
-			var now: Vector3 = vt.shot.get("at", Vector3.INF)
-			if was.distance_to(now) > 0.05:
-				back.append("%d: %.2f m %s" % [n, was.distance_to(now), vt.shot_told])
-				was = now
-		vt.close()
-		await c.seconds(0.3)
-	_ok("ST5", back.all(func(x: String) -> bool: return x.contains(" stood: ")), "her back to him when he speaks to her: she comes round, and the lens waits for her", back)
+			vt.talking_key = ""
+			vt.use_key(m.key)
+			for i in 1200:                       # (her own clock at a turn where her habit is to look aside)
+				var h: Vector3 = IdleManners.apply({&"plant": Vector3.ONE}, m.look, m.t + 0.5 * i + 0.5).get(&"head", Vector3.ZERO)
+				if absf(h.y) > deg_to_rad(20.0) and absf((IdleManners.apply({&"plant": Vector3.ONE}, m.look, m.t + 0.5 * i + 3.0).get(&"head", Vector3.ZERO) as Vector3).y) > deg_to_rad(20.0):
+					m.t += 0.5 * i
+					at_habit += 1
+					break
+			await process_frame
+			await process_frame
+			var was: Vector3 = vt.shot.get("at", Vector3.INF)
+			for _i in 90:
+				await process_frame
+				var now: Vector3 = vt.shot.get("at", Vector3.INF)
+				if was.distance_to(now) > 0.05:
+					(back[aside] as Array).append("%d: %.2f m %s" % [n, was.distance_to(now), vt.shot_told])
+					was = now
+			vt.close()
+			await c.seconds(0.3)
+	ValleyResidents.planted_looks_aside = false
+	_ok("ST5", back[0].all(func(x: String) -> bool: return x.contains(" stood: ")) and back[1].any(func(x: String) -> bool: return x.contains(" turned: ")), "her back to him when he speaks to her: she comes round, looks at him, and the lens keeps its place; planted: her habit of looking aside sends it away", [at_habit, back])
 	var ends: Array = []
 	for why: String in ["fight", "fire"]:
 		_near(vt, m.pos)
