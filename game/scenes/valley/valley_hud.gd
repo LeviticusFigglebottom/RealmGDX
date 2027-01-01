@@ -1927,8 +1927,8 @@ func _eye_over_feedback() -> void:
 		return
 	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
 		- (awareness_eye.get_parent() as Control).size.y * 0.5
-	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y if _status_toast_panel.visible else 0.0
-	var up := -maxf(0.0, over - free)
+	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y
+	var up := -maxf(0.0, over - free) if _status_toast_panel.visible else 0.0      # no line there: its own place
 	awareness_eye.offset_top += up - _eye_up
 	awareness_eye.offset_bottom += up - _eye_up
 	_eye_up = up
