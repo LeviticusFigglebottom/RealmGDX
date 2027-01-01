@@ -353,7 +353,7 @@ func asked_of(slot: int, good: String) -> int:
 
 ## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
 ## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
-func line_now(slot: int, errand_id: String) -> String:
+func line_now(slot: int, errand_id: String, market_shut := false) -> String:
 	var r := row(errand_id)
 	if r.is_empty() or planted_notice_line:
 		return ""
@@ -368,7 +368,7 @@ func line_now(slot: int, errand_id: String) -> String:
 	for w: Dictionary in doc.get("work", []):
 		if String(w["good"]) == good:
 			var left := n if met else n - int(session.surfaces.goods_of(slot, StringName(good)))
-			return String((doc["words"] as Dictionary).get("goal_hand" if met else "goal_buy", "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
+			return String((doc["words"] as Dictionary).get("goal_hand" if met else ("goal_buy_shut" if market_shut else "goal_buy"), "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
 	return ""
 
 

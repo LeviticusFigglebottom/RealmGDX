@@ -9,6 +9,7 @@ extends SceneTree
 ##   FL6  his companion stands out of it and is not struck
 ##   FL7  two metres round the fight are free of the rack
 ##   FL8  planted: struck in earnest and without patience, who stands still goes down with blood on the ground
+## With a window, LESSON_FILM=<dir>: four pictures a second of the first three lessons, each from the talk it is asked for in.
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/prod_quest/test_first_lesson.gd
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
@@ -22,6 +23,10 @@ var ce: ValleyCombatEncounters
 var words: Array[String] = []           # every word that stood in the corner, in order
 var goals: Array[String] = []
 var low := 1.0
+var _film := OS.get_environment("LESSON_FILM")
+var _row := 0
+var _n := 0
+var _tail := 0                         # and a few seconds after the last word
 
 
 func _initialize() -> void:
@@ -45,6 +50,9 @@ func _step(n := 1) -> void:
 		var g := v.hud.goal_text()
 		if g != "" and (goals.is_empty() or goals.back() != g):
 			goals.append(g)
+		_n += 1
+		if _film != "" and _row in [1, 2, 3] and _n % 15 == 0 and (o._teach > 0 or o._teach_due or ValleyTalk.of(v).is_open() or _n < _tail):
+			root.get_texture().get_image().save_jpg(_film.path_join("l%d_%05d.jpg" % [_row, _n]), 0.8)
 		low = minf(low, v.player_actor.vitals.hp / v.player_actor.vitals.max_hp)
 
 
@@ -68,6 +76,7 @@ func _faces() -> float:
 
 ## He stands two metres from him, on the side of the rack, whole; `turned`: with his back to him. The lesson is asked for.
 func _begin(turned: bool) -> void:
+	_row += 1
 	_key(&"block", false)
 	for _i in 900:                              # the last one is over, and he is at his post again
 		if String(_man()["state"]) == "idle" and not bool(_man()["spar_active"]):
@@ -86,8 +95,39 @@ func _begin(turned: bool) -> void:
 	low = 1.0
 	Blood.on(v).stain_count = 0
 	(o.line()._slots[s]["facts"] as Dictionary).erase("lesson")
-	o._teach_due = true
+	if _film == "":
+		o._teach_due = true
+	else:
+		await _ask_in_talk()
 	await _step(4)
+
+
+## By the key beside him and the rows of his talk, as a player does.
+func _ask_in_talk() -> void:
+	var t := ValleyTalk.of(v)
+	v.action_context_interact()
+	if not t.is_open():                         # (with his back to him the key is nobody's)
+		t.talking_key = LineT.ALDRIC
+		t.talk_to(v.session.deeds.person_by_key(LineT.ALDRIC))
+	await _step(60)
+	for more: String in ["", "card:more"]:
+		if more != "":
+			t.choose(more)
+		for m: Dictionary in t.last_response.get("menu", []):
+			if String(m.get("label", "")) == WilkinLine.words("keep.wilkin_axe"):
+				t.choose(String(m["id"]))
+				await _step(60)
+				t.choose(TalkScenes.ROW + "axe")
+				await _step(60)
+				t.close()
+				for _i in 120:
+					if o._teach > 0:
+						return
+					await _step()
+				return
+	print("  no row for the axe: ", t.last_response.get("menu", []))
+	t.close()
+	o._teach_due = true
 
 
 func _said(key: String) -> bool:
@@ -98,7 +138,8 @@ func _said(key: String) -> bool:
 func _until_over(most: float, each := Callable()) -> float:
 	for i in int(most * 60.0):
 		if o._teach <= 0:
-			await _step(30)
+			_tail = _n + 300
+			await _step(30 if _film == "" else 300)
 			return i / 60.0
 		if each.is_valid():
 			each.call(i)

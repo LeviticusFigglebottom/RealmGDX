@@ -366,6 +366,14 @@ static func kept_stalls(lv: Node) -> Array:
 	return kept
 
 
+static var planted_no_hours := false      # tests: as it was, a goal before the market and no way to it
+
+## Are the stalls shut only because it is not their hour (from about eight to six)? Not in a siege, when they are packed away.
+static func before_market(lv: Node) -> bool:
+	return not planted_no_hours and not ValleySiegeLook.stalls_shut(lv.get(&"session") as Object) \
+		and not ValleyDeedsPresenter.stalls_kept_at(ValleyOrientation.visible_minute(lv)) and kept_stalls(lv).is_empty()
+
+
 static func _fronts(lv: Node) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var r := _residents(lv)
@@ -386,6 +394,10 @@ static func _stall(lv: Node, slot: int, good := "") -> Dictionary:
 	if good != "" and not planted_nearest and not planted_any_goods:
 		var dp := lv.call(&"_deeds_presenter") as ValleyDeedsPresenter
 		kept = kept.filter(func(i: int) -> bool: return dp.goods_at(i).has(good))
+	if kept.is_empty() and good != "" and before_market(lv):      # the line says when they open, and the mark where: he may go there and wait
+		var all := range(fronts.size())
+		var sells := all.filter(func(i: int) -> bool: return (lv.call(&"_deeds_presenter") as ValleyDeedsPresenter).goods_at(i).has(good))
+		kept = sells if not sells.is_empty() else all
 	if kept.is_empty():
 		return {}
 	var held: Dictionary = lv.get_meta(&"goal_stall", {})
