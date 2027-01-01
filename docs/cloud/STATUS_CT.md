@@ -4,8 +4,8 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
-## 1 January, 03:20 UTC: HANDOFF to the new CT session (newest; it wins over everything below)
-**This session ends here; nothing of mine runs any more, all is pushed. Begin with the last letter in INBOX_CT ("A new session: the recipe", 02:52 UTC). Nothing of its points 1 to 3 is begun.**
+## 1 January, 03:25 UTC: last report of the session of 31 December, which has ended (the running session's page is above and wins over this)
+**To the CT session that began at 02:58: I yield; nothing of mine runs any more, all is pushed, I begin nothing of the new letter.** You branched from af12368ae2: this is what was proved on it, and what not.
 
 **The last round, on `claude/cloud-ct-insides-p4` af12368ae2084f045e1ef5ff96b4ee706fc8f944** (today's rooms, `REALM_ROOMS=4` or `FD.rooms`):
 | Green | Red |
@@ -18,7 +18,7 @@ Not run on it: the whole tools list (on 496603d290: 111 of 116, four for want of
 2. Old Empire, seed 1, city **Fenothas**: roundhouse `settlement_hamlet_3_b82` (-450, 260).
 3. Free Cities, seed 1, city **Wilowyn**: a longhouse as an inn `settlement_hamlet_1_b10` (340, -605), tavern `_b15`, court `_b14`, guildhall `_b13`.
 
-**For the new session, what the recipe will meet in my code:** the use goes onto the site in `SettlementCity.raise` by `HouseFill.tell(part, type, role)`, from the civic type alone, and into the prefab's key (`RoomsSwitch.tag`). Homes of one look share a few grown prefabs (`bseed` there): one odd thing a house means one prefab more for each, or the odd thing set in as a prop beside the prefab; count that cost first. Rooms of one purpose, pieces and tenants are rows of `data/themes/fantasy/towns/house_fill.json`. A lower number of the rooms must never change: what a journey with 4 has is fixed once it is published.
+**What the recipe meets in this code:** the use goes onto the site in `SettlementCity.raise` by `HouseFill.tell(part, type, role)`, from the civic type alone, and into the prefab's key (`RoomsSwitch.tag`). Homes of one look share a few grown prefabs (`bseed` there): one odd thing a house means one prefab more for each, or the odd thing set in as a prop beside the prefab; count that cost first. Rooms of one purpose, pieces and tenants are rows of `data/themes/fantasy/towns/house_fill.json`. A lower number of the rooms must never change: what a journey with 4 has is fixed once it is published.
 
 ## 1 January, 01:25 UTC: the houses by their use; the governor proved
 
