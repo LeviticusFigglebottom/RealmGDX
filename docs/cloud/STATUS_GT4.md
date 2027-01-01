@@ -814,3 +814,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 22:46 UTC (running: 0101_idle_sk-after-sweep_gt4 test_war_lose (again),0101_idle_sk-after-sweep_gt4 probe onward, the first line let go; 59 waiting)
 - heartbeat 2027-01-01 23:04 UTC (running: 0101_idle_sk-after-sweep_gt4 probe war_lose, what a frame costs,0101_idle_sk-after-sweep_gt4 probe war_lose on 2b, what a frame costs; 59 waiting)
 - heartbeat 2027-01-01 23:22 UTC (running: 0101_idle_sk-after-sweep_gt4 probe war_lose, whose cost (2),0101_idle_sk-after-sweep_gt4 probe war_lose on 2b, whose cost (2); 58 waiting)
+- heartbeat 2027-01-01 23:40 UTC (running: 0101_idle_sk-after-sweep_gt4 probe war_lose, whose first words,0101_idle_sk-after-sweep_gt4 test_own_story_dark; 54 waiting)
