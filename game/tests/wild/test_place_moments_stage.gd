@@ -11,6 +11,7 @@ extends SceneTree
 ##   PS7  every end of the tale, set directly (not walked to): its card, what it gives, what lies there for good after a load
 ##   PS8  at the place's own spot the key is still the place's while the moment is open: its card can be opened (InteractPick itself, from eight
 ##        sides, also when the body had to be laid a few steps aside); planted: a moment's spot laid on it is caught
+##   PS9  a moment waits until physics knows the body it lies on (a stone on a seat lay on the land below it)
 ##   PS6  everything it sets down is drawn; planted: one drawn outside its canvas is caught
 ## Args: kinds=<a,b> (default all), tales=<0,1,2>, seeds=<n> (default 1: so many builds of the body)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_stage.gd -- kinds=tor
@@ -322,6 +323,11 @@ func _run() -> void:
 	_gate("PS6", pl.moments.empty.is_empty(), "everything set down is drawn", str(pl.moments.empty))
 	pl.moments.shape(pl.moments.live.values()[0], "nothing", Vector2.ONE, 1.0, func(c: PoiCanvas) -> void: c.blob("stone", Vector3.ZERO, Vector3(0.5, 0.5, 0.5)), false).free()
 	_gate("PS6p", pl.moments.empty.size() > 0 and pl.moments.empty[-1].ends_with("nothing"), "planted: a thing drawn in metres, outside its canvas, is caught")
+	pl.moments._stood.clear()
+	var at_once: bool = pl.moments._is_solid("p1")
+	for i in 3:
+		await physics_frame
+	_gate("PS9", not at_once and pl.moments._is_solid("p1"), "a body seen in this frame for the first time is no ground yet; two steps of physics later it is")
 	_gate("PS5", trap.count == 0, "no SCRIPT ERROR", str(trap.lines.slice(0, 5)))
 	print("test_place_moments_stage: %d/%d passed" % [checks - fails, checks])
 	pl.moments.clear()

@@ -252,6 +252,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var tale := OS.get_environment("Y_TALE")
 	if tale.is_valid_int():
 		_pl(p).store(v).place(id)[PlaceMoments.TALE] = int(tale)
+		_pl(p).moments.drop(id)
 	await to_hour(p, float(consts.get("HOUR", 10.0)))
 	var m := await _near_it(p, id, wear)
 	_gate("PM0 " + kind, m != null, "it lives when he is near", "tale %d" % (m.tale if m != null else -1))

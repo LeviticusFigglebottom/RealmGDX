@@ -93,6 +93,7 @@ func _by_den(p: Variant, kind: String) -> void:
 	var id := String(r["id"])
 	if OS.get_environment("Y_TALE").is_valid_int():
 		pl.store(v).place(id)[PlaceMoments.TALE] = OS.get_environment("Y_TALE").to_int()
+		pl.moments.drop(id)                               # (one of the last place's neighbours may live already, with the tale it took itself)
 	var before: Dictionary = pl.nest_state(v, id).duplicate(true)
 	_id = ""
 	for q in 60:                                          # its body has a front: he is set down there, farther off than they look

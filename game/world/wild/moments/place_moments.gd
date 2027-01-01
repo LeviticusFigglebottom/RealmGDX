@@ -178,18 +178,33 @@ func _look(p_lv: Node, at: Vector3) -> void:
 		var r: Dictionary = pl.bodies.rows.get(id, {})
 		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > live_m(m.doc) + DROP_MORE_M:
 			drop(id)
-		elif absf(float(r["floor"]) - m.floor_y) > 0.05:         # its ground came, and it was set down anew
+		elif absf(float(r["floor"]) - m.floor_y) > 0.05 and _is_solid(id):         # its ground came, and it was set down anew
 			_lie(m, r)
 			m.again()
 	if live.size() >= LIVE_MOST:
 		return
 	for id: String in pl.bodies.rows:
 		var r: Dictionary = pl.bodies.rows[id]
-		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not pl.bodies.is_settled(id):
+		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not pl.bodies.is_settled(id) or not _is_solid(id):
 			continue
 		_begin(p_lv, id, r)
 		if live.size() >= LIVE_MOST:
 			return
+
+
+var _stood: Dictionary = {}               # place id -> [its body's node, the physics frame it was first seen in]
+
+## A body set down in this frame is no ground yet: a ray goes through it until physics has taken a step, and what a moment lays on a seat
+## would lie on the land below it. So it waits until the body has stood for two.
+func _is_solid(id: String) -> bool:
+	var n := pl.bodies.node_of(id)
+	var who := n.get_instance_id() if n != null else 0
+	var now := Engine.get_physics_frames()
+	var was: Array = _stood.get(id, [0, 0])
+	if int(was[0]) != who:
+		_stood[id] = [who, now]
+		return false
+	return now - int(was[1]) >= 2
 
 
 func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
@@ -231,6 +246,8 @@ static func next_tale(places: Dictionary, plan: Array, kind: String) -> int:
 
 
 func drop(id: String) -> void:
+	if not live.has(id):
+		return
 	var m: PlaceMoment = live[id]
 	live.erase(id)
 	if _asking == m:
