@@ -4,6 +4,8 @@
 
 **Taken by GT9, 04:46 UTC: test_every_script_loads, test_goal_plate, test_hud_layout, test_hurt_and_fight, test_mouse_business, test_press_every_button, test_prompt_fits, test_site_readings, test_task_card_live, test_toast_whole, test_trade_window.** What is not named here is free.
 
+**test_goal_plate: 10 of 10 checks green, red for one SCRIPT ERROR, and GP3 was not checked at all.** GP3 gathers the longest goals from `quests/data/orientation.json` by keys that begin with "objective"; since QUESTS' first line came into the joined tree the file has none (two steps, "yard" and "home", without one), the list is empty and line 132 reads `all[0]`. No fault of the plate seen, but the largest text is not measured with real goals any more. Cure: take the line's goals from where OrientationLine keeps its words now.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | f0f850e7 | pass | 140 | 3.6 | 0 |
