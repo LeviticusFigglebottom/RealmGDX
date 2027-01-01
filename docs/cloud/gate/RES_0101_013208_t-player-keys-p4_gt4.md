@@ -1,4 +1,4 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (FINAL)
+# Result 0101_013208_t-player-keys-p4_gt4 (part, 08:18 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 5 pass, 3 not green; SCRIPT ERROR 0
 
@@ -16,6 +16,8 @@ test_z_one_on_the_way, test_z_audit2 and test_leaving_asks: at 0101_032503_t-pla
 On the newer f20781d5 from here: test_z_leftovers, test_input_prompt_words.
 
 **test_z_leftovers on f20781d5: 3 of 4, ZL2's first row red, by the hall and as it should be:** "at the door he has found the house, and the goal is the bed" is the old door's order of things. In the new hall he must greet Marta before a bed is offered, so when he stands at the bar the line stands at "ask" already (`at_flagon` 1, `spoke` 1). The night after it counts (ZL2's second row green). Either `as_before()` for this suite, or the row reads: step "ask" and both facts set. The run as before is in line.
+
+**test_input_prompt_words on f20781d5: 5 of 9; the four red (IW1, IW3, IW4, IW5) are one: no prompt stands at the Flagon's door** (`text=''`, `cap=''`), for the new hall's doorway is open and he walks in. What the rows are about is right in the same run: the sign reads G after the rebind and [X] on the pad, the toast and the codex too. Another thing with a prompt would do (the notice board, a stall), or `as_before()`. The run as before is next. test_z_leftovers as before: PASS, so that one is the suite's.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -47,3 +49,5 @@ FAIL IW4 after a pad press the prompt's cap, the live sign and the codex read th
 FAIL IW5 a key press turns every prompt back to keys  [cap='' sign='Archery Butts | [G] Shoot']
 INPUT_PROMPT_WORDS_SUMMARY: checks=9 fails=4
 ```
+
+To come: test_input_prompt_words (as before)
