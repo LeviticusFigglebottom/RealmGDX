@@ -2455,7 +2455,7 @@ func _build_dressing(between := Callable()) -> void:
 			continue
 		var xf: Transform3D = xf_of[i]
 		_count(pos.x, pos.y, "site")
-		if String(st["id"]) == "barrow_arch":
+		if String(st["id"]) == "barrow_arch":      # theme-lint: ok (a site id)
 			mound = OldBarrow.new()
 			mound.setup(self, field, xf)
 			add_child(mound)
