@@ -1,0 +1,5 @@
+# Request 0101_020116_people-final-p4
+- lane: people-final-p4
+- branch: claude/prod-people-p4-join
+- commit: c21eafd457ab1fe632cd4647211260a58b1d14ec
+- suites: test_talk_menu test_talk_stays test_talk_scenes test_talk_named test_look_choices test_fallen_ruler_told test_town_voices_live test_w_watch_comes test_first_evening_hall test_evening_by_mouse test_first_evening_keys test_orientation_live test_ws3_talk test_town_givers test_life_regard test_flagon_first_minute test_talk_face_hamlet test_kin_greets test_followups test_sk_house_burns test_life_thief_country test_valley_memory_journey test_every_script_loads test_sk_teachers_live test_n_rv_words_e2e test_n_evening test_w_saved_for_live
