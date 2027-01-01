@@ -1,4 +1,4 @@
-# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:41 UTC, by GT3)
+# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:42 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try49-p4 @ fdab99e19; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_town_duties.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -32,6 +32,206 @@ PASS HT6 old_empire:1: twice the same
 PASS P1 planted: a town of seamstresses is seen
 PASS HT6 a country of number 3 has none
 test_house_trades: PASS
+```
+
+test_quarters
+```
+ok   seed 1 has 15 places
+ok   seed 1 hamlet_1 is one quarter: ["saw_yard, clearing"]
+ok   seed 1 hamlet_1: no fault []
+ok   planted: 'stand in one another' is seen
+ok   planted: 'no way in' is seen
+ok   planted: 'without a field' is seen
+ok   planted: 'nothing common' is seen
+ok   planted: 'belongs to none' is seen
+ok   planted: 'houses round it' is seen
+ok   planted: a yard on a shelf is seen
+ok   planted: a jetty five metres short is seen
+ok   planted: a field no way comes to is seen
+ok   planted: a yard no way comes to is seen
+ok   planted: a mill far from water and wind is seen
+ok   this country has water
+ok   planted: a house in the river is seen
+ok   planted: a field in the river is seen
+ok   seed 1 hamlet_2 is one quarter: ["fold, fields"]
+ok   seed 1 hamlet_2: no fault []
+ok   seed 1 hamlet_3 is one quarter: ["pilgrims_close, goose"]
+ok   seed 1 hamlet_3: no fault []
+ok   seed 1 hamlet_4 is one quarter: ["farmyard, fields"]
+ok   seed 1 hamlet_4: no fault []
+ok   seed 1 hamlet_4: a field begins 3.0 m from the road
+ok   seed 1 hamlet_4: a field begins 2.9 m from the road
+ok   seed 1 hamlet_4: a field begins 3.0 m from the road
+ok   seed 1 hamlet_5 is one quarter: ["orchard_yard, fields"]
+ok   seed 1 hamlet_5: no fault []
+ok   seed 1 hamlet_6 is one quarter: ["forge_yard, fields"]
+ok   seed 1 hamlet_6: no fault []
+ok   seed 1 hamlet_7 is one quarter: ["landing, bank"]
+ok   seed 1 hamlet_7: no fault []
+ok   seed 1 hamlet_8 is one quarter: ["pit_head, climb"]
+ok   seed 1 hamlet_8: no fault []
+ok   seed 1 hamlet_9 is one quarter: ["forge_yard, climb"]
+ok   seed 1 hamlet_9: no fault []
+ok   seed 1 hamlet_10 is one quarter: ["mill_yard, knoll"]
+ok   seed 1 hamlet_10: no fault []
+ok   seed 1 hamlet_10: a field begins 3.0 m from the road
+ok   seed 1 hamlet_10: a field begins 3.0 m from the road
+ok   seed 1 hamlet_11 is one quarter: ["forge_yard, fields"]
+ok   seed 1 hamlet_11: no fault []
+ok   seed 1 hamlet_12 is one quarter: ["saw_yard, round"]
+ok   seed 1 hamlet_12: no fault []
+ok   seed 1 hamlet_13 is one quarter: ["pit_head, climb"]
+ok   seed 1 hamlet_13: no fault []
+ok   seed 1 hamlet_14 is one quarter: ["mill_yard, knoll"]
+ok   seed 1 hamlet_14: no fault []
+ok   seed 1 hamlet_14: a field begins 2.9 m from the road
+ok   seed 1 hamlet_14: a field begins 3.0 m from the road
+ok   seed 1 hamlet_15 is one quarter: ["hide_yard, goose"]
+ok   seed 1 hamlet_15: no fault []
+ok   seed 1 planned twice is the same
+ok   seed 3 has 34 places
+ok   seed 3 hamlet_1 is one quarter: ["mill_yard, knoll"]
+ok   seed 3 hamlet_1: no fault []
+ok   seed 3 hamlet_1: a field begins 3.0 m from the road
+ok   seed 3 hamlet_1: a field begins 3.0 m from the road
+ok   seed 3 hamlet_2 is one quarter: ["forge_yard, fields"]
+ok   seed 3 hamlet_2: no fault []
+ok   seed 3 hamlet_3 is one quarter: ["fold, fields"]
+ok   seed 3 hamlet_3: no fault []
+ok   seed 3 hamlet_4 is one quarter: ["farmyard, fields"]
+ok   seed 3 hamlet_4: no fault []
+ok   seed 3 hamlet_4: a field begins 2.8 m from the road
+ok   seed 3 hamlet_4: a field begins 2.9 m from the road
+ok   seed 3 hamlet_4: a field begins 3.0 m from the road
+ok   seed 3 hamlet_5 is one quarter: ["market_green, through"]
+ok   seed 3 hamlet_5: no fault []
+ok   seed 3 hamlet_6 is one quarter: ["hide_yard, goose"]
+ok   seed 3 hamlet_6: no fault []
+ok   seed 3 hamlet_7 is one quarter: ["forge_yard, round"]
+ok   seed 3 hamlet_7: no fault []
+ok   seed 3 hamlet_8 is one quarter: ["pit_head, clearing"]
+ok   seed 3 hamlet_8: no fault []
+ok   seed 3 hamlet_9 is one quarter: ["forge_yard, round"]
+ok   seed 3 hamlet_9: no fault []
+ok   seed 3 hamlet_10 is one quarter: ["mill_yard, knoll"]
+ok   seed 3 hamlet_10: no fault []
+ok   seed 3 hamlet_10: a field begins 3.0 m from the road
+ok   seed 3 hamlet_10: a field begins 3.0 m from the road
+ok   seed 3 hamlet_11 is one quarter: ["saw_yard, clearing"]
+ok   seed 3 hamlet_11: no fault []
+ok   seed 3 hamlet_12 is one quarter: ["fold, goose"]
+ok   seed 3 hamlet_12: no fault []
+ok   seed 3 hamlet_13 is one quarter: ["post, street"]
+ok   seed 3 hamlet_13: no fault []
+ok   seed 3 hamlet_14 is one quarter: ["orchard_yard, goose"]
+ok   seed 3 hamlet_14: no fault []
+ok   seed 3 hamlet_15 is one quarter: ["posting_yard, fields"]
+ok   seed 3 hamlet_15: no fault []
+ok   seed 3 hamlet_16 is one quarter: ["farmyard, fields"]
+ok   seed 3 hamlet_16: no fault []
+ok   seed 3 hamlet_16: a field begins 3.3 m from the road
+ok   seed 3 hamlet_16: a field begins 3.0 m from the road
+ok   seed 3 hamlet_16: a field begins 3.0 m from the road
+ok   seed 3 hamlet_17 is one quarter: ["landing, bank"]
+ok   seed 3 hamlet_17: no fault []
+ok   seed 3 hamlet_18 is one quarter: ["burners, clearing"]
+ok   seed 3 hamlet_18: no fault []
+ok   seed 3 hamlet_19 is one quarter: ["pit_head, clearing"]
+ok   seed 3 hamlet_19: no fault []
+ok   seed 3 hamlet_20 is one quarter: ["saw_yard, clearing"]
+ok   seed 3 hamlet_20: no fault []
+ok   seed 3 hamlet_21 is one quarter: ["mill_yard, knoll"]
+ok   seed 3 hamlet_21: no fault []
+ok   seed 3 hamlet_21: a field begins 3.0 m from the road
+ok   seed 3 hamlet_21: a field begins 3.0 m from the road
+ok   seed 3 hamlet_22 is one quarter: ["mill_yard, knoll"]
+ok   seed 3 hamlet_22: no fault []
+ok   seed 3 hamlet_22: a field begins 3.0 m from the road
+ok   seed 3 hamlet_22: a field begins 3.0 m from the road
+ok   seed 3 hamlet_23 is one quarter: ["saw_yard, clearing"]
+ok   seed 3 hamlet_23: no fault []
+ok   seed 3 hamlet_24 is one quarter: ["pit_head, climb"]
+ok   seed 3 hamlet_24: no fault []
+ok   seed 3 hamlet_25 is one quarter: ["fold, fields"]
+ok   seed 3 hamlet_25: no fault []
+ok   seed 3 hamlet_26 is one quarter: ["burners, clearing"]
+ok   seed 3 hamlet_26: no fault []
+ok   seed 3 hamlet_27 is one quarter: ["farmyard, fields"]
+ok   seed 3 hamlet_27: no fault []
+ok   seed 3 hamlet_27: a field begins 3.0 m from the road
+ok   seed 3 hamlet_27: a field begins 3.0 m from the road
+ok   seed 3 hamlet_27: a field begins 3.0 m from the road
+ok   seed 3 hamlet_28 is one quarter: ["burners, clearing"]
+ok   seed 3 hamlet_28: no fault []
+ok   seed 3 hamlet_29 is one quarter: ["pilgrims_close, goose"]
+ok   seed 3 hamlet_29: no fault []
+ok   seed 3 hamlet_30 is one quarter: ["fold, goose"]
+ok   seed 3 hamlet_30: no fault []
+ok   seed 3 hamlet_31 is one quarter: ["pit_head, clearing"]
+ok   seed 3 hamlet_31: no fault []
+ok   seed 3 hamlet_32 is one quarter: ["pit_head, climb"]
+ok   seed 3 hamlet_32: no fault []
+ok   seed 3 hamlet_33 is one quarter: ["pens, goose"]
+ok   seed 3 hamlet_33: no fault []
+ok   seed 3 hamlet_34 is one quarter: ["pit_head, climb"]
+ok   seed 3 hamlet_34: no fault []
+ok   seed 4 has 17 places
+ok   seed 4 hamlet_1 is one quarter: ["mill_yard, knoll"]
+ok   seed 4 hamlet_1: no fault []
+ok   seed 4 hamlet_1: a field begins 3.0 m from the road
+ok   seed 4 hamlet_1: a field begins 3.0 m from the road
+ok   seed 4 hamlet_2 is one quarter: ["pit_head, clearing"]
+ok   seed 4 hamlet_2: no fault []
+ok   seed 4 hamlet_3 is one quarter: ["landing, bank"]
+ok   seed 4 hamlet_3: no fault []
+ok   seed 4 hamlet_4 is one quarter: ["forge_yard, fields"]
+ok   seed 4 hamlet_4: no fault []
+ok   seed 4 hamlet_5 is one quarter: ["posting_yard, through"]
+ok   seed 4 hamlet_5: no fault []
+ok   seed 4 hamlet_6 is one quarter: ["burners, clearing"]
+ok   seed 4 hamlet_6: no fault []
+ok   seed 4 hamlet_7 is one quarter: ["post, street"]
+ok   seed 4 hamlet_7: no fault []
+ok   seed 4 hamlet_8 is one quarter: ["farmyard, fields"]
+ok   seed 4 hamlet_8: no fault []
+ok   seed 4 hamlet_8: a field begins 3.0 m from the road
+ok   seed 4 hamlet_8: a field begins 3.0 m from the road
+ok   seed 4 hamlet_8: a field begins 3.0 m from the road
+ok   seed 4 hamlet_9 is one quarter: ["fold, goose"]
+ok   seed 4 hamlet_9: no fault []
+ok   seed 4 hamlet_10 is one quarter: ["orchard_yard, goose"]
+ok   seed 4 hamlet_10: no fault []
+ok   seed 4 hamlet_11 is one quarter: ["burners, clearing"]
+ok   seed 4 hamlet_11: no fault []
+ok   seed 4 hamlet_12 is one quarter: ["hide_yard, goose"]
+ok   seed 4 hamlet_12: no fault []
+ok   seed 4 hamlet_13 is one quarter: ["posting_yard, fields"]
+ok   seed 4 hamlet_13: no fault []
+ok   seed 4 hamlet_14 is one quarter: ["burners, clearing"]
+ok   seed 4 hamlet_14: no fault []
+ok   seed 4 hamlet_15 is one quarter: ["pit_head, clearing"]
+ok   seed 4 hamlet_15: no fault []
+ok   seed 4 hamlet_16 is one quarter: ["pens, fields"]
+ok   seed 4 hamlet_16: no fault []
+ok   seed 4 hamlet_17 is one quarter: ["hide_yard, goose"]
+ok   seed 4 hamlet_17: no fault []
+ok   5 farms have 15 fields
+ok   a hamlet that is a farmyard has a name of its own beside its village and a ground
+ok   a hamlet that is a mill_yard has a name of its own beside its village and a ground
+ok   a hamlet that is a landing has a name of its own beside its village and a ground
+ok   a hamlet that is a saw_yard has a name of its own beside its village and a ground
+ok   a hamlet that is a burners has a name of its own beside its village and a ground
+ok   a hamlet that is a pit_head has a name of its own beside its village and a ground
+ok   a hamlet that is a forge_yard has a name of its own beside its village and a ground
+ok   a hamlet that is a fold has a name of its own beside its village and a ground
+ok   a hamlet that is a posting_yard has a name of its own beside its village and a ground
+ok   a hamlet that is a orchard_yard has a name of its own beside its village and a ground
+ok   a hamlet that is a salt_pans has a name of its own beside its village and a ground
+ok   a hamlet that is a pilgrims_close has a name of its own beside its village and a ground
+ok   a hamlet that is a post has a name of its own beside its village and a ground
+ok   a hamlet that is a pens has a name of its own beside its village and a ground
+ok   a hamlet that is a hide_yard has a name of its own beside its village and a ground
+QUARTERS: PASS
 ```
 
 test_seats
