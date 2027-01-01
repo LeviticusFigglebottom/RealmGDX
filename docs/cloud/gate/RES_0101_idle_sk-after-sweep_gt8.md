@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 9 to come, 21:19 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 10 to come, 21:20 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -526,4 +526,6 @@ Idle work on SK's join 070e4a28, behind every request. These are played suites (
 **test_we_places_journey RED in WJ3 (twice) and WJ4, the same on the named head 66d7fd8655: older than the join, and the test's choice of place.** In this country (old_empire, seed 5) the first windmill stands at (-643, 672) in a blossom vale. The test lets 60 days go by until it freezes there, and it never does (20 degrees in autumn, 22 on the day it gives up, in spring). So no ice hangs, and the two rows after it compare like with like. Storm, work, F5 and F9 (WJ0 to WJ2, the rest of WJ4, WJ7) are green. Cure: of the mills (or the places of that ground) take one whose land has frost in winter.
 
 **test_pack_dungeon_e2e RED in two rows, two causes.** DK1 (the region places no site of a kind looked for) is old: red in the same words on 86ae5988 on 29 December (RES_1229_222413_lead-core_gt5). **PD2 is newer and the test's own record:** (DB's 66a0541cae, the roost, which the build of 29 December, 6cde8006, did not have yet; the named head has it, and is red in the same two rows) `SiteDungeonPlanner.choose_kind` reads `record.tier` outright (site_dungeon_planner.gd:335), the record the test makes up has no "tier", so the choice breaks off (180 script errors) and no kind comes back. Cure: a tier in the test's record, or `record.get("tier", 1)` there as five lines below. Records of real places have a tier, as far as the planner's other reads show.
+
+**test_w_fix_ruler_live RED in one row of 20, R7 "a shut stall names the keepers who march with the levy":** he rules, has declared war, a host of 371 is under arms (R6 green), and after the night nobody of the town is away with it ("gone []"), so the stall says "Nobody minds the stall just now". It was green on 29 December. Run on the named head, and a probe of the levy's book here, are queued; the cause follows.
 
