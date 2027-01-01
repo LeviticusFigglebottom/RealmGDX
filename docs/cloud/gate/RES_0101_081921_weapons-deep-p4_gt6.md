@@ -21,7 +21,8 @@ Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (k
 
 **test_gear_on_back (the short one) is red by the same: 5 rows, 4 of them the heater.**
 **Where the heater is in him (a copy that says the point): in the trunk, 6 cm from the skin of his back and about 20 cm from that of his front.** No limb is concerned, so the new rule does what it is for.
-**Likely what it is (read, a probe follows):** the grip and straps in the board's hollow. voxel_rig.gd:2241 lets them give way into him on purpose ("they stood it a hand off"), and `_thing` in the test counts all of the mesh. If so the cure is the test's: measure the board without what stands in its hollow.
+**What it is, for the heater and the buckler: PROVED, the grip.** The deepest point is the same at every tick and lies in the middle of the board at the very innermost of it: heater (0.05, 0.06 to 0.08, -0.03) of a mesh that goes from z -0.03 to 0.14; buckler (0.01, 0.05, -0.01), from -0.02. the grip and straps in the board's hollow. voxel_rig.gd:2241 lets them give way into him on purpose ("they stood it a hand off"), and `_thing` in the test counts all of the mesh. So 42 of the 60 rows are the test's: measure the board without what stands in its hollow.
+**The kite under a cloak is another thing:** its point is at the lower edge, left (-0.26, -0.28, 0.06), walking, 6 cm behind the skin at his back with the left lower leg 8 cm under it and 12 cm behind: the board's edge, when the leg swings back. Not looked at in a picture.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
