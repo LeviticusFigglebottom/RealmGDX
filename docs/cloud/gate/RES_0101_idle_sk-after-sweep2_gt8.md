@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 23 to come, 23:49 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 22 to come, 23:52 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
+| test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
@@ -69,6 +70,16 @@ CHECK ok   M8 the spell key's cycle selects it by its name Peat Spark
 CHECK ok   M8 cast: MagicSystem knows the spell { &"ok": true, &"matter": false, &"spell": "peat_spark", &"element": "fire", &"school": "heat", &"site": "", &"why": "no matter here", "will_over": 0.0, "will": 61.0 }
 CHECK ok   M9 turned off in the Mod Manager, after a restart none of the six is there 
 TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
+```
+
+**test_n_angling_e2e** (rc=5, 557 s)
+```
+  [FAIL] AN02 :: the float goes under, the HUD says strike, the key lands the fish: one less in the pool, one more in the creel -- You draw the line in. Nothing was near it. | 49 min | ["[@interact] Draw the line in", "[@interact] Draw the line in (the float trembles)", "[@interact] Fish the mill race"]
+  [FAIL] AN03 :: a strike at once scares it; the pool keeps its fish -- The line goes out and the float settles.
+  [FAIL] AN05 :: who watches the float lands more of them than who lays a line -- { "rod": 0, "cast": 7 }
+  [FAIL] AN06 :: the millpond gives its own fish out of its own stock; in winter it is frozen, the race is not -- You draw the line in. Nothing was near it. | pond at (-68.94235, -0.893389, 45.41473)
+  [FAIL] AN07 :: the pond and the biggest fish go through the save; an old save finds the pond full -- 3320 g
+test_n_angling_e2e: 3 passed, 5 failed
 ```
 
 **test_n_land_e2e** (rc=0, 216 s)
