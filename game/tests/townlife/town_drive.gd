@@ -35,6 +35,8 @@ var tag := ""
 var launcher: RealmLauncher = null
 var v: LivingValley = null
 var tmp := ""
+var place_tier := 0    # a life in another place than Belorgard: the first of this size (1 village, 2 town, 3 city) that has one of the role
+var place := {}        # that place's row on the page
 var takes := ""        # a role (or "servant"): somebody of the town who is taken over, by the page's own choice
 var held_frames := 0   # frames spent waiting for ground (wait_ground)
 var by_mouse := OS.get_environment("MOUSE") == "1"
@@ -126,7 +128,14 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 		info["crown"] = menu.chosen_crown().get("capital_name", "")
 	if takes != "":
 		menu.prepare_spawn_picker()
-		var where := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))
+		if place_tier > 0:
+			for p: Dictionary in menu.open_start_places(menu._start_roster()):
+				if int(p.get("tier", 0)) == place_tier and menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, int(p["settlement_id"]), 0).any(func(c: Dictionary) -> bool: return String(c["role"]) == takes):
+					place = p
+					menu.choose_start_place(String(p["place"]))
+					break
+			info["place"] = place
+		var where: int = menu._lives_sid(int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0)))
 		for c: Dictionary in menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, where, 0):
 			if String(c["station"]) == takes or String(c["role"]) == takes and String(c["station"]) != "servant":
 				info["takes"] = menu.choose_takeover(int(c["id"])).get("ok", false)

@@ -108,7 +108,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			var line := String(c.get("line", "%s"))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
-				"kind": kind, "line": line,
+				"kind": kind, "line": line, "tier": tier,
 				"arrive": String(c.get("arrive", "")), "picture": "", "sights": [], "biome": biome})
 	_key = key if known else ""
 	_open = out

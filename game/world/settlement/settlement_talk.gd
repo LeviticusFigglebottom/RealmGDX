@@ -120,6 +120,9 @@ func book(tw: SettlementCrowd.Town) -> Dictionary:
 					st.call(&"set_rel", x, y, 400, 80, kin)
 	var svc: Object = SvcT.new(st)
 	var pid := int(st.call(&"player_join", player_slot, WAYFARER, {"location": st.get(&"venue")}))
+	var j: Variant = (sess as Object).get(&"journey") if sess is Object else null
+	if KnownHere.taken_over(j) and String((j as Dictionary).get("home", "")) != "":      # cloud X: whoever lives here is known here, in his own town alone
+		KnownHere.apply(st, pid, j as Dictionary, int(tw.rec.get("settlement_id", 0)))
 	st.call(&"advance_ticks", 0)
 	var all_recs: Array = []
 	for t2: SettlementCrowd.Town in sc.towns:

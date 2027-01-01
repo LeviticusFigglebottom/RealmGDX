@@ -634,9 +634,11 @@ var _folk := {}                  # takeover_everyone's last list: {key, all}; th
 ## Makes `person_id` (one of takeover_candidates) this slot's chosen background: the journey then adopts them
 ## (Chronicle player_join adopt), with their name, a lot that fits their standing and their ruler as a tie. Replaces
 ## any earlier take-over choice of the slot. {ok, error, background}.
-func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id: int) -> Dictionary:
-	if int(_slot_settlement.get(player_slot, 0)) != settlement_id or (_slot_backgrounds.get(player_slot, []) as Array).is_empty():
-		var gen := generate_backgrounds(ch, settlement_id, player_slot)
+## `hub`: the journey's own town when the life is lived in another one (cloud X): the country's plan stays the hub's.
+func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id: int, hub := 0) -> Dictionary:
+	var base := hub if hub > 0 else settlement_id
+	if int(_slot_settlement.get(player_slot, 0)) != base or (_slot_backgrounds.get(player_slot, []) as Array).is_empty():
+		var gen := generate_backgrounds(ch, base, player_slot)
 		if not bool(gen.get("ok", false)):
 			return gen
 	var who: Dictionary = {}
@@ -794,13 +796,14 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 		if chosen_bg.is_empty():
 			return {"ok": false, "error": "unknown background_id '%s' for slot %d" % [background_id, player_slot]}
 
+	var lives_in := int(chosen_bg.get("settlement_id", settlement_id)) if bool(chosen_bg.get("takeover", false)) else settlement_id      # cloud X: a life of another town
 	var adopt_person := int(adopt_person_override) if adopt_person_override != null else int(chosen_bg.get("adopt_person", 0))
 	if adopt_person < 0:
 		return {"ok": false, "error": "invalid negative adopt_person %d" % adopt_person}
 	if adopt_person > 0:
 		if owned_persons.has(adopt_person):
 			return {"ok": false, "error": "adopt_person %d is already controlled by another player slot" % adopt_person}
-		var raised := TownFolk.raise(ch, settlement_id, adopt_person, String(chosen_bg.get("role", ""))) if bool(chosen_bg.get("takeover", false)) else ""
+		var raised := TownFolk.raise(ch, lives_in, adopt_person, String(chosen_bg.get("role", ""))) if bool(chosen_bg.get("takeover", false)) else ""
 		if raised != "":
 			return {"ok": false, "error": raised}
 		var alive_found := false
@@ -812,7 +815,7 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 			return {"ok": false, "error": "adopt_person %d is not a living notable in active Chronicle world" % adopt_person}
 
 	_slot_selected_bg[player_slot] = String(chosen_bg["id"])
-	var joined_ok: bool = bool(ch.player_join(player_slot, settlement_id, adopt_person))
+	var joined_ok: bool = bool(ch.player_join(player_slot, lives_in, adopt_person))
 	if not joined_ok:
 		return {"ok": false, "error": "Chronicle.player_join(%d, %d, %d) refused" % [player_slot, settlement_id, adopt_person]}
 

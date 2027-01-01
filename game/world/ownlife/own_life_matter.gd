@@ -15,10 +15,27 @@ static func kind_of(session: Object, slot: int, n: Dictionary) -> String:
 	return "shortage" if String(n["quest_id"]).begins_with("errand_town") else String(n["source"])
 
 
+## What may be named to him: the notice board's, and for a life lived in another town that town's own matter alone (ValleyHamlets): the board
+## hangs in Belorgard, and its stories, errands and pleas meet there.
+static func open_to(lv: Node, slot: int) -> Array:
+	var s: ValleySession = lv.get(&"session")
+	var rec := ValleyOwnLife._town_rec(lv, ValleyOwnLife.home_sid(lv)) if ValleyOwnLife.home_sid(lv) != 0 else {}
+	if ValleyOwnLife.home_sid(lv) == 0:
+		return s.quest_board.notices(slot)
+	var vh := ValleyLife.of(lv).provider(ValleyHamlets.NAME) as ValleyHamlets
+	var run := vh.enter(lv, String(rec["hamlet_id"])) if vh != null and not rec.is_empty() else {}
+	if run.is_empty() or not String(run["state"]) in ["posted", "seen", "asked"]:
+		return []
+	# His own people tell it, so in the words they have for it among themselves (`hint`), not in the notice's for strangers.
+	return [{"quest_id": HamletBook.QUEST + String(run["hid"]), "source": "own_town", "title": HamletBook.fill(run, String((HamletBook.def(run)["notice"] as Dictionary)["title"])),
+		"offer": HamletBook.hint(run), "objective": HamletBook.objective(run), "days_remaining": 0, "settlement_id": String(run["sid"]).to_int(), "settlement_name": run["v"]["village"],
+		"local": true, "accepted": HamletBook.open(run)}]
+
+
 static func pick(lv: Node, slot: int, fits: Dictionary, duty_words := "", never: Array = [], caller := "") -> Dictionary:
 	var s: ValleySession = lv.get(&"session")
 	var best := duty(lv, int(fits.get("duty", 0)), duty_words)
-	for n: Dictionary in s.quest_board.notices(slot):
+	for n: Dictionary in open_to(lv, slot):
 		if bool(n.get("accepted", false)) or _not_for(s, slot, String(n["quest_id"]), never, caller):
 			continue
 		var kind := kind_of(s, slot, n)
@@ -64,6 +81,9 @@ static func without_him(s: ValleySession, slot: int, id: String) -> Dictionary:
 	for n: Dictionary in s.quest_board.notices(slot):
 		if String(n["quest_id"]) == id:
 			return {}
+	var run := HamletBook.of(s).run_by_quest(slot, id) if id.begins_with(HamletBook.QUEST) else {}
+	if not run.is_empty() and not HamletBook.over(run):
+		return {}                                  # his own town's matter waits for him
 	if id.begins_with(ValleyQuestBoard.STORY_PREFIX):
 		for j: Dictionary in StoryEngine.of(s).journal(slot):
 			if String(j["line"]) == id.trim_prefix(ValleyQuestBoard.STORY_PREFIX):

@@ -80,7 +80,7 @@ func apply_slot(slot: int) -> Dictionary:
 	var pid := d.join_slot(slot, nm)
 	var preset := String(s.call(&"opening_preset_id")) if s.has_method(&"opening_preset_id") else ""
 	# Cloud PR: a journey in the life of someone who already lived here has no stranger's tie; the town knows them.
-	var op: Dictionary = KnownHere.apply(st, pid, s.get("journey"), int(s.get("active_settlement_id"))) if KnownHere.taken_over(s.get("journey")) else OpeningT.apply(st, pid, "preset" if preset != "" else "", preset, _named_partner(s))
+	var op: Dictionary = KnownHere.apply(st, pid, s.get("journey"), AwayTown.home_of(s)) if KnownHere.taken_over(s.get("journey")) else OpeningT.apply(st, pid, "preset" if preset != "" else "", preset, _named_partner(s))
 	st.call(&"advance_ticks", 0)
 	d.adopt_purse(slot)                  # WS5c: the background's coin is the one purse in the valley, not a payment
 	op["person"] = pid

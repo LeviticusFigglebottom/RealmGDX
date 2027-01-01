@@ -52,6 +52,44 @@ static func of(lv: Node) -> ValleyOwnLife:
 	return vl.provider(NAME) as ValleyOwnLife if vl != null else null
 
 
+## The town this life is lived in when that is not Belorgard: the Chronicle's id, 0 for the basin and every other journey. (WORLDGEN's
+## HomePlace.of takes this over when it is there.)
+static func home_sid(lv: Node) -> int:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	return String((j as Dictionary).get("home", "0")).to_int() if j is Dictionary else 0
+
+
+static func _here(lv: Node) -> int:
+	var h := home_sid(lv)
+	return h if h != 0 else int((lv.get(&"session") as ValleySession).active_settlement_id)
+
+
+## May a life of this role begin in that place? In Belorgard every one; elsewhere those whose row says from which size of place on (`from_tier`).
+static func may_begin(role: String, at_home: bool, tier: int) -> bool:
+	if at_home:
+		return true
+	var l: Dictionary = (doc().get("lives", {}) as Dictionary).get(group_of(role), {})
+	return l.has("from_tier") and tier >= int(l["from_tier"])
+
+
+## The Chronicle's people without the player and whoever comes to him: both have a body of their own, and would walk the street a second time.
+static func without_himself(lv: Node, notables: Array) -> Array:
+	if home_sid(lv) == 0 or planted == "twins":
+		return notables
+	var not_these := [int(((lv.get(&"session") as ValleySession).journey as Dictionary).get("person_id", 0)), String(record(lv).get("pid", "0")).to_int()]
+	return notables.filter(func(n: Variant) -> bool: return not (n is Dictionary and int((n as Dictionary)["id"]) in not_these))
+
+
+## The crowd's own record of that town, {} until it stands there.
+static func _town_rec(lv: Node, sid: int) -> Dictionary:
+	var sc := SettlementTalk.crowd_of(lv)
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if int(t.rec.get("settlement_id", 0)) == sid and not t.rec.has("of"):
+			return t.rec
+	return {}
+
+
 ## The station a role belongs to ("noble", "beggar", ...), "" for one that has no beginning of its own yet.
 static func group_of(role: String) -> String:
 	if not ThemeTown.runs("life:" + NAME):
@@ -86,6 +124,9 @@ static func _place(lv: Node, rec: Dictionary) -> Vector3:
 		var b := TownOwn.start_shop(ValleyLife.of(lv).provider("townlife"), lv)
 		if b.get("pos") is Vector3:
 			return b["pos"]
+	if home_sid(lv) != 0:                                  # Belorgard's places are not his: in the middle of his own town
+		var tr := _town_rec(lv, home_sid(lv))
+		return _ground(lv, Vector3((tr["pos"] as Vector2).x, 0.0, (tr["pos"] as Vector2).y)) if not tr.is_empty() else Vector3.INF
 	return TownDuty._spot(lv, {"at": life(rec).get("wakes_at", ["well", "stand", 0])})
 
 
@@ -140,13 +181,16 @@ func _begin(lv: Node) -> void:
 	var group := group_of(role)
 	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null or (ValleyHomes.of(s).ensure_houses(lv.get(&"world")) == 0 and _awake < NO_HOUSES_S):
 		return                                             # the town is not up yet: next tick
+	var home := home_sid(lv)
+	if home != 0 and (_town_rec(lv, home).is_empty() or (ValleyLife.of(lv).provider("townlife") as TownLife).town_of(lv, "s%d" % home).is_empty()):
+		return                                             # nor is his own, far from Belorgard
 	(j as Dictionary)[PART] = ""
 	var rec := {"v": VERSION, "group": group, "role": role, "pid": "0", "caller": "", "sex": "m", "age": 40, "as": "anybody", "home": "", "state": "due", "matter": "", "title": "",
 		"answer": "", "day": TownLife.today(lv)}
 	TownLifeLog.of(s).slot(_slot(lv))["parts"][PART] = rec
 	_awake = 0.0
 	_hand_over(lv, rec)
-	var who := _caller(s, rec, _slot(lv))
+	var who := _caller(s, rec, _slot(lv), _here(lv), home != 0)
 	if not who.is_empty():
 		rec.merge({"pid": str(int(who["id"])), "caller": String(who["name"]), "sex": String(who["sex"]), "age": int(who["age"]), "as": String(who["as"])}, true)
 	_wake(lv, rec)
@@ -170,16 +214,20 @@ func _hand_over(lv: Node, rec: Dictionary) -> void:
 
 ## Who comes: {id, name, sex, age}. A servant of his house as New Journey names them (TownFolk), another beggar of the town, else the first
 ## grown neighbour of a role the station's row asks for. One of the common people is raised to a Person of the Chronicle, once.
-static func _caller(s: ValleySession, rec: Dictionary, slot: int) -> Dictionary:
+## In another town only of the common people: a notable walks its streets already (`without_himself`).
+static func _caller(s: ValleySession, rec: Dictionary, slot: int, sid: int, common := false) -> Dictionary:
 	var ch: Object = s.chronicle
-	var sid := int(s.active_settlement_id)
 	var me := int(s.journey.get("person_id", 0))
 	var pick := M6SpawnPicker.new()
 	var all: Array = pick.takeover_everyone(ch, sid, slot).filter(func(c: Dictionary) -> bool: return int(c["id"]) != me and not LostPeople.is_lost(ch, int(c["id"])))
 	var mine := ""
+	var known := {}
 	for n: Dictionary in ch.call(&"get_notables", 0):
+		known[int(n["id"])] = true
 		if int(n["id"]) == me:
 			mine = String(n["name"])
+	if common and planted != "twins":
+		all = all.filter(func(c: Dictionary) -> bool: return not known.has(int(c["id"])))
 	var next := 0                                                    # the heir of his own realm, whatever heirs live here besides
 	for r: Dictionary in ch.call(&"get_realms"):
 		if int(r.get("leader", 0)) == me:
@@ -298,7 +346,7 @@ func _lives(lv: Node, pid: int) -> bool:
 	if int(_alive.get("tick", -1)) != now or int(_alive.get("pid", 0)) != pid:
 		var has := func(list: Array) -> bool: return list.any(func(n: Dictionary) -> bool: return int(n["id"]) == pid)
 		_alive = {"tick": now, "pid": pid, "yes": not LostPeople.is_lost(s.chronicle, pid)
-			and (has.call(s.chronicle.call(&"get_notables", 0)) or has.call(s.chronicle.call(&"commoners", int(s.active_settlement_id))))}
+			and (has.call(s.chronicle.call(&"get_notables", 0)) or has.call(s.chronicle.call(&"commoners", _here(lv))))}
 	return bool(_alive["yes"])
 
 
@@ -310,7 +358,7 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 	var me := (lv.get(&"player_actor") as Node3D).global_position
 	if not is_instance_valid(figure):
 		figure = StoryFigure.make("OwnLifeCaller", {"person_seed": int(String(rec["pid"])) & 0x7FFFFFFF, "lineage_seed": int(String(rec["pid"])) & 0x7FFF,
-			"culture": &"hearthfolk", "role": StringName(String(life(rec).get("looks", "commoner"))), "wealth": StringName(String(life(rec).get("wealth", "common"))),
+			"culture": StringName(String(_town_rec(lv, home_sid(lv)).get("culture", "hearthfolk"))), "role": StringName(String(life(rec).get("looks", "commoner"))), "wealth": StringName(String(life(rec).get("wealth", "common"))),
 			"sex": StringName(String(rec["sex"])), "age_band": &"elder" if int(rec["age"]) >= 60 else &"adult"})
 		(lv.get(&"world") as Node).add_child(figure)
 		figure.global_position = at
@@ -431,7 +479,7 @@ func _matter(rec: Dictionary) -> Dictionary:
 	var his_work := String((doc().get("words", {}) as Dictionary).get("duty", ""))
 	if String(rec["matter"]) == "duty":
 		return Matter.duty(_lv, 1, his_work) if String(rec["answer"]) == "" else {}
-	for n: Dictionary in s.quest_board.notices(_slot(_lv)):
+	for n: Dictionary in Matter.open_to(_lv, _slot(_lv)):
 		if String(n["quest_id"]) == String(rec["matter"]) and not bool(n.get("accepted", false)):
 			return _as_matter(s, n)
 	if String(rec["matter"]) != "" or String(rec["answer"]) != "":

@@ -1054,7 +1054,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["person_id"] = lead_pid
 		journey["background"] = _journey_background_record(bg_in)
 		if not bg_in.is_empty():
-			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, active_settlement_id, lead_pid, bg_in)
+			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, int(bg_in.get("settlement_id", active_settlement_id)) if bool(bg_in.get("takeover", false)) else active_settlement_id, lead_pid, bg_in)
 			journey["background_start"] = JourneyPurse.apply_background_start(self, lead_slot, bg_in)  # inn-purse: coin + kit once
 	# P5 creator: the character (appearance, lifepath, discipline, derived effects) is saved with the journey. Its
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
@@ -1064,6 +1064,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
 	var own_life := opening_start and bool(bg_in.get("takeover", false)) and ValleyOwnLife.group_of(String(bg_in.get("role", ""))) != ""
 	if own_life:
+		if int(bg_in.get("settlement_id", 0)) != 0 and int(bg_in["settlement_id"]) != active_settlement_id:
+			journey["home"] = str(int(bg_in["settlement_id"]))      # his life is lived in another town than Belorgard (an id of 64 bits: a String); absent: the basin
 		journey["own_life"] = String(bg_in["role"])      # cloud X: he wakes in that life and somebody of it comes (ValleyOwnLife), from a fresh journey on
 		journey["kin"] = TownKin.WED_ONLY                # and on the evening after the one he is wed to, if he is
 	elif opening_start and not bg_in.is_empty():

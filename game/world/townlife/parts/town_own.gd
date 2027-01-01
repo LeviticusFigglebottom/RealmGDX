@@ -718,6 +718,12 @@ static func start_shop(tl: Object, lv: Node) -> Dictionary:
 	if ts.is_empty():
 		return {}
 	var bs: Array = (ts[0] as Dictionary)["businesses"]
+	var home := ValleyOwnLife.home_sid(lv)                 # cloud X: a life lived in another town has its shop there, once that town is known
+	if home != 0:
+		bs = []
+		for t: Dictionary in ts:
+			if String((t["town"] as Dictionary)["sid"]) == "s%d" % home:
+				bs = t["businesses"]
 	# cloud X: a life taken over brings its own trade (`journey.own_shop`, ValleyOwnLife); else the way to begin names the kinds.
 	var kinds: Array = (j as Dictionary).get("own_shop", JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []))
 	for kind: Variant in kinds:

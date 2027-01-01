@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into.",
+ "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into. from_tier: from which size of place on such a life can begin in another town than the first (1 village, 2 town, 3 city); without it only in the first.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,

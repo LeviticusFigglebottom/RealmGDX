@@ -2798,9 +2798,10 @@ func start_place() -> String:
 
 
 func choose_start_place(place: String) -> void:
+	var was := start_place()
 	_start_place[player_slot] = place
-	if place != JourneyPlaces.HUB and _taking_over():
-		choose_takeover(0)                 # the life chosen is one of Belorgard's
+	if place != was and _taking_over():
+		choose_takeover(0)                 # the life chosen is one of the other place's
 	if _on_origin_page():
 		_rebuild_wizard_step_body()
 
@@ -3146,13 +3147,15 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
 	# The roster's town is Belorgard, whatever place is chosen: its people under another town's name would be a false page, and their trade,
-	# house and master lie there (docs/cloud/z/REACH.md). Until a life can be taken over where it is lived, the page says so.
-	if start_place() != JourneyPlaces.HUB:
+	# house and master lie there (docs/cloud/z/REACH.md). Another place shows its own people, those whose life can begin there
+	# (ValleyOwnLife.may_begin, docs/cloud/x/LIVES_ANYWHERE.md); where there is nobody, the page says so.
+	sid = _lives_sid(sid)
+	var town := spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot).filter(func(c: Dictionary) -> bool: return ValleyOwnLife.may_begin(String(c["role"]), start_place() == JourneyPlaces.HUB, _place_tier()))
+	if start_place() != JourneyPlaces.HUB and town.is_empty():
 		var only := _label(ScreenWords.w("menu.lives_only_in", {"place_name": ValleyMap.HOME_NAME}), &"SubtitleLabel", true)
 		only.name = "LivesOnlyAtHome"
 		detail.add_child(only)
 		return
-	var town := spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot)
 	if town.is_empty():
 		return
 	var people := TownFolk.in_group(town, _folk_group)
@@ -3270,6 +3273,22 @@ func _taking_over() -> bool:
 	return spawn_picker != null and spawn_picker.is_takeover(player_slot)
 
 
+## The settlement whose people the page shows: the chosen place's, `hub` where that is Belorgard.
+func _lives_sid(hub: int) -> int:
+	return int(_place_row().get("settlement_id", hub)) if start_place() != JourneyPlaces.HUB else hub
+
+
+func _place_row() -> Dictionary:
+	for p: Dictionary in open_start_places(_start_roster()):
+		if String(p["place"]) == start_place():
+			return p
+	return {}
+
+
+func _place_tier() -> int:
+	return int(_place_row().get("tier", 0))
+
+
 ## Takes over `person_id` in the chosen place (0 sets a take-over aside: back to a character of your own).
 func choose_takeover(person_id: int) -> Dictionary:
 	var st := spawn_picker.get_slot_state(player_slot)
@@ -3281,7 +3300,7 @@ func choose_takeover(person_id: int) -> Dictionary:
 				break
 		_sync_wizard_chrome()
 		return {"ok": true, "error": ""}
-	var res := spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, person_id)
+	var res := spawn_picker.choose_takeover(watch_mode.ch, _lives_sid(sid), player_slot, person_id, sid)
 	_sync_wizard_chrome()
 	return res
 

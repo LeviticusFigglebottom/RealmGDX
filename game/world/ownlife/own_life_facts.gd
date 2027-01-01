@@ -16,7 +16,7 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 	var s: ValleySession = lv.get(&"session")
 	var ch: Object = s.chronicle
 	var me := _me(s)
-	var sid := int(s.active_settlement_id)
+	var sid := ValleyOwnLife._here(lv)
 	var out: Array = []
 	var town := {}
 	for t: Dictionary in ch.call(&"get_settlements"):

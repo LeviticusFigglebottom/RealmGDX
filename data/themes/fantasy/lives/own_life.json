@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into.",
+ "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into. from_tier: from which size of place on such a life can begin in another town than the first (1 village, 2 town, 3 city); without it only in the first.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -629,7 +629,8 @@
     "story": 35,
     "lost_item": 30,
     "hamlets": 45,
-    "caravan_missing": 25
+    "caravan_missing": 25,
+    "own_town": 100
    },
    "leads": {
     "shortage": [
@@ -640,8 +641,12 @@
     ],
     "any": [
      "There's one thing on the board that isn't the usual."
+    ],
+    "own_town": [
+     "It's the one thing they talk of here."
     ]
-   }
+   },
+   "from_tier": 1
   },
   "priest": {
    "roles": [

@@ -126,7 +126,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var s_opts := common.duplicate()
 		var ses: Variant = valley.get(&"session") if valley != null else null
 		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
-		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
+		s_opts["notables"] = ValleyOwnLife.without_himself(valley, (chron as Object).call(&"get_notables", 0)) if chron is Object and (chron as Object).has_method(&"get_notables") else []
 		settlements = SettlementCrowd.new()
 		settlements.sky(weather_life.crowd_asks(), clock.minute_f() if clock != null else 720.0, true)   # cloud WE
 		add_child(settlements)
