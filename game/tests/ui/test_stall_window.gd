@@ -184,12 +184,12 @@ func _go() -> void:
 				out.append(bt.name)
 		h.ok(out.is_empty(), "SW11 and every button in it %s" % [out])
 		n.call(&"frame", String((n._their_rows[-1]["items"][0] as ItemModel).base_id))
-		await h.settle(8)
+		await h.settle(16)
 		var last := n._socks[n._focus] as Control
 		var well: Node = last.get_parent()
 		while not well is ScrollContainer:
 			well = well.get_parent()
-		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s" % [last.get_global_rect(), (well as Control).get_global_rect()])
+		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s, turned %s of %s, page %s" % [last.get_global_rect(), (well as Control).get_global_rect(), (well as ScrollContainer).scroll_vertical, (well as ScrollContainer).get_v_scroll_bar().max_value, (well as ScrollContainer).get_v_scroll_bar().page])
 		n.close()
 		await h.settle(3)
 	dp.close_card()
@@ -230,7 +230,7 @@ func _go() -> void:
 
 
 func _loaf(t: ItemTrade) -> ItemModel:
-	return ItemSources.make_all([{"base": "bread", "opts": {}, "salt": 0}], t.ledger().data, GearMaker.context(v.session, 7))[0]
+	return ItemSources.make_all([{"base": "torch", "opts": {}, "salt": 0}], t.ledger().data, GearMaker.context(v.session, 7))[0]
 
 
 func _three_stalls() -> void:
@@ -241,22 +241,22 @@ func _three_stalls() -> void:
 	var one := ItemTrade.open(s, slot, "market")
 	var loaf := PlayerGear.of(s, slot).take_new(_loaf(one), false)
 	var iid := int(loaf.get("item_id", 0))
-	one.sell(iid)                          # a journey from when the market was one shop
+	var gone := one.sell(iid)              # a journey from when the market was one shop
 	var all: Array = names.call(one)
-	all.erase("kit.bread")
+	all.erase("kit.torch")
 	var stalls: Array = []
 	for i in 3:
 		stalls.append(ItemTrade.open(s, slot, "market", 0, "keeper%d" % i, ValleyDeedsPresenter.lies_at.bind(i, [0, 1, 2], lines), "K%d" % i))
 	var shared: Array = []
 	for t: ItemTrade in stalls:
 		shared.append_array(names.call(t))
-	shared.erase("kit.bread")
+	shared.erase("kit.torch")
 	all.sort()
 	shared.sort()
 	h.ok(iid != 0 and shared == all and stalls.all(func(t: ItemTrade) -> bool: return t.stock.size() > 0 and t.stock.size() < all.size()), "SW14 every ware lies at exactly one stall, and none is bare: %s of %d" % [stalls.map(func(t: ItemTrade) -> int: return t.stock.size()), all.size()])
-	h.ok((stalls[0] as ItemTrade).paid_today() > 0 and (stalls[1] as ItemTrade).paid_today() == 0 and (stalls[0]._his()["bought"] as Array).size() == 1, "SW14 what an old journey sold here lies at the first stall he comes to")
+	h.ok((stalls[0] as ItemTrade).paid_today() > 0 and (stalls[1] as ItemTrade).paid_today() == 0 and (stalls[0]._his()["bought"] as Array).size() == 1, "SW14 what an old journey sold here lies at the first stall he comes to: %s" % [gone])
 	var b: ItemTrade = stalls[1]
 	var again := int(PlayerGear.of(s, slot).take_new(_loaf(b), false).get("item_id", 0))
 	var it := b.thing(again)
 	var got := b.sell(again)
-	h.ok(bool(got["ok"]) and b.bought_alike(it) == 1 and (stalls[2] as ItemTrade).bought_alike(it) == 0 and (stalls[2] as ItemTrade).paid_today() == 0, "SW14 what he sells to one, the next keeper knows nothing of")
+	h.ok(bool(got["ok"]) and b.bought_alike(it) == 1 and (stalls[2] as ItemTrade).bought_alike(it) == 0 and (stalls[2] as ItemTrade).paid_today() == 0, "SW14 what he sells to one, the next keeper knows nothing of: %s" % [got])

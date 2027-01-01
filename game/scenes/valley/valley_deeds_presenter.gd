@@ -695,8 +695,15 @@ func _lies_at(i: int) -> Callable:
 	return lies_at.bind(i, kept, lines) if i in kept and not lines.is_empty() else Callable()
 
 
+const SHELF_BESIDE := {"timber": "tools_weapons", "luxury": "cloth", "tools_weapons": "iron", "cloth": "luxury"}      # where nobody deals in the one, it lies with the other
+
+
 static func lies_at(shelf: String, n: int, i: int, kept: Array, lines: Array) -> bool:
-	var of := kept.filter(func(k: int) -> bool: return shelf in (lines[k % lines.size()] as Array))
+	var of: Array = []
+	for near: String in [shelf, String(SHELF_BESIDE.get(shelf, ""))]:
+		of = kept.filter(func(k: int) -> bool: return near in (lines[k % lines.size()] as Array))
+		if not of.is_empty():
+			break
 	if of.is_empty():                   # nobody here deals in it: a whole shelf goes to one of them
 		return kept[posmod(shelf.hash(), kept.size())] == i
 	return of[n % of.size()] == i

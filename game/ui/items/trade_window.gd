@@ -664,7 +664,7 @@ func frame(base_id: String, mine := false) -> bool:
 
 ## A framed line stands whole in its list.
 func _bring_up(key: String) -> void:
-	for _i in 6:                     # (the list has its height only when the columns are fitted, and a line with a long name grows when it is drawn)
+	for _i in 14:                    # (the list has its height only when the columns are fitted, and a line with a long name grows when it is drawn)
 		if not is_inside_tree():
 			return
 		await get_tree().process_frame
