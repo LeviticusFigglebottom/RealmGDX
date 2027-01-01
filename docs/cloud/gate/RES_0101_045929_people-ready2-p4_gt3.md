@@ -1,9 +1,9 @@
-# Result 0101_045929_people-ready2-p4_gt3 (part, 1 to come, 05:30 UTC, by GT3)
+# Result 0101_045929_people-ready2-p4_gt3 (part, 1 to come, 05:34 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ c624268b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_town_pride_journey.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**GT3's here on c624268b0f: test_talk_stakes, test_talk_look, test_ws3_talk, test_followups, test_talk_face_valley green; test_town_pride_journey has red rows so far and runs on.**
+**GT3's here on c624268b0f: test_talk_stakes, test_talk_look, test_ws3_talk, test_followups, test_talk_face_valley green; test_town_pride_journey red, 14 of 17 (PJa3, PJb3, PJc3).**
 ```
 FAIL PJa3 Draunbrook: of 8 people 0 speak of it, 1 of a neighbour's
 FAIL PJb3 Ithenholt: of 8 people 0 speak of it, 1 of a neighbour's
