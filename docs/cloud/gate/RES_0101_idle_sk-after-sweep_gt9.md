@@ -15,6 +15,7 @@
 - **test_wave7_valley_stations W7-06: the same way of falling** (the captain's ring). **Cured the same way, 38 of 38** (…_gt9b).
 - **test_war_preset_old, ENVOY and the two rows after it: red since 86ae5988, but no longer in the same way.** In the four older runs on the hub he never set out (state '', 0 m). Here he sets out 72 m off, nobody else about, and is still "coming" when the row's 120 seconds are over; with him the terms and the peace fall away. The rest of the old war is right (told once, with its age and its battles). **He is not stuck, the game crawls:** in 232 seconds by the clock he comes from 72 m to 52 m, evenly, and prints asked for every 10 s come every 11 to 15 s (test_war_preset_old_gt9). One core is full the whole time with a script of the game on the main thread. Which one, a probe asks (test_war_preset_old_gt9t).
 - **test_war_stay, seven rows:** the runner from the host and the envoy do not come in time here either, and the rest hangs on them. Looked at together with the one above.
+- **test_w_road_post_pays RPp, for W: only the planted half, by its margin.** RP1 to RP3 are green: who follows the post clears 26 coppers a day in Free Cities. With the neighbours forgotten he clears 45, best day 252 (an errand is 75): more, as it should be, but not by the FAR the row asks. So the fault it plants costs less than when it was written; whether the limit or the plant should follow is W's to say.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
