@@ -1,6 +1,6 @@
-# Result 0101_072044_weapons-scab2-p4_gt10 (part, 3 to come, by GT10)
+# Result 0101_072044_weapons-scab2-p4_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 5 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 suites green, 5 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the commit asked, not run.
 
@@ -18,6 +18,7 @@ probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
 | test_list_guard | 277c4c8e | **NOT RUN** | 0 |  | 0 |
 | probe_scabbard [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 70 | 3.6 | 0 |
 | table_gear_on_back [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 190 | 3.6 | 0 |
+| test_board_air (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=6 | 74 | 3.6 | 0 |
 
 **test_board_air [--fixed-fps 60]** @ 277c4c8e (rc=6, 76 s)
 ```
@@ -473,4 +474,15 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] NEW GB2 :: dane_and_heater, sit, shield_back heater_shield: its middle 13.6 cm off (tick 35), socket (0.37, 0.01, 0.01)
   [FAIL] NEW GB6 :: dane_and_heater, gallop, stow_hip arming_sword: 15.2 cm under his skin (tick 170)
 GEAR ON BACK: 1456 checks, 195 failed
+```
+
+**test_board_air (once more) [--fixed-fps 60]** @ 277c4c8e (rc=6, 74 s)
+```
+  [FAIL] BA2 :: kite_shield +cloak, gallop: 44.1 cm of it in what is beneath
+  [FAIL] BA2 :: kite_shield +bow +cloak, gallop: 40.6 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, gallop: 32.4 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, gallop: 37.5 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, gallop: 32.4 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, gallop: 37.4 cm of it in what is beneath
+BOARD AIR: 96 checks, 6 failed, 8 open and known
 ```
