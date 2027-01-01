@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 11:34 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:42 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_talk_stays | PASS | 0 | 310 | 0 | 1 |
 | test_valley_matters_3_probe | PASS | 0 | 223 | 0 | 1 |
 | test_valley_matters_3_probe2 | PASS | 0 | 277 | 0 | 1 |
+| test_valley_matters_3_probe3 | PASS | 0 | 299 | 0 | 1 |
 
 **test_first_evening_hall** (rc=0, 339 s)
 ```
@@ -61,6 +62,11 @@ VALLEY MATTERS 3: 12/12 passed
 ```
 
 **test_valley_matters_3_probe2** (rc=0, 277 s)
+```
+VALLEY MATTERS 3: 12/12 passed
+```
+
+**test_valley_matters_3_probe3** (rc=0, 299 s)
 ```
 VALLEY MATTERS 3: 12/12 passed
 ```
