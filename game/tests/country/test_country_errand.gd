@@ -127,8 +127,9 @@ func _buy(good: StringName, n: int, rec: Dictionary) -> int:
 		if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary)["settlement_id"]) != int(rec["settlement_id"]) or got >= n:
 			continue
 		await c.walk_and_press(pt["pos"], 1.0)
-		while svc.is_card_open() and got < n and await c.D.click("buy:" + String(good)):
+		while (svc.is_card_open() or c.D.LJ.StallHand.is_open(c.v)) and got < n and await c.D.click("buy:" + String(good)):
 			got += 1
+		c.D.LJ.StallHand.shut(c.v)
 		svc.close_card()
 		if c.tl().card_open():
 			await c.leave()

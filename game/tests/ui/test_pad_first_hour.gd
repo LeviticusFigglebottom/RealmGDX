@@ -800,8 +800,8 @@ func _pages() -> void:
 	await _tap(JOY_BUTTON_BACK)
 	await _frames(6)
 	_ok("H10", _page_open() == "inventory", "a tap of View opens the satchel", _page_open())
-	var hint := _host().find_child("TabKeysHint", true, false) as Label
-	_ok("H12", hint != null and hint.text.begins_with("LB / RB"), "the hub's tab hint names LB / RB", hint.text if hint != null else "")
+	var turn := ["TabPrevKey", "TabNextKey"].map(func(n: String) -> String: return (_host().find_child(n, true, false) as Button).text)
+	_ok("H12", turn == ["LB", "RB"], "the book's two turning keys are LB and RB", str(turn))
 	await _close_page("H10", "satchel")
 	await _chord(JOY_BUTTON_BACK, JOY_BUTTON_DPAD_DOWN)
 	await _frames(6)

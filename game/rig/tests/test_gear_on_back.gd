@@ -6,6 +6,9 @@ extends SceneTree
 ##        (both from him or from what lies between, the bow under a board, the board under a crossbow)
 ##   GB3  a board lies on him as it did after what hung under it is taken and hung again, and wherever he put it away:
 ##        sitting, in the saddle or at a run
+##   GB6  no part of it is buried deeper than DEEP under his body, its outer side and all (the halberd's shaft was in his calves at a
+##        run). Loose cloth over it is no fault: a cloak and a coat's skirt fall over what hangs there. Nor is a board's grip: it is laid
+##        into his back (GearSeat, 5 cm), where nobody sees it; the board itself test_board_air asks.
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
 ##   GB5  planted: what hung under it stays in his sculpture, and the board floats off him: seen
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- all=1 only=a,b state=run table=1 plant=1]
@@ -18,6 +21,13 @@ const GAP := 0.06                  # m between a thing and the body, at the near
 const STANDS := 0.12               # m, the middle of what is before the trunk
 const BOARD := 0.20
 const CELL := 0.02
+const DEEP := 0.04
+## OPEN, not good (cm): mostly in the water, where his legs kick.
+const IN_HIM := {
+	"bow_cloak, run, stow_back recurve_bow": 8.0, "bow_cloak, swim, stow_back recurve_bow": 8.0, "bow_cloak, gallop, stow_back recurve_bow": 6.0, "buckler, swim, stow_hip arming_sword": 6.0,
+	"hatchet, swim, stow_hip battle_axe": 6.0, "heater_short, sneak, stow_hip arming_sword": 6.0, "longsword_plate_cloak, swim, stow_back bastard_longsword": 8.0,
+}
+const LIMB := 12                    # cells: no limb of his is thicker than twice this
 const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_back": 0, &"arms_hip": 1, &"stow_hip": 1, &"arms_hip_r": -1, &"buckler_belt": 1}
 
 const MAN := {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = ""}
@@ -121,6 +131,12 @@ func _run() -> void:
 				var w: Dictionary = worst[k]
 				if String(k).begins_with("arms_") and worst.has("stow_" + String(k).substr(5)):
 					continue                           # (the scabbard of the sword that is in it: one thing, nearest where the sword is)
+				if not k.begins_with("shield") and not k.begins_with("buckler"):
+					var row := "%s, %s, %s" % [who, st, k]
+					if -w.deep > DEEP and -w.deep * 100.0 <= float(IN_HIM.get(row, 0.0)) + 0.1:
+						print("  [OPEN] GB6 :: %s: %.1f cm under his skin (known)" % [row, -w.deep * 100.0])
+					else:
+						_ok("GB6", w.deep >= -DEEP, "%s: %.1f cm under his skin (tick %d)" % [row, -w.deep * 100.0, w.deep_at])
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
@@ -282,6 +298,7 @@ func _get_off(a: RigActor) -> void:
 var _pts := PackedVector3Array()
 var _on := PackedInt32Array()
 var _w := PackedFloat32Array()
+var _loose := PackedByteArray()          # 1: a cloak's or a skirt's
 
 
 ## Points on the whole drawn body, no two in one cell of CELL, each with the bones and weights of its triangle's nearest corner.
@@ -289,6 +306,11 @@ func _body_of(rig: VoxelRig) -> void:
 	_pts.clear()
 	_on.clear()
 	_w.clear()
+	_loose.clear()
+	var cloth := {}
+	for b: StringName in FigureOps.EXTRA:
+		if ["cloak", "skirt", "panel", "hair"].any(func(k: String) -> bool: return String(b).begins_with(k)):
+			cloth[FigureOps.bone_index(b)] = true
 	var have := {}
 	var arms := [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l", &"hand_r", &"hand_l", &"head", &"foot_r", &"foot_l"].map(func(b: StringName) -> int: return FigureOps.bone_index(b))
 	for sk in rig.skins:
@@ -318,6 +340,7 @@ func _body_of(rig: VoxelRig) -> void:
 						continue
 					have[key] = true
 					_pts.append(p)
+					_loose.append(1 if cloth.has(on[near * per]) else 0)
 					for k in 4:
 						_on.append(on[near * per + k] if k < per else 0)
 						_w.append(w[near * per + k] if k < per else 0.0)
@@ -384,8 +407,8 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 		var inv := trunk.affine_inverse()
 		if not maps.has(side):
 			var map := {}
-			for p in body:
-				var q := inv * p
+			for i in body.size():
+				var q := inv * body[i]
 				var out := -q.z if side == 0 else q.x * side
 				var c := Vector2i(roundi((q.x if side == 0 else q.z) / CELL), roundi(q.y / CELL))
 				map[c] = maxf(map.get(c, -INF), out)
@@ -412,6 +435,9 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 				var ys: Array = by.keys()
 				ys.sort()
 				print("ROWS %s %s: %s" % [place, GearHolds.model(it), " ".join(ys.map(func(y: int) -> String: return "%d:%.0f(%.0f@%d)" % [y * 2, by[y][0] * 100.0, by[y][1] * 100.0, by[y][2] * 2]))])
+			if not maps.has("skin"):
+				maps["skin"] = _skin(body)
+			var deep := -_buried(maps["skin"], trunk * x, _thing(it))
 			var gaps := PackedFloat32Array()
 			var gap := INF
 			for c: Vector2i in here:
@@ -432,15 +458,47 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 			gaps.sort()
 			var mid := gaps[gaps.size() / 2] if not gaps.is_empty() else 0.0
 			var key := "%s %s" % [place, it.get_meta(&"shield_kind", it.get_meta(&"archetype", it.name))]
-			var w: Dictionary = worst.get_or_add(key, {gap = -INF, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
+			var w: Dictionary = worst.get_or_add(key, {gap = -INF, deep = INF, deep_at = 0, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
 			if gap > w.gap:
 				w.gap = gap
 				w.at = f
+			if deep < w.deep:
+				w.deep = deep
+				w.deep_at = f
 			w.off = maxf(w.off, far[far.size() / 2] if not far.is_empty() else 0.0)
 			if mid > w.mid:
 				w.mid = mid
 				w.mid_at = f
 				w.sock = (at.position - (at.get_meta(&"seat", at.position) as Vector3)).snappedf(0.01)
+
+
+## Where his skin is, in cells (not what sways loose on him).
+func _skin(body: PackedVector3Array) -> Dictionary:
+	var out := {}
+	for i in body.size():
+		if _loose[i] == 0:
+			out[Vector3i((body[i] / CELL).round())] = true
+	return out
+
+
+## How deep (m) the deepest point of a thing is in him: there is skin on all six sides of it, and so far off is the nearest. (Seen from one
+## side only, a thigh spread in the saddle stands before a scabbard that hangs free behind it.)
+static func _buried(skin: Dictionary, x: Transform3D, points: PackedVector3Array) -> float:
+	var most := 0
+	for p in points:
+		var c := Vector3i(((x * p) / CELL).round())
+		var near := 99
+		for d: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.UP, Vector3i.DOWN, Vector3i.FORWARD, Vector3i.BACK]:
+			var hit := -1
+			for k in LIMB:
+				if skin.has(c + d * k):
+					hit = k
+					break
+			near = mini(near, hit)
+			if near <= most:
+				break
+		most = maxi(most, near)
+	return most * CELL
 
 
 ## Which lies nearer to him.
@@ -453,3 +511,4 @@ func _lies(rig: VoxelRig, place: StringName) -> int:
 
 func _end() -> void:
 	quit(1 if _bad > 0 else 0)
+

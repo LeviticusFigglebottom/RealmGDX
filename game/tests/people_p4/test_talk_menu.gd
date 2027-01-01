@@ -633,7 +633,8 @@ func _subjects() -> void:
 	var opens := RegEx.create_from_string(TalkWords.OPENS)
 	var itself := ["It smells best outside {shop}", "It's nearly dark", "They want a hand at {shop}", "I was born at {home}", "It's quiet.", "They're counting heads for the tax", "They pay better for {goods}", "They're biting", "They work me at {work}",
 		"They say you could row", "They struck ore here", "It's {you}", "That's the horse you bought", "It's been {ago} and I still count", "They never found who was at {what}", "They're looking for somebody", "They're after a thief", "I was asked my business",
-		"It's you!", "They've a chain in {near}", "That red of {near}'s", "They've a cheese in {near}", "They had a thief in {near}", "That's OUR post", "They listen to a goat", "It's the war."]
+		"It's you!", "They've a chain in {near}", "That red of {near}'s", "They've a cheese in {near}", "They had a thief in {near}", "That's OUR post", "They listen to a goat", "It's the war.",
+		"It was you.", "They found {what} at first light", "They had {beast} among"]
 	var loose: Array = []
 	for glue: bool in [false, true]:
 		TalkWords.planted_glue = glue

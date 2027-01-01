@@ -30,6 +30,7 @@ func _card_of(keeper: int) -> Dictionary:
 	var ids := LJ.card_ids(v)
 	var out := {"name": v.session.deeds.store.first_name(keeper), "manner": ValleyRegard.keeper_manner(v.session, slot, v.session.deeds.store, keeper),
 		"buys": ids.has("buy_grain"), "grain": v.session.surfaces.buy_price_for(slot, &"grain")}
+	LJ.StallHand.shut(v)
 	dp().close_card()
 	return out
 
@@ -84,6 +85,7 @@ func _run() -> void:
 		var c0 := purse()
 		await _press_card("buy_grain")
 		_gate("WA3", c0 - purse() == say and say > price, "a dear keeper takes what his card says", "%d for %d, was %d" % [c0 - purse(), say, price])
+	LJ.StallHand.shut(v)
 	dp().close_card()
 
 	ValleyRegard.planted_blind = true

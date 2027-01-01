@@ -53,7 +53,7 @@ func _run() -> void:
 ## The signs that did not stand long enough to be read, of blows that fell (one he is struck out of takes its sign with it).
 func _readable(signs: Array[Dictionary]) -> Array:
 	return signs.filter(func(s: Dictionary) -> bool: return is_finite(float(s.ends)) and float(s.ends) - float(s.at) > float(s.lands) - 0.12 and not BossLessons.readable(String(s.text), float(s.last) - float(s.at) + DT)).map(func(s: Dictionary) -> String:
-		return "%s: %.2f s" % [s.text, float(s.last) - float(s.at)])
+		return "%s: %.2f s from %.2f s; then there stood '%s'" % [s.text, float(s.last) - float(s.at), s.at, s.get("after", "")])
 
 
 func _learns() -> void:
@@ -149,7 +149,10 @@ func _fight(evades := false, secs := FIGHT_S) -> Array[Dictionary]:
 			if said.contains(String(s.text)) and not signs.slice(i + 1).any(func(o: Dictionary) -> bool: return o.text == s.text):
 				s.seen = minf(float(s.seen), now)
 				s.last = now
+				s.erase("after")
 				s.where = String((hud.get("_status_toast_panel") as Control).get_meta(&"hud_region", &""))
+			elif float(s.last) > 0.0 and not s.has("after"):
+				s["after"] = said
 		return false)
 	parts = bl.fight.phase
 	print("  %.0f s of fight, part %d, %s" % [float(t[0]), bl.fight.phase, "he fell" if not bool(bl.boss_rec().alive) else "he stands"])
