@@ -1,4 +1,4 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (part, 2 to come, 03:45 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (part, 1 to come, 03:47 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_fix_forge | PASS | 0 | 201 | 0 | 1 |
 | test_fix_lessons | PASS | 0 | 263 | 0 | 1 |
 | test_life_lines | **FAIL** | 1 | 171 | 0 | 0 |
+| test_life_lines_as_before | PASS | 0 | 181 | 0 | 0 |
 | test_life_skills | PASS | 0 | 213 | 0 | 2 |
 
 **test_fix_companions** (rc=1, 277 s)
@@ -72,6 +73,11 @@ PASS LN4 26 people: each nature told with its reason, only while it holds, and n
 PASS LN5 26 people, four days: one trade each, the one of their title, in this town; three rivals for the guild seat, each naming another  [[] { "marta_quillfeather": ["innkeeper"], "orin_forge": ["smith"], "maelis_coin": ["merchant"], "vela_loom": ["weaver"], "dain_copper": ["broker"], "tessa_road"
 PASS LN6 the odds of Charm follow the skill and the listener  [{ "plain": 0.42375, "skilled": 0.5025 } { "ser_aldric": 0.5801875, "wendel_marsh": 0.4276875 }]
 LIFE LINES: 6/7 passed
+```
+
+**test_life_lines_as_before** (rc=0, 181 s)
+```
+LIFE LINES: 7/7 passed
 ```
 
 **test_life_skills** (rc=0, 213 s)
