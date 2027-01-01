@@ -52,6 +52,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | map_country CM16 | INTERFACE | not written that I find; INTERFACE's since December | INTERFACE: b135b75da3 has map_country green |
 | first_looks FL1 | PERF | a file with a drawing of its own stands in no list | PERF's `prod-perf-looks-p4` 658322bbbc, green |
 | site_presets P6a | DB | the test's: it asks composed places for a list only hand-made ones have (DB confirms) | `cloud-db-heard` c3f7738513, green |
+| unified_playable_audit ROUNDTRIP, the developers' door into the hamlet | T | **older: the same row red on batch 11, 70c780f260** (run here); which of its conditions fails is not looked into; no player has that door | none named |
 | unified_playable_audit MENU_UX | INTERFACE, T | the test's: it wants exactly 43 settings | none named |
 | unified_playable_audit BOOT without data | T | `main_menu.gd` 394 makes a String of nothing where the data folder is missing; no player has that | none named |
 | the rare death at the start | T | a notice to /root from another thread, then signal 11; which, not known | T traces it |
