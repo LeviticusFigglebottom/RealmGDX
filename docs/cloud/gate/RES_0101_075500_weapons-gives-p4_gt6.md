@@ -4,6 +4,19 @@
 
 taken by GT6: suites probe_gives, 07:57 UTC. **What is not named here is free.**
 
+**probe_gives on 75d71756 (a measure, it always ends with rc 1). Standing, kite and cloak, in cm:**
+
+| | top | middle | foot | board's middle from his back | in what is beneath |
+|---|---|---|---|---|---|
+| no bow, the board gives | 7.3 | 4.2 | 15.0 | 8.9 | 3.9 |
+| no bow, board_gives 0 | 10.0 | 2.0 | 16.5 | 7.5 | 4.1 |
+| bow, sword and shield on the arms, gives | 8.2 | 3.8 | 3.5 | 3.8 | 3.1 |
+| bow, on the arms, 0 | 8.2 | 2.1 | 9.4 | 3.8 | 0.0 |
+| bow, shield on the back, gives | 13.5 | 4.9 | 18.3 | 15.1 | 0.0 |
+| bow, shield on the back, 0 | 11.2 | 2.6 | 17.6 | 13.6 | 0.0 |
+
+**So the giving is not the cause by itself.** Over a bow it opens the top by 2.3 cm (13.5 against 11.2) and the whole board lies 1.5 cm farther out; without a bow it does the opposite at the top: 7.3 with it, 10.0 without. The other 11 cm at the top over a bow stand there also with board_gives 0.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gives | 75d71756 | **FAIL** rc=1 | 38 | 3.6 | 0 |
