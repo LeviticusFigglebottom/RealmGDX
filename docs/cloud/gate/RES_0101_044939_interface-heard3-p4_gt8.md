@@ -1,9 +1,10 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 20:27 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 20:30 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_at_ease | PASS | 0 | 267 | 0 | 0 |
+| test_dg_works_e2e | **FAIL** | 1 | 214 | 0 | 3 |
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
@@ -12,6 +13,22 @@
 
 **test_at_ease** (rc=0, 267 s)
 ```
+```
+
+**test_dg_works_e2e** (rc=1, 214 s)
+```
+  [FAIL] SET :: eight bays set by click and by key lock into one frame, paid from the pack (holds false, with the fault false) -- 19 goods for 7 pieces, phase (2, 2)
+  [FAIL] HOUSE :: walls and a door without a roof are not yet a house (holds true, with the fault true)
+  [FAIL] HOUSE :: with four spans of roof it is a house, by its shape (holds false, with the fault false) -- <null>; 'You set the roof.'
+  [FAIL] SET :: a hearth and a bed go in, one to a square (holds false, with the fault false) -- You have built there already.
+  [FAIL] DOOR :: and in again over the sill (holds true, with the fault true) -- -1.36 m
+  [FAIL] FIRE :: the hearth warms who sits by it, and it is among the world's fires (holds false, with the fault false)
+  [FAIL] FIRE :: a meal is cooked on it from the pack (holds false, with the fault false) -- You have built there already.; card false, meat 1 -> 1, 0 minutes
+  [FAIL] BED :: by night he sleeps in his own bed under his own roof and wakes in the morning; not by day, not under the open sky (holds false, with the fault false) -- rests 0 -> 0, 'The bed stands under the open sky. Close it in with walls, a door and a roof, and you can sleep in it.', without its roof 'The bed stands under the open sky. Close it in with walls, a door and a roof, and you can sleep in it.'
+  [FAIL] FENCE :: a run of fence stands by itself in the yard (holds false, with the fault true)
+  [FAIL] DOWN :: the shove key takes down the wall he looks at for half its timber, and the house is open (holds true, with the fault true) -- 'You set the wall.'
+  [FAIL] SAVE :: after save, title and Continue it stands as it stood: every piece, solid, drawn, a house (holds false, with the fault false) -- 12 pieces, 9 bodies, 1 looks, he woke 0.0 m off
+DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
 ```
 
 **test_every_script_loads** (rc=0, 134 s)
