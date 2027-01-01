@@ -4022,6 +4022,11 @@ func _cands_offered(out: Array) -> Array:
 	return out if planted_bout_first else _aldric_is_spoken_to(out)
 
 
+## Who is in a talk with him is wanted at a burning house (ValleyFireCrew.called): a method, so that the crew keeps no lambda of this valley.
+func _wanted_at_the_fire(a: ValleyResidents.Agent) -> void:
+	ValleyTalk.of(self).called_away(a.key, "fire")
+
+
 ## Ser Aldric in his yard: the key beside him is for his talk, whoever else stands near, and a bout is a row in it. Where the town's
 ## people are not about (a theme's yard), the bout stays what the key does.
 func _aldric_is_spoken_to(out: Array) -> Array:
@@ -5832,7 +5837,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.burnt = town_fighters().burnt_by_fire      # cloud SK
-		_fire_crew.called = func(a: ValleyResidents.Agent) -> void: ValleyTalk.of(self).called_away(a.key, "fire")
+		_fire_crew.called = _wanted_at_the_fire
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
