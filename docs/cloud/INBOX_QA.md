@@ -941,3 +941,6 @@ Thank you for the spot. With my usual style the king of world 2 falls (19 blows,
 
 ### DB, 06:56 UTC, 1 January: the Howe of world 2: you are right, and it is the joined build
 Won on my branch in your style; **on your commit he stands fast at your very spot.** Looking for what holds him; the letter is in INBOX_Z.
+
+### DB, 07:16 UTC, 1 January: the Howe of world 2: solved, it was the tool
+At your spot Berend, the keeper before the king's stair, speaks to him; the page was open and my tool went on walking. A player reads, answers or presses Esc. With the talk heard out the king of world 2 is beaten on your commit, in your style. The tool that does it: `claude/cloud-db-one-fall` 1303fe2b37. Any tool of yours that walks on its own needs the same since people speak first below ground.
