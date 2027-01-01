@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 23 to come, 23:47 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 20 to come, 23:49 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_arrival_view, test_balance_telemetry, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war.on_66d7fd8655, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_arrival_view, test_balance_telemetry, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_country_elders, test_country_night, test_country_spell, test_country_war.on_66d7fd8655, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -68,7 +68,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 
 **test_creator_journey RED in CJ04 alone (27 of 28), on this tip and on the named head 66d7fd8655 alike:** "the tie has a partner in the settlement". He has one, Marta Quillfeather, to whom he owes 120 coppers, but as a person of the home town she comes with `partner_key` "marta_quillfeather", `source` "own_town" and `partner_id` 0, and the row asks for an id other than 0. So most likely the row is older than that change. For whoever keeps the openings, one look beside it: story_engine.gd:821, story_cast.gd:296 and town_kin.gd:150 still go by `partner_id`, which is 0 for such a partner.
 
-184 pass, 29 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_war, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+186 pass, 30 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_war, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -135,6 +135,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_config_live_wave7a_world_systems | PASS | 63 | 3.7 | 2 |
 | test_config_region_reach | PASS | 483 | 4.8 | 1 |
 | test_config_seed_worlds | PASS | 51 | 3.6 | 2 |
+| test_continue_there | **red** | 498 | 5.6 | 1 |
 | test_coop_net_integrated | PASS | 58 | 3.6 | 1 |
 | test_core_init_counts | PASS | 66 | 3.6 | 1 |
 | test_country_biomes | PASS | 2 | 0 | 2 |
@@ -159,7 +160,9 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_db_lord_sounds | PASS | 88 | 4.0 | 1 |
 | test_db_lord_tide | PASS | 56 | 3.6 | 1 |
 | test_db_lords_owe | PASS | 966 | 4.2 | 1 |
+| test_db_purse | PASS | 72 | 3.6 | 2 |
 | test_db_riddle_reach.again | PASS | 4322 | 4.3 | 1 |
+| test_db_secret_search | PASS | 98 | 4.0 | 2 |
 | test_db_senses | PASS | 130 | 3.8 | 1 |
 | test_defeat_order | PASS | 2 | 0 | 2 |
 | test_distilleries_integrated | PASS | 68 | 3.7 | 2 |
@@ -323,6 +326,13 @@ CHECK FAIL K4: hides, flint and poles bring the 13 blades the shore asks today [
 CHECK FAIL K4: blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1 (shut)", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.58439, 2.509076, 31.40198)]
 CHECK FAIL K4: the pack's good is in the player's hands 
 TEST camp_mod_e2e FAIL (29 checks, 3 failed)
+```
+
+test_continue_there:
+```
+  [FAIL] CT4 Save and leave
+  [FAIL] CT4 Continue: he wakes in that village, where he stood, and free to walk -- village 1, wanted 1, 0.0 m from where he stood, keys false
+CONTINUE THERE: 2 FAILED
 ```
 
 test_country_rim:
