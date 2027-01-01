@@ -29,7 +29,7 @@ gave. Headless Linux, no picture.
 | 11 | a week on | The town talks | | | | | | Of a smith who fell: "old Orin has died. Peaceful, in bed. The only one this year." And "They're drafting for the levy" | "Orin has died. One chair the fewer."; nobody is drafted |
 
 ## Who tells him that it has come to war
-The enemy's herald, in person, 47 minutes after the refusal. Then the notice, the board, the map table. In the town eight of the ten one can ask say so, five of them with
+The enemy's herald, in person, 47 minutes after the refusal. Then the notice, the board, the map table. In the town at least eight people speak of it when asked, five of them with
 the reason ("Njal of Ulorgard sends the embassy ... home without its tribute. That was the start of it"): that was good before.
 
 ## What has changed in the town he knows
@@ -38,11 +38,12 @@ the reason ("Njal of Ulorgard sends the embassy ... home without its tribute. Th
 | iron | 20 | **63** | 9 |
 | tools and weapons | 38 | **100** | 38 |
 | grain, meat and fish, timber, cloth | 5, 21, 7, 15 | the same | 5, 20, 7, 17 |
-| faces gone | none | weaver, smith, broker (3 by name, 37 more by number); three stall-keepers stay | one or two did not come back; somebody else has the post within the week |
+| faces gone | none | weaver, smith, broker (3 by name, 37 more by number); three stall-keepers stay | all three came back whole in the last play; in two earlier ones of the same world two and three of them fell (the battle turns on the minute), and somebody else had the post within the week |
 | the road within 400 m | 8 parties, 2 carts among them | 3, no cart | none at the hour of looking |
 | newcomers | none | families from two towns that other realms had taken | |
 
-The road's numbers are one look each and move with the hour. The watch: **nothing changes, and nothing says so.**
+The road's numbers are one look each and move with the hour. The watch: its captain says
+"We're stretched thin. Half the watch has gone with the levy"; the roll on the board names no watchman, and I have not counted them.
 
 ## Moments at which a newcomer is still lost, and whose they are
 | What | Whose |
@@ -52,8 +53,9 @@ The road's numbers are one look each and move with the hour. The watch: **nothin
 | He wears the crown and is waved over the bridge "as A Councillor" | X |
 | "My lord asks": the ruler may be a woman; nobody asked the Chronicle | U |
 | The table offers a league **against** one who stands beside him in this very war | U |
-| Refusing cost 110 coppers more than paying, and two lives; the end does not set the two side by side. That is the one sentence that would make the small matter felt | U or W, wants the lead's word: one more line |
+| Refusing cost some 110 coppers more than paying; (823 to 633 coin, where the tribute was 81); the end does not set the two side by side. That is the one sentence that would make the small matter felt | U or W, wants the lead's word: one more line |
 | "The Empire of Loriholt declares war on ..." in a neighbour's mouth is a chronicler's sentence | U |
+| A week after the peace the innkeeper still says "iron and leather cost twice what they did, with the war on"; iron costs 9 | W; not traced (the word hangs on the realm being at war, which it should not have been) |
 
 ## For MQ's table of kinds
 | Kind | Cause | Link | Notice | Scale | Deadline | End told | End seen |
@@ -65,3 +67,10 @@ The road's numbers are one look each and move with the hour. The watch: **nothin
 
 ## Held by
 `test_war_small_matter` (17 rows; `-- --planted` takes the reason, the goal line and the one name away: SM2, SM3, SM7 and SM9 fail).
+
+Green on 97656c3bb9 (only this page changed after it): `test_war_small_matter` 17/17, `test_war_brought` 25/25, `test_m_battle_live` 29/29, and by exit code `test_war_stay`, `_places`, `_prices`,
+`_is_named`, `_first_minutes`, `test_envoys`, `test_town_reasons`, `test_free_goal`, `test_valley_matters_4`, `test_news_has_words`, `test_voice_slips`,
+`test_town_world`, `test_town_talk`, `test_any_sword`, `test_every_script_loads`. `test_m_realm_watch_valley`: red once under load (V3, 9.2 ms against 8), 9/9 run again (1.1 ms).
+On the commits before it: `test_m_realm_watch` 48/48 (one row changed: it asked for "souls", the board now gives the reason and the towns), `test_war_reasons` 4/4.
+The tools list: 110 of 116. Red and not from here: four want `scipy`, which this machine has not; `mod_lint` (composer.json, ideas.json); `voice_lint`
+(flagon_hall.json, talk_scenes.gd). `war_words.json` and `rumour.json` changed: **the caches want the lead's bake.**
