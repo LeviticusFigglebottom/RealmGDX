@@ -1,4 +1,4 @@
-# Result 0101_131416_weapons-full9-p8_gt5 (partial, 13:52 UTC, by GT5; 4 of 11)
+# Result 0101_131416_weapons-full9-p8_gt5 (partial, 13:53 UTC, by GT5; 5 of 11)
 - taken by GT5, 2027-01-01 13:30 UTC
 - branch: claude/prod-weapons-lens-0814 @ 1f1cbbd1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,5 +8,6 @@
 | test_wall_camera | PASS | 86 | 3.5 | 0 | 0 |
 | test_every_script_loads | PASS | 209 | 3.5 | 0 | 0 |
 | test_tight_camera | PASS | 127 | 3.5 | 0 | 0 |
+| test_big_foe_camera | PASS | 87 | 3.5 | 0 | 0 |
 
-Still to come: test_big_foe_camera, test_near_things, test_canopy_fade, test_whole_or_gone, test_hero_framing, test_lock_choice, test_fight_axis
+Still to come: test_near_things, test_canopy_fade, test_whole_or_gone, test_hero_framing, test_lock_choice, test_fight_axis
