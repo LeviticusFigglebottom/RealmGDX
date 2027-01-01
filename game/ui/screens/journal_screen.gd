@@ -25,6 +25,8 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const TaskWords := preload("res://ui/kit/task_words.gd")
 const ScaleMark := preload("res://ui/kit/scale_mark.gd")
+const HeardMark := preload("res://ui/kit/heard_mark.gd")
+const HeardWords := preload("res://ui/kit/heard_words.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
@@ -90,6 +92,10 @@ var opening_words: Callable = Callable()
 var goal_words: Callable = Callable()
 ## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
 var unlived: Callable = Callable()
+## () -> int: the day he came to this country, -1 unknown. (settlement id) -> bool: a place he knows. Unset: everything is near.
+var came_on: Callable = Callable()
+var place_known: Callable = Callable()
+var _older_open := false
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _tab_buttons: Dictionary = {}        # StringName -> Button
@@ -359,6 +365,7 @@ func refresh() -> void:
 				"settlement_id": int(r.get("settlement_id", _settlement_id)),
 				"situation_id": int(r.get("situation_id", 0)),
 				"text": String(r.get("text", "")),
+				"short": String(r.get("short", "")),
 				"source": ScreenWords.w("screen.journal.hearth_street"),
 				"player_caused": false,
 			})
@@ -392,6 +399,7 @@ func refresh() -> void:
 				"event_id": int(j.get("event_id", 0)),
 				"entry_key": ekey,
 				"text": txt,
+				"short": String(j.get("short", "")),
 				"source": ScreenWords.w("screen.journal.arrival_digest") if src == "next_visit" else ScreenWords.w("screen.journal.immediate_notice"),
 				"player_caused": is_pc,
 			})
@@ -420,6 +428,7 @@ func refresh() -> void:
 					"event_id": int(b.get("event_id", 0)),
 					"entry_key": bkey,
 					"text": btxt,
+					"short": String(b.get("short", "")),
 					"source": ScreenWords.w("screen.journal.settlement_notice_board"),
 					"player_caused": false,
 				})
@@ -688,7 +697,7 @@ func _render_current_view() -> void:
 			rows = _cached_settled
 		&"rumours":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours")
-			rows = _cached_rumours
+			rows = _by_day()
 		&"places":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_places")
 			rows = _cached_places
@@ -732,6 +741,8 @@ func _render_current_view() -> void:
 					_left_list.add_child(_scale_line(step, TaskWords.GROUPS[step], "Group_%d" % step))
 				for r: Dictionary in of:
 					_left_list.add_child(_row_button(r))
+		elif _active_tab == &"rumours":
+			_list_by_day(rows)
 		else:
 			for r: Dictionary in rows:
 				_left_list.add_child(_row_button(r))
@@ -830,7 +841,75 @@ func _row_button(r: Dictionary) -> Button:
 	var due := TaskWords.due_short(_task(r), _today) if _active_tab == &"active" else ""
 	if due != "":
 		_put_right(btn, due)
+	if r.has("_group"):
+		_put_sign(btn, HeardWords.sign_of(r))
 	return btn
+
+
+## What he has heard, the newest day first; each row knows its part of the list (`_group`).
+func _by_day() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var came := int(came_on.call()) if came_on.is_valid() else -1
+	for g: StringName in HeardWords.GROUPS:
+		for r: Dictionary in _cached_rumours:
+			var sid := int(r.get("settlement_id", 0))
+			var near: bool = sid == 0 or not place_known.is_valid() or bool(place_known.call(sid))
+			if HeardWords.group_of(int(r["tick"]) / 1440, _today, came, near) == g:
+				r["_group"] = g
+				out.append(r)
+	return out
+
+
+func _list_by_day(rows: Array[Dictionary]) -> void:
+	var older := rows.filter(func(r: Dictionary) -> bool: return r["_group"] == &"older")
+	var open: bool = _older_open or older.size() == rows.size() or _selected_entry.get("_group", &"") == &"older"
+	var last := &""
+	for r: Dictionary in rows:
+		if r["_group"] == &"older":
+			break
+		if r["_group"] != last:
+			last = r["_group"]
+			var head := Page.line(tr_key("screen.journal.heard_" + String(last)), "SectionLabel")
+			head.name = "Day_%s" % last
+			_left_list.add_child(head)
+		_left_list.add_child(_row_button(r))
+	if older.is_empty():
+		return
+	var fold := Button.new()
+	fold.name = "OlderButton"
+	Page.list_row(fold, page_theme(), text_scale, false)
+	fold.text = ScreenWords.w("screen.journal.heard_older_open" if open else "screen.journal.heard_older", {"n": older.size()})
+	fold.pressed.connect(func() -> void:
+		_older_open = not open
+		if not _older_open and _selected_entry.get("_group", &"") == &"older":
+			_selected_id = ""
+		_render_current_view()
+		var again := _left_list.get_node_or_null(^"OlderButton") as Button
+		if again != null:
+			again.grab_focus())
+	_left_list.add_child(fold)
+	if open:
+		for r: Dictionary in older:
+			_left_list.add_child(_row_button(r))
+
+
+## Where he has it from, as a small sign before the words.
+func _put_sign(btn: Button, kind: StringName) -> void:
+	var px := float(Page.body_px(text_scale))
+	var ink := btn.get_theme_color(&"font_color") if btn.has_theme_color_override(&"font_color") or String(btn.theme_type_variation) == "PrimaryButton" else page_theme().get_color("font_color", "SectionLabel")
+	var mark := HeardMark.new(kind, px, ink)
+	btn.add_child(mark)
+	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	mark.position = Vector2(10.0, -px * 0.5)
+	mark.offset_left = 10.0
+	mark.offset_right = 10.0 + px
+	mark.offset_top = -px * 0.5
+	mark.offset_bottom = px * 0.5
+	for st: String in Page.BUTTON_STATES:
+		if btn.has_theme_stylebox_override(st):
+			var sb := btn.get_theme_stylebox(st).duplicate() as StyleBox
+			sb.content_margin_left = 20.0 + px
+			btn.add_theme_stylebox_override(st, sb)
 
 
 ## The time a task has left, at the row's right end; the title keeps clear of it.
@@ -889,13 +968,12 @@ func _format_row_button_text(r: Dictionary) -> String:
 		return ScreenWords.w(key, {"title_s": title_s, "outcome": _outcome(r)}).strip_edges()
 	if rk == "place":
 		return String(r.get("title", ""))
-	# Rumour or Notice
-	var bdg: String = String(r.get("badge", ScreenWords.w("screen.journal.rumour_2")))
-	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
-	var line_s: String = PlayerWords.our_names(String(r.get("text", ""))).strip_edges()
-	if line_s.length() > 76:
-		line_s = line_s.substr(0, 73) + "..."
-	return "%s (%s) — %s" % [bdg, date_s, line_s]
+	return _said_short(r)
+
+
+## A piece of news in one breath.
+func _said_short(r: Dictionary) -> String:
+	return HeardWords.short_of({"short": PlayerWords.our_names(String(r.get("short", ""))), "text": PlayerWords.our_names(String(r.get("text", "")))})
 
 
 func _render_detail_pane() -> void:
@@ -1103,18 +1181,22 @@ static func _reading(t: Dictionary) -> Control:
 
 
 func _render_rumour_notice_detail(item: Dictionary) -> void:
-	var bdg := Label.new()
-	bdg.theme_type_variation = "SectionLabel"
-	bdg.text = "%s · %s · %s" % [
-		String(item.get("badge", ScreenWords.w("screen.journal.rumour_2"))),
-		PlayerWords.dated(String(item.get("date", ""))),
-		String(item.get("source", "")).to_upper(),
-	]
-	_right_box.add_child(bdg)
+	var from := HBoxContainer.new()
+	from.name = "From"
+	from.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	from.add_theme_constant_override("separation", 8)
+	var kind := HeardWords.sign_of(item)
+	from.add_child(HeardMark.new(kind, Page.body_px(text_scale), page_theme().get_color("font_color", "SectionLabel")))
+	var ago := _today - int(item.get("tick", 0)) / 1440 if _today >= 0 else -1
+	var when := tr_key("screen.journal.on_this_day") if ago == 0 else (tr_key("screen.journal.on_the_day_before") if ago == 1 else PlayerWords.dated(String(item.get("date", ""))))
+	from.add_child(Page.line(ScreenWords.w("screen.journal.from_" + String(kind), {"when": when}), "SectionLabel"))
+	_right_box.add_child(from)
 
 	var dtitle := Label.new()
 	dtitle.theme_type_variation = "HeadingLabel"
-	dtitle.text = PlayerWords.our_names(String(item.get("title", ScreenWords.w("screen.journal.notice_2"))))
+	var whole := PlayerWords.our_names(String(item.get("text", ""))).strip_edges()
+	var short := _said_short(item)
+	dtitle.text = HeardWords.first_sentence(whole) if short.ends_with(" ...") else short
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
@@ -1122,7 +1204,9 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	_right_box.add_child(HSeparator.new())
 
 	var body := Label.new()
-	body.text = PlayerWords.our_names(String(item.get("text", "")))
+	body.name = "Whole"
+	body.text = whole.trim_prefix(dtitle.text).strip_edges()
+	body.visible = body.text != ""
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(body)
