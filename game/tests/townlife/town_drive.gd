@@ -177,6 +177,10 @@ static func kinds_of(e: Dictionary) -> Dictionary:
 
 ## Clicks the card's choice `id`, however far down the card it is (false when it is not there or not enabled).
 func click(id: String) -> bool:
+	if LJ.StallHand.is_open(v):
+		var hit := LJ.StallHand.press(v, id)
+		await frames(3)
+		return hit
 	var c: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	var b: Button = c.call(&"choice_button", id) as Button if c != null and bool(c.call(&"is_open")) else null
 	if b == null and id == "leave" and c != null and bool(c.call(&"is_open")):

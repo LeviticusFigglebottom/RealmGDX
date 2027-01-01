@@ -78,12 +78,13 @@ func _steal(rec: Dictionary, skip := {}) -> bool:
 	for row: Array in rows.slice(0, 6):
 		var pt2: Dictionary = row[1]
 		await c.walk_and_press(pt2["pos"], 1.0)
-		if svc.is_card_open() and await c.D.click("steal"):
+		if (svc.is_card_open() or c.D.LJ.StallHand.is_open(v)) and await c.D.click("steal"):
 			skip[pt2["id"]] = true
 			last_theft = "stall %s, %d near" % [pt2["id"], int(row[0])]
 			return v.session.deeds.next_seq() != seq0 or (v.session.deeds.log as Array).size() != n0
 		if c.tl().card_open():
 			await c.D.click("leave")
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 	for b: Dictionary in c.tl().businesses(v):
 		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]) or skip.has(b["bid"]):
@@ -274,6 +275,7 @@ func _keepers(rec: Dictionary) -> Array:
 		var good := StringName(String(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), rec)[0]))
 		var asked := v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec))
 		var sells: bool = Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
 			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10, "rounding": 10})

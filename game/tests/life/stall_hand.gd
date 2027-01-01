@@ -21,12 +21,12 @@ static func shut(v: LivingValley) -> void:
 		w.close()
 
 
-static func _id_of(it: ItemModel, mine: bool) -> String:
+static func _id_of(it: ItemModel, mine: bool, home: bool) -> String:
 	var base := String(it.base_id)
 	if base.begins_with("paper."):
 		return base.trim_prefix("paper.")
 	var g := base.trim_prefix("good.")
-	return "sell:" + g if mine else ("buy_grain" if g == "grain" else "buy:" + g)
+	return "sell:" + g if mine else ("buy_grain" if g == "grain" and home else "buy:" + g)
 
 
 ## The window as a card's words: {title, body, choices: [{id, text, enabled, hint}], facts}.
@@ -35,12 +35,13 @@ static func spec(v: LivingValley) -> Dictionary:
 	if w == null:
 		return {}
 	var shop := w.get(&"shop") as StallTrade
+	var home := shop.market_id == &""
 	var purse := int(v.session.surfaces.coin_of(v.local_slot))
 	var rows: Array = []
 	for mine: bool in [false, true]:
 		for p: Dictionary in w.get(&"_my_rows") if mine else w.get(&"_their_rows"):
 			var it: ItemModel = p["items"][0]
-			var id := _id_of(it, mine)
+			var id := _id_of(it, mine, home)
 			var give: Array[int] = []
 			var take: Array[ItemModel] = []
 			if mine:
@@ -64,6 +65,14 @@ static func spec(v: LivingValley) -> Dictionary:
 	return {"title": String(shop.heading()["title"]), "body": said, "choices": rows, "facts": []}
 
 
+## The words of the row `id` ({} when there is none).
+static func row(v: LivingValley, id: String) -> Dictionary:
+	for c: Dictionary in spec(v).get("choices", []):
+		if String(c["id"]) == id:
+			return c
+	return {}
+
+
 static func ids(v: LivingValley) -> PackedStringArray:
 	return PackedStringArray((spec(v).get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c["id"])))
 
@@ -82,6 +91,9 @@ static func _card_press(v: LivingValley, id: String) -> bool:
 ## False when there is no such thing, or it is shut.
 static func press(v: LivingValley, id: String) -> bool:
 	var w := window(v)
+	if w != null and id == "leave":
+		w.close()
+		return true
 	var row: Array = (spec(v).get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == id)
 	if w == null or row.is_empty() or not bool((row[0] as Dictionary).get("enabled", true)):
 		return false
@@ -89,10 +101,11 @@ static func press(v: LivingValley, id: String) -> bool:
 	if also != null:
 		also.pressed.emit()
 		return _card_press(v, "steal") if id == "steal" else true
+	var home := (w.get(&"shop") as StallTrade).market_id == &""
 	for mine: bool in [false, true]:
 		for p: Dictionary in w.get(&"_my_rows") if mine else w.get(&"_their_rows"):
 			var it: ItemModel = p["items"][0]
-			if _id_of(it, mine) != id:
+			if _id_of(it, mine, home) != id:
 				continue
 			w.call(&"frame", String(it.base_id), mine)
 			var act := w.find_child("ActButton", true, false) as Button

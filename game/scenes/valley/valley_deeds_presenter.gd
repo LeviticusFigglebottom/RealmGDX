@@ -601,13 +601,13 @@ func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictiona
 		for c: Dictionary in choices:            # they have settled their price for today: that is what he says
 			if String(c["id"]) == "haggle" and not bool(c.get("enabled", true)):
 				bargain = String(c.get("hint", ""))
-		open_counter(keeper, &"grain", false, bargain if bargain != "" else _first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
+		open_counter(keeper, &"grain", false, bargain if bargain != "" else first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
 		return spec
 	return _card.present(spec)
 
 
 ## One short line in the keeper's own voice: of `said` only what stands between quotes, its first sentence; else his usual one.
-static func _first_word(keeper: int, said: String) -> String:
+static func first_word(keeper: int, said: String) -> String:
 	var q := RegEx.create_from_string("[\"\u201c]([^\"\u201d]+)[\"\u201d]").search(said)
 	if q != null:
 		var t := q.get_string(1).strip_edges().trim_suffix(",")
@@ -901,14 +901,18 @@ func open_steal(keeper: int) -> Dictionary:
 	_card_kind = "stall"
 	_card_ctx = {"keeper": keeper}
 	_ensure_card()
-	var name: String = _deeds().store.first_name(keeper)
-	var seen := String(ValleyAwareness.of(valley)._people(valley.player_actor, self, keeper).get("line", ""))
-	var book := RealmLawBook.of(_session())
+	return _card.present(steal_question(valley, self, _deeds().store.first_name(keeper), keeper))
+
+
+## The same at every place's stall (SettlementServices).
+static func steal_question(valley: LivingValley, eyes: ValleyDeedsPresenter, name: String, keeper: int) -> Dictionary:
+	var seen := String(ValleyAwareness.of(valley)._people(valley.player_actor, eyes, keeper).get("line", ""))
+	var book := RealmLawBook.of(valley.session)
 	var least := book.fine(String(&"Theft"), ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
-	return _card.present({"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
+	return {"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
 		"body": "%s.\n%s %s" % [seen, ScreenWords.w("items.stall.steal_costs", {"money": VoiceWords.money(least)}), WeWeatherLife.cover_hint(valley).strip_edges()],
 		"choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},
-			{"id": "steal", "text": ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": name}), "enabled": true, "harm": true}], "realm_material": "forge_iron"})
+			{"id": "steal", "text": ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": name}), "enabled": true, "harm": true}], "realm_material": "forge_iron"}
 
 
 ## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.

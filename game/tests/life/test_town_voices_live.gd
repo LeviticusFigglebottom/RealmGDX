@@ -196,13 +196,14 @@ func _buy(rec: Dictionary, tw: SettlementCrowd.Town) -> Array:
 			continue
 		await c.walk_and_press(pt["pos"], 1.0)
 		for id: String in c.D.card_ids():
-			if id.begins_with("buy:") and svc.is_card_open():
-				var who := String(svc._card_ctx["pt"].get("seller", ""))
+			if id.begins_with("buy:") and c.D.LJ.StallHand.is_open(c.v):
+				var who := String(svc.point_near(c.v.player_actor.global_position).get("seller", ""))
 				if await c.D.click(id) and TownMemory.of(c.v.session).town(c.v.local_slot, int(rec["settlement_id"])).has(who):
-					svc.close_card()
+					c.D.LJ.StallHand.shut(c.v)
 					for a: SettlementCrowd.Agent in tw.agents:
 						if a.name == who:
 							return [rec["id"], a.key, who, id]
+		c.D.LJ.StallHand.shut(c.v)
 		svc.close_card()
 	return []
 

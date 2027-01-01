@@ -588,6 +588,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+	if ValleyDeedsPresenter.stall_straight and host is LivingValley and host.get(&"valley_gear") is ValleyGear and sf.exchange == null and String(meets["manner"]) != "refuse" and shut == "":
+		return _open_counter(pt, mid, goods, choices, String(meets["line"]), keeper)
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
 	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
@@ -602,6 +604,76 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## The stall in the one trade window, as at the home market (ValleyDeedsPresenter.open_stall); what else he can do there is named on buttons.
+func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, line: String, keeper: int) -> Dictionary:
+	var sf: ValleySurfaces = _session().get(&"surfaces")
+	var slot := _slot()
+	var rec: Dictionary = pt["rec"]
+	var seller := String(pt.get("seller", ""))
+	var first := seller.get_slice(" ", 0)
+	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
+	var said := ValleyDeedsPresenter.first_word(keeper, line)
+	var others: Array = []
+	for id: String in ["wares", "talk", "steal", "haggle"]:
+		for c: Dictionary in rows:
+			if String(c["id"]) != id:
+				continue
+			if bool(c.get("enabled", true)):
+				others.append({"id": id, "text": ScreenWords.w("items.stall." + id, {"name": first}), "deal": id == "haggle"})
+			else:                          # they have settled their price for today: that is what he says
+				said = String(c.get("hint", ""))
+	var shop := StallTrade.at(_session() as ValleySession, slot, goods, first, Callable(), Callable(), mid) as StallTrade
+	shop.says = said
+	shop.others = others
+	if carts:
+		shop.called = RoadDays.word("title")
+		shop.says = RoadDays.told(int(rec["settlement_id"]), _day(), _hour(), func(_i: int) -> String: return place_name(rec))
+	var road: Array = (pt["stall"] as Dictionary).get("road", [])
+	if road.size() == 2:
+		shop.notes = {String(road[0]): word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]}
+	shop.traded = func(op: String, good: StringName, _n: int) -> void:
+		_reconcile(slot)
+		TownMemory.note(_session(), slot, int(rec.get("settlement_id", 0)), seller, "bought" if op == "buy" else "sold", TownMemory.thing(ValleySurfaces.display_name(good).to_lower()))
+	var dear: int = int(sf.risk_bp.get(slot, 0))
+	close_card()                          # (the card forgets, as it goes, that he is wanted and what they struck: both hold in the window too)
+	if dear > 0:
+		sf.risk_bp[slot] = dear
+	if keeper != 0:
+		sf.stand_at_counter(slot, keeper, _day(), mid)
+	var w := (host.get(&"valley_gear") as ValleyGear).open_goods(shop, StringName(String(goods[0])) if not goods.is_empty() else &"grain")
+	w.closed.connect(func() -> void:
+		sf.risk_bp.erase(slot)
+		sf.counters.erase(slot))
+	w.connect(&"asked_else", func(id: String) -> void:
+		w.close()
+		_card_ctx = {"kind": "stall", "pt": pt}
+		if id == "steal":                # first who sees him and what it may cost, then the deed
+			var eyes := (host as LivingValley).deeds_presenter
+			_ensure_card()
+			_card.present(_with_material(ValleyDeedsPresenter.steal_question(host as LivingValley, eyes, first, 0)))
+			_sync_modal()
+			return
+		if keeper != 0:
+			sf.stand_at_counter(slot, keeper, _day(), mid)
+		_on_choice(id))
+	_sync_modal()
+	return {"choices": rows}
+
+
+## The stalls of this place whose boards are of the same sort as this one's share them out between them.
+func _lies_at(pt: Dictionary, sort: String) -> Callable:
+	var lines: Array = []
+	var at := -1
+	for o: Dictionary in _points:
+		if String(o["kind"]) == "stall" and String(o["settlement"]) == String(pt["settlement"]) and not bool((o["stall"] as Dictionary).get("visit", false)):
+			var sells := tradable((o["stall"] as Dictionary).get("goods", []), o["rec"])
+			if ItemSources.keeper_for(sells) == sort:
+				if String(o["id"]) == String(pt["id"]):
+					at = lines.size()
+				lines.append(sells)
+	return ValleyDeedsPresenter.lies_at.bind(at, range(lines.size()), lines) if at >= 0 and lines.size() > 1 else Callable()
 
 
 ## The key of the seller (as _as_lived names them) when they stand by their stall now, "" when they are somewhere else.
@@ -706,6 +778,9 @@ func _on_choice(id: String) -> void:
 	if id == "leave":
 		close_card()
 		return
+	if id == "let_be":
+		open_stall_card(pt)
+		return
 	if id == "steal":
 		close_card()
 		ValleyLawLife.of(host).towns_of(host).steal_from_stall(pt)
@@ -726,7 +801,9 @@ func _on_choice(id: String) -> void:
 			vg.open_chest(int(s.get(&"active_settlement_id")))
 		else:
 			var sold := tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"])
-			vg.open_shop(ItemSources.keeper_for(sold))
+			var sort := ItemSources.keeper_for(sold)
+			var share := _lies_at(pt, sort)
+			vg.open_shop(sort, 0, String(pt["id"]) if share.is_valid() else "", share, String(pt.get("seller", "")).get_slice(" ", 0))
 		return
 	if id == "sleep":
 		var house := bool(_card_ctx.get("house", false))

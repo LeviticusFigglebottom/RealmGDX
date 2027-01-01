@@ -111,6 +111,7 @@ func steal(rec: Dictionary, quiet := false) -> bool:
 		var ids := Array(c.D.card_ids())
 		var ok: bool = await c.D.click("steal")
 		await c.D.frames(6)
+		c.D.LJ.StallHand.shut(c.v)
 		SettlementServices.of(c.v).close_card()
 		if ok and c.v.session.deeds.next_seq() != seq:
 			var last: Dictionary = (c.v.session.deeds.log as Array).back()
