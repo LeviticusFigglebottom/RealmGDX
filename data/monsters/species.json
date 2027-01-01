@@ -7313,6 +7313,37 @@
       "night_only": false,
       "biome_hook_text": []
     },
+    "boss_last_procession": {
+      "archetype": "arch_undead",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_last_procession.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "four sets of prints, out of step, and nothing between them",
+        "lamp bowls knocked over along one wall"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "oak",
+        "dcloth",
+        "bone"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_cult_hierophant": {
       "archetype": "arch_undead",
       "tone": {
