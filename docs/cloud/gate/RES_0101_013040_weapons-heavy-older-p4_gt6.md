@@ -1,6 +1,6 @@
-# Result 0101_013040_weapons-heavy-older-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_013040_weapons-heavy-older-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-older-heavy @ 1dead36c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites probe_gear_heavy, test_gear_through_play, 01:32 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ taken by GT6: suites probe_gear_heavy, test_gear_through_play, 01:32 UTC. **What
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_heavy [--fixed-fps 60] | 1dead36c | **CUT at 100 s** | 100 | 3.5 | 2 |
+| test_gear_through_play [--fixed-fps 60] | 1dead36c | **FAIL** rc=1 | 44 | 3.5 | 0 |
 
 **probe_gear_heavy [--fixed-fps 60]** @ 1dead36c (rc=-9, 100 s)
 ```
@@ -123,4 +124,10 @@ probe_gear_heavy [--fixed-fps 60] @ 1dead36c, lines asked for:
   [FAIL] HEAVY GB1 ok :: heavy, gallop, shield_back heater_shield: -6.0 cm off at the nearest (tick 130)
   [FAIL] HEAVY GB2 ok :: heavy, gallop, shield_back heater_shield: its middle 5.2 cm off (tick 235), socket (0.0, 0.0, 0.0)
   [FAIL] HEAVY GB4 ok :: heavy, gallop, shield_back heater_shield: its middle 5.2 cm from his back
+```
+
+**test_gear_through_play [--fixed-fps 60]** @ 1dead36c (rc=1, 44 s)
+```
+  [FAIL] GP2 :: laid anew at "sit": up to 3.9 cm from where it belongs, its middle 0.5 cm further behind him
+GEAR THROUGH PLAY: 14 checks, 1 failed
 ```
