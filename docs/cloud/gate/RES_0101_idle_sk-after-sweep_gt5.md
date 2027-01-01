@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:25 UTC, by GT5; 103 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (FINAL, 23:26 UTC, by GT5; 104 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -107,8 +107,9 @@
 | test_town_kinds2 | PASS | 61 | 3.6 | 0 | 0 |
 | test_town_kinds3 | PASS | 56 | 3.6 | 0 | 0 |
 | test_town_matter | PASS | 54 | 3.6 | 0 | 0 |
+| test_small_crown_again | **red** (exit 1) | 1849 | 5.5 | 0 | 1 |
 
-Still to come: test_small_crown_again
+
 
 ### test_save_long_war: failing lines
 ```
@@ -401,6 +402,14 @@ CHECK FAIL TF02 some speak of it unasked [0, 16]
 CHECK FAIL TF03 a seat at the feast, once [{ "id": "harvest_home", "name": "Harvest Home", "near": "today", "days": 0, "said": "today", "kept": "rich", "why": "", "first": 36198 }, [], false, 0, false]
 CHECK FAIL TF04 F5, F9: the same feast, his seat still taken [{ "id": "harvest_home", "name": "Harvest Home", "near": "today", "days": 0, "said": "today", "kept": "rich", "why": "", "first": 36198 }, {  }]
 TEST town_feast FAIL (8 checks, 3 failed)
+```
+
+### test_small_crown_again: failing lines
+```
+FAIL [LEAGUE] the battle comes to the ruler's own door: the whole league stands in his host, the end is told there, and no runner comes for it  ({  })
+FAIL [LEAGUE] at the march the partners' banners stand in the small crown's own host  (alone 47, bound 270: [])
+FAIL [LEAGUE] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (-49.75412, 1.75, 9.629122), state 'coming',  | told ["declared@392", "battle@1020", "word_left@420"], word {  })
+FAIL [LEAGUE] MESSENGER: heard once; then the board has it  ([])
 ```
 
 ## Notes
