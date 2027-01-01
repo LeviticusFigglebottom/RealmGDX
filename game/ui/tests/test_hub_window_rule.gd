@@ -36,6 +36,8 @@ func _rect(c: Control) -> Rect2:
 func _run() -> void:
 	for shape: Vector2i in SHAPES:
 		await _check_shape(shape)
+	await _check_way_out(false)
+	await _check_way_out(true)
 	print("HUB_WINDOW_RULE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
 
@@ -154,6 +156,49 @@ func _check_shape(shape: Vector2i) -> void:
 	host.close()
 	vp.remove_child(host)
 	host.free()
+	root.remove_child(vp)
+	vp.free()
+	await process_frame
+
+
+## The largest letters in the smallest window: turned to the foot of any page, Close still stands in sight. Planted, as it was, it
+## scrolls away with the head (the map's chart takes the wheel, so nothing brought it back).
+func _check_way_out(planted: bool) -> void:
+	const Win := preload("res://ui/kit/ui_window.gd")
+	Win.planted_close_scrolls = planted
+	var canvas := Vector2i(AccessibilityLive.smallest_canvas(1.75))
+	var vp := SubViewport.new()
+	vp.size = canvas
+	root.add_child(vp)
+	var host: Control = HostT.new()
+	host.manage_mouse_mode = false
+	host.input_enabled = false
+	host.text_scale = 1.75
+	vp.add_child(host)
+	await process_frame
+	var win: Control = host.get("_win")
+	win.text_scale = 1.75
+	win.call("_apply_theme")
+	var gone := PackedStringArray()
+	var turned := 0
+	for sid: StringName in HostT.SCREEN_ORDER:
+		host.open_screen(sid)
+		for _i in 4:
+			await process_frame
+		var box := win.get("column_scroll") as ScrollContainer
+		box.scroll_vertical = 100000
+		await process_frame
+		turned += 1 if box.scroll_vertical > 0 else 0
+		var close := win.get("close_button") as Button
+		var glass := (win.get("panel") as Control).get_global_rect().intersection(Rect2(Vector2.ZERO, Vector2(canvas)))
+		if not close.is_visible_in_tree() or not glass.encloses(close.get_global_rect()):
+			gone.append(String(sid))
+	if planted:
+		_ok(not gone.is_empty(), "planted: with the head inside the scroll Close is gone on %s" % ", ".join(gone))
+	else:
+		_ok(gone.is_empty() and turned > 0, "%s at 1.75: turned to its foot, every page keeps Close in sight (%d pages turn)%s" % [str(canvas), turned, "" if gone.is_empty() else " -- not on " + ", ".join(gone)])
+	Win.planted_close_scrolls = false
+	host.close()
 	root.remove_child(vp)
 	vp.free()
 	await process_frame

@@ -227,8 +227,11 @@ func _theft() -> void:
 	var rec: Dictionary = v.session.deeds.log.back()
 	var wit: Array = rec.get("witnesses", [])
 	var said := _eye().words()
-	_ok("AE6", String(rec.get("kind", "")) == "Theft" and (said.begins_with("Nobody saw") and _eye().level == 0 if wit.is_empty() else
-		said.begins_with(String(st.call(&"first_name", int(wit[0])))) and _eye().level == 4), "after it, the deed's own witnesses", "'%s' %s" % [said, str(wit)])
+	# One event, one notice (31 December): who saw it stands in the deed's notice, and the eye stands open without repeating it.
+	var told := String(dp.last_notice)
+	var knows: Array = (wit + [int(rec.get("victim", 0))]).filter(func(p: Variant) -> bool: return int(p) != 0).map(func(p: Variant) -> String: return String(st.call(&"first_name", int(p))))
+	_ok("AE6", String(rec.get("kind", "")) == "Theft" and said == "" and (_eye().level == 0 and told.contains("body saw") or not wit.is_empty() and _eye().level == 4) and (wit.is_empty() or knows.any(func(w: String) -> bool: return told.begins_with(w))),
+		"after it, the deed's own witnesses, by name in the one notice", "eye '%s' level %d, notice '%s', %s" % [said, _eye().level, told, str(knows)])
 	_ok("AE6", await _until(func() -> bool: return not _eye().on, 6000), "and then it goes")
 
 

@@ -5,6 +5,7 @@ extends RefCounted
 ## Coordinates are the pen's (x -92..91, z -68..67, the floor at 1, the joists from 52, the boards over them at 56).
 
 const FineCraft := preload("res://world/grammar/fine_craft.gd")
+const Upper := preload("res://world/grammar/flagon_upper.gd")
 const S := 1.0 / 16.0
 const STONE := 2.0
 const CLOTH := 7.0
@@ -78,10 +79,14 @@ var _day := PackedFloat32Array()        # how much of the sky comes in, in cells
 
 
 ## Draws the room into `p` (a VoxelCraft.Pen whose furniture is laid): p.shown is the volume without what is drawn here, p.fine the rest.
-static func dress(p: Object, tables_at: Array[Vector3]) -> void:
+static func dress(p: Object, tables_at: Array[Vector3], upper := false) -> void:
 	var me := new()
+	me.upper = upper
 	me.tables = tables_at
 	me._go(p)
+
+
+var upper := false                    # the rooms over it are worked too (FlagonUpper)
 
 
 func _go(p: Object) -> void:
@@ -122,6 +127,8 @@ func _go(p: Object) -> void:
 			_wheel(Vector3(roundf(t2.x * 16.0), 46.0, roundf(t2.y * 16.0)))
 	k.casts(false)
 	_light(p)
+	if upper:
+		Upper.dress(k, p, shown)
 	p.set(&"fine", k)
 
 

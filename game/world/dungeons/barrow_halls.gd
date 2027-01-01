@@ -274,11 +274,13 @@ static func clear_air(plan: DungeonGrammar.Plan) -> bool:
 
 ## A torch on either long wall, across from one another, where two lamps hung.
 static func wall_lights(b: DungeonBuilder, r: Dictionary, about: Vector2i, along_x: bool) -> void:
+	var lo: Vector3i = r.lo                       # (typed: a worker walks here, tools/op_lint)
+	var hi: Vector3i = r.hi
 	for s: int in [-1, 1]:
 		var n := Vector3i(0, 0, s) if along_x else Vector3i(s, 0, 0)
 		for shift: int in [36, 20, 52, 4, -12, -28]:
 			var t := Vector3i(about.x + (s * shift if along_x else 0), int(r.floor_y) + 34, about.y + (0 if along_x else s * shift))
-			while not b.solid(t.x + n.x, t.y, t.z + n.z) and t.x > r.lo.x and t.x < r.hi.x and t.z > r.lo.z and t.z < r.hi.z:
+			while not b.solid(t.x + n.x, t.y, t.z + n.z) and t.x > lo.x and t.x < hi.x and t.z > lo.z and t.z < hi.z:
 				t += n
 			var clear := b.solid(t.x + n.x, t.y, t.z + n.z) and not b.solid(t.x, t.y, t.z)
 			for e: Vector3i in r.exits:
@@ -312,9 +314,11 @@ static func _ways_from(plan: DungeonGrammar.Plan) -> Dictionary:
 		var here: String = line.pop_front()
 		for c: Dictionary in plan.corridors:
 			for ends: Array in [[String(c.from), String(c.to)], [String(c.to), String(c.from)]]:
-				if ends[0] == here and not out.has(ends[1]):
-					out[ends[1]] = (out[here] as Array) + [ends[1]]
-					line.append(ends[1])
+				var near: String = ends[0]                 # (typed: a worker walks here, tools/op_lint)
+				var far: String = ends[1]
+				if near == here and not out.has(far):
+					out[far] = (out[here] as Array) + [far]
+					line.append(far)
 	return out
 
 

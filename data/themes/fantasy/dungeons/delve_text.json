@@ -55,7 +55,7 @@
  },
  "faction_sign_default": "tracks in the dirt going in, none coming out",
  "setting_word": "({name})",
- "prompt_reading": "{signs}: {size}; {danger}",
+ "prompt_reading": "{danger}.\n{sign}.\n{size}",
  "rumour": "They say {site} is {size}, and {danger_plain}.",
  "rumour_weak": {
   "crush": "Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds.",

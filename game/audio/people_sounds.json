@@ -8540,6 +8540,32 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "pe_murmur_few",
+   "kind": "loop",
+   "seconds": 28.4,
+   "prompt": "A low murmur without a word, a loop: two or three who stand together, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "murmur:few"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_murmur_some",
+   "kind": "loop",
+   "seconds": 27.6,
+   "prompt": "A low murmur without a word, a loop: half a dozen who stand together, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "murmur:some"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_march",
    "kind": "loop",
    "seconds": 25.2,

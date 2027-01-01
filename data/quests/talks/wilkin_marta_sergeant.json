@@ -1,0 +1,47 @@
+{
+ "id": "wilkin_marta_sergeant",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "starts_when": [
+  "sergeant == true",
+  "yes == true"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "Sergeant Pike brought him home in the night. He's thin. He's asleep."
+   ],
+   "again": [
+    "He's still asleep."
+   ],
+   "rows": [
+    {
+     "id": "said",
+     "say": "I said that I would go.",
+     "ends": true,
+     "answer": [
+      "You did."
+     ]
+    },
+    {
+     "id": "well",
+     "say": "I'm glad he's home.",
+     "ends": true,
+     "answer": [
+      "Yes. So am I."
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
+    }
+   ]
+  }
+ }
+}

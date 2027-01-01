@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 42 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 43 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 48 preferences across 9 groups (42 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 49 preferences across 9 groups (43 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -36,6 +36,7 @@ Per-bus output volume multipliers (GAPS G-26, G-27).
 | `audio.sfx_volume` | `float` | `0.0`..`1.0` (gain) | `1.0` | `per_player` | `true` | step `0.05` | Material, combat, spell, and UI sound-effect gain relative to master (GAPS G-26). |
 | `audio.voice_volume` | `float` | `0.0`..`1.0` (gain) | `1.0` | `per_player` | `true` | step `0.05` | NPC bark voice and dialogue audio cue gain relative to master (GAPS G-26). |
 | `audio.ambience_volume` | `float` | `0.0`..`1.0` (gain) | `0.8` | `per_player` | `true` | step `0.05` | Biome weather beds, room tone, and environmental ambience gain relative to master (GAPS G-26). |
+| `audio.passing_voices` | `enum` | `off` \| `few` \| `many` | `"off"` | `per_player` | `true` | - | How often people in passing are given a made-up voice without words (off = never, their words are only shown; few; many). At the most one at a time, never beyond ten metres, never under a talk. A cry of danger is heard at every setting. |
 
 ### Controls & Input (`input`)
 

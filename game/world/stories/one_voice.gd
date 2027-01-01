@@ -7,6 +7,8 @@ extends RefCounted
 ##   another day while a line is open                                                         one of the two, whichever comes first
 ##   no line open                                                                             as each bounds itself
 ## and one mouth says one of them: spoken() keeps a townsman from piling the town's talk, a quarrel and a thread on one greeting.
+## Before all of them goes the journey's own first line: while it is his (OrientationLine.holds_others, which says why) none of the
+## three comes, nor the plot's man (PlotLife).
 ## Nothing of its own is kept: each day is read off what the three have saved. What is held back comes another day.
 
 ## Tests only: everybody speaks whenever he likes, as before.
@@ -19,9 +21,23 @@ static func may(lv: Node, who: String) -> bool:
 	if planted_crowd or e == null:
 		return true
 	var slot := int(lv.get(&"local_slot"))
+	if held(lv):
+		return false
 	if e.story_day(slot):
 		return false
 	return e.active_count(slot) == 0 or not came(lv, "onward" if who == "matters" else "matters")
+
+
+const ALONE_MIN := 2 * 1440              # so long the town leaves a newcomer alone who has not taken Wilkin's matter up
+
+## Has he still his first worry, so that nobody else brings him one? Who walks past Marta, or has not answered her, hears of the
+## town again after two days: her door must not shut everybody's mouth for good. (The great lines wait on: StoryEngine.holds.)
+static func held(lv: Node) -> bool:
+	var l := OrientationLine.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
+	var slot := int(lv.get(&"local_slot")) if lv != null else 0
+	if planted_crowd or l == null or not l.holds_others(slot):
+		return false
+	return WilkinLine.taken_up(l.facts(slot)) or int((lv.get(&"session") as Object).call(&"_current_chronicle_tick")) - int(l.state(slot).get("offered_tick", 0)) < ALONE_MIN
 
 
 ## Has `who` come to him today already?

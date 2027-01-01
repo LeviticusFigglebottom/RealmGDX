@@ -332,7 +332,7 @@ func _world() -> void:
 			var rp := v.find_child("RoadChoicePanel", true, false) as RoadChoicePanel
 			rp.chosen.emit("told" if rp.is_told() else ("skip" if _take != "" else "begin"))
 		elif o != null:
-			_note("nothing asked; road_offer=%s" % str(o.road_offer().get("title", "")))
+			_note("nothing asked; road_offer=%s" % str(o.way_offer().get("title", "")))
 		await _seconds(1.5)
 		await _shoot("s4_first_steps_" + tag, 2)
 		await _seconds(12.0)

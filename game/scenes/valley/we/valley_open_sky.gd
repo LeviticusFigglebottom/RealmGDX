@@ -16,6 +16,8 @@ const NAME := "open_sky"
 const READ_S := 0.25
 const SLOW_S := 1.0
 const QUIET_S := 9.0                 # so long after one sign the next waits: they are read, not rattled off
+const PICTURE_S := 240.0              # a sign that asks nothing of him: one in so many seconds of play, whatever it shows
+const DANGERS := ["storm", "blizzard", "sandstorm"]      # these are told each time they come: he should be under a roof then
 const LATE_MIN := 20                 # a bolt whose minute the clock leapt over by more than this fell while he slept
 
 var _land_snow := WeLandSnow.new()
@@ -34,6 +36,9 @@ var road := ValleyRoadAhead.new()     # how the road before him lies, and the ri
 var _acc := 0.0
 var _slow := SLOW_S
 var _quiet := 0.0
+var _play := 0.0                    # seconds of play, and when he was last told something that asks nothing of him
+var _picture_at := -INF
+static var planted_chatty := false  # tests: true = every sign once a turn of the weather, as it was (QA, AUDIT_14 row 11)
 var planted_over := false          # tests: true = the sky speaks over everybody, as it did
 var _done := -1                      # the last bolt that fell
 var _told := {}                      # sign -> when it was told (a day, or a turn of the weather)
@@ -125,6 +130,7 @@ func on_loaded(_lv: Node) -> void:
 	_done = -1
 	_land = ""
 	_told.clear()
+	_picture_at = -INF
 	_over.clear()
 	road.on_loaded()
 	_quiet = 0.0
@@ -134,6 +140,7 @@ func on_loaded(_lv: Node) -> void:
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_quiet = maxf(0.0, _quiet - dt)
+	_play += dt
 	if not pending.is_empty() and bool(pending["warned"]):
 		pending["left"] = float(pending["left"]) - dt
 	_acc += dt
@@ -256,11 +263,32 @@ func _others_speak(lv: Node) -> bool:
 	return h is ValleyHUD and is_instance_valid(h) and ((h as ValleyHUD)._status_toast_timer > 0.0 or (h as ValleyHUD)._location_timer > 0.0)
 
 
+## Under which name and for how long a sign counts as told: [key, when]. A danger each time it comes (`when`), one roof for each turn of the weather
+## and not every roof he passes in it, all else once a day.
+static func told_as(key: String, when: int, day: int) -> Array:
+	if key.begins_with("roof:"):
+		return ["roof", when]
+	return [key, when if key.get_slice(":", 1) in DANGERS else day]
+
+
+## Whether a sign only paints the weather: it changes nothing he does. (Mud with its way round, a flood, a roof, heat, sleet, danger do.)
+static func is_picture(key: String) -> bool:
+	var what := key.get_slice(":", 0)
+	return key in ["gale", "mist", "heat_morning"] or what in ["ahead", "coming"] and not key.get_slice(":", 1) in DANGERS + ["sleet", "heatwave"]
+
+
 ## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.
 func _sign(lv: Node, key: String, when: int, text: String) -> bool:
-	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or _others_speak(lv):
+	if not planted_chatty:
+		var as_told := told_as(key, when, ValleyOrientation.visible_minute(lv) / 1440)
+		key = as_told[0]
+		when = as_told[1]
+	var picture := not planted_chatty and is_picture(key)
+	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or picture and _play - _picture_at < PICTURE_S or _others_speak(lv):
 		return false
 	_told[key] = when
+	if picture:
+		_picture_at = _play
 	_quiet = QUIET_S
 	_hud_say(lv, text)
 	return true
@@ -427,8 +455,13 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	var land := ws.surface_land()
 	if land != _land and land == ground:             # (its weather follows him over the border some seconds late)
 		var st := "sleet" if WeatherActs.state(ws) == "rain" and WeatherActs.sleet(ws) else WeatherActs.state(ws)
-		if int(_told.get("land:" + land, -1)) == day or _sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))])):
+		var sky := String(_row("sky").get(st, st))
+		var named := word("enter").format([String(ws.get_biome_meta(land).get("name", land)), "" if int(_told.get("sky:" + st, -1)) == day and not planted_chatty else sky]).strip_edges()      # he sees that it rains: the same sky over the next land is no news
+		if int(_told.get("land:" + land, -1)) == day:
 			_land = land
+		elif _sign(lv, "land:" + land, day, named):
+			_land = land
+			_told["sky:" + st] = day
 	# What stands over the land he goes toward.
 	var hb := a.carrier as HorseBody
 	var way := hb.velocity() if hb != null else a.velocity

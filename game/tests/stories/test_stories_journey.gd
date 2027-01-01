@@ -246,9 +246,12 @@ func _run() -> void:
 	vs._tell_when_due(v, e, wrun, row)
 	vs._tell_when_due(v, e, wrun, row)
 	_gate("SJ9", stage != "" and at_once == 0 and early == 0 and int(told.call()) == 1, "a meeting he waited for is told when its day comes, once", [stage, at_once, early, told.call()])
-	var den := ValleyStories.next_words({"kind": "site", "name": "the den in the hills"}, {"kind": "person", "name": "Hab Stonecutter"}, "the quarry road", ", tomorrow")
-	var man := ValleyStories.next_words({"kind": "person", "name": "Hab Stonecutter"}, {"kind": "person", "name": "Hab Stonecutter"}, "the mill", "")
-	_gate("SJ10", den.begins_with("Next is Hab Stonecutter. The quarry road, tomorrow.") and man.contains("Look for me"), "a place does not talk: the next meeting is told, not said by the den", [den, man])
+	var why := "The den was empty, and {who} says that you had better hear why."
+	var says := ValleyStories.next_words(why, {"kind": "person", "name": "Hab Stonecutter"}, "on the quarry road, tomorrow")
+	ValleyStories.planted_no_cause = true
+	var bare := ValleyStories.next_words(why, {"kind": "person", "name": "Hab Stonecutter"}, "on the quarry road, tomorrow")
+	ValleyStories.planted_no_cause = false
+	_gate("SJ10", says.begins_with(why + "\n\n") and says.contains("Hab Stonecutter, on the quarry road, tomorrow.") and not bare.contains("empty"), "the card says why he is to go there, then to whom, where and when; planted: only whom and where", [says, bare])
 
 	# ---- SJ11 he goes along with a line's people: the days pass, he is fed, and stands before the one he is to meet
 	e.runs(0).erase("war")

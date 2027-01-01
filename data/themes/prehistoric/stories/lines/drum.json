@@ -6,6 +6,7 @@
  "summary": "the camp's own row is one short, and the drum beats tomorrow. Over the water stand nine others who used to be neighbours, and both chiefs want the weir. Offered only where the borders shift and no chief is large.",
  "lead": {
   "notice": {
+   "matter": "The camp's own row is one short, and the drum beats tomorrow.",
    "title": "Eight, and the drum beats tomorrow",
    "text": "The camp's own row wants a ninth, for one day, at the crossing. No oath, no marching. {file} is by the stakes on the south trail, and would sooner not say more before everybody.",
    "objective": "Hear what {file} wants a ninth for, by the stakes on the south trail."
@@ -42,6 +43,7 @@
   "d1": {
    "title": "Eight",
    "body": "There are eight of them in a row, by the stakes, and a gap. {file} walks along the row and stops at the gap each time, as if somebody had spoken. \"Nine to a row,\" says {file}. \"I don't know why it's nine. You only feel it when it's eight.\" The two on either side of the gap don't look at it. \"That was Colm. He didn't go anywhere. The border did; it went past his house in the spring, and now he's one of theirs. Tomorrow they beat the drum, and we go down and stand at the crossing. One day. If you want to be a soldier there's a war-leader with a painted hide for that. I only want somebody for the gap.\"",
+   "task": "ask {file} why they want a ninth",
    "journal": "{home}'s own row is one short, and tomorrow the drum beats. {file} is by the stakes, and wants a ninth, for one day, at the crossing.",
    "choices": {
     "take": {
@@ -66,7 +68,8 @@
   "d2": {
    "title": "Two Bones",
    "body": "{miller} has hung them up beside the way in, next to each other, so that nobody need ask. One bone says that the weir has given its due to {realm}. The other says that the weir has given its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the bank. They were very civil. One held the hide open.\" Behind the stakes the water is talking in its sleep. \"I fish for both. It's the same fish. I put it in two kinds of basket, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
-   "journal": "{miller} keeps the weir beyond the crossing, and has given for it twice.",
+   "task": "ask {miller} why two chiefs want the weir",
+   "journal": "{file} says that it's always about the weir. {miller} keeps it, just beyond the crossing, and would know why.",
    "choices": {
     "stand": {
      "text": "I'll be in the line tomorrow. What should I know?",
@@ -91,7 +94,8 @@
   "d3": {
    "title": "What They Sing Over There",
    "body": "The row has the long side of the hearth, and there's room left on the log for one. {drummer} is outside, with the drum on both knees, rubbing fat into it with a thumb. \"It was a deer,\" says {drummer}. \"I knew the deer.\" Inside they're singing something with a great many verses. \"They sing that over there, too. My aunt does. We've all got somebody. {across} leads theirs, and {file} tied the knot at the joining.\" The thumb goes round. \"We used to do the chorus across the water, of an evening. They always came in late. You could hear how far it was.\"",
-   "journal": "The camp's row is at the long hearth, the evening before the drum. {drummer} is sitting outside with it.",
+   "task": "sit with {drummer} the evening before the drum",
+   "journal": "The drum beats tomorrow. Tonight {file}'s people are at the long hearth, and {drummer} is sitting outside with it.",
    "choices": {
     "learn": {
      "text": "Teach me the chorus.",
@@ -116,7 +120,8 @@
   "d4": {
    "title": "The Drum",
    "body": "It isn't loud. It is only in every hut. Hides are pushed aside, and eight people come out of eight of them with fish in their mouths, and walk down to the water, and you're there. {file} looks along the row. \"Nine,\" says {file}. \"Good. Now listen. I put my hand up. As long as it's up, nobody does anything. When it comes down, you throw, and you go in after it.\" Over the water there are nine of them, with the sun in their eyes. One of them has begun to wave, and thinks better of it. \"Where do you want to be?\"",
-   "journal": "When the drum has beaten, the row goes down to the stone crossing. {file} wants all nine there in the morning.",
+   "task": "stand in the row with {file}",
+   "journal": "You have sat with them, and so you're counted. When the drum has beaten, {file} wants all nine at the stone crossing.",
    "choices": {
     "front": {
      "text": "In front, by you.",
@@ -141,7 +146,8 @@
   "d5": {
    "title": "The Hand Is Up",
    "body": "{file}'s hand is up. So is {across}'s, on the crossing, some ten steps off. It's quiet; one can hear the weir. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
-   "journal": "Both hands are up at the stone crossing, and somebody has thrown a stone.",
+   "task": "talk to {across} before it comes to blows",
+   "journal": "{file}'s hand is up at the stone crossing, and so is {across}'s. Nobody has moved yet, and neither arm can stay up for ever.",
    "choices": {
     "down": {
      "text": "Lay your spear down on the stones.",
@@ -187,7 +193,8 @@
   "d6": {
    "title": "Straw",
    "body": "There's straw on the crossing, and somebody's foot-wrap. {drummer} is sitting on the first stone of it, with the drum and no sticks. \"We were eight,\" says {drummer}. \"They could see that. One of them pointed. They came in at the gap. Well, you would.\" Nobody's dead. {drummer} says so twice, with some surprise. \"But they've got the weir, and {file} has one arm. And {file} wants to go over there again tonight, with a torch and a skin of fat. So that nobody has it. {file} says that's fair.\"",
-   "journal": "They stood at the crossing with eight, and lost it, and the weir. {drummer} is still down there.",
+   "task": "ask {drummer} what is left to do",
+   "journal": "They stood at the crossing without you, and lost it, and the weir. {drummer} is still down there.",
    "choices": {
     "talk": {
      "text": "Not a torch. The trap. A weir that can't catch is nobody's.",
@@ -215,7 +222,8 @@
   "d7": {
    "title": "It Has Never Got This Far",
    "body": "Nobody knows what comes next. Eighteen people have walked down to the weir together, since that's what was there, and {miller} has put out everything that can be sat on. {file} and {across} have the two ends of the log, with a bowl each, and are being careful not to mention the joining. Colm has a wet moss on his ear, and is showing it to people. \"They'll have to send word of it,\" says {miller}, low. \"The both of them. There's two chiefs sitting at home and waiting to hear who won.\"",
-   "journal": "Both rows are at the weir, on the same log. {miller} says that word will have to go to two chiefs before tomorrow.",
+   "task": "help {miller} send word to the two chiefs",
+   "journal": "You stopped it, and both rows have walked to the weir together. {miller} says that word will have to go to two chiefs.",
    "choices": {
     "days": {
      "text": "Say that it fishes one day for each.",
@@ -240,7 +248,8 @@
   "d8": {
    "title": "One Name",
    "body": "{envoy} has come from the chief, and has a string with knots in it, and something to stand on. \"A stone was thrown,\" says {envoy}. \"Good. And then you all ate together.\" {file} is there bareheaded, and the rest behind. Round about them some forty people are only passing, and have been since the sun was low. \"My chief isn't unreasonable. It may even be agreed, about the days. But somebody was the first to stop. I'm to bring one name home. One. For the string.\" The row looks straight ahead. It's what they're good at.",
-   "journal": "The chief's go-between is on the dancing ground, by day, and wants the name of the one who stopped the fight at the crossing.",
+   "task": "tell {envoy} who stopped the fight",
+   "journal": "{miller} sent word to the two chiefs, and now {envoy} is on the dancing ground, by day, asking who it was that stopped the fight.",
    "choices": {
     "me": {
      "text": "\"Mine. Have you got it tied? I'll say it slowly.\"",

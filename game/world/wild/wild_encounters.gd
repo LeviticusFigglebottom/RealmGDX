@@ -40,6 +40,7 @@ const CROSSROADS_NEAR_M := 25.0
 const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
+const RIDER_NOTICE_S := 5.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
@@ -531,11 +532,18 @@ func place_info(lv: Node, pos: Vector3) -> Dictionary:
 	return best
 
 
+## How much farther before a rider than before a walker they are set down: RIDER_NOTICE_S of his pace, to see them and draw rein.
+static func rider_lead_m(lv: Node) -> float:
+	var a := lv.get(&"player_actor") as RigActor
+	var hb := a.carrier as HorseBody if a != null and is_instance_valid(a) else null
+	return maxf(0.0, hb.speed) * RIDER_NOTICE_S if hb != null and is_instance_valid(hb) else 0.0
+
+
 ## Where the encounter stands: place_ahead_m further along the road in the direction the player walks (away from
 ## town when he has not moved along it yet), or ahead of him in the wild.
 func place_ahead(lv: Node, place: Dictionary) -> Vector3:
 	var p := _pacing()
-	var ahead := float(p.get("place_ahead_m", 26.0))
+	var ahead := float(p.get("place_ahead_m", 26.0)) + rider_lead_m(lv)
 	var pos: Vector3 = place["pos"]
 	var out := Vector2(pos.x, pos.z)
 	var road := String(place.get("road", ""))

@@ -135,6 +135,7 @@ func _story() -> void:
 		return
 	o.said.clear()
 	o._told.clear()
+	o._picture_at = -INF                 # and that he was shown a sky a moment ago (they stand four minutes apart)
 	await _stand(sp["p"], sp["dir"])
 	var n := ra.net_for(v)
 	var p2 := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
@@ -235,6 +236,7 @@ func _river() -> void:
 	await _stand(at, dir)
 	o.said.clear()
 	o._told.clear()
+	o._picture_at = -INF                 # and that he was shown a sky a moment ago (they stand four minutes apart)
 	var open := String((ValleyRoadAhead.words()["river"] as Dictionary)["flood"])
 	var told := await _until(func() -> bool:
 		o._quiet = 0.0

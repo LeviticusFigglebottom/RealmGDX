@@ -30,6 +30,7 @@
       "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "Ask {sergeant} about the drum",
       "title": "The Drum at the Yard",
       "body": "{sergeant} kicks the drum stand until it stops rocking. \"Levy's called. {enemy} wants the south road and the ruler says no, which makes it our business.\" A long look at you. \"Two arms, two legs, not drunk. That's the whole test. A copper a day, bread most days, a hole in the ground if it comes to that. Sign, or get out of my yard. I've a war to fill.\"",
+      "task": "sign {sergeant}'s roll, or say no",
       "journal": "The levy is called against {enemy}. {sergeant} keeps the roll at the training yard.",
       "choices": [
         {"id": "sign", "text": "Make your mark on the roll.",
@@ -52,7 +53,8 @@
       "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
       "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
-      "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
+      "task": "spend the day in camp with {recruit}",
+      "journal": "You're in the levy now. {sergeant} wants everybody in camp at the training yard, and {recruit} has kept you half a tent.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
          "hint": "A week of aching. Steadier in the line when it counts. Nobody in the tent gets to know you.",
@@ -73,7 +75,8 @@
       "act": 1, "at": "out_village", "who": "sergeant", "wait_days": 3,
       "title": "The Farm by the Road",
       "body": "Three days of road dust. {sergeant} works the column like a dog works sheep. At a farm by {village} the order comes down from the captain: strip it. Grain, the goat, the door for firewood. A woman stands in the yard holding a hayfork she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the captain the army eats grass.\"",
-      "journal": "The levy has come as far as {village}. There is an order to forage a farm there.",
+      "task": "hear today's order from {sergeant}",
+      "journal": "The levy marches on {enemy}, by way of {village}. {sergeant} leads your file, and hands on the orders.",
       "choices": [
         {"id": "strip", "text": "Take everything. Orders are orders.", "harm": true,
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
@@ -102,7 +105,8 @@
       "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 3,
       "title": "The Night Before",
       "body": "Fires along the south road; theirs on the far ridge, and more of them. {captain} has a map pinned flat with daggers and a cup of something that is not water. \"At first light {foe} comes down that slope, and we hold this road or we don't. I need a line that doesn't break when the horns go.\" The captain studies you like stock at a fair. \"Will yours?\"",
-      "journal": "The armies face each other on the south road. {captain} wants a line that holds.",
+      "task": "tell {captain} how you will fight",
+      "journal": "{sergeant} says that the armies will meet on the south road, past {village}. The night before, {captain} asks every file how it means to stand.",
       "choices": [
         {"id": "hold", "text": "Stand in the line and hold.",
          "hint": "Drill, good kit, a friend beside you and hired blades on the flank all make it likelier. Lose, and it's a rout.",
@@ -128,7 +132,9 @@
       "act": 2, "at": "south_road", "who": "captain", "wait_days": 1,
       "title": "The Road Held",
       "body": "They broke on the second charge. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a file leader.\" Then, quieter: \"Forty of theirs in the pen. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we march on their wall.\" A shovel leans on the cart. Nobody explains the shovel.",
-      "journal": "The road held. {captain} made you a file leader, and gave you the prisoners to see to.",
+      "task": "hear what {captain} wants now that the road is held",
+      "journal": "The road held, and your file with it. {captain} is asking for whoever kept the line.",
+    "because": {"eve/flank": "The road is held, and it was your twenty who broke them from behind. {captain} is asking for you."},
       "choices": [
         {"id": "obey", "text": "See to it. Quietly.", "harm": true,
          "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
@@ -152,7 +158,9 @@
       "act": 2, "at": "south_road", "who": "foe", "wait_days": 5,
       "title": "Outside Their Wall",
       "body": "Five days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
-      "journal": "Outside {enemy}'s wall, {foe} has come out under a white rag to talk.",
+      "task": "hear {foe}'s terms",
+      "journal": "You go on with the levy to {enemy}'s wall, and sit down outside it. {foe} commands inside, and would sooner talk than starve.",
+    "because": {"command": "With their stores burned, {enemy}'s army has gone home, and you go after it with the levy. {foe} holds the wall there, and wants to talk."},
       "choices": [
         {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
          "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
@@ -178,7 +186,8 @@
       "act": 2, "at": "bridge", "who": "recruit", "wait_days": 2,
       "title": "The Rout",
       "body": "{recruit} comes over the stone bridge on a stranger's shoulder, one leg wrapped in a cloak that used to be someone's. \"They broke us. Just like that. A line, and then...\" A shrug that hurts. \"They're three days behind. {home} hasn't a wall worth the name. Someone has to get the grain in. And someone,\" a grin with no joy in it, \"has to carry me.\"",
-      "journal": "The army broke. {recruit} is on the stone bridge with a bad leg, and {enemy} is three days behind.",
+      "task": "help {recruit}, who has a bad leg",
+      "journal": "Your side broke and ran for home. {recruit} is somewhere behind with a bad leg, and has to come over the stone bridge.",
       "choices": [
         {"id": "carry", "text": "Carry {recruit} home on your back.",
          "hint": "Slow. Your friend lives; you reach {home} with the enemy close behind and the grain still out.",
@@ -206,7 +215,9 @@
       "act": 3, "at": "granary", "who": "sergeant", "wait_days": 1,
       "title": "Behind the Granary",
       "body": "{sergeant} is counting sacks with a knife, notching the door frame. \"Eleven days of bread. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the fields. \"Someone in the hall wants to talk terms. Someone else wants to sally at night and burn their stores. And somebody,\" the knife stops, \"has been asking the watch which gate is weakest.\"",
-      "journal": "{home} is besieged. {sergeant} counts the bread behind the granary.",
+      "task": "ask {sergeant} how the town can hold out",
+      "journal": "{enemy} has come after you, as far as {home}. {sergeant} has taken over the granary, and wants everybody who can count or carry.",
+    "because": {"hunted": "{sergeant} brings you back to {home}, with {enemy} camped before it. {sergeant} has taken over the granary, and has work for you."},
       "choices": [
         {"id": "sally", "text": "Lead the night sally on their stores.",
          "hint": "Burn their bread and they must talk. Fail, and the gate is open behind you. Drill and friends help; full granaries help more.",
@@ -229,7 +240,9 @@
       "act": 2, "at": "bridge", "who": "sergeant", "wait_days": 2,
       "title": "The Sergeant Finds People",
       "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
-      "journal": "You ran. {sergeant} was waiting at the stone bridge.",
+      "task": "answer {sergeant} for running away",
+      "journal": "You ran. The army hangs people for that, and {sergeant} is good at finding them. The stone bridge is the way home.",
+    "because": {"lost": "You left {recruit} and ran. The army hangs people for that. {sergeant} is good at finding them, and hasn't let you get far."},
       "choices": [
         {"id": "fight", "text": "Draw. Get past {sergeant}.", "harm": true,
          "hint": "Win and you're free, and wanted. Lose and you're dragged back to the wall with a rope-burn for a collar.",
@@ -254,7 +267,8 @@
       "act": 3, "at": "hall", "who": "envoy", "wait_days": 2,
       "title": "The Peace Table",
       "body": "{envoy} has ink on both cuffs and a face like a shut ledger. \"They give back the south road farms and a hostage. We give up the meadow claim and a hostage. Nobody wins. That is how you know it's a peace.\" The pen is held out, not to you. \"I need a soldier to stand in the hall and say the army wants this. Or say it doesn't, and we all go on dying. Which are you?\"",
-      "journal": "{envoy} has terms with {enemy} at the realm hall, and needs a soldier's voice.",
+      "task": "speak for the soldiers before {envoy}",
+      "journal": "There is to be talk of peace, at the realm hall. {envoy} won't begin without a soldier, and you are the one they sent.",
       "choices": [
         {"id": "back", "text": "Say it in the hall: the army wants peace.",
          "hint": "The captains will call you soft to your face. The ruler still has to be persuaded.",
@@ -279,7 +293,8 @@
       "act": 3, "at": "hall", "who": "ruler", "wait_days": 1,
       "title": "The Seal",
       "body": "{ruler} reads the terms twice, then looks at the rafters for a long while. \"Those meadows were my grandmother's. I'm to give them away because a soldier is tired?\" The voice cracks; anger or grief, it's hard to tell. \"Tell me why I shouldn't hang the envoy and call the levy again. Tell me what my realm gets for its dead.\"",
-      "journal": "{ruler} holds the seal and the last word on the peace with {enemy}.",
+      "task": "speak to {ruler} about the peace",
+      "journal": "You have spoken for the terms, and {envoy} has them on paper. They are worth nothing until {ruler} puts a seal to them.",
       "choices": [
         {"id": "truth", "text": "Tell {ruler} who is still alive because of it.",
          "hint": "A ruler's pride against a soldier's word. Friends in the ranks, mercy shown and an oath sworn all count. Fail, and the war goes on.",
@@ -300,7 +315,8 @@
       "act": 3, "at": "yard", "who": "sergeant", "wait_days": 1,
       "title": "The Captain's Cord",
       "body": "{sergeant} drops a captain's cord on the drum. \"{captain}'s finished. Dead, or near enough, it doesn't matter to the cord.\" A spit. \"The seal says it goes to whoever the men will follow. Men say you. I say you're green as spring grass. But the men are right more often than I am, and I'd rather not lead. Leading's how you end up on the drum.\"",
-      "journal": "{captain} is gone. {sergeant} has the captain's cord at the training yard, and holds it out to you.",
+      "task": "take the captain's cord from {sergeant}, or not",
+      "journal": "{captain} is gone, and the men have been saying your name. {sergeant} has the captain's cord.",
       "choices": [
         {"id": "wall", "text": "Take the cord. March on their wall.",
          "hint": "Your orders now, your dead too. The army goes back south to finish it.",

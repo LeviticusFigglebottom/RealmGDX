@@ -1,0 +1,36 @@
+{
+ "id": "wilkin_buyer",
+ "who": "wilkin",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "Is he.",
+    "Did he ask whose it was?"
+   ],
+   "again": [
+    "Did he ask whose it was?"
+   ],
+   "rows": [
+    {
+     "id": "ashamed",
+     "say": "No. He didn't ask. He was ashamed of it afterwards.",
+     "do": "pour",
+     "ends": true,
+     "answer": [
+      "Well. That's more than Gorm was. If he comes in, I'll pour him a cup. He can pay for it."
+     ]
+    },
+    {
+     "id": "should",
+     "say": "No. And he should have.",
+     "do": "pour_no",
+     "ends": true,
+     "answer": [
+      "Yes, he should. I was two nights behind that door. Somebody else can pour for him."
+     ]
+    }
+   ]
+  }
+ }
+}

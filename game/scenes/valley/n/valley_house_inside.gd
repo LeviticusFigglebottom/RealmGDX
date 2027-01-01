@@ -933,7 +933,7 @@ func _chest_rows(slot: int) -> Array:
 		if int(lies.get(id, 0)) > 0:
 			out.append({"id": "take:" + id, "text": ValleyHomes.word("take_good", {"good": ValleyHomesLife.good_word(id)}), "enabled": true, "hint": word("chest_lies_hint", {"n": int(lies[id])})})
 	for it: ItemModel in chest_items(slot):
-		out.append({"id": "take_item:%d" % it.item_id, "text": ValleyHomes.word("take_item", {"item": it.display_name}), "enabled": true, "hint": ""})
+		out.append({"id": "take_item:%d" % it.item_id, "text": ValleyHomes.word("take_item", {"item": GearCatalog.plain(it)}), "enabled": true, "hint": ""})
 	var worn: Array = (led.slot_state(slot).get("equipment", {}) as Dictionary).values()
 	for it2: ItemModel in led.list_items(slot):
 		if not led.is_away(slot, it2.item_id) and not it2.item_id in worn:
@@ -954,7 +954,7 @@ func chest_move(slot: int, id: String) -> Dictionary:
 	var named := ""
 	if id.begins_with("put_item:") or id.begins_with("take_item:"):
 		var it := b.item_ledger.get_item(slot, int(what))
-		named = it.display_name if it != null else ""
+		named = GearCatalog.plain(it) if it != null else ""
 		r = b.stash_put_item(slot, BOOK_ID, int(what)) if put else b.stash_take_item(slot, BOOK_ID, int(what))
 	else:
 		var n := 1
@@ -1034,7 +1034,7 @@ func _chest_line(slot: int) -> String:
 	for k: Variant in ks:
 		parts.append(VoiceWords.money(int(lies[k])) if String(k) == PropertyDeeds.STASH_COIN_ID else "%d %s" % [int(lies[k]), ValleyHomesLife.good_word(String(k))])
 	for it: ItemModel in chest_items(slot):
-		parts.append(it.display_name)
+		parts.append(GearCatalog.plain(it))
 	return ", ".join(parts) if not parts.is_empty() else word("chest_empty")
 
 

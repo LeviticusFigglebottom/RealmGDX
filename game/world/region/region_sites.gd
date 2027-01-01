@@ -133,6 +133,7 @@ static func plan(design: RegionDesign) -> void:
 			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
 				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
 				return own if own != "" else String(ruins.get(house, "")))
+		_own_houses(design, rec)
 	SettlementPlanner._Ctx.lap("all: variants, marks")
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
@@ -180,6 +181,19 @@ static func lay_places(design: RegionDesign, rows: Array) -> void:
 				design.site_pads.append_array(sg["pads"])
 		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
 			design.sites.append(gr)
+
+
+## Cloud X: the houses nobody lives in are for sale (ValleyHomesCountry), and grow with a room to own: a bed, a chest and a fire, the
+## floor his to furnish (HomeDwellers `own`, OwnRoom). Outside they are the houses they were. None in a journey of the first country.
+static func _own_houses(design: RegionDesign, rec: Dictionary) -> void:
+	var empty := SettlementPeople.vacant_homes(rec)
+	if empty.is_empty():
+		return
+	for st: Dictionary in design.sites:
+		if String(st.get("settlement", "")) == String(rec["id"]):
+			for p: Dictionary in st["parts"]:
+				if empty.has(String(p["id"])) and String(p["kind"]) == "structure":
+					p["home"] = {"own": true, "household": 2}
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor

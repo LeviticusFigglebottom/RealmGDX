@@ -176,7 +176,7 @@ func _answer_the_road() -> void:
 	print("    the road's question stood open: %s, after %d frames" % [ValleyOrientation.is_asking(lv), Engine.get_process_frames()])
 	for _i in 3:
 		if ValleyOrientation.is_asking(lv):
-			await p.key("2")
+			await p.key("1")
 			await p.frames(20)
 	_ok(not ValleyOrientation.is_asking(lv), "BE0 the road's first question is answered by its key, and he can go")
 

@@ -212,6 +212,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	var law := ValleyLaw.of(lv.get(&"session"))
 	var th: Dictionary = law.thief(int(lv.get(&"local_slot"))) if law != null else {"eye_told": true}
-	if not bool(th.get("eye_told", false)):
+	if not bool(th.get("eye_told", false)) and (hud as ValleyHUD).free_to_say() and (hud as ValleyHUD)._status_toast_timer <= 0.0:      # a lesson waits until what happened has been read
 		th["eye_told"] = true
 		(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)
+		(hud as ValleyHUD).note_hint(word("eye_first"))

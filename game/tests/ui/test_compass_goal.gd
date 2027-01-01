@@ -2,7 +2,7 @@ extends SceneTree
 ## The compass always shows where the tracked quest leads (owner's playtest, 12-23: "I didn't see the quest objective on
 ## the compass HUD for the guided preset"). A guided journey begun through the real launcher; every check reads the
 ## ribbon the HUD draws, against the true place in the world.
-##   CG1  every step of the guided day has a mark, its bearing within 2 degrees of the true place, on the ribbon where
+##   CG1  every step of the first line has a mark, its bearing within 2 degrees of the true place, on the ribbon where
 ##        that bearing belongs, from three places on foot
 ##   CG2  a goal that is a person goes with the person
 ##   CG3  a goal behind him stands at the ribbon's edge, on the shorter side, with its arrow
@@ -15,7 +15,7 @@ extends SceneTree
 ##   CG9  save and load: the same quest, the same mark
 ##   CG10 the second slot has its own quest and mark, and the first slot's does not move
 ##   CG11 the plain signs of places only once he has found them
-##   CG12 the goal is told once: the goal line steps aside while the guided road's card is open
+##   CG12 the goal is told once: by its line, and no card in the corner says it too
 ##   CG13 the window of the map, journal, inventory, market and crafting pages fits the screen at its first opening (a real window only)
 ##   CG15 the banner over the goal and the mark of a locked foe stand on their places, talk over a head and the prompt's side too, at four sizes (a real window only)
 ##   CG16 the banner hangs 30 to 40 cm over a head, small or tall; CG17 the key goes to the person the step asks for
@@ -28,6 +28,8 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/ui/test_compass_goal.gd [-- --planted]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const LineAt := preload("res://quests/tests/line_at.gd")
 const Goal := preload("res://quests/quest_goal.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const BarkLabelScript := preload("res://dialogue/ui/bark_label.gd")
@@ -87,32 +89,20 @@ func _true_places(sid: String) -> Array:
 	var d := FlagonDoor.of(v).entry()
 	var out: Array = []
 	match sid:
-		"arrival", "welcome", "rest":
+		"flagon", "ask", "home":
 			out = [d["door"]]
-		"errand":
-			var pl: Object = (v.ai_director.residents as ValleyResidents).places
-			for i in int(pl.call(&"anchor_count", "market", "stall_front")):
-				var f: Vector2 = pl.call(&"anchor", "market", "stall_front", i)
-				if int(v.deeds_presenter._stall_keeper_near(Vector3(f.x, 0, f.y))) != 0:
-					out.append(Vector3(f.x, 0, f.y))
-			if out.is_empty():                               # nobody behind a counter: the board
-				out = [ValleyDeeds.NOTICE_BOARD_POS]
-		"yard":
-			out = [v.combat_encounters.get_target_status("duelist_ser_aldric")["pos"]]
-		"road":
-			for id: String in ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]:
-				out.append(v.combat_encounters.get_target_status(id)["pos"])
-		"stable":
-			out = [ValleyMounts.of(v).stable_anchor()]
-		"barrow":
+		"aldric":                                                # by night he is told to sleep first
+			out = [d["door"] if WilkinLine.is_late(ValleyOrientation.visible_minute(v)) else v.combat_encounters.get_target_status("duelist_ser_aldric")["pos"]]
+		"crag", "wagon":
+			out = [(v.world.get_node("WilkinsWagon") as Node3D).global_position]      # at the wagon itself, some metres from the middle of the camp
+		"barrow", "clear":
 			out = [v.world.barrow_pos]
 	return out
 
 
 func _to_step(sid: String) -> void:
 	var l := OrientationLine.of(v.session)
-	(l.get(&"_slots") as Dictionary)[0]["step"] = OrientationLine.step_index(sid)
-	l.call(&"_start_step", 0, OrientationLine.step_index(sid))
+	LineAt.put(l, 0, sid, ValleyOrientation.of(v))
 
 
 ## Where a world point stands on the canvas, reckoned from the lens itself.
@@ -139,15 +129,23 @@ func _strings(x: Variant, out: PackedStringArray) -> void:
 			_strings(y, out)
 
 
+func _scene(id: String) -> Array:
+	var d: Dictionary = DataRoot.load_json("quests/talks/%s.json" % id)
+	return (d["nodes"]["start"]["rows"] as Array).map(func(r: Dictionary) -> Array: return r.get("answer", []))
+
+
 func _sides_of_the_sky() -> void:
 	var rx := RegEx.create_from_string("(?i)\\b(north|south|east|west)\\b( of the (green|crag))?")
 	var side_deg := {"north": 0.0, "east": 90.0, "south": 180.0, "west": -90.0}
 	var named := 0
 	var wrong: Array = []
-	for step: Dictionary in OrientationLine.data()["steps"]:
-		var p := OrientationLine.of(v.session).place_pos(String(step["place"]))
+	var told := {}                                           # place -> what is said of the way to it
+	told["crag"] = [ScreenWords.w("quest.wilkin.para.aldric"), _scene("wilkin_marta"), _scene("wilkin_marta_watching"), _scene("wilkin_marta_neighbour"),
+		_scene("wilkin_marta_yes_after_all")]
+	for place: String in told:
+		var p := OrientationLine.of(v.session).place_pos(place)
 		var said := PackedStringArray()
-		_strings(step, said)
+		_strings(told[place], said)
 		for t: String in said:
 			if planted:
 				t = t.replace("south road", "north road")
@@ -158,8 +156,8 @@ func _sides_of_the_sky() -> void:
 				var from := v.world.watchtower_pos if m.get_string(3).to_lower() == "crag" else Vector3.ZERO
 				var true_deg := rad_to_deg(atan2(p.x - from.x, -(p.z - from.z)))
 				if absf(wrapf(true_deg - float(side_deg[m.get_string(1).to_lower()]), -180.0, 180.0)) > 67.0:
-					wrong.append("%s (%.0f degrees): %s" % [step["id"], true_deg, t.left(70)])
-	u.check(named >= 15 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
+					wrong.append("%s (%.0f degrees): %s" % [place, true_deg, t.left(70)])
+	u.check(named >= 8 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
 
 
 func _one_mark_leads() -> void:
@@ -239,7 +237,7 @@ func _go() -> void:
 	u.check(not ValleyArrival.is_arriving(v) and not ValleyOrientation.is_asking(v), "CG0: he has arrived and has chosen his way")
 
 	# CG1
-	for sid: String in OrientationLine.step_ids():
+	for sid: String in WilkinLine.STEPS:
 		_to_step(sid)
 		var worst := 0.0
 		var missing := 0
@@ -253,7 +251,7 @@ func _go() -> void:
 			worst = maxf(worst, best)
 		u.check(missing == 0 and worst <= NEAR_DEG, "CG1: step %s: mark within %.2f degrees of the true place, %d of 3 places without one" % [sid, worst, missing])
 	_put(STANDS[0])
-	_to_step("arrival")
+	_to_step("flagon")
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	for off: float in [-60.0, 0.0, 45.0]:
 		var cam := -deg_to_rad(_true_deg(door) - off)
@@ -265,7 +263,7 @@ func _go() -> void:
 			"CG1: %.0f degrees off the middle of the view it stands there on the ribbon" % off, sp)
 
 	# CG2
-	_to_step("yard")
+	_to_step("aldric")
 	var foe: Dictionary = (v.combat_encounters.get(&"_targets_by_id") as Dictionary)["duelist_ser_aldric"]
 	var was: Vector3 = foe["pos"]
 	foe["present"] = true                 # the day begins in the evening: he has gone home
@@ -282,7 +280,7 @@ func _go() -> void:
 	foe["pos"] = was
 
 	# CG3
-	_to_step("arrival")
+	_to_step("flagon")
 	for turn: float in [170.0, -170.0, 110.0]:
 		v.player_ctrl.cam_yaw = -deg_to_rad(_true_deg(door) - turn)
 		var sp := ribbon.call(&"_spot", float(_look()["bearing"])) as Dictionary
@@ -331,7 +329,7 @@ func _go() -> void:
 	var g: Dictionary = ribbon.get(&"goal")
 	var hour := ValleyFirstHour.of(v)
 	u.check(_off_deg(g, ValleyDeeds.GRANARY_POS) <= NEAR_DEG and hour.goal() == "Words of t_grain", "CG6: tracked in the journal: the granary, and its words (%s)" % hour.goal())
-	OrientationLine.of(v.session).record(0, "at_flagon")
+	OrientationLine.of(v.session).set_fact(0, "spoke")
 	u.check(ql.get_pinned_quest_id(0) == "t_grain", "CG6: the road's next step leaves his choice alone (%s)" % ql.get_pinned_quest_id(0))
 	ql.pin_quest(0, "t_nowhere")
 	u.check(_look().is_empty() and hour.goal() == "Words of t_nowhere", "CG6: a matter with no place: no mark, the words say it")
@@ -398,21 +396,18 @@ func _go() -> void:
 	u.check(none == 0 and some.size() >= 1 and some.any(func(d: Dictionary) -> bool: return d["kind"] == "craft"),
 		"CG11: no sign of a place he has not found; the forge once he has", [none, some, v.world.smithy_pos, v.world.anchors.get("smithy_yard"), v.hud.get(&"goal")])
 
-	# CG12: one goal, told once
-	OrientationLine.of(v.session).set_card_hidden(0, false)
-	ql.pin_quest(0, "orient_" + OrientationLine.of(v.session).current_step_id(0))
+	# CG12: one goal, told once: the line tells it, and no card in the corner does
+	ql.pin_quest(0, OrientationLine.of(v.session).entry_id(0))
 	await _a_while()
 	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
-	var with_card := ov.is_effectively_visible(0) and v.hud.is_goal_visible() == ov.compact_quest      # folded to its title, it leaves the goal to the line
-	var was_seen := {"card": ov.is_effectively_visible(0), "folded": ov.compact_quest, "line": v.hud.is_goal_visible(), "suppressed": v.hud.get(&"_external_suppressed"), "overlay": v.hud.is_any_overlay_open(), "talk": v.hud.get(&"_dialogue_open"),
-		"page": (v.hud_orchestrator.screens_host as PlayerScreensHost).is_open(), "pause": v.pause_menu.visible, "stopped": paused, "runs": v.can_process(), "down": v.player_actor.is_down(),
-		"overlay_off": ov.is_suppressed(), "world": launcher.active_scene_id, "same": launcher.active_world == v, "beat": ov.has_quest_beat(0), "hour": posmod(int(v.session.chronicle.call(&"get_tick")), 1440) / 60.0}
-	ValleyOrientation.of(v).choose("hide")
-	await _a_while()
-	u.check(with_card and v.hud.is_goal_visible(), "CG12: the card open, no goal line; the card hidden, the line", [with_card, was_seen, v.hud.goal_text()])
+	u.check(v.hud.is_goal_visible() and not ov.has_quest_beat(0), "CG12: the goal line, and no card", [v.hud.goal_text(), ov.get_current_beat(0), "on card", v.hud.get(&"_goal_on_card"), "alone", v.hud.get(&"_alone_s"), "hushed", v.hud.get(&"_external_suppressed"), v.hud.is_any_overlay_open(), "talk", v.hud.get(&"_dialogue_open"), "below", v.get(&"_in_dungeon"), v.hud_orchestrator.task_card.current() if v.hud_orchestrator.task_card != null else null])
 	ql.pin_quest(0, "t_grain")
 	await _a_while()
-	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: another quest followed: the line tells that one")
+	var pop: Control = v.hud_orchestrator.task_card
+	u.check(v.hud.goal_text() == "Words of t_grain" and (v.hud.is_goal_visible() != (String((pop.call(&"current") as Dictionary).get("aim", "")) == "Words of t_grain")), "CG12: another quest followed: its aim stands once, on the pop-up that tells it or as the line", [v.hud.goal_text(), v.hud.is_goal_visible(), pop.call(&"current")])
+	pop.call(&"forget")
+	await _a_while()
+	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: and the line has it when the pop-up is gone", v.hud.goal_text())
 
 	# CG13 and CG15 need a real window: a headless one takes no size, and what they judge is a size
 	if DisplayServer.get_name() == "headless":
@@ -438,7 +433,7 @@ func _go() -> void:
 		host.close()
 
 		# CG15: the banner over the goal and the mark of a locked foe stand where the lens shows them, whatever the window's stretch
-		_to_step("arrival")
+		_to_step("flagon")
 		_put(Vector2(-20, -6))
 		v.player_ctrl.cam_yaw = -deg_to_rad(_true_deg(door) - 20.0)
 		for res: Vector2i in SIZES:
@@ -481,9 +476,9 @@ func _go() -> void:
 		gaps.append(snappedf((v.hud.call(&"_sign_at") as Vector3).y - a.pos.y - a.rig.height, 0.01))
 		a.rig.free()
 		a.rig = null
-	_to_step("yard")
+	_to_step("aldric")
 	foe["present"] = true
-	ql.pin_quest(0, "orient_yard")
+	ql.pin_quest(0, "orient_wilkin")
 	var al := Goal.goal(v, 0)
 	u.check(gaps.size() == 2 and gaps.all(func(m: float) -> bool: return m >= 0.3 and m <= 0.4) and float(al["tall"]) > 1.4 and float(al["tall"]) < 2.1,
 		"CG16: 30 to 40 cm over a head at 1.15 m and one at 2.05 m; Ser Aldric stands %.2f m" % al["tall"], gaps)

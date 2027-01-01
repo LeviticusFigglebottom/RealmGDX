@@ -3730,6 +3730,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		var shown := LordShow.event(shows, rec, sim_time) if lord else []
+		if shown.is_empty() and rec.has("show"):
+			LordShow.nobody_draws(shows, String(rec.figure), String((rec.show as Dictionary).get("clip", "")))
 		if not shown.is_empty():
 			clip = String(shown[0])
 			phase = float(shown[1])
@@ -3931,6 +3933,10 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 			m = minf(m, actor.global_position.distance_to(me))
 	if not who.near(m):
 		return false
+	var act := PersonFoe.act_of(rec, sim_time, _cur_windup(rec))
+	if not act.is_empty():
+		clip = act[0]
+		phase = act[1]
 	who.set_layers((_crowds[sid] as CreatureCrowd).layers)
 	who.show(xf, clip, phase, STRIKE_LANDS, dt, float(rec.get("gait_mps", 0.0)), int(rec.swing_n), Vector3.ZERO, m)
 	return true

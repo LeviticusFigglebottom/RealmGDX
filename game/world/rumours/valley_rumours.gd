@@ -19,6 +19,7 @@ extends RefCounted
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
 const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -863,14 +864,22 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		var resp: Dictionary = svc.call(&"choose", pid, npc, choice)
 		lines = (resp.get("lines", []) as Array).duplicate(true)
 		menu = resp.get("menu", [])
-		if not teller.is_empty():
+		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer. What finds no
+		# room is not told yet; he hears it when he asks again.
+		var room := news_room(lines)
+		if not teller.is_empty() and room > 0:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
+				room -= 1
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 else ""      # who wants the realm's chair, by name: after this he can ask what others think of them
+		if claim != "":
+			lines.append({"who": npc, "text": claim, "kind": "rumour"})
+			room -= 1
 		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
 		var sess := _session(host)
 		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,
-			String(teller.get("id", "talk:%d" % npc))) if sess != null else {}
+			String(teller.get("id", "talk:%d" % npc))) if sess != null and room > 0 else {}
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
@@ -907,12 +916,19 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
 	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
 	if not other.is_empty():
-		menu.insert(at + 2, {"id": other["id"], "label": other["text"]})
+		menu.insert(at + 2, {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
 	out["menu"] = menu
 	return out
 
 
 const OTHER_BOOK := "other_side"
+const NEWS_MOST := 3
+static var planted_all_at_once := false      # op_lint: static ok, tests only (test_news_asked_for NA1): everything there is, in one breath
+
+
+## How much more news goes into an answer that has these lines already.
+static func news_room(lines: Array) -> int:
+	return 9 if planted_all_at_once else maxi(0, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
 
 
 ## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.

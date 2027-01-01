@@ -1,0 +1,81 @@
+{
+ "id": "wilkin_aldric",
+ "who": "ser_aldric",
+ "owner": "wilkin",
+ "starts_when": [
+  "yes == true",
+  "aldric == false",
+  "found == false",
+  "over == false",
+  "sent == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "Marta sent you? Good. I'd begun to think nobody would ask.",
+    "There are three. Gorm has a great axe. When he takes his time and puts his whole weight behind it, no shield will hold it: be somewhere else. Ketil is quick. Sabe sits in the tower with a bow.",
+    "Keep to the trees, not the road. If you can creep up to that wagon, do that. I want the boy back, not a war."
+   ],
+   "again": [
+    "Still here? Ask."
+   ],
+   "rows": [
+    {
+     "id": "axe",
+     "say": "Show me what to do about the axe.",
+     "when": [
+      "aldric_in == false"
+     ],
+     "do": "lesson",
+     "ends": true,
+     "answer": [
+      "Come out here, then. Two minutes."
+     ]
+    },
+    {
+     "id": "axe_tomorrow",
+     "say": "Show me what to do about the axe.",
+     "when": [
+      "aldric_in == true"
+     ],
+     "answer": [
+      "Not in here. Marta would have my hide. Come to the yard in the morning, I'm there early."
+     ]
+    },
+    {
+     "id": "dead",
+     "say": "And if he is dead?",
+     "answer": [
+      "Then she'll want to know that too."
+     ]
+    },
+    {
+     "id": "able",
+     "say": "I know how to fight.",
+     "when": [
+      "maud_dead == false"
+     ],
+     "ends": true,
+     "answer": [
+      "Then I'll save my breath. Take linen with you; Maelis sells it by the market cross. And stop at Harrow's, across the lane. Maud saw the wagon go by."
+     ]
+    },
+    {
+     "id": "able_alone",
+     "say": "I know how to fight.",
+     "when": [
+      "maud_dead == true"
+     ],
+     "ends": true,
+     "answer": [
+      "Then I'll save my breath. Take linen with you; Maelis sells it by the market cross."
+     ]
+    }
+   ]
+  }
+ }
+}

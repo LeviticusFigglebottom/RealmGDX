@@ -1554,8 +1554,10 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 		elif not t.cur.is_empty() and not vm._folk_said.has(_folk_key(t, key)) and TownMatters.side_of(String(t.cur["id"]), key) == "":
 			var nth: int = vm._folk_said.size() + t.count      # not the same words from two mouths running
 			vm._folk_said[_folk_key(t, key)] = true
-			t.cur["told"] = true
 			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_open3" if TownMatters.sides(String(t.cur["id"])).size() == 3 else "folk_open"]
+			if not bool(t.cur.get("told", false)) and not planted_nameless:      # whoever tells him first says who they are: he can ask after them then
+				says = says.filter(func(w: String) -> bool: return TownMatters.sides(String(t.cur["id"])).all(func(x: String) -> bool: return w.contains("{%s}" % x)))
+			t.cur["told"] = true
 			var ls: Array = out.get("lines", [])
 			ls.append({"who": npc, "text": String(says[posmod(nth, says.size())]).format(_folk_args(t, key)), "kind": "matters"})
 			out["lines"] = ls
@@ -1678,6 +1680,8 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 		"menu": _with_rows(lv, svc.call(&"_menu", pid, npc, c, sess), key, what != "name"), "closed": false, "outcome": "matters"}
 
 
+## Tests only (test_life_lines LN1): everybody tells the whole tale again.
+static var planted_one_tale := false
 var _asked_of: Dictionary = {}           # who has been asked how often about which matter: the second answer goes further
 
 
@@ -1707,18 +1711,36 @@ func _about(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String
 	else:
 		hand = TownMatters.word("self_paper" if paper else "self_work", {"need": int(w.get("need", 3))})
 	if _nth(t, key) == 0:
-		return [tell + " " + when_text(t), hand]
+		if _first(t, "tell") or planted_one_tale:
+			return [tell + " " + when_text(t), hand]
+		var knows: Array = (TownMatters.data()["words"] as Dictionary)["self_known"]      # another has told him what it is about
+		return [String(knows[posmod(_nth(t, "self") + t.count, knows.size())]).format({"when": when_text(t)}).strip_edges(), hand]
 	var out := _further(lv, t, key, s, paper and why == "")
 	out.append(hand)
 	return out
 
 
-## Anybody else is asked: the first time what it is, whom he holds with, and where the paper is or what that one needs; after
-## that what is to be had of the other, how it stands and who would sign.
+## Whether `what` of the matter that is on has not been told him yet today (and now it has). The story of a matter was told whole by
+## everybody he asked: nineteen mouths, the same eight sentences (cloud X, test_life_lines LN1).
+func _first(t: TownMatters, what: String) -> bool:
+	return _nth(t, "%s@%d" % [what, t.day]) == 0
+
+
+## Anybody else is asked: the first time what it is, whom he holds with, and where the paper is or what that one needs; who is asked
+## after another has told it that day says in a word of their own whom they hold with. Asked again: what is to be had of the other, how
+## it stands and who would sign.
 func _folk(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String]:
 	var mine := t.holds_with(key)
 	if _nth(t, key) == 0:
-		return [tell + " " + TownMatters.word("folk_holds", _folk_args(t, key)), _where(t, mine)]
+		var out0: Array[String] = []
+		if _first(t, "tell") or planted_one_tale:
+			out0.append(tell + " " + TownMatters.word("folk_holds", _folk_args(t, key)))
+		else:
+			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_known"]
+			out0.append(String(says[posmod(_nth(t, "known") + t.count * 5, says.size())]).format(_folk_args(t, key)).strip_edges())
+		if _first(t, "where_" + mine) or planted_one_tale:
+			out0.append(_where(t, mine))
+		return out0
 	var out := _further(lv, t, key, t.task_of(_slot(lv)) if t.task_of(_slot(lv)) != "" else mine, true)
 	for s: String in TownMatters.sides(String(t.cur["id"])):
 		if s != mine:
@@ -1771,6 +1793,25 @@ static func stall_row(lv: Node, key: String) -> Dictionary:
 
 
 ## What `key` says of the claimant on the wanted board: he would welcome it or he fears it, the same as long as it lasts.
+static var planted_nameless := false      # op_lint: static ok, tests only (test_news_asked_for): the first to tell him may leave a name out
+
+
+## Asked for news: whoever he asks first tells him who wants the realm's chair, once ("" when there is nobody or he has been told).
+static func claim_news(lv: Node, key: String) -> String:
+	var s := _session(lv)
+	var cl := claimant(s)
+	var t := _tm(lv)
+	if cl.is_empty() or t == null or (not t.cur.is_empty() and String(t.cur["id"]) == "usurper"):
+		return ""
+	var who := str(cl["person"])
+	var slot := str(_slot(lv))
+	if (t.claim_told.get(slot, []) as Array).has(who):
+		return ""
+	(t.claim_told.get_or_add(slot, []) as Array).append(who)
+	var ws: Array = (TownMatters.data()["words"] as Dictionary)["claim_news"]
+	return String(ws[RealmRng.draw_int_range(s.world_seed, RealmRng.hash_string("claim:" + key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cl["person"]) & 0x7fffffff, 5, 0, ws.size() - 1)]).format(cl)
+
+
 static func claim_text(lv: Node, key: String) -> String:
 	var s := _session(lv)
 	var cl := claimant(s)

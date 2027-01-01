@@ -18,6 +18,8 @@ extends SceneTree
 ##           death, but for the way he ends; with the pillar in his hand he goes and strikes with it and wears it, live in a
 ##           bestiary (planted: the same body with nothing told shows none of it)
 ##   NAMED   every body a boss is given by name is there, so that no join loses one unseen (planted: a name nobody has)
+##   SHOWN   whatever a hall has its lord show is drawn, by his own file or the people's acts; who has no file of a lord's own, and
+##           so strikes and dies in the common pose, is named here (planted: a clip nobody drew, a hall nobody read)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_bodies.gd
 
 var _passed := 0
@@ -43,6 +45,39 @@ static func gone(bosses: Array, species: Dictionary) -> Array[String]:
 	return out
 
 
+## What halls ask for and nobody has drawn yet, and the lords without a body of their own: both lists are the whole truth, no more, no less.
+const NOT_DRAWN := ["smuggler_queen: sinks", "smuggler_queen: taken_out"]
+const COMMON_POSE := ["blight_source", "day_keeper", "gaoler", "sapper_captain", "singing_drake", "smuggler_queen", "vault_warden"]
+const HALLS := {"": "lord_event", "roost": "lord_roost", "sluice": "lord_sluice", "ship": "lord_ship"}      # `play` -> who plays it
+
+## Every clip a hall's script shows its lord in (the second word of each `_show`).
+static func asked(play: String) -> Array[String]:
+	var out: Array[String] = []
+	var call_ := RegEx.create_from_string("(?<!func )_show\\([^,\\n]*,([^,\\n]*)")
+	var word := RegEx.create_from_string("\"([a-z_]+)\"")
+	var src := FileAccess.get_file_as_string("res://world/dungeons/db/%s.gd" % String(HALLS[play])) if HALLS.has(play) else ""
+	if src == "":
+		return ["(nobody reads the hall '%s')" % play]
+	for m: RegExMatch in call_.search_all(src):
+		for w: RegExMatch in word.search_all(m.get_string(1)):
+			if not w.get_string(1) in out:
+				out.append(w.get_string(1))
+	return out
+
+
+static func undrawn(boss: Dictionary, also: Array = []) -> Array[String]:
+	var out: Array[String] = []
+	var hall: Dictionary = boss.get("hall", {})
+	if hall.is_empty():
+		return out
+	var spec := CreatureLibrary.spec_of(String(boss.get("body", ""))) if CreatureLibrary.has(String(boss.get("body", ""))) else {}
+	var person := not (boss.get("look_as", {}) as Dictionary).is_empty()
+	for c: String in asked(String(hall.get("play", ""))) + also:
+		if not (spec.get("clips", {}) as Dictionary).has(c) and not (person and PersonActs.has(c)):
+			out.append("%s: %s" % [boss.id, c])
+	return out
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -63,6 +98,19 @@ func _run() -> void:
 	var fault := gone(bosses + [{"body": "boss_nobody"}], DbBossBook.species_ids())
 	_ok("NAMED", "every lord has the body he is given", named >= 22 and gone_now.is_empty(), "%d named; gone: %s" % [named, gone_now])
 	_ok("NAMED", "planted: a body that is not there is named", fault.has("boss_nobody: no figure"), str(fault))
+	var dark: Array = []
+	var common: Array = []
+	for b: Dictionary in bosses:
+		dark.append_array(undrawn(b))
+		if not CreatureLibrary.has(String(b.get("body", ""))) or not LordShow.is_lord(CreatureLibrary.spec_of(String(b.body))):
+			common.append(String(b.id))
+	dark.sort()
+	common.sort()
+	_ok("SHOWN", "what the halls ask for is drawn, but for what is named", dark == NOT_DRAWN, str(dark))
+	_ok("SHOWN", "who has no lord's body is named", common == COMMON_POSE, str(common))
+	var troll: Dictionary = bosses.filter(func(b: Dictionary) -> bool: return b.id == "pillar_troll")[0]
+	_ok("SHOWN", "planted: a clip nobody drew, and a hall nobody reads", undrawn(troll, ["no_such"]) == ["pillar_troll: no_such"] and undrawn({"id": "x", "hall": {"play": "new"}}).size() == 1
+		and LordShow.nobody_draws({}, "smugglers", "no_such") and not LordShow.nobody_draws({}, "smugglers", "swings_over"), str(undrawn({"id": "x", "hall": {"play": "new"}})))
 	var lords: Array[String] = []
 	for id: String in CreatureSpec.species_ids():
 		if LordShow.is_lord(CreatureLibrary.spec_of(id)):

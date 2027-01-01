@@ -387,11 +387,15 @@ func _turn_to_chosen() -> void:
 	var foot := _inspector_box.get_node_or_null("Foot") as Control
 	if rule == null or foot == null:
 		return
-	var high := _inspector_scroll.size.y
-	var full := foot.position.y - _inspector_box.get_theme_constant("separation")
-	foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
-	await get_tree().process_frame
-	if is_instance_valid(rule):
+	for _i in 4:                                  # a wrapping line may find its height a frame later and push the section on
+		var high := _inspector_scroll.size.y
+		var full := foot.position.y - _inspector_box.get_theme_constant("separation")
+		foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
+		await get_tree().process_frame
+		if not is_instance_valid(rule) or not rule.is_inside_tree():
+			return
+		if absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0:
+			return
 		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
@@ -1403,6 +1407,25 @@ func _said(node_name: String, small := true) -> Label:
 	return l
 
 
+## Tests only (test_mouse_business.gd): the words over the signs take what room they need, as they did.
+static var planted_no_room := false
+
+
+## A label whose words change under the pointer keeps the height of the longest of them. The name of a sign took a second
+## line, the signs stepped down from under the pointer, the name went, and they stepped up again: none could be clicked.
+static func _keep_room(l: Label, texts: Array) -> void:
+	if planted_no_room or l.size.x <= l.custom_minimum_size.x + 1.0:      # not laid out yet: a word a line, and the column would jump
+		return
+	var font := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	var most := 0
+	for t: String in texts:
+		most = maxi(most, roundi(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, px).y / maxf(1.0, font.get_height(px))))
+	var need := ceilf(most * font.get_height(px) + maxi(0, most - 1) * l.get_theme_constant(&"line_spacing"))
+	if not is_equal_approx(l.custom_minimum_size.y, need):
+		l.custom_minimum_size.y = need
+
+
 ## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
 func _survey_shape() -> Array:
 	var ids: Array = [_chart.has("sight"), task_name() != ""]
@@ -1435,6 +1458,8 @@ func _offer_survey() -> void:
 		var full := (_chart["marks"] as Array).size() >= MapKnowledge.NOTES_MAX
 		if full:                                           # none of his own gives way to a new one: he is told, and lifts one himself
 			_said("MarksFull").text = _words("marks_full")
+		var said: Array = MARK_KINDS.map(func(k: String) -> String: return "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
+		head.resized.connect(func() -> void: _keep_room(head, said))
 		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
 		row.add_theme_constant_override("separation", 4)

@@ -72,6 +72,7 @@ func _frames(k: int) -> void:
 
 
 func _press() -> void:
+	await LJ.read_first(self, v)
 	for down: bool in [true, false]:
 		Input.parse_input_event(LJ.action_event(&"interact", down))
 		Input.flush_buffered_events()
@@ -237,7 +238,10 @@ func sleep() -> bool:
 		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour"
 		LJ.press_card(v, id)
 		await _frames(3)
-	rq.ask_inn()
+	if FlagonDoor.of(v).own_hall() and await LJ.stand_for_rest(self, v):      # the town's own hall: the bed is asked for at the bar
+		await LJ.press(self, v, &"interact")
+	else:
+		rq.ask_inn()
 	await _frames(3)
 	if LJ.press_card(v, "sleep"):
 		await _frames(6)

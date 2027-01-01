@@ -112,6 +112,8 @@ func tick(dt: float, f: SoundFacts) -> void:
 	var states: Dictionary = cfg.get("states", {})
 	if f.talking or _speech_heard():
 		hold(&"speech", float((states.get("speech", {}) as Dictionary).get("hold_s", 0.5)))
+	if f.talking:
+		hold(&"talk", float((states.get("talk", {}) as Dictionary).get("hold_s", 0.5)))
 	if f.in_fight:
 		hold(&"danger", float((states.get("danger", {}) as Dictionary).get("hold_s", 2.0)))
 	if f.paused:
