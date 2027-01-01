@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 21:40 UTC, by GT5; 76 of 101)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 21:40 UTC, by GT5; 77 of 101)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -80,8 +80,9 @@
 | test_sk_traces | PASS | 58 | 3.7 | 0 | 0 |
 | test_sk_traces_country | PASS | 335 | 5.4 | 0 | 1 |
 | test_snow_weather | PASS | 65 | 3.6 | 0 | 0 |
+| test_soak_shock | **red** (exit 1) | 70 | 3.7 | 0 | 0 |
 
-Still to come: test_sk_magic_seat_again, test_small_crown, test_soak_shock, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_sk_magic_seat_again, test_small_crown, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -277,6 +278,12 @@ PROBE open: pages { &"talk panel": true, &"screens": false, &"console": false, &
   no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 6.1 h
 PROBE open: pages { &"talk panel": true, &"screens": false, &"console": false, &"photo": false, &"codex": false, &"notices": false, &"atlas": false, &"card": false }, road false, exchange false, asking false, station false, hud false, he at (-18.10491, 3.000195, -18.17351)
   no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 6.2 h
+```
+
+### test_soak_shock: failing lines
+```
+FAIL no special-case code (no spell ids / combo names in game/magic or game/matter logic) ["overcast.gd:39 hush"]
+SUMMARY FAIL 10/11
 ```
 
 ## Notes
