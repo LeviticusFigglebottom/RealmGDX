@@ -1,10 +1,12 @@
-# Result 1231_231542_creatures-p4_gt4 (part, 23:23 UTC, 1 to come)
+# Result 1231_231542_creatures-p4_gt4 (FINAL)
 - branch: claude/prod-creatures-b13; run on 63a0a23d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 2 not green; SCRIPT ERROR 10
 
 **test_wild_arts on 63a0a23d: 81 of 83, both reds are WA14 and the nine SCRIPT ERROR lines are the same thing. Cause found and TRIED:** test_wild_arts.gd:265 makes its settings with `ClientPrefsStore.new(false)`; `false` leaves the schema unread, so `set_pref` is refused and `get_pref` gives null, on which `bool(...)` breaks (sound_bank.gd:285, caption_strip.gd:350, 358). With `ClientPrefsStore.new(true)` in a copy of the test: **83 of 83, no SCRIPT ERROR** (WA14 as laid [true, true, true, false, true, true], planted [true, false, false, false, true, false]). The copy is not pushed. WA15 is green.
 
 **test_light_temper on 63a0a23d: one red (LT9) of eleven, the test's:** its hand-made row `TINDER` has no `thrown_m`, the newest field of `catches` (light.json gives 0.9), so `LightTemper.struck` breaks off at light_temper.gd:112, after he has caught fire, and `lit` comes back false. He does give way and strikes no blow (blow -1, 4 m off). `thrown_m` in TINDER, or `c.get("thrown_m", 0.0)` in the code. Read, not tried.
+
+test_rumours_model: superseded by 0101_001854_creatures-p4, run there on 82e07f96.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -135,5 +137,3 @@ test_light_temper, the lines asked for:
   [PASS] [LT7] Every species of the table is one there is, and none is a lord -- 7 rows []
 SUMMARY: 9/10 PASS, 1 FAIL
 ```
-
-To come: test_rumours_model
