@@ -1,7 +1,7 @@
 # RES 0101_093519_motion-arms5-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 09:50 UTC. claude/prod-motion-arms-p4 5da4431ce. **Taken by GT7, 09:36 UTC: test_at_ease, test_run_arms, test_arm_clear, test_hand_grip, test_weapon_fit, test_bow_draw_pose, test_windup_pose_face.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 09:52 UTC. claude/prod-motion-arms-p4 5da4431ce. **Taken by GT7, 09:36 UTC: test_at_ease, test_run_arms, test_arm_clear, test_hand_grip, test_weapon_fit, test_bow_draw_pose, test_windup_pose_face.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 none
@@ -13,3 +13,4 @@ none
 | test_at_ease | 5da4431ce | pass | 175 | 3.7 | 0 |
 | test_bow_draw_pose | 5da4431ce | pass | 36 | 3.6 | 0 |
 | test_windup_pose_face | 5da4431ce | pass | 54 | 3.6 | 0 |
+| test_run_arms | 5da4431ce | pass | 40 | 3.6 | 0 |
