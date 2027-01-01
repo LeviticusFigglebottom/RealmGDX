@@ -4,7 +4,8 @@
 | Piece | Branch | State |
 | --- | --- | --- |
 | **Stalls with a single ware; TD1, TD2; what his deeds do to trade** | `claude/cloud-w-deeds` cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c, on `cloud-sk-after` c3bf45a37f. It holds `cloud-w-thin-stalls`, which nobody needs to take | **READY**, no `chronicle/` |
-| **A war declared at half past six marched at eight the same day** (SK's letter) | `claude/cloud-w-march` f11d5acf3356859060a15c79b93498b14da30d6e, on `cloud-sk-after` ce29671ed6 | **READY**, one line of `chronicle/`: **DLLs want a rebuild**. Goldens 6 of 6 and 18 of 18 unchanged, `war_terms` green |
+| **A war declared at half past six marched at eight the same day** (SK's letter) | `claude/cloud-w-march` f11d5acf3356859060a15c79b93498b14da30d6e, on `cloud-sk-after` ce29671ed6 | **not READY yet** (see below), one line of `chronicle/`: **DLLs want a rebuild**. Goldens 6 of 6 and 18 of 18 unchanged, `war_terms` green |
+| **Three places that took another town for the home town** (Z's REACH.md) | `claude/cloud-w-right-town` b7fc8831c28545690a7ca07f13b1c58fb8e1be00, on top of `cloud-w-deeds` | **in test**: `test_w_right_town`, `test_m_realm_watch` W9 and `test_town_council_hall` green, all planted; every script, realm_watch_valley and talk_menu still run |
 
 **For the lead:**
 1. **The single wares** (`w/THIN_STALLS.md`): 53 of 78 keepers in two cities had one ware, 40 of them only a handful of it. Now none: bread and meat, cloth and fine things, timber and stone, iron and tools lie side by side, out of the place's own market. The second ware is a handful too.
@@ -13,9 +14,10 @@
 4. **ONE WORD WANTED: no mine can be opened by anybody who plays.** A proposal stands in the same page: 600 coppers at the Old Quarry, iron that reaches the town's stalls, a small share for 120 days. Nothing is built; it is a new thing to own, not a cure. Shall I?
 5. **For you to weigh:** one robbed cart of grain makes bread two to three times as dear for some seven weeks. The Chronicle's own rule, not touched.
 
-**Green on the commits just before the last merge (a talk's line and a comment apart):** travel_live, country_run_live, no_money_loop, road_post_pays, staples, feared_roads, grounded_props, ws7_economy, town_talk, trading_days. **On cc1a9a8c6a itself:** every script, deeds_felt, stall_row, road_den_live; m_deeds_live, errands_walked and talk_menu run now, the verdict follows here.
+**Green on the commits just before the last merge (a talk's line and a comment apart):** travel_live, country_run_live, no_money_loop, road_post_pays, staples, feared_roads, grounded_props, ws7_economy, town_talk, trading_days. **On cc1a9a8c6a itself:** every script, deeds_felt, stall_row, road_den_live; m_deeds_live, errands_walked. talk_menu was green two commits earlier (MU25 with it); its run on this one was killed for memory by my other games and is repeated.
 **Red in the lints and not of this work:** theme_lint (heard_mark, scale_mark, journal_screen, player_screens_host, valley_rumours), voice_lint (`WHAT YOU HAVE READ`), op_lint (living_valley's lambdas).
-**Not run:** Windows, a real card, two players; the robbery on the road card by keys; `test_war_march` in Godot with the new hour; the shipped caches' check. No pictures made.
+**`cloud-w-march` in the game itself:** X agrees with it. `test_war_march` runs; `test_war_recall` is **red** in three rows (the envoys' card does not come within four hours of the afternoon). Whether that is this line or SK's tip is being run; do not join it before I have written which.
+**Not run:** Windows, a real card, two players; the robbery on the road card by keys; the shipped caches' check. No pictures made.
 
 ## 1 January, 07:45 UTC
 **READY, both for the batch after the one next build: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0 and `claude/cloud-w-bearer` 5bbdcced9fb30798bae93160129b1be17effb7e4** (it holds `cloud-w-kinds`; libraries and caches anew). What ran on what: my two letters in INBOX_Z. With INTERFACE: `claude/cloud-w-stall-purse` 778b738cd0, three stalls lay out no more in a day than the one shop did.
