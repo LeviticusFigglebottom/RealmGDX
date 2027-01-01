@@ -6,6 +6,7 @@ extends SceneTree
 ##   QC4  a card with less than 6 GB, or none of its own memory, starts at Medium; one whose memory is not told at High
 ##   QC6  a file from before, whose choice was kept as a distance, keeps the choice and the distance
 ##   QC7  the settings show a row for the quality and none for the draw distance, which changes nothing that is drawn
+##   QC8  every setting of the data has its row on a page, seen there, but for that distance (plant=unseen: none is seen)
 ##   QC5  "Restore defaults" goes back to nothing chosen
 ##   godot --headless --path game --script res://tests/ui/test_quality_chosen.gd
 
@@ -112,6 +113,19 @@ func _run() -> void:
 	await process_frame
 	var rows := ["GraphicsRow_quality", "PrefRow_display_vsync", "PrefRow_display_render_distance", "PrefRow_graphics_quality"].map(func(n: String) -> bool: return shown.find_child(n, true, false) != null)
 	_ok("QC7", rows == [true, true, false, false], "on the page: the quality, the vertical sync, the draw distance, the quality a second time: %s" % [rows])
+	# every setting of the data is found by the player: open page after page and see which rows stand there
+	var keys: Array = (JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("config/client_prefs.json")))["prefs"] as Array).map(func(d: Dictionary) -> String: return d["key"])
+	var seen := {}
+	for t: Dictionary in Settings.TABS:
+		shown.select_tab(String(t["id"]))
+		await process_frame
+		for k: String in keys:
+			var r := shown.find_child("GraphicsRow_quality" if k == "graphics.quality" else "PrefRow_" + k.replace(".", "_"), true, false) as Control
+			if r != null and r.is_visible_in_tree() and not "plant=unseen" in OS.get_cmdline_user_args():
+				seen[k] = String(t["id"])
+	var unseen := keys.filter(func(k: String) -> bool: return not seen.has(k))
+	_ok("QC8", unseen == ["display.render_distance"], "%d settings in the data, without a row on the pages: %s; graphics.quality on %s, audio.passing_voices on %s, gameplay.blow_marks on %s" % [
+		keys.size(), unseen, seen.get("graphics.quality"), seen.get("audio.passing_voices"), seen.get("gameplay.blow_marks")])
 	shown.queue_free()
 	await process_frame
 
