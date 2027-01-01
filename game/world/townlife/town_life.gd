@@ -383,7 +383,21 @@ func state_of(lv: Node, biz: Dictionary) -> Dictionary:
 	return st
 
 
+## Cloud U: everybody who kept the house was killed, and nobody has it yet: why it is shut (LandDead), "" else.
+func killed_line(lv: Node, biz: Dictionary) -> String:
+	var book := LandDead.of(lv.get(&"session"))
+	var crowd := SettlementTalk.crowd_of(lv)
+	if book == null or (book.dead.is_empty() and book.left.is_empty()) or crowd == null or String(biz.get("building_id", "")) == "":
+		return ""
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if String(biz["sid"]) == "s%d" % int(tw.rec.get("settlement_id", 0)) and not tw.rec.has("of"):
+			return book.shut_line(tw.cast, String(biz["building_id"]), "", today(lv))
+	return ""
+
+
 func is_open_now(lv: Node, biz: Dictionary) -> bool:
+	if killed_line(lv, biz) != "":
+		return false
 	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
 
 
@@ -655,7 +669,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		body = TownModel.fill(TownCatalog.word("banned_body"), v)
 	elif not open:
 		var why := shut_why(lv, b)
-		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
+		body = killed_line(lv, b) if killed_line(lv, b) != "" else TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
 	else:
 		body = TownModel.greeting(b, crises, today(lv), int(st.get("friend", 0)) >= TownModel.REGULAR)
 	for hb: String in handlers.keys():
@@ -678,7 +692,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
-	elif not refuses and not banned(st) and opens_to_a_knock(lv, b):
+	elif not refuses and not banned(st) and killed_line(lv, b) == "" and opens_to_a_knock(lv, b):
 		var late := _beds(lv, b, st, crises)
 		if not late.is_empty():
 			body = (extra + "\n\n" if extra != "" else "") + TownModel.fill(TownCatalog.word("closed_knock"), v)

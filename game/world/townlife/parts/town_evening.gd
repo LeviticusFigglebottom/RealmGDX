@@ -77,7 +77,7 @@ static func is_tap(lv: Node, biz: Dictionary) -> bool:
 
 ## Whether `a` is in the house `bid` now, as a guest or as its keeper.
 static func _in_house(a: SettlementCrowd.Agent, bid: String) -> bool:
-	return a.phase == SettlementCrowd.PH_INDOORS and (a.place_kind in [CityDay.INN, "inside"] or String(a.r.get("role", "")) == "innkeep") and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
+	return a.phase == SettlementCrowd.PH_INDOORS and not a.elsewhere and (a.place_kind in [CityDay.INN, "inside"] or String(a.r.get("role", "")) == "innkeep") and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
 
 
 ## Whether they keep it.
