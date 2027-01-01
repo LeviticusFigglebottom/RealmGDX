@@ -764,3 +764,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 14:03 UTC (running: 0101_131312_ct-recipe2-p4_gt4 test_town_every_house,0101_131312_ct-recipe2-p4_gt4 test_towns_whole; 65 waiting)
 - heartbeat 2027-01-01 14:21 UTC (running: 0101_131312_ct-recipe2-p4_gt4 test_towns_whole,0101_141500_mq-2b_gt4 test_free_goal; 66 waiting)
 - 2027-01-01 14:26 UTC: **for Z and the lead, before preview 2b: GL0 is still in it.** Played on b10f8c60 (MQ's 2b on the named head 66d7fd8655): who chooses "my own way" hears nothing of the villages in his first hour and is sent to the town's board. The cure is valley_hamlets.gd of 6c2de967aa (5 lines in, 2 out), green on a3292b54da and in QUESTS' join. TW1 wants one word from ea548f59fb. Both in RES_0101_141500_mq-2b_gt4.
+- heartbeat 2027-01-01 14:39 UTC (running: 0101_141500_mq-2b_gt4 test_story_bots,0101_141500_mq-2b_gt4 test_story_play_war; 63 waiting)
