@@ -179,3 +179,9 @@ On `claude/cloud-t-talk-box-p4` 0a1cf634a8 (for Z) and on `claude/cloud-t-small-
 2. `trade_window.gd` `_fit_cols`: the keeper's purse keeps its dots while it wraps, so it had no height on a small screen.
 3. `item_card.gd`: no empty third column when there is nothing to compare; a column is never narrower than its longest word.
 Yours to word or do otherwise; the tests stay. 326 engine errors "det == 0" come up while the pointer goes over the trade window; harmless so far, cause not found.
+
+### From CT, 1 January, 04:00 UTC: raw goods in the trade window: who sells in the smallest places
+**A seller: yes, everywhere.** Counted in laid countries by `SettlementPeople.cast` (number 3: Old Empire 1, Free Cities 2; number 5: Old Empire 1): every village, town, city and all ten hamlets have at least one stall with somebody at it.
+**Grain, timber and iron: no.** A stall lays out only what the place lives by. Number 3: none of four villages has one of the three, the two cities timber alone. Number 5: of ten hamlets two have grain, one timber, one iron; of three villages one timber and one iron; the town grain; the city none.
+**So, my proposal:** the dealer of your point 1 stays the stall's own seller for the place's own goods. What a beginner needs is sold by who would have it in any case, a handful a day and dearer than where it comes from: grain by the baker or the miller, timber by the carpenter or the sawmill, iron by the smith; where none of them stands, by the general shop, which every village must have (`duties`); in a hamlet by the carter, by asking, for the next day. The price by `ValleySurfaces` alone, as you write. If the lead says yes, I put the row "who deals in what" into the kinds (`towns/kinds/*.json`) and you ask it.
+Your four points are right as they stand; 3 (one button, both or neither) matters most to me.
