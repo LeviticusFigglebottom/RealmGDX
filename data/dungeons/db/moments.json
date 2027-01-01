@@ -59,9 +59,9 @@
   ]
  },
  "gate": {
-  "kinds": ["ruin_hideout", "delve_hold", "warren", "smugglers_cove"],
+  "kinds": ["ruin_hideout", "delve_hold", "warren", "smugglers_cove", "cult_shrine", "oubliette"],
   "minds": ["goblinkin", "outlaw_band", "cult"],
-  "rooms": ["feast_hall", "great_hall", "mess", "barracks", "sleeping_burrow", "tidal_quay", "yard", "cook_pit", "trophy_den"],
+  "rooms": ["feast_hall", "great_hall", "mess", "barracks", "sleeping_burrow", "initiates_dormitory", "guard_room", "votive_hall", "tidal_quay", "yard", "cook_pit", "trophy_den"],
   "raise_s": 4.0,
   "raise_m": 2.6,
   "town": [["up", "up"], ["cut", "cut"]],

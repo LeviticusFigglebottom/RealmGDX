@@ -65,7 +65,7 @@ Out by any way with him near: he goes home, and the village says so; or that he 
 
 Signals: far, near, key, opens, broken, guard, hurt, falls.
 
-## Gate: it drops behind him (hideout, hold, warren, cove)
+## Gate: it drops behind him (hideout, hold, warren, cove, shrine, gaol)
 
 A hall where some of them lie, a gate drawn up over the way in, and a taut rope along the wall. The rope cut first, nothing ever falls.
 
