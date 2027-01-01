@@ -25,7 +25,8 @@ var lv: Node = null
 var id := ""
 var kind := ""
 var doc: Dictionary = {}                 # its file
-var tale := 0                            # which of its tales this place tells
+var told := 0                            # which of its tales this place tells (PlaceMoments.tale_for)
+var tale := 0                            # ... and which of the three that is played as: what stands there and what is done goes by it
 var node: Node3D = null                  # all it set down
 var folks: StandIns = null
 var mid := Vector2.ZERO                  # the body's middle, its turn and its floor, in the world
@@ -281,8 +282,12 @@ func word(key: String, with := {}) -> String:
 
 
 func tale_row() -> Dictionary:
-	var ts: Array = doc.get("tales", [])
-	return ts[posmod(tale, ts.size())] if not ts.is_empty() else {}
+	return PlaceMoments.tale_of(doc, told)
+
+
+## The people in whose land it lies.
+func people() -> String:
+	return String(pm.row_of(id).get("culture", ""))
 
 
 ## A number of its file, the tale's own first.
@@ -473,7 +478,7 @@ func lamp(name: String, p: Vector3, role := "lamp", energy := 1.4, reach := 6.0)
 
 ## Somebody who stands there (StandIns.person): `who` {role, sex, age_band}.
 func folk(name: String, who: Dictionary, p: Vector3, turn_yaw: float, does := "idle_look", holds := "") -> void:
-	folks.person(name, who, p, turn_yaw, StringName(does), StringName(holds))
+	folks.person(name, who if who.has("culture") or people() == "" else who.merged({"culture": StringName(people())}), p, turn_yaw, StringName(does), StringName(holds))
 
 
 func no_folk(name: String) -> void:
@@ -547,4 +552,4 @@ func end(how: String, with := {}) -> void:
 
 
 func end_row() -> Dictionary:
-	return PlaceMoments.end_of(doc, ended(), tale)
+	return PlaceMoments.end_of(doc, ended(), told)

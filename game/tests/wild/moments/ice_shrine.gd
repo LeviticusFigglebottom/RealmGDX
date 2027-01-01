@@ -63,7 +63,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.view(m, "beside", s - o * 0.9 + m._out(-1.57) * 1.4 + Vector3(0.0, 1.65, 0.0), m.beside() + Vector3(0.0, 0.8, 0.0))
 	for e: String in ["lay", "keep"]:
 		m.state().clear()
-		m.state()[PlaceMoments.TALE] = m.tale
+		m.state()[PlaceMoments.TALE] = m.told
 		m.end(e)
 		m.pm.pl.card = {}
 		await t.view(m, "after_" + e, s + o * 5.0 + m._out(-1.57) * 1.5 + Vector3(0.0, 1.9, 0.0), s + Vector3(0.0, 0.4, 0.0))

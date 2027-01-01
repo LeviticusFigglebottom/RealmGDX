@@ -134,7 +134,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await t.view(m, "bowl%d" % q, m.bowl() + Vector3(0.0, 1.65, 0.0) + o * 0.35, b)
 	for e: String in ["one", "other"]:
 		m.state().clear()
-		m.state()[PlaceMoments.TALE] = m.tale
+		m.state()[PlaceMoments.TALE] = m.told
 		m.end(e)
 		m.pm.pl.card = {}
 		await p.frames(20)

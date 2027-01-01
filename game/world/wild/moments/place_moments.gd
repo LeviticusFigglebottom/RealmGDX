@@ -5,7 +5,9 @@ extends RefCounted
 ## A PlaceMoment lives while he is within LIVE_M of its place and the place's body stands; at most LIVE_MOST at once. What it keeps is whole
 ## numbers in the place's shared state (WildPlacesStore, "mo_..."), so there is no save section of its own.
 ##
-## Three tales: the first place of a kind he comes to tells the first tale, the next one the second; which one is written down there (mo_tale).
+## Three tales that belong to every land, and a people's own (docs/cloud/y/TWICE.md): the first place of a kind he comes to in a people's land
+## tells that people's tale where the kind has one; every other place tells whichever of the three he has met least in this country, and which
+## of them comes first is the journey's own. What a place tells is written down there (mo_tale): 0 to 2, or OWN and the people's number.
 
 const DIR := "surfacing/moments/"
 const Green := preload("res://world/pois/bodies/poi_green.gd")
@@ -15,6 +17,7 @@ const LIVE_MOST := 6                     # (three were too few at home: lodge, r
 const LOOK_S := 0.4
 const REACH_M := 1.7
 const TALE := "mo_tale"
+const OWN := 100                         # a tale number from here on is a people's own: OWN + its place in `peoples` of _moments.json
 const ENDED := "mo_end"
 const TOLD := "moment_"                  # what the town speaks of: the act's name in PlaceWord, with the end's id
 
@@ -80,11 +83,31 @@ static func end_of(doc: Dictionary, n: int, tale: int) -> Dictionary:
 	if n < 1 or n > ends.size():
 		return {}
 	var r: Dictionary = (ends[n - 1] as Dictionary).duplicate(true)
-	var ts: Array = doc.get("tales", [])
-	if not ts.is_empty():
-		var own: Dictionary = (ts[posmod(tale, ts.size())] as Dictionary).get("ends", {})
-		r.merge(own.get(String(r["id"]), {}), true)
+	r.merge((tale_of(doc, tale).get("ends", {}) as Dictionary).get(String(r["id"]), {}), true)
 	return r
+
+
+## The row of the tale a number stands for, {} where the file has none.
+static func tale_of(doc: Dictionary, tale: int) -> Dictionary:
+	if tale >= OWN:
+		return (doc.get("peoples", {}) as Dictionary).get(people_of(tale), {})
+	var ts: Array = doc.get("tales", [])
+	return ts[posmod(tale, ts.size())] if not ts.is_empty() else {}
+
+
+static func people_of(tale: int) -> String:
+	var ps: Array = common_doc().get("peoples", [])
+	return String(ps[tale - OWN]) if tale >= OWN and tale - OWN < ps.size() else ""
+
+
+## The number of a people's own tale of this kind, -1 when it has none.
+static func own_tale(doc: Dictionary, people: String) -> int:
+	return OWN + (common_doc()["peoples"] as Array).find(people) if (doc.get("peoples", {}) as Dictionary).has(people) and people in common_doc().get("peoples", []) else -1
+
+
+## Which of the three a tale is played as: a people's own says so (`as`), for what stands there and what is done.
+static func played_as(doc: Dictionary, tale: int) -> int:
+	return int(tale_of(doc, tale).get("as", 0)) if tale >= OWN else tale
 
 
 ## How far off a kind lives.
@@ -125,9 +148,7 @@ static func card_line(kind: String, pst: Dictionary) -> String:
 	var r := end_of(doc, int(pst.get(ENDED, 0)), tale)
 	if not r.is_empty():
 		return String(r.get("after", ""))
-	var ts: Array = doc.get("tales", [])
-	var own: Dictionary = (ts[posmod(tale, ts.size())] as Dictionary) if not ts.is_empty() else {}
-	return String(own.get("said", doc.get("said", "")))
+	return String(tale_of(doc, tale).get("said", doc.get("said", "")))
 
 
 ## The town's words for how it ended (PlaceWord.row asks): {heard, again}, {} when `act` is no moment's. `again` is empty: the card has `after`.
@@ -314,8 +335,9 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	m.doc = doc_of(kind) if not r.has("rules") else doc_of(kind).merged(r["rules"], true)
 	var st: Dictionary = pl.store(p_lv).place(id)
 	if not st.has(TALE):
-		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list) + built.values().filter(func(b: Dictionary) -> bool: return b.has("mouth")).map(func(b: Dictionary) -> Dictionary: return b["row"]), kind)
-	m.tale = int(st[TALE])
+		st[TALE] = tale_for(m.doc, String(r["culture"]), pl._seed(p_lv), pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list) + built.values().filter(func(b: Dictionary) -> bool: return b.has("mouth")).map(func(b: Dictionary) -> Dictionary: return b["row"]), kind)
+	m.told = int(st[TALE])
+	m.tale = played_as(m.doc, m.told)
 	m.node = Node3D.new()
 	m.node.name = "Moment_" + kind
 	pl.bodies.add_child(m.node)
@@ -333,13 +355,31 @@ func _lie(m: PlaceMoment, r: Dictionary) -> void:
 	m.half = r["half"] if r.has("half") else PoiBody.half_of(m.kind)
 
 
-## How many places of this kind have a tale already: the next one's number.
-static func next_tale(places: Dictionary, plan: Array, kind: String) -> int:
-	var n := 0
+## The tale a place tells from now on: its people's own, when no place of this kind has told that yet; else of the three the one told least, and of
+## those the first in this journey's own order. So a second journey does not begin where the first did, and nothing that is told already changes.
+static func tale_for(doc: Dictionary, people: String, seed_n: int, places: Dictionary, plan: Array, kind: String) -> int:
+	var told := {}
 	for p: Dictionary in plan:
-		if String(p["poi"]) == kind and (places.get(String(p["id"]), {}) as Dictionary).has(TALE):
-			n += 1
-	return n
+		var pst: Dictionary = places.get(String(p["id"]), {})
+		if String(p["poi"]) == kind and pst.has(TALE):
+			var t := int(pst[TALE])
+			t = t if t >= OWN else posmod(t, 3)
+			told[t] = int(told.get(t, 0)) + 1
+	var own := own_tale(doc, people)
+	if own >= 0 and not told.has(own):
+		return own
+	var first := first_tale(seed_n, kind)
+	var best := first
+	for i in 3:
+		var t := (first + i) % 3
+		if int(told.get(t, 0)) < int(told.get(best, 0)):
+			best = t
+	return best
+
+
+## The one of the three that a journey begins with, for each kind another.
+static func first_tale(seed_n: int, kind: String) -> int:
+	return mini(int(RealmRng.draw_f01(seed_n, RealmRng.hash_string("tale|" + kind) & 0x7FFFFFFF, ValleyPlaces.STREAM_HUNT, 0, 12290) * 3.0), 2)
 
 
 func drop(id: String) -> void:
@@ -508,7 +548,7 @@ func end(m: PlaceMoment, how: String, with: Dictionary) -> void:
 	var got := give(m, r.get("win", {}))
 	var used: Dictionary = pl.store(m.lv).slot(ValleyPlaces._slot(m.lv))["used"]
 	if r.has("heard"):
-		used["did|%s|%s%s-%d" % [m.id, TOLD, how, m.tale]] = m.day()
+		used["did|%s|%s%s-%d" % [m.id, TOLD, how, m.told]] = m.day()
 	pl.store(m.lv).add_log(m.day(), "moment", m.id, WildPlaces.fill(String(r.get("title", "")), with))
 	m.again()
 	m.show(WildPlaces.fill(String(r.get("title", "")), with), (WildPlaces.fill(String(r.get("text", "")), with) + "\n" + got).strip_edges())

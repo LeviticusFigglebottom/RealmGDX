@@ -77,7 +77,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.view(m, "out", h + Vector3(0.0, 1.55, 0.0) - Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 0.7, hs[1] + Vector3(0.0, 1.0, 0.0), 85.0)
 	for e: String in ["one", "other"]:
 		m.state().clear()
-		m.state()[PlaceMoments.TALE] = m.tale
+		m.state()[PlaceMoments.TALE] = m.told
 		m.end(e)
 		m.pm.pl.card = {}
 		var s: Vector3 = m.get_thing("stays").global_position

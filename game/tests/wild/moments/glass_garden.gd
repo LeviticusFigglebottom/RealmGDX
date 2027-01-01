@@ -72,7 +72,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.view(m, "three_bright", m.mid_ + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 8.5 + Vector3(0.0, 3.2, 0.0), m.mid_ + Vector3(0.0, 0.9, 0.0))
 	for e: String in ["rest", "open"]:
 		m.state().clear()
-		m.state()[PlaceMoments.TALE] = m.tale
+		m.state()[PlaceMoments.TALE] = m.told
 		m.put("own", 1520 if e == "rest" else 1267)
 		m.end(e)
 		m.pm.pl.card = {}

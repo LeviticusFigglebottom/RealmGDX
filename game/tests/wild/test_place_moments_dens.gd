@@ -114,7 +114,7 @@ func _by_den(p: Variant, kind: String) -> void:
 	_town_pack = String(pl.wn.rec(id).get("fight", "")) == "live_pack"
 	_id = id
 	var card := String(pl._nest_spec(v, id, {})["body"])
-	var open := card.contains(PlaceMoments.card_line(kind, {PlaceMoments.TALE: m.tale}))
+	var open := card.contains(PlaceMoments.card_line(kind, {PlaceMoments.TALE: m.told}))
 	var hp := v.player_actor.vitals
 	hp.hp = hp.max_hp
 	await how.call(&"wrong", self, p, m)

@@ -107,7 +107,7 @@ func _floor() -> void:
 ## A picture of a walkthrough's own: `name` with its kind and tale before it.
 func view(m: PlaceMoment, name: String, from: Vector3, to: Vector3, fov := 65.0) -> void:
 	await _stands(m)
-	await _shot(fov, from, to, out_dir.path_join("%s_t%d_%s.jpg" % [m.kind, m.tale, name]))
+	await _shot(fov, from, to, out_dir.path_join("%s_t%d_%s.jpg" % [m.kind, m.told, name]))
 
 
 func _shots(m: PlaceMoment, name: String) -> void:

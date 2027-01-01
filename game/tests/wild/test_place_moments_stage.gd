@@ -307,7 +307,8 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 		for k: String in PlaceMoments.body_marks(kind, pl.kept.place("p1")):
 			did[k] = 0
 		return {"state": "occupied" if String((pl.wp.places[kind] as Dictionary).get("template", "")) in ["work", "dweller", "camp"] else "intact", "marks": {"did": did}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "summer"}}
-	pl.bodies.set_rows(pl.plan_list)
+	var who := PlaceMoments.people_of(tale)
+	pl.bodies.set_rows(pl.plan_list, func(_x: float, _z: float) -> String: return who if who != "" else "hearthfolk", func(_x: float, _z: float) -> String: return LAND.get(who, "temperate_meadow"))      # land: ok, the stage's own meadow
 	if mouth:
 		_mouth(kind, key)
 	elif is_instance_valid(_piece):
@@ -359,10 +360,10 @@ func _run() -> void:
 	_stage()
 	var kinds: Array = Array(String(args["kinds"]).split(",")) if args.has("kinds") else PlaceMoments.kinds()
 	for kind: String in kinds:
-		for ts: String in String(args.get("tales", "0,1,2")).split(","):
+		for ts: int in _tales(kind, String(args.get("tales", "all"))):
 			for sd in int(args.get("seeds", 1)):
-				await _play(kind, int(ts), 101 + sd * 7)
-			await _ends(kind, int(ts))
+				await _play(kind, ts, 101 + sd * 7)
+			await _ends(kind, ts)
 	_gate("PS6", pl.moments.empty.is_empty(), "everything set down is drawn", str(pl.moments.empty))
 	pl.moments.shape(pl.moments.live.values()[0], "nothing", Vector2.ONE, 1.0, func(c: PoiCanvas) -> void: c.blob("stone", Vector3.ZERO, Vector3(0.5, 0.5, 0.5)), false).free()
 	_gate("PS6p", pl.moments.empty.size() > 0 and pl.moments.empty[-1].ends_with("nothing"), "planted: a thing drawn in metres, outside its canvas, is caught")
@@ -379,6 +380,29 @@ func _run() -> void:
 	lv.queue_free()
 	await process_frame
 	quit(1 if fails > 0 else 0)
+
+
+## all: the three and every people's own; own: only these; else numbers or names of peoples with commas between.
+static func _tales(kind: String, said: String) -> Array[int]:
+	var d := PlaceMoments.doc_of(kind)
+	var own: Array[int] = []
+	for who: String in d.get("peoples", {}):
+		own.append(PlaceMoments.own_tale(d, who))
+	if said == "own":
+		return own
+	if said == "all":
+		return ([0, 1, 2] as Array[int]) + own
+	var out: Array[int] = []
+	for q in said.split(","):
+		var t := int(q) if q.is_valid_int() else PlaceMoments.own_tale(d, q)
+		if t >= 0:
+			out.append(t)
+	return out
+
+
+## A people's own tale is played in a land where that people lives.
+const LAND := {"fjordfolk": "pine_upland", "clanfolk": "highland_moor", "fenfolk": "fen", "imperial": "karst", "wellfolk": "oasis", "forgefolk": "ashlands",
+	"steppe_riders": "steppe", "hedgefolk": "witchwood", "canopy_kin": "jungle"}
 
 
 func _stage() -> void:
@@ -409,7 +433,7 @@ func _play(kind: String, tale: int, key: int) -> void:
 		_gate("PS1 " + tag, false, "it lives when he is near")
 		return
 	await to_hour(p, float(consts.get("HOUR", 10.0)))
-	if tale == 0:
+	if tale == 0 or tale >= PlaceMoments.OWN:
 		m = await _own_card(kind, m, tag)
 		if m == null:
 			return

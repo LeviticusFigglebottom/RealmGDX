@@ -73,7 +73,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await t.view(m, "stood%d" % int(q == m.who()), m.hub - o * 3.0 + Vector3(0.0, 4.0, 0.0), m.hub + o * 4.5, 80.0)
 	for e: String in ["one", "other"]:
 		m.state().clear()
-		m.state()[PlaceMoments.TALE] = m.tale
+		m.state()[PlaceMoments.TALE] = m.told
 		m.end(e)
 		m.pm.pl.card = {}
 		await p.frames(20)

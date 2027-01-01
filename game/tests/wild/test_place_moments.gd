@@ -316,11 +316,11 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		_pl(p).moments.drop(id)
 	await to_hour(p, float(consts.get("HOUR", 10.0)))
 	var m := await _near_it(p, id, wear)
-	_gate("PM0 " + kind, m != null, "it lives when he is near", "tale %d" % (m.tale if m != null else -1))
+	_gate("PM0 " + kind, m != null, "it lives when he is near", "tale %d" % (m.told if m != null else -1))
 	if m == null:
 		return
 	var end_id := end_for(consts)
-	var r := PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.tale)
+	var r := PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.told)
 	var card := await _card_at(p, id, wear)
 	await p.close_all()
 	var pl := _pl(p)
@@ -329,7 +329,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	for k: Variant in used.keys():
 		if String(k).begins_with("did|") or String(k).begins_with("told"):
 			used.erase(k)
-	_gate("PM7 " + kind, card != "" and card.contains(PlaceMoments.card_line(kind, {PlaceMoments.TALE: m.tale})) and not card.contains(String(r["after"])) \
+	_gate("PM7 " + kind, card != "" and card.contains(PlaceMoments.card_line(kind, {PlaceMoments.TALE: m.told})) and not card.contains(String(r["after"])) \
 		and PlaceWord.heard(used, pl.wp, pl.told_rows(v), pl._news_towns(v), int(town["sid"]), ValleyPlaces.today(v) + 1).is_empty(), "planted: before, the card tells what people say, nothing of him, and the town is silent", card.right(140).replace("\n", " "))
 	m = await moment(p, id)
 	var first: Array = m.spots()
@@ -351,7 +351,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	if there is String and there != "" and there != id:          # it ends at another place of its kind
 		id = there
 	m = await moment(p, id)
-	r = PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.tale)
+	r = PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.told)
 	town = _next_town(_pl(p), v, _pos(p, id))
 	await until(p, func() -> bool: return m.ended() != 0, 4.0)
 	await p.frames(10)

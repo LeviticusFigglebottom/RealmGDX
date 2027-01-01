@@ -69,7 +69,7 @@ func use(key: String) -> void:
 		"take":
 			var to := dark_one()
 			var goal: Vector3 = to["pos"] if not to.is_empty() else post_at()
-			pm.carried = {"what": LIGHT, "from": id, "to": String(to.get("id", "")), "tale": tale}
+			pm.carried = {"what": LIGHT, "from": id, "to": String(to.get("id", "")), "tale": told}
 			sound("wick_takes", lamp_at())
 			say("taken", {"where": word("to_shrine" if not to.is_empty() else "to_lamp", {"dir": pm.pl._dir_word(me(), goal), "dist": str(roundi(flat(me(), goal) / 10.0) * 10)})})
 		"set":
@@ -121,8 +121,7 @@ static func carry(p_pm: PlaceMoments, p_lv: Node, dt: float) -> void:
 		out = "ran"
 	elif float(b["time"]) > 2.0 and bool(WildScent.wind_of((ValleyPlaces._session(p_lv).get(&"weather_sim") as Object)).get("wet", false)):
 		out = "wet"
-	var ts: Array = d["tales"]
-	var words: Dictionary = (d["words"] as Dictionary).merged((ts[posmod(int(b["tale"]), ts.size())] as Dictionary).get("words", {}), true)
+	var words: Dictionary = (d["words"] as Dictionary).merged(PlaceMoments.tale_of(d, int(b["tale"])).get("words", {}), true)
 	if out != "":
 		p_pm.carried = {}
 		p_pm.sound("wick_out_1", a.global_position, 0.0, 1.0, 20.0)

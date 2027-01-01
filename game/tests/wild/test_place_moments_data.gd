@@ -8,6 +8,10 @@ extends SceneTree
 ##   PD5  every word a script says is in the file, for every tale; every cue it plays is in the bank
 ##   PD6  the first place of a kind tells the first tale, the second the second, the fourth the first again
 ##   PD7  the card: before what people say, after what became of it; the town's words are the tale's
+##   PD10 a people's own tale is told at the first place of the kind in its land and once only; nothing that is told already changes; a second
+##        journey begins with another of the three as often as chance has it; planted: a kind without tales of a people's own tells the three
+##   PD11 a people's own tale is its own: of what he reads there hardly a line stands in the three or in another people's; planted: a tale that
+##        only changes names is caught
 ##   PD9  at the thing itself the key is the moment's
 ##   PD8  planted: a file with a word taken out, an end without its town, a thing nobody knows and two equal tales is caught at each
 
@@ -49,6 +53,7 @@ func _run() -> void:
 		var wrong := faults(d, src, wild, cues)
 		_gate("PD2-5 " + k, wrong.is_empty(), "its tales, ends, things, words and sounds", str(wrong))
 	var plan: Array = []
+	var tor := PlaceMoments.doc_of("tor")
 	var places := {}
 	var got: Array[int] = []
 	for i in 4:
@@ -56,14 +61,15 @@ func _run() -> void:
 	plan.append({"id": "other", "poi": "windmill"})
 	places["other"] = {PlaceMoments.TALE: 0}
 	for i: int in [2, 0, 3, 1]:
-		var n := PlaceMoments.next_tale(places, plan, "tor")
-		places["t%d" % i] = {PlaceMoments.TALE: n}
+		var n := posmod(PlaceMoments.tale_for(tor, "nobody", 5, places, plan, "tor") - PlaceMoments.first_tale(5, "tor"), 3)
+		places["t%d" % i] = {PlaceMoments.TALE: (n + PlaceMoments.first_tale(5, "tor")) % 3}
 		got.append(posmod(n, 3))
+	_peoples(kinds)
 	_gate("PD6", str(got) == "[0, 1, 2, 0]", "the tales come round in the order he comes to them", str(got))
 	var card_ok := true
 	for k in kinds:
 		var d := PlaceMoments.doc_of(k)
-		for t in 3:
+		for t: int in tales_of(d):
 			var open := PlaceMoments.card_line(k, {PlaceMoments.TALE: t})
 			card_ok = card_ok and open != ""
 			for n in range(1, (d["ends"] as Array).size() + 1):
@@ -97,6 +103,94 @@ static func _cues() -> Dictionary:
 	return out
 
 
+## The numbers of all its tales: the three, and the peoples' own.
+static func tales_of(d: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for t in (d.get("tales", []) as Array).size():
+		out.append(t)
+	for who: String in d.get("peoples", {}):
+		out.append(PlaceMoments.own_tale(d, who))
+	return out
+
+
+## What he reads of a tale, line by line: what people say, the words, and each end's title, text, afterwards and the town.
+static func reads(d: Dictionary, t: int) -> Array[String]:
+	var row := PlaceMoments.tale_of(d, t)
+	var out: Array[String] = [String(row.get("said", d.get("said", "")))]
+	for w: Variant in (d.get("words", {}) as Dictionary).merged(row.get("words", {}), true).values():
+		out.append(String(w))
+	for n in range(1, (d["ends"] as Array).size() + 1):
+		var r := PlaceMoments.end_of(d, n, t)
+		for f: String in ["title", "text", "after", "heard"]:
+			out.append(String(r.get(f, "")))
+	return out.filter(func(x: String) -> bool: return x.length() >= 12)
+
+
+## How much of a tale, by letters, is as another has it: runs of five words that stand in both.
+static func alike(a: Array[String], b: Array[String]) -> float:
+	var runs := {}
+	for l in b:
+		for r in _runs(l):
+			runs[r] = true
+	var n := 0
+	var same := 0
+	for l in a:
+		for r in _runs(l):
+			n += 1
+			same += 1 if runs.has(r) else 0
+	return float(same) / maxf(float(n), 1.0)
+
+
+static func _runs(line: String) -> PackedStringArray:
+	var ws := line.to_lower().split(" ", false)
+	var out := PackedStringArray()
+	for i in range(0, maxi(ws.size() - 4, 0)):
+		out.append(" ".join(ws.slice(i, i + 5)))
+	return out
+
+
+const ALIKE := 0.22                       # a fifth may be the key's own words, which are of the deed and not of the tale
+
+func _peoples(kinds: Array[String]) -> void:
+	var names: Array = PlaceMoments.common_doc()["peoples"]
+	var bad: Array[String] = []
+	var n := 0
+	var worst := 0.0
+	for k in kinds:
+		var d := PlaceMoments.doc_of(k)
+		var all := tales_of(d)
+		for who: String in d.get("peoples", {}):
+			var t := PlaceMoments.own_tale(d, who)
+			n += 1
+			if not who in names or not FileAccess.file_exists(DataRoot.dir().path_join("cultures/%s.json" % who)):
+				bad.append("%s: no people %s" % [k, who])
+				continue
+			var base: int = int((d["peoples"][who] as Dictionary).get("as", -1))
+			if base < 0 or base > 2:
+				bad.append("%s %s: played as nothing" % [k, who])
+			for o: int in all:
+				var s := alike(reads(d, t), reads(d, o)) if o != t else 0.0
+				worst = maxf(worst, s)
+				if s > ALIKE:
+					bad.append("%s %s is %d %% as tale %d" % [k, who, roundi(s * 100.0), o])
+			var plan := [{"id": "a", "poi": k}, {"id": "b", "poi": k}, {"id": "c", "poi": k}]
+			var first := PlaceMoments.tale_for(d, who, 5, {}, plan, k)
+			var second := PlaceMoments.tale_for(d, who, 5, {"a": {PlaceMoments.TALE: first}}, plan, k)
+			var old := PlaceMoments.tale_for(d, "nobody", 5, {"a": {PlaceMoments.TALE: first}, "b": {PlaceMoments.TALE: 4}}, plan, k)
+			if first != t or second >= PlaceMoments.OWN or old == 1 or old >= PlaceMoments.OWN:
+				bad.append("%s %s: told %d, then %d; beside an old journey's fifth %d" % [k, who, first, second, old])
+	var begins := [0, 0, 0]
+	for s in 300:
+		begins[PlaceMoments.first_tale(s, "tor")] += 1
+	var bare := PlaceMoments.tale_for({"tales": [{}, {}, {}]}, "fjordfolk", 5, {}, [], "tor") == PlaceMoments.first_tale(5, "tor")
+	_gate("PD10", begins.min() > 70 and bare and not bad.any(func(b: String) -> bool: return b.contains("told") or b.contains("people") or b.contains("nothing")), "a people's own tale comes first in its land, once; a second journey begins elsewhere", "%d tales of a people's own; journeys begin %s" % [n, begins])
+	var d0 := PlaceMoments.doc_of("tor")
+	var named: Array[String] = []
+	for l in reads(d0, 0):
+		named.append(l.replace("stone", "rock").replace("People say", "The Clans say"))
+	_gate("PD11", bad.is_empty() and alike(named, reads(d0, 0)) > ALIKE, "each is its own tale; planted: changed names alone are caught (%d %% alike)" % roundi(alike(named, reads(d0, 0)) * 100.0), "the most alike %d %%; %s" % [roundi(worst * 100.0), bad])
+
+
 ## The end and all its tales' versions of it.
 static func faults(d: Dictionary, src: String, wild: Dictionary, cues: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -104,7 +198,7 @@ static func faults(d: Dictionary, src: String, wild: Dictionary, cues: Dictionar
 	if tales.size() < 3:
 		out.append("only %d tales" % tales.size())
 	var told := {}
-	for t in tales.size():
+	for t: int in tales_of(d):
 		var own := ""
 		for n in range(1, (d["ends"] as Array).size() + 1):
 			var r := PlaceMoments.end_of(d, n, t)
@@ -124,7 +218,7 @@ static func faults(d: Dictionary, src: String, wild: Dictionary, cues: Dictionar
 		if told.has(own):
 			out.append("tales %d and %d end in the same words" % [told[own], t])
 		told[own] = t
-		var words := (d.get("words", {}) as Dictionary).merged((tales[t] as Dictionary).get("words", {}), true)
+		var words := (d.get("words", {}) as Dictionary).merged(PlaceMoments.tale_of(d, t).get("words", {}), true)
 		for k: String in said_by(src):
 			if not words.has(k):
 				out.append("tale %d: no word %s" % [t, k])
