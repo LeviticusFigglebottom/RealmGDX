@@ -1,6 +1,8 @@
-# Result 0101_135755_sk-after-h_gt10 (part, 8 to come, by GT10)
+# Result 0101_135755_sk-after-h_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 5 red at the first run, 8 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **11 suites green, 5 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
+
+1 name(s) not on the commit asked, not run.
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 Rows marked (base) are on the named head 66d7fd8655, as you asked. test_rumours_journey is green here (15 of 15); it was red on 6417480562.
@@ -25,6 +27,7 @@ Rows marked (base) are on the named head 66d7fd8655, as you asked. test_rumours_
 | test_ride_to_barrow | 070e4a28 | pass | 267 | 5.7 | 0 |
 | test_land_inn (once more) | 070e4a28 | **FAIL** rc=1 | 383 | 5.8 | 0 |
 | test_land_killed (once more) | 070e4a28 | pass | 404 | 5.7 | 0 |
+| test_land_inn (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 
 **test_land_inn** @ 070e4a28 (rc=1, 373 s)
 ```
@@ -66,4 +69,9 @@ FAIL LI2 killed, and the body lies on the inn's floor  [down false, now on_foot,
 FAIL LI4 the next evening others sit there, the dead one does not  [14 there]
 LAND INN: 2 FAILED
 SUMMARY 4/6
+```
+
+**test_land_inn (base)** @ 66d7fd86 (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
