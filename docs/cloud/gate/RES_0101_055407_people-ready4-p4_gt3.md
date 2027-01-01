@@ -1,7 +1,5 @@
-# Result 0101_055407_people-ready4-p4_gt3 (part, 1 to come, 06:06 UTC, by GT3)
+# Result 0101_055407_people-ready4-p4_gt3 (FINAL, 06:08 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ fa30e14ee; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_talk_scenes.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_talk_stays on fa30e14eeb: red in ST5 alone, 7 of 8 (one run, one other game beside it).** test_one_truth and test_talk_scenes follow. Every ST row whole:
 ```
@@ -22,11 +20,12 @@ TALK STAYS: PASS
 [FAIL] OT8 in Hollowbone the mark is where the boy is heard, and the aim stands
 ```
 
-0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_talk_stays
+1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_talk_stays
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_one_truth | **red** | 158 | 4.6 | 1 |
+| test_talk_scenes | PASS | 171 | 6.5 | 1 |
 | test_talk_stays | **red** | 290 | 5.6 | 1 |
 
 test_one_truth:
