@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 16:26 UTC (running: 0101_121243_ct-sheds_gt6 test_place_bodies_stand, 0101_121243_ct-sheds_gt6 test_we_hamlet_sky_journey; 7 suites waiting)
+Heartbeat: 2027-01-01 16:40 UTC (running: 0101_121243_ct-sheds_gt6 test_place_bodies_stand, 0101_115041_nature_gt6 test_key_by_the_look; 2 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 16:38 UTC: **SK's 070e4a28, GT6's share of the d and e lists is through:** e list all green (nine suites, life_law on c3bf45a3); d list seven green, test_hamlet_play HP4 and HP6 red because PEOPLE's p5 is not in the join (green where it is), test_n_month_e2e MO04 red, on the base four rows of it are. CT's sheds c608a1ef: eight green, place_bodies_walk (the frozen ship cannot be entered, for Y), place_finds (ruined tower) red on the base as well, place_bodies one row of time; place_bodies_stand has many reds, the base runs now. NATURE 2e5b5608: plants_in_place, craft_cache_roundtrip, settlement_dress, roadside_clear green, four to come. Then GT6 is free.
