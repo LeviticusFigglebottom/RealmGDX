@@ -23,6 +23,7 @@ extends SceneTree
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
 ##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on; `later_short` a
 ##        year after an ending the same; the notice feed keeps it, also in the save
+##   SE21 one great line at a time, and a week's rest after it, but for what he asks for or has brought about himself
 ##   SE20 the people of a line are about the town on business of their own, at their hours, and the dead are not
 ##   SE18 the Crown is offered only where somebody wears one
 ##   SE17 the War is offered only while there is one
@@ -178,6 +179,36 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE21: when the next great line comes by itself after one has ended, or while one is his: [days until it comes]; planted: two days after.
+func _rest_after(snap: Dictionary, d0: int) -> void:
+	var wait := func(state: String, line_id: String, own_deed: bool, asks: bool, no_rest: bool) -> int:
+		StoryEngine.planted_no_rest = no_rest
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e.runs(0).clear()
+		e.slots[0].merge({"asked": true, "lead": "", "next_lead_day": d0 + StoryEngine.LEAD_GAP_DAYS}, true)
+		e._begin_run(snap, 0, line_id, d0)
+		e.run_of(0, line_id).merge({"state": state, "ending": "x", "ended": d0, "after": "met", "stage_day": d0 + 99}, true)
+		var n := -1
+		for i in range(1, 15):
+			var sn := _at(snap, d0 + i)
+			if own_deed:
+				sn["done"] = {0: [{"of": "village:hung_saw", "end": "x", "day": d0, "there": "Osundor", "whom": ""}]}
+			e.advance(sn)
+			if asks and i == 3:
+				e.ask(0, sn)
+			if String(e.slots[0]["lead"]) != "":
+				n = i
+				break
+		StoryEngine.planted_no_rest = false
+		return n
+	var got := [wait.call("done", "guilds", false, false, false), wait.call("active", "guilds", false, false, false), wait.call("done", "guilds", true, false, false),
+		wait.call("done", "guilds", false, true, false), wait.call("done", "past", false, false, false), wait.call("done", "guilds", false, false, true)]
+	_gate("SE21", got == [StoryEngine.REST_DAYS, -1, StoryEngine.LEAD_GAP_DAYS, 3, StoryEngine.LEAD_GAP_DAYS, StoryEngine.LEAD_GAP_DAYS],
+		"after a great line a week's rest, and none beside the one he is in; but at once what he brought about or asks for; after his own small past two days; planted: two days", got)
 
 
 ## SE20: the king, his hand and the rest are met by chance too: at their hours, by what he knows of them, never where a meeting waits, never the
@@ -646,6 +677,7 @@ func _run() -> void:
 	_war_waits(snap, d0)
 	_crowned(snap)
 	_about_town(snap, d0)
+	_rest_after(snap, d0)
 	_shorts(s, snap)
 
 	# ---- SE6 endings change the world; bounded

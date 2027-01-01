@@ -20,7 +20,7 @@ extends RefCounted
 ## world against the snapshot. A cast person dead -> the line's adapt rule (go to a stage, end, or recast; default
 ## recast by the same rule, else the line's "orphan" ending); the valley's town fallen, a war begun or peace made with
 ## the cast enemy, the realm's ruler changed -> the line's adapt rule if it has one. Bounded: MAX_ACTIVE runs per slot,
-## one lead offered at a time (LEAD_GAP_DAYS apart), history and songs capped, the shared mood and price terms clamped.
+## one lead offered at a time (LEAD_GAP_DAYS apart, REST_DAYS after an end), history and songs capped, the shared mood and price terms clamped.
 ##
 ## A line of the town itself (cloud PR, data/stories/lines/halls.json): "requires" ["guild_town"] offers it only where a
 ## council or a free city rules and the guilds are many; its lead may be posted on the notice board (lead.notice), and what
@@ -51,6 +51,7 @@ const GOES_ON_GAP := 60          # of the matters he refused, one comes out with
 const GROWN_DAYS := 20           # so long after a small matter he ended a great line may begin because of it ("lead": "grows")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
+const REST_DAYS := 7             # and after a great line has ended no other comes by itself for a week (PR's sixty days: all eight were over on day 32)
 const MAX_HISTORY := 40          # choices kept per run
 const MAX_NOTES := 6             # recent world notes per run (the card's "since we last spoke")
 const MAX_ENDINGS := 64          # shared record of endings
@@ -999,7 +1000,9 @@ func ask(s: int, snap: Dictionary) -> String:
 	StoryCast.index(snap)
 	var keep := int(sl.get("next_lead_day", -1))
 	sl["next_lead_day"] = mini(keep, maxi(day, 0))
+	_asking = true
 	_offer_lead(snap, s, maxi(day, 0))
+	_asking = false
 	if String(sl.get("lead", "")) == "":
 		sl["next_lead_day"] = keep
 	return String(sl.get("lead", ""))
@@ -1495,7 +1498,10 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		return
 	var best := ""
 	var best_p := 1 << 30
+	var at_rest := rests(s, d)
 	for lid: String in line_ids():
+		if at_rest and _grown(snap, s, lid, d).is_empty():
+			continue
 		if not run_of(s, lid).is_empty() or beside(lid) or lid in (_passed.get(s, []) as Array):
 			continue
 		if not _may_come(snap, s, lid, d):
@@ -1515,6 +1521,24 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	sl["lead"] = best
 	if not grew.is_empty():
 		run_of(s, best)["grew"] = grew
+
+
+static var planted_no_rest := false       # tests: as it was, the next great line came two days after any other
+var _asking := false                      # he has just asked for work himself: then nothing is held back for a rest
+
+
+## Does the town leave him in peace with great matters: while one is his, and for a week after one has ended? (What grows out of something he
+## did himself comes all the same, and so does whatever he asks for. A small one of his own past is no great matter.)
+func rests(s: int, d: int) -> bool:
+	if _asking or planted_no_rest:
+		return false
+	for run: Dictionary in runs(s).values():
+		var lid := String(run.get("line", ""))
+		if beside(lid) or int(line(lid).get("scale", 1)) < 1:
+			continue
+		if String(run.get("state", "")) == "active" or String(run.get("state", "")) == "done" and d - int(run.get("ended", -1000)) < REST_DAYS:
+			return true
+	return false
 
 
 func _may_come(snap: Dictionary, s: int, lid: String, d: int) -> bool:
