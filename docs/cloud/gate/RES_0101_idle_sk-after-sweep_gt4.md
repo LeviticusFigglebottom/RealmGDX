@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 21:25 UTC, 39 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 21:26 UTC, 39 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 56 pass, 10 not green; SCRIPT ERROR 771
 
@@ -18,6 +18,7 @@
 - **test_valley_habits VH1, for N or PEOPLE: a small gap in the game's data.** Of the whole cast one has no habit of their own, "night_watch" (the night watchman); all the others have, in twelve kinds. VH2 and VH3 green. Either he gets a habit, or the row leaves him out as somebody who is an office and not a person.
 - **test_valley_matters_2 VM9 and VM13, for PEOPLE and MQ: the game's, since the talk's menu (printed by the suite itself).** VM9: a week after the town's matter was settled against Wendel he should say so once ("paid my price"). He is met four times and never does: twice he says a greeting and "Would you carry something for me?", once a great line's word, once the road's news. His sentence is of the kind "matters", rank 24 in talk_menu.json `said_first`, behind errand 12, onward 16, stories 18, and a talk opens with one thing only; so the one whose loss it was hands the player an errand with a friendly face. What an errand or a village came to is marked "his" and said before all that (TalkMenu HIS); `after_line` wants the same mark. Dain's came ("You cost me a barnful"). VM13: of those asked while the two have it out none opens with the matter, for the same order; asked ("matters:folk"), they tell it whole and rightly.
   Both green on 6cde8006, without the menu. Cause by the code and the printed talks; the cure is not tried.
+- **test_valley_player_words W1: the test's, old.** It wants to have read more than ten toasts written out in the scripts, to be sure that it reads at all; five are left, for the words have gone into the string table. None of the five is bad. Let it read the table's entries, or ask for one and more. Red on 86ae5988 and 8e72c007 already.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
