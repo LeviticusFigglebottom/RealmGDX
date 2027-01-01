@@ -66,6 +66,23 @@ func _talk_button(talk: ValleyTalk, id: String) -> bool:
 	return false
 
 
+## Marta may have a matter of her own first (his slate from last winter, data/quests/talks/past_slate.json): he puts her off by its button and
+## speaks to her again. A scene owns the whole page while it runs.
+func _past_her_slate(v: LivingValley) -> void:
+	var talk := ValleyTalk.of(v)
+	for _i in 3:
+		if not (_talk_button(talk, "scene:row:later") or _talk_button(talk, "scene:row:later_then")):
+			return
+		await _frames(3)
+		if talk.is_open():
+			_talk_button(talk, "farewell")
+			await _frames(3)
+		if talk.is_open():
+			talk.close()
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+
+
 func _agent(v: LivingValley, key: String) -> ValleyResidents.Agent:
 	return v.ai_director.residents.agent(key) if v.ai_director != null and v.ai_director.residents != null else null
 
@@ -91,6 +108,9 @@ func _run() -> void:
 		_gate("RJ1", false, "New Journey", String(j.error))
 		return
 	var v: LivingValley = j.v
+	var orient := ValleyOrientation.of(v)
+	if orient != null:
+		orient.choose("skip")                 # the guided road set aside by its own button: on it Marta's first words are the evening's scene
 	await _frames(10)
 	var slot := v.local_slot
 	var vr: ValleyRumours = ValleyLife.of(v).provider("rumours") as ValleyRumours
@@ -112,6 +132,7 @@ func _run() -> void:
 	await _walk_to_person(v, "marta_quillfeather")
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
+	await _past_her_slate(v)
 	_gate("RJ3", talk.is_open() and talk.talking_key == "marta_quillfeather", "E in front of Marta opens a talk with her", "key %s" % talk.talking_key)
 
 	# RJ4: "Rumours?"
@@ -194,6 +215,7 @@ func _run() -> void:
 	await _walk_to_person(v, trader)
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
+	await _past_her_slate(v)
 	var ends: Array = []
 	for k in 3:                              # (a graver word of the day's may stand before it)
 		ends = (talk.last_response.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour_end")

@@ -127,7 +127,9 @@ func _party(want: Callable, tries := 30) -> Array:
 
 func _fell(a: ValleyResidents.Agent) -> bool:
 	for _i in 60:
-		await _before(a.pos, 1.25)
+		var was := a.pos
+		await _physics(3)
+		await _before(a.pos + (a.pos - was) * 7.0, 1.25)      # HARNESS: who runs is met where they will be a third of a second on, as a player runs them down
 		await _blow()
 		var r := rf.row_of(a.key)
 		if not r.is_empty():
