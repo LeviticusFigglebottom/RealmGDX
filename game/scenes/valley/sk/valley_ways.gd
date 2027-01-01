@@ -324,8 +324,6 @@ func _journal(lv: Node, way: String, at: String) -> void:
 	else:
 		(ql.accepted_entry(s, q)["notes"] as Array).append(para)
 		ql.set_objective(s, q, aim)
-	if ql.has_method(&"set_task"):                 # MQ's record of a task (docs/cloud/mq/TASKS_30.md), where this build has it
-		ql.call(&"set_task", s, q, {"who": word("who." + way), "why": word("why." + way), "scale": 0, "due": -1})
 	if at == "taken":
 		var was := ql.get_pinned_quest_id(s)
 		_pin_was = was if was != q and not was.begins_with(WaysBook.QUEST) else _pin_was
