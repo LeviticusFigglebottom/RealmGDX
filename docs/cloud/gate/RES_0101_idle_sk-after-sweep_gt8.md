@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 10 to come, 21:20 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 9 to come, 21:23 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -33,6 +33,7 @@
 | test_sk_presence_keys | PASS | 0 | 50 | 0 | 0 |
 | test_sk_trees_live | PASS | 0 | 204 | 0 | 2 |
 | test_story_play_below_2 | **FAIL** | 1 | 1689 | 0 | 1 |
+| test_story_play_crown_2 | **FAIL** | 1 | 1123 | 0 | 1 |
 | test_story_play_guilds_2 | PASS | 0 | 1651 | 0 | 1 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
@@ -396,6 +397,13 @@ SK trees live: 11/11 checks passed
 ```
   STEP 47 [d9 09:00 3502 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Thing Below: ask Ansel of Alenven who shut the barrow, and why, on the green, tomorrow') => HUD said '[@interact] Ask for a bed for the night'; clock +1560 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-0). The watch pays up to hal | goal 'The Thing Below: ask Ansel of Alenven who shut the barrow, and why, on the green, tomorrow.' | prompt '[@interact] Ask for a bed for the night'
 FAIL P8 the town says something of it  [[{ "who": "brannoc", "kind": "stories", "text": "Somebody should have said something. I said so at the time. Not loudly.", "day": 4 }]]
+PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**test_story_play_crown_2** (rc=1, 1123 s)
+```
+  STEP 52 [d9 07:00 3548 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (lives on, day 1 after the ending) => HUD said '[@interact] Ask for a bed for the night'; clock +960 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
+FAIL P8 the town says something of it  [[{ "who": "brannoc", "kind": "stories", "text": "They\'ve beaten that drum since dawn. I know there\'s a war on. I\'d like to know there\'s a lunch on.", "day": 3 }]]
 PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
