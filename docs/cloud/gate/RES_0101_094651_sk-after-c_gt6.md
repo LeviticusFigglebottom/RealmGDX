@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **17 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **17 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -32,6 +32,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 
 **PROVED for test_war_recall, 11:51 UTC: on 64174805 with one line changed (`ValleyOwnLife.wake_hour` gives back `other`, so he wakes at 15:00 as before) the suite is green whole.** Nothing else in the join is at fault there. test_siege_town with the same line follows.
+
+**test_siege_town, 12:50 UTC: the early waking is NOT its whole cause; I had written "very likely the same".** With `wake_hour` put back (he wakes at 15:00) the days fall as on the base again (battle @780 the next day, the siege after one night, their envoy sets out 42 m off), and still the same three rows are red: for 90 seconds no messenger has set out to him (state ''), and the envoy is on his way ("coming") when the test's time is up. Both waits run by the wall clock, and this tree needs about twice the time of its base for the same suite (1063 s against 502 s, a game beside each), so they may only be late. A copy that waits four times as long and counts frames runs on both trees next.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
