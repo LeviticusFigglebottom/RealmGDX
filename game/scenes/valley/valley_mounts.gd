@@ -1111,7 +1111,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 
 
 ## No room beside her, and room a few steps off: she takes them, and he gets off there. Any step of his own ends it.
-const LAST_STEPS_M := 5
+const LAST_STEPS_M := 0
 const LAST_STEPS_S := 6.0
 var _last := {}                        # slot -> {dir, way, left_s}
 

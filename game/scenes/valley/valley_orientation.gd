@@ -714,7 +714,7 @@ func _crag_down() -> int:
 
 # ------------------------------------------------------------------ badly hurt
 
-const HURT_BELOW := 0.35               # the character page says "badly hurt" from here ...
+const HURT_BELOW := 0.0               # the character page says "badly hurt" from here ...
 const HURT_UNTIL := 0.6                # ... and he is sent on again from here
 const HURT_SCENES: Array[String] = ["wilkin_hurt_maud", "wilkin_hurt_torwald"]
 const TORWALD := "torwald_reed"
