@@ -1,4 +1,4 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (part, 02:38 UTC, 6 to come)
+# Result 0101_013208_t-player-keys-p4_gt4 (part, 03:18 UTC, 3 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
@@ -9,6 +9,9 @@ From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_z_one_teac
 **test_no_template_words on 3260f088: TW2 red, by the hall, and the suite's own start.** It presses interact at the Flagon's door and waits for the scene "inn" (no_template_words.gd:86); a new journey's hall stands in the town and there is no such scene. It is about the room behind the door and its six cards, so it wants `FD.as_before()`. Then no suite reads the new hall's own pages for template words: TW1 scans what is open and closed in the valley at the start, before he goes in. It runs on the newer f5452c6c instead: 0101_023000_t-player2-skills-p4.
 
 test_map_stall on 3260f088 stood at the bed of the bar ("no word of the bed", Marta beside it), the fault eb1142ca cures: stopped by me after 8 minutes, no verdict; it runs on eb1142ca.
+
+
+test_z_one_on_the_way, test_z_audit2 and test_leaving_asks: at 0101_032503_t-player5-whole-p4 now. The rest here runs on 7250ded8.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -22,4 +25,4 @@ test_no_template_words, the failing lines:
 FAIL TW2 the door leads into the Flagon  
 ```
 
-To come: test_z_one_teacher, test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_input_prompt_words, test_leaving_asks
+To come: test_z_one_teacher, test_z_leftovers, test_input_prompt_words
