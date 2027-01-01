@@ -1,6 +1,6 @@
-# Result 0101_062711_quests-zp_gt10 (part, 3 to come, by GT10)
+# Result 0101_062711_quests-zp_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-quests-p4 @ 44d2a6c8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 3 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 8; leak or orphan lines: 1
+- **1 suites green, 3 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 8; leak or orphan lines: 1
 
 **Taken by GT10, 06:31 UTC: test_one_truth, test_task_card_live, test_text_fit_world_cards, test_first_half.** What is not named here is free.
 
@@ -10,6 +10,7 @@
 | test_task_card_live | 44d2a6c8 | **FAIL** rc=4 | 134 | 4.9 | 0 |
 | test_text_fit_world_cards | 44d2a6c8 | **FAIL** rc=99 | 281 | 5.4 | 8 |
 | test_first_half [--fixed-fps 60] | 44d2a6c8 | pass | 871 | 5.7 | 0 |
+| test_one_truth (once more) | 44d2a6c8 | **FAIL** rc=1 | 159 | 4.8 | 0 |
 
 **test_one_truth** @ 44d2a6c8 (rc=1, 152 s)
 ```
@@ -35,4 +36,10 @@ SCRIPT ERROR: Invalid access to property or key 'offer' on a base object of type
 SCRIPT ERROR: Invalid access to property or key 'offer' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'offer' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'offer' on a base object of type 'Dictionary'.
+```
+
+**test_one_truth (once more)** @ 44d2a6c8 (rc=1, 159 s)
+```
+  [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }]
+TEST one_truth FAIL (1)
 ```
