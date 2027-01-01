@@ -4209,3 +4209,6 @@ Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deed
 | `test_talk_menu`, `test_talk_scenes`, `test_talk_stays`, `test_errands_walked` (4/4) | green |
 | by keys, my branch with it in: six places' moments in two runs, among them the crypt that was silent before | 51/51 and 51/51, each town speaks of each |
 **Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.
+
+**A gap in my READY letter for 2d0ea7b30d:** I had not run `test_awareness_eye` on it. Its row AE6 presses E at a kept stall and waits for the old card; the stall opens its window now, so expect that row red on the join. It is the row that is out of date, not the game: 7e28e209ff presses the new way. That one commit touches the suite and a tool of the menu; its run is asked for (0101_112220_interface-ph1-p4).
+On 66f4a3cabc the same suite also had AE8 red, the eye 2 px above its place at the largest text. I do not know yet whether that is mine; the last green run I find is of 31 December, on fe4e1cbc. I write when I know.
