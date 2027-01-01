@@ -1076,6 +1076,7 @@ $godotSuites = @(
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
+    @{ Name = "test_crag_camp"; Script = "res://tests/wild/test_crag_camp.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
     @{ Name = "test_wild_nests"; Script = "res://tests/wild/test_wild_nests.gd" },
     # Cloud Y, the hunt: the wind, the prints, the buyer (pure, seconds); stalked, shot, dressed and sold by keys (minutes).
