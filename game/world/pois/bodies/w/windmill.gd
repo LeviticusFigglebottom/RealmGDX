@@ -82,7 +82,7 @@ static func _beside(c: PoiCanvas, spec: Dictionary) -> void:
 				D.box(c, "roof", x - 1.75, 2.75 + float(t) * 0.14, z - w, x + 1.75, 2.95 + float(t) * 0.14, z + w)
 			c.take(x, z, 1.8, 1.8)
 		2:
-			D.put(c, "lean_to", x, z, 0, {"w": 3.4, "d": 2.6, "h": 2.3})
+			D.put(c, "lean_to", x, z, 0, {"w": 3.4, "d": 2.6, "h": 2.3, "work": "sacks"})
 			D.put(c, "haystack", x, clampf(z + (4.0 if z < 1.0 else -4.2), -6.4, 6.4), 0, {"r": 1.4})
 		_:
 			for e: float in [-1.5, 1.5]:
@@ -99,7 +99,7 @@ static func _beside(c: PoiCanvas, spec: Dictionary) -> void:
 		var ox := -s * lerpf(6.6, 8.0, D.of_seed(spec, 60 + q))
 		var oz := lerpf(-6.6, 6.0, D.of_seed(spec, 62 + q))
 		if c.is_free(ox, oz, 1.7, 1.7):
-			D.put(c, ["haystack", "lean_to", "logpile", D.CART][(first + q) % 4], ox, oz)
+			D.put(c, ["haystack", "lean_to", "logpile", D.CART][(first + q) % 4], ox, oz, 0, {"work": "sacks"})
 	D.own_thing(c, spec, [Vector2(-s * 7.4, -4.6), Vector2(-s * 7.6, 4.8), Vector2(-s * 7.8, 0.6), Vector2(s * 7.6, -6.6)])
 
 

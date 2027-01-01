@@ -1653,7 +1653,19 @@ func _lean_to(sd: int) -> Dictionary:
 		if y < 0:
 			break
 		p.slab(&"thatch", -34, y, 10 - i, 34, y + 1, 10 - i, 1)
-	p.slab(&"canvas", -18, 0, -14, 4, 2, -2, 1)
+	# A bed of bracken under a hide, the blanket rolled at its head, a bow's length of cord, a quiver and a hare on the rafter.
+	for bx in range(-18, 6, 3):
+		for bz in range(-14, 0, 3):
+			p.tuft(bx, bz, 2 + int(p.r(bx * 7 + bz + 400) * 2.0), &"fern")
+	p.slab(&"belt", -12, 2, -12, 4, 2, -4, 9)
+	for rz in range(-13, -2):
+		var round_z := 1 if rz in [-13, -3] else 0
+		p.fill(p.one(&"canvas", 1 if rz % 5 == 0 else 0), -18, 2 + round_z, rz, -14, 5 - round_z, rz)
+	p.pole(&"belt", Vector3(18, 0.5, 2), Vector3(20, 12, -4), 1.6, 1.9)
+	for ar in 3:
+		p.pole(&"plank", Vector3(19 + ar, 10, -3), Vector3(20.5 + ar, 16, -6), 0.3, 0.3)
+	p.cord(&"oak", PackedVector3Array([Vector3(-20, 30, 9), Vector3(-20, 24, 9)]), 0.25)
+	p.pole(&"hair", Vector3(-20, 24, 9), Vector3(-20, 15, 9), 0.9, 1.7)
 	p.box(&"oak", 40, 0, -20, 41, 28, -19)
 	p.box(&"oak", 40, 0, 0, 41, 28, 1)
 	p.box(&"oak", 40, 27, -20, 41, 28, 1)
@@ -1871,20 +1883,71 @@ func _crates(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## A winter's wood: a stack between posts under a plank lean-to, a chopping block with the axe left in it.
+## A winter's wood: split billets, their pale ends to the front and the back, between posts under a plank lean-to; more or less of it is
+## burned, by the seed; a chopping block with the axe left in it, and the next logs to be split.
 func _woodpile(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 80, 48, 48, sd)
-	_log_stack(p, -30, -10, 36, 4)
+	var left := -30 + int(p.r(1) * 12.0)                       # so much of the lowest rows is left: the rest is burned
+	var y := 0
+	var row := 0
+	var out := 0
+	var under := PackedInt32Array()
+	under.resize(38)
+	while y < 19:
+		var x := -30 if y < 9 else left
+		var tall := 3 + int(p.r(40 + row) * 2.0)
+		var n := 0
+		while x < 7:
+			var key := row * 29 + n
+			var wide := 3 + int(p.r(100 + key) * 3.0)
+			out = (out + 1 + int(p.r(300 + key) * 2.0)) % 3              # no two side by side end at one depth
+			var bark := p.one(&"trunk", int(p.r(500 + key) * 9.0))
+			var e := mini(x + wide - 1, 7)
+			var pick := int(p.r(900 + key) * 6.0)
+			var pale := 0
+			for _t in 6:                                             # nor of one shade with what lies under it
+				pale = p.one(&"plank" if pick % 2 == 0 else &"hay", pick / 2)
+				if not pale in under.slice(x + 30, e + 31):
+					break
+				pick = (pick + 1) % 6
+			for xu in range(x, e + 1):
+				under[xu + 30] = pale
+			var short := 1 if p.r(1100 + key) < 0.5 else 0           # a quarter has lost a corner, a round one two
+			p.fill(bark, x, y, -10 + out, e, y + tall - 1, 10 - out)
+			for z2: int in [-10 + out, 10 - out]:
+				p.fill(pale, x, y, z2, e, y + tall - 1, z2)
+			p.clear(x, y + tall - 1, -11, x, y + tall - 1, 11)
+			if short == 1:
+				p.clear(e, y + tall - 1, -11, e, y + tall - 1, 11)
+			x = e + 1
+			n += 1
+		y += tall
+		row += 1
 	for px: int in [-32, 8]:
 		p.box(&"oak", px, 0, -14, px + 1, 30, -13)
 		p.box(&"oak", px, 0, 12, px + 1, 25, 13)
 	for z in range(-16, 16):
 		p.slab(&"plank", -34, 31 - (z + 16) / 5, z, 10, 31 - (z + 16) / 5, z, 1)
 	p.drum(&"trunk", 24, 6, 0, 7, 4.5)
+	p.drum(&"plank", 24, 6, 7, 7, 3.4)
 	p.fill(p.one(&"plank", 0), 23, 8, 6, 23, 17, 6)
 	p.fill(p.one(&"iron", 0), 22, 8, 4, 24, 10, 8)
-	p.slab(&"trunk", 16, 0, -12, 30, 3, -8, 9)
-	p.slab(&"trunk", 18, 0, -6, 21, 3, 3, 9)
+	for lg: Array in [[16, -12, 14, true], [19, -7, 10, false]]:      # the next to be split: round, ringed at the ends
+		var x0 := int(lg[0])
+		var z0 := int(lg[1])
+		var ln := int(lg[2])
+		for d in 4:
+			var thin := 1 if d == 0 or d == 3 else 0
+			if bool(lg[3]):
+				p.fill(p.one(&"trunk", d + sd), x0, d, z0 + thin, x0 + ln, d, z0 + 3 - thin)
+				for xe: int in [x0, x0 + ln]:
+					p.fill(p.one(&"plank", 1 + int(d in [1, 2])), xe, d, z0 + thin, xe, d, z0 + 3 - thin)
+			else:
+				p.fill(p.one(&"trunk", d + sd + 1), x0 + thin, d, z0, x0 + 3 - thin, d, z0 + ln)
+				for ze: int in [z0, z0 + ln]:
+					p.fill(p.one(&"plank", 1 + int(d in [1, 2])), x0 + thin, d, ze, x0 + 3 - thin, d, ze)
+	for k in 7:                                                     # chips
+		p.fill(p.one(&"hay", k), 17 + int(p.r(k + 60) * 15.0), 0, 5 + int(p.r(k + 70) * 10.0), 17 + int(p.r(k + 60) * 15.0) + 1, 0, 5 + int(p.r(k + 70) * 10.0))
 	return _finish(p)
 
 
@@ -3644,13 +3707,54 @@ func _chicken_coop(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 96, 48, 80, sd)
 	for lg: Array in [[-20, -16], [4, -16], [-20, -2], [4, -2]]:
 		p.box(&"oak", int(lg[0]), 0, int(lg[1]), int(lg[0]) + 1, 8, int(lg[1]) + 1)
-	p.slab(&"plank", -21, 9, -17, 6, 24, -1, 3)
-	for z in range(-20, 3):
-		var y := 25 + (z + 20) / 3
-		if z > -9:
-			y = 25 + (2 - z) / 3 + 4
-		p.slab(&"thatch", -23, mini(y, 32), z, 8, mini(y, 32) + 1, z, 1)
-	p.clear(-6, 10, -1, -2, 16, -1)
+	# Walls of boards on end, no two alike, gables up to the ridge, a slatted window, nests in a box at the side.
+	var old := -1
+	for side in 4:
+		var along := side < 2
+		var at := 0
+		var to := 27 if along else 16
+		while at <= to:
+			var key := side * 40 + at
+			var e := mini(at + 2 + int(p.r(200 + key) * 2.0), to)
+			var q := int(p.r(300 + key) * 7.0) % 3
+			if q == old:
+				q = (q + 1) % 3
+			old = q
+			for w in range(at, e + 1):
+				if along:
+					var z0 := -17 if side == 0 else -1
+					p.fill(p.one(&"plank", q), -21 + w, 9, z0, -21 + w, 24, z0)
+				else:
+					var x0 := -21 if side == 2 else 6
+					p.fill(p.one(&"plank", q), x0, 9, -17 + w, x0, 24 + mini(w, 16 - w) / 2, -17 + w)
+			at = e + 1
+	p.slab(&"plank", -20, 9, -16, 5, 9, -2, 1)
+	p.slab(&"hay", -20, 10, -16, 5, 10, -2, 1)
+	for cx2: int in [-21, 6]:
+		for cz2: int in [-17, -1]:
+			p.box(&"oak", cx2, 9, cz2, cx2, 24, cz2)
+	var turn := sd % 2                                                    # by the seed: on which side the nests are, where the door
+	var nx := 7 if turn == 0 else -26
+	p.slab(&"plank", nx, 11, -14, nx + 4, 17, -4, 2)
+	p.fill(p.one(&"oak", 1), nx - (1 - turn), 18, -15, nx + 4 + turn, 18, -3)
+	for z in range(-20, 3):                                               # two slopes from the ridge, laid from the eaves up
+		var y := 24 + mini(z + 20, 2 - z) / 2
+		p.slab(&"thatch", -24, y, z, 9, y + 1, z, 1)
+	p.fill(p.one(&"oak", 0), -25, 31, -9, 10, 31, -9)
+	p.clear(-6, 10, -1, -2, 17, -1)                                       # the door, its slide drawn up on a cord
+	p.fill(p.one(&"oak", 2), -7, 9, 0, -1, 9, 0)
+	p.fill(p.one(&"oak", 2), -7, 10, 0, -7, 23, 0)
+	p.fill(p.one(&"oak", 2), -1, 10, 0, -1, 23, 0)
+	p.fill(p.one(&"plank", 2), -6, 18, 0, -2, 22, 0)
+	p.clear(-17, 14, -1, -10, 20, -1)
+	for x3 in range(-17, -9, 2):
+		p.fill(p.one(&"oak", x3), x3, 14, -1, x3, 20, -1)
+	for st in 4:                                                          # laths on the ladder, a pan, corn
+		p.fill(p.one(&"oak", st), -5, 7 - st * 2, 2 + st * 3, -2, 7 - st * 2, 2 + st * 3)
+	p.drum(&"stone", 14, 4, 0, 1, 3.4)
+	p.drum(&"kitwater", 14, 4, 1, 1, 2.3)
+	for k2 in 9:
+		p.fill(p.one(&"hay", k2), -2 + int(p.r(k2 + 20) * 24.0), 0, 8 + int(p.r(k2 + 30) * 16.0), -2 + int(p.r(k2 + 20) * 24.0), 0, 8 + int(p.r(k2 + 30) * 16.0))
 	p.beam(&"plank", Vector3(-4, 9, 0), Vector3(-4, 0, 12), 2)
 	# Wattle run.
 	for x in range(-36, 37, 8):
@@ -3668,6 +3772,8 @@ func _chicken_coop(sd: int) -> Dictionary:
 		var hx := -24 + k * 11 + int(p.r(k) * 4.0)
 		var hz := 8 + int(p.r(k + 9) * 16.0)
 		var c := p.one(&"canvas", k) if (k % 3) != 1 else p.one(&"hair", 0)
+		for leg in 2:                                                     # (they hung a finger over the ground)
+			p.fill(p.one(&"hay", 3), hx + 1 + leg, 0, hz + leg * 2, hx + 1 + leg, 0, hz + leg * 2)
 		p.fill(c, hx, 1, hz, hx + 3, 3, hz + 2)
 		p.fill(c, hx + 3, 3, hz, hx + 4, 5, hz + 1)
 		p.fill(p.one(&"paint", 0), hx + 4, 6, hz, hx + 4, 6, hz + 1)

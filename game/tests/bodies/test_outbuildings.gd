@@ -7,12 +7,16 @@ extends SceneTree
 ##   OB4  none spends a draw of the canvas' own chance, so what stands round it stays where it stood
 ##   OB5  in the real places the open side of a lean-to, a privy, a hen house looks to where he comes from
 ##   OB6  a post and a board on end are told as one piece from foot to head (PoiWorked); planted: without the voxels none is
+##   OB7  at the farms: a hen house is one piece from its legs to its ridge (until today its roof hung in the air), a winter's wood shows its
+##        billets' ends; no two of two yards are the same; planted: the roof lifted off again, and the trunks it was before
+##   OB8  the miller's and the woodcutters' lean-to, log heap and haystack are these too, on the same ground
 ## Run: godot --headless --path game --script res://tests/bodies/test_outbuildings.gd
 
 const One := preload("res://world/pois/bodies/ct/tools/one_outbuilding.gd")
 const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 const Yard := preload("res://world/pois/bodies/ct/ct_yard.gd")
 const LARGEST_M2 := 0.95
+const WOOD_M2 := 0.2                     # the edge of its roof's first board is 0.18
 const LANDS := [["temperate_meadow", "hearthfolk"], ["highland_moor", "clanfolk"], ["taiga", "fjordfolk"]]
 
 var checks := 0
@@ -66,6 +70,8 @@ func _run() -> void:
 	_gate("OB4", _spends(), "none spends a draw of the canvas' own chance")
 	_faces()
 	_uprights()
+	_farms()
+	_others()
 	print("OUTBUILDINGS: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -91,42 +97,47 @@ static func _old_shed(c: PoiCanvas) -> void:
 ## The largest rectangle of one shade in one plane, as one sees the thing from each side and from above: [m2, side]. What is round is left
 ## out (PoiRound and the chisel give it its own skin), and the ground.
 static func patch(c: PoiCanvas, unseen := "") -> Array:
-	var best := 0
-	var at := ""
 	var d := c.vol.get_data()
 	for gem: Dictionary in c.get_meta(PoiGem.META, []):              # what is carved only stands in for itself in voxels
 		if String(gem["form"]) == "fine":
 			for q: int in gem["cells"]:
 				d[q] = 0
-	var up := c.sx * c.sz
-	var round_ids := {}
+	var skip := {}
 	for role: String in ["ground", "soil", "straw"] if c.g("roof") != &"straw" else ["ground", "soil"]:
 		for id: int in c.ids(role):
-			round_ids[id] = true
-	var rings: bool = c.has_meta(PoiRound.META)
+			skip[id] = true
+	if c.has_meta(PoiRound.META):
+		for id2: int in c.ids("wall"):
+			skip[id2] = true
+	return patch_of(d, Vector3i(c.sx, c.sy, c.sz), c.gy, PoiCanvas.S, skip, unseen)
+
+
+static func patch_of(d: PackedByteArray, size: Vector3i, gy: int, cell_m: float, skip := {}, unseen := "") -> Array:
+	var best := 0
+	var at := ""
+	var up := size.x * size.z
 	for side: Array in [["front", 0, 1], ["back", 0, -1], ["right", 1, 1], ["left", 1, -1], ["above", 2, 1]]:
-		if String(side[0]) == unseen:
+		if String(side[0]) in unseen.split(","):
 			continue
-		var w := c.sx if int(side[1]) != 1 else c.sz
-		var h := c.sy if int(side[1]) != 2 else c.sz
-		var deep: int = [c.sz, c.sx, c.sy][side[1]]
+		var w := size.x if int(side[1]) != 1 else size.z
+		var h := size.y if int(side[1]) != 2 else size.z
+		var deep: int = [size.z, size.x, size.y][side[1]]
 		var cell := PackedInt32Array()
 		cell.resize(w * h)
 		for v in h:
 			for u in w:
-				if int(side[1]) != 2 and v < c.gy:
+				if int(side[1]) != 2 and v < gy:
 					continue
 				for q in deep:
 					var p := deep - 1 - q if int(side[2]) > 0 else q
 					var i := 0
 					match int(side[1]):
-						0: i = u + p * c.sx + v * up
-						1: i = p + u * c.sx + v * up
-						2: i = u + v * c.sx + p * up
+						0: i = u + p * size.x + v * up
+						1: i = p + u * size.x + v * up
+						2: i = u + v * size.x + p * up
 					if d[i] != 0:
-						if int(side[1]) == 2 and p < c.gy or round_ids.has(d[i]) or rings and int(side[1]) != 2 and d[i] in c.ids("wall"):
-							break
-						cell[u + v * w] = 1 + d[i] + 256 * p
+						if not (int(side[1]) == 2 and p < gy or skip.has(d[i])):
+							cell[u + v * w] = 1 + d[i] + 256 * p
 						break
 		var high := PackedInt32Array()
 		high.resize(w)
@@ -143,7 +154,7 @@ static func patch(c: PoiCanvas, unseen := "") -> Array:
 						best = low * (u - e + 1)
 						at = String(side[0])
 					e -= 1
-	return [float(best) * PoiCanvas.S * PoiCanvas.S, at]
+	return [float(best) * cell_m * cell_m, at]
 
 
 func _spends() -> bool:
@@ -192,3 +203,72 @@ func _uprights() -> void:
 					tall[told] += 1
 	_gate("OB6", tall[0] > 200, "boards and posts on end are one piece from foot to head", str(tall[0]))
 	_gate("OB6", tall[1] == 0, "... and without the voxels none is", str(tall[1]))
+
+
+## How many voxels of a prop hang in the air: reached from none that stands on the ground.
+static func hanging(vol: VoxelVolume, gy: int) -> int:
+	var d := vol.get_data()
+	var size := vol.get_size()
+	var up := size.x * size.z
+	var left := d.size() - d.count(0)
+	var todo := PackedInt32Array()
+	for i in up * (gy + 1):
+		if d[i] != 0:
+			d[i] = 0
+			todo.append(i)
+	while not todo.is_empty():
+		var i2 := todo[todo.size() - 1]
+		todo.resize(todo.size() - 1)
+		left -= 1
+		var x := i2 % size.x
+		@warning_ignore("integer_division")
+		var z := i2 % up / size.x
+		for dy in [-up, 0, up]:
+			for dz in range(-1 if z > 0 else 0, 2 if z < size.z - 1 else 1):
+				for dx in range(-1 if x > 0 else 0, 2 if x < size.x - 1 else 1):
+					var n: int = i2 + dx + dz * size.x + dy
+					if n >= 0 and n < d.size() and d[n] != 0:
+						d[n] = 0
+						todo.append(n)
+	return left
+
+
+func _farms() -> void:
+	var craft: RefCounted = load("res://world/grammar/voxel_craft.gd").new()
+	var hang: Array = []
+	var digs := {}
+	for sd: int in [129, 140, 167]:
+		var made: Dictionary = craft.call(&"build_prop", "chicken_coop", sd)
+		var vol: VoxelVolume = made["vol"]
+		digs[hash(vol.get_data())] = sd
+		var n := hanging(vol, int(made["gy"]))
+		if n > 0:
+			hang.append("hen house %d: %d" % [sd, n])
+		if sd == 129:                                      # planted: a hand of air under the roof, as it was
+			var size := vol.get_size()
+			vol.fill_box(Vector3i(0, int(made["gy"]) + 23, 0), Vector3i(size.x - 1, int(made["gy"]) + 25, size.z - 1), 0)
+			_gate("OB7", hanging(vol, int(made["gy"])) > 200, "... and a roof lifted off is caught", str(hanging(vol, int(made["gy"]))))
+	_gate("OB7", hang.is_empty(), "the hen house at the farm is one piece from its legs to its ridge", str(hang))
+	var worst := 0.0
+	for sd2: int in [81, 82, 83]:
+		var wood: Dictionary = craft.call(&"build_prop", "woodpile", sd2)
+		var wv: VoxelVolume = wood["vol"]
+		digs[hash(wv.get_data())] = sd2
+		worst = maxf(worst, float(patch_of(wv.get_data(), wv.get_size(), int(wood["gy"]), 0.0625, {}, "above,left,right")[0]))
+	_gate("OB7", worst < WOOD_M2, "a winter's wood shows its billets' ends, not boards", "largest smooth patch %.2f m2" % worst)
+	_gate("OB7", digs.size() == 6, "no two yards have the same", str(digs.values()))
+	var pen: RefCounted = (load("res://world/grammar/voxel_craft.gd") as GDScript).get_script_constant_map()["Pen"].new(craft.get(&"pal"), 80, 48, 48, 81)
+	craft.call(&"_log_stack", pen, -30, -10, 36, 4)
+	var old: VoxelVolume = pen.get(&"vol")
+	_gate("OB7", float(patch_of(old.get_data(), old.get_size(), 8, 0.0625, {}, "above,left,right")[0]) > WOOD_M2 * 2.0, "... and the trunks it was before are caught")
+
+
+func _others() -> void:
+	var seen := {}
+	for kind: String in ["windmill", "woodcutters_camp"]:
+		for s in range(1, 13):
+			var c: PoiCanvas = PoiBody.make(PoiBody.spec_of(kind, s, "temperate_meadow", "hearthfolk", {"state": "occupied", "only_canvas": true}), false)["canvas"]
+			for t: String in things(c):
+				if t.begins_with("ct_"):
+					seen[t] = int(seen.get(t, 0)) + 1
+	_gate("OB8", seen.has("ct_rick") and seen.has("ct_logs") and seen.has("ct_litter"), "the mill's and the woodcutters' are built so too", str(seen))

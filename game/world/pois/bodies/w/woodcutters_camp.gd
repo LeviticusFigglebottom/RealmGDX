@@ -19,7 +19,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.put(c, "hut", -side * 6.4, -6.6, 0, {"w": c.rrange(4.4, 7.0), "d": c.rrange(3.4, 4.6), "h": c.rrange(2.1, 3.9), "walls": "log", "chimney": true, "windows": 2, "roof": "gable" if c.r01() < 0.6 else "hip"})
 	else:
 		for q in c.rint(1, 3):
-			D.put(c, "lean_to", -side * (2.4 + float(q) * 4.0), -7.0 - 1.4 * float(q % 2), 0, {"w": 3.6, "d": 2.6, "h": 2.2})
+			D.put(c, "lean_to", -side * (2.4 + float(q) * 4.0), -7.0 - 1.4 * float(q % 2), 0, {"w": 3.6, "d": 2.6, "h": 2.2, "work": "bunks" if q < 2 else "saws"})
 	D.put(c, "fire", -side * 4.4, -1.6)
 	for a: float in [0.5, 2.6, 4.4]:
 		var p := Vector2(-side * 4.4 + cos(a) * 1.8, -1.6 + sin(a) * 1.6)

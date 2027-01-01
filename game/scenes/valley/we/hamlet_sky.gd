@@ -465,6 +465,15 @@ static func byre_surfaces(b: Dictionary) -> Array:
 		p.fill(p.one(&"plank", y / 5), -hw, y, -hd, hw, y + 3, -hd)
 	p.fill(p.one(&"plank", 1), -hw + 3, 6, -hd + 1, hw - 3, 7, -hd + 5)      # the rack
 	p.fill(p.one(&"plank", 0), -hw + 3, 8, -hd + 5, hw - 3, 9, -hd + 5)
+	for x2 in range(-hw + 3, hw - 2, 2):                          # hay in it, more where nobody has stood yet, and what fell out
+		var h0 := VoxelVolume.hash3(x2, hw, 31)
+		p.fill(p.one(&"hay", x2), x2, 8, -hd + 1, x2 + 1, 8 + int(h0 * 4.0), -hd + 4)
+		if h0 > 0.45:
+			p.fill(p.one(&"hay", x2 + 1), x2, 5 - int(h0 * 3.0), -hd + 5, x2, 9, -hd + 5)
+	for q in 16:                                                 # litter where they stand, the bars worn pale
+		var lx := int((VoxelVolume.hash3(q, hw, 7) - 0.5) * float(2 * hw - 10))
+		var lz := int((VoxelVolume.hash3(q, hd, 8) - 0.5) * float(2 * hd - 8))
+		p.fill(p.one(&"hay", q), lx, 0, lz, lx + 1 + q % 4, 0, lz + (q / 4) % 2)
 	for z in range(-hd - 4, hd + 5):
 		var y := roundi(lerpf(float(back), float(front), clampf(float(z + hd) / float(2 * hd), -0.2, 1.2)))
 		for x in range(-hw, hw + 1, 12):

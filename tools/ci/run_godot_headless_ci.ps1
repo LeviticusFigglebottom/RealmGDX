@@ -1220,6 +1220,8 @@ $godotSuites = @(
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
+    # Cloud CT: the small buildings of the open country, no smooth side, each with its own purpose (headless, half a minute).
+    @{ Name = "test_outbuildings"; Script = "res://tests/bodies/test_outbuildings.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
     @{ Name = "test_place_greens"; Script = "res://world/pois/bodies/tests/test_place_greens.gd" },
     @{ Name = "test_place_sod"; Script = "res://world/pois/bodies/tests/test_place_sod.gd" },

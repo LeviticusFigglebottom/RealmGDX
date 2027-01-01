@@ -9,7 +9,7 @@ const S := PoiCanvas.S
 const SEEN := &"ct_outbuildings"      # what the yard kit set down and the way it looks, for whoever asks (the test): [{what, x, z, looks}]
 ## What a lean-to is for, by the kind of place it stands at.
 const WORK := {"shepherd_hut": "lambing", "witch_hut": "herbs", "lighthouse": "oil", "nomad_camp": "saddles", "leper_colony": "spades",
-	"hermit_cottage": "apples", "windmill": "sacks", "woodcutters_camp": "saws", "hunting_lodge": "saddles"}
+	"hermit_cottage": "apples", "windmill": "sacks", "woodcutters_camp": "bunks", "hunting_lodge": "saddles"}
 
 
 ## The frame of one thing at column (x, z): `turned` lays its `a` along z, `to` (1 or -1) is the way its open side looks.
@@ -83,6 +83,36 @@ static func _hang(f: Frame, kind: String, at: Vector3, spin := 0.0, lean := 0.0)
 ## The same for what one is stopped by: `size` its box in metres, its foot at `at`.
 static func _stand(f: Frame, kind: String, at: Vector3, size: Vector3, spin := 0.0) -> void:
 	f.fine("ct_" + kind, at, {"draw": _tool.bind(kind), "size": size, "stops": [[Vector3(0, size.y * 0.5, 0), size]]}, spin)
+
+
+## What the other lanes' places ask of the common symbols by name ("lean_to", "logpile", "haystack": w_draw.put), on the same ground and with
+## the same of it taken. False: the symbol draws it (on a slope, in a ruin).
+static func instead(c: PoiCanvas, name: String, x: float, z: float, rot: int, p: Dictionary) -> bool:
+	if not name in ["lean_to", "logpile", "haystack"] or not PoiFine.on(c) or c.ground_m(x, z) != c.gy or c.state in ["ruined", "abandoned"]:
+		return false
+	var i := c.vi(x) - c.cx
+	var k := c.vk(z) - c.cz
+	var turned := (rot & 1) == 1
+	match name:
+		"lean_to":
+			var w := float(p.get("w", 3.4)) * 0.5 + 0.4
+			var d := float(p.get("d", 2.4)) * 0.5 + 0.4
+			shed(c, i, k, turned, -1 if rot >= 2 else 1, String(p.get("work", "")))
+			c.take(x, z, d if turned else w, w if turned else d)
+		"logpile":
+			var ln := float(p.get("len", 2.5))
+			var rows := int(p.get("rows", 3))
+			var f := Frame.new(c, i, k, turned, 1)
+			var wide := float(rows + 1) * 0.4
+			f.fine("ct_logs", Vector3(-0.5, 0, -0.5), {"draw": _tool.bind("logs"), "size": Vector3(ln, float(rows), wide),
+				"stops": [[Vector3(0, 0.2, 0), Vector3(ln, 0.4, wide)], [Vector3(0, 0.2 + float(rows) * 0.17, 0), Vector3(ln, float(rows) * 0.34, wide * 0.5)]]})
+			_hang(f, "chips", Vector3(int(ln * 4.0) + 2, 0, 0))
+			c.take(x, z, wide * 0.5 + 0.3 if turned else ln * 0.5 + 0.3, ln * 0.5 + 0.3 if turned else wide * 0.5 + 0.3)
+		"haystack":
+			rick(c, i, k, false, 1, 10 + int(c.h(i, k, 402) * 4.0))
+			var r := float(p.get("r", 1.3)) + 0.3
+			c.take(x, z, r, r)
+	return true
 
 
 # ------------------------------------------------------------------ boards and roofs
@@ -262,6 +292,19 @@ static func _inside(f: Frame, work: String, old: bool) -> void:
 				B.lump(f.c, "canvas", f.v(sa + 1, 3 + (4 if q6 > 2 else 0), -3), Vector3(2.4, 2.6, 2.4), 0.12)
 			_hang(f, "spade", Vector3(7, 0, -6), 0.2, -0.08)
 			f.fine("wheel", Vector3(9, 3, 2), {"r": 0.38}, PI * 0.5)
+		"bunks":                                         # the crew sleeps here: two beds of bracken under blankets, a pot, a coat on its peg
+			for q8 in 2:
+				var ba := -9 + q8 * 9
+				f.box("timber", ba, 0, -6, ba, 1, 5)
+				f.box("timber", ba + 6, 0, -6, ba + 6, 1, 5)
+				for q9 in 3:
+					_hang(f, "litter", Vector3(ba + 3, 1, -5 + q9 * 4), f.h(ba, q9, 36) * 3.0)
+				f.box("leaf", ba + 1, 0, -6, ba + 5, 0, 5)
+				f.box("hide" if q8 == 0 else "cloth", ba + 1, 1, -2, ba + 5, 1, 5)
+				f.box("canvas", ba + 1, 1, -6, ba + 5, 2, -5)
+			f.fine("coat", Vector3(8, 3, -7), {"solid": false}, PI)
+			_hang(f, "saw", Vector3(0, 7, -7))
+			_hang(f, "pail", Vector3(8, 0, 4))
 		_:                                               # saws: billets, a saw on its pegs, an axe in a block
 			_stand(f, "billets", Vector3(-5, 0, -4), Vector3(1.2, 0.75, 0.8))
 			_hang(f, "saw", Vector3(5, 7, -7))
@@ -492,6 +535,8 @@ static func _tool(f: PoiFine, more: Dictionary, kind: String) -> void:
 	if f.coarse:                                         # from far off, only what is large
 		if kind == "billets":
 			f.box(Vector3(0, size.y * 0.5, 0), size, "bark")
+		elif kind == "logs":
+			_logs(f, size)
 		elif kind == "rick":
 			_rick_body(f, size)
 		return
@@ -508,6 +553,8 @@ static func _tool(f: PoiFine, more: Dictionary, kind: String) -> void:
 					_billet(f, Vector3(at + wide * 0.5, y + tall * 0.5, out), Vector3(wide, tall * 1.04, size.z), int(f.r01() * 4.0))
 					at += wide + 0.004
 				y += tall
+		"logs":
+			_logs(f, size)
 		"rick":
 			_rick_body(f, size)
 			for q12 in 64:                                     # the eave's ends, and wisps out of the hay
@@ -696,3 +743,29 @@ static func _rick_body(f: PoiFine, size: Vector3) -> void:
 			func(u: float, _v: float) -> float: return 0.80 + 0.40 * VoxelVolume.hash3(key + q, int(u * 26.0), 7))
 	f.pole(lean * Vector3(0, 1.0 + size.y, 0), lean * Vector3(0, 1.45 + size.y, 0), 0.035, 0.028, "timber")
 	f.lathe(PackedVector2Array([Vector2(0.17, 1.02 + size.y), Vector2(0.10, 1.2 + size.y), Vector2(0.03, 1.24 + size.y)]), 10, "straw", 0.9, 1.0, lean)
+
+
+## Trunks laid up in a heap along x: no two as long or as thick, the saw's pale cut and its rings at either end, a stub where a bough was.
+static func _logs(f: PoiFine, size: Vector3) -> void:
+	for r in int(size.y):
+		var n := int(size.y) - r + 1
+		for s in n:
+			var z := (float(s) - float(n - 1) * 0.5) * 0.4
+			var y := 0.2 + float(r) * 0.345
+			var a := Vector3(-size.x * 0.5 + f.rr(-0.02, 0.16), y, z + f.rr(-0.02, 0.02))
+			var b := Vector3(size.x * 0.5 + f.rr(-0.16, 0.02), y, z + f.rr(-0.02, 0.02))
+			var ra := f.rr(0.165, 0.205)
+			var rb := ra * f.rr(0.82, 0.98)
+			f.pole(a, b, ra, rb, "bark" if f.r01() < 0.75 else "timber", f.rr(0.8, 1.25), 9)
+			if f.coarse:
+				continue
+			for e: float in [-1.0, 1.0]:
+				var at := Transform3D(Basis(Vector3.BACK, -e * PI * 0.5), a if e < 0.0 else b)
+				var rad := (ra if e < 0.0 else rb) * 0.93
+				var tone := f.rr(0.85, 1.1)
+				f.lathe(PackedVector2Array([Vector2(rad, 0.0), Vector2(rad * 0.97, 0.006), Vector2(rad * 0.66, 0.008)]), 9, "straw", tone, 1.0, at)
+				f.lathe(PackedVector2Array([Vector2(rad * 0.66, 0.008), Vector2(rad * 0.34, 0.011)]), 9, "plank", tone * 1.25, 1.0, at)
+				f.lathe(PackedVector2Array([Vector2(rad * 0.34, 0.011), Vector2(0.0, 0.013)]), 9, "straw", tone * 0.9, 1.0, at)
+			if f.r01() < 0.4:
+				var on := a.lerp(b, f.rr(0.2, 0.8))
+				f.pole(on, on + Vector3(0.05, 0.16, 0.16 * (1.0 if f.r01() < 0.5 else -1.0)), 0.045, 0.035, "bark", 0.9, 5)

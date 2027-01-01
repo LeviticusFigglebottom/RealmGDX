@@ -3,6 +3,7 @@ extends RefCounted
 ## PoiCanvas and the things working places share. Every number is a draw of the canvas (c.rrange, c.rint, c.h).
 
 const Green := preload("res://world/pois/bodies/poi_green.gd")
+const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 const METAL := "iron"          # theme-lint: ok (PoiStyle role)
 const BRIGHT := "gold"         # theme-lint: ok (PoiStyle role)
 const CART := "cart"           # theme-lint: ok (PoiSymbols symbol)
@@ -21,7 +22,8 @@ static func sym() -> PoiSymbols:
 
 
 static func put(c: PoiCanvas, name: String, x: float, z: float, rot := 0, p := {}) -> void:
-	sym().draw(name, c, x, z, rot, p)
+	if not Out.instead(c, name, x, z, rot, p):                # CT's small buildings, where they stand for a symbol
+		sym().draw(name, c, x, z, rot, p)
 
 
 ## A light of the shade the place's own palette gives `role` (lamp, ember).
