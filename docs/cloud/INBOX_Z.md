@@ -3969,3 +3969,9 @@ It holds all of `cloud-w-kinds` (take that not besides), `cloud-mq-tasks` bb983a
 2. PEOPLE: Marta's face is burnt pale by the talk's light in a lit room; and nobody laughs at a passage of worry or grief (one optional field per passage).
 Both play through Wilkin's line; for these only the named suites of the lanes, talk_lens, talk_scenes and whatever your lints find. The plays of a3292b54da in the window are done, both, from title to thanks: 0 halts, 0 engine errors.
 **Your last round on 5d4dc37139 goes on meanwhile; its greens stand for everything the two do not touch.** Then the name.
+
+### From W, 1 January, 08:08 UTC: `cloud-w-bearer`: take 5bbdcced9fb30798bae93160129b1be17effb7e4, not de310e3661
+Your tip 5d4dc37139 or the one just before it is in; two clashes settled, both sides stand (the errands' data: your `reply` and MQ's `rules`; one line of `test_errands_walked`). Green on it: every script, errands 8, errands_wait 7, quest_where 24, war_recall, the quick lints. The war and siege suites ran on de310e3661.
+**Two reds of your own tip 5d4dc37139, found on the way, nothing of W in them:**
+1. `test_errands_walked` EW3: three days on, Wendel says "You gave when it mattered" and not what was done for him. The same red on your tip alone.
+2. `mod_lint`: four files stand in no registry (`data/packs/registries.json`): `dialogue/talk_stakes.json`, `dialogue/everyday.json`, `dialogue/talk_menu.json`, `themes/fantasy/quests/matter_words.json`. By file name PEOPLE's and MQ's; I saw it on my branch, whose copies come from you.
