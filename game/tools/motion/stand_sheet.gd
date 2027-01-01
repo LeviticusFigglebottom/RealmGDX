@@ -86,7 +86,7 @@ static func dressed(parent: Node, w: Dictionary) -> RigActor:
 		a.set_weapon_stance(&"shield_guard" if String(w.shield) != "" else &"fists")
 		if w.has("hip"):
 			ArmsWorn.hang(a.rig, [GearHolds.make(String(w.hip))])
-	a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield(String(w.shield), "steel") if String(w.shield) != "" else null)
+	a.rig.hold(&"weapon_l", _shield_of(String(w.shield)) if String(w.shield) != "" else null)
 	return a
 
 
@@ -159,3 +159,8 @@ func _run() -> void:
 		a.queue_free()
 		await process_frame
 	quit()
+
+
+## The game's own round shield goes by its id; by its name the factory made a heater of it.
+static func _shield_of(kind: String) -> Node3D:
+	return WeaponMeshFactory.build_shield_item("shd.round", "buckler") if kind == "round_shield" else WeaponMeshFactory.build_shield(kind, "steel")
