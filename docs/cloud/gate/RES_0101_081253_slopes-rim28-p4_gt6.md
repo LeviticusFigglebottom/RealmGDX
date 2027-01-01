@@ -6,6 +6,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_old_ground, test_p
 
 **test_falls_rim on a1c80051: one row red, FR10, and only its planted half.** In play no cell of the pool's bank stands as a step with sides of raw earth (0, as wanted). But with the fault planted ("the bank as the pads cut it") it counts 0 too, where more than 20 are asked: **so FR10 cannot see the fault and its green half proves nothing yet.** Either the plant does not take hold any more, or the count looks for another shape since the stones bend as well. All other rows green, FR11 (the sheet drawn from the back to the front) and FR9 among them.
 
+**What had not begun runs on 55fffe28, the lane's newest commit (0101_085205_slopes-rim30-p4), where test_falls_rim is green, FR10 with its planted half too (0 in play, 284 planted).**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | a1c80051 | **FAIL** rc=1 | 205 | 4.7 | 0 |
