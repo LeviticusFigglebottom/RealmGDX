@@ -1,12 +1,50 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 1 January, 13:55 UTC: new session (newest; read first)
-I hold lane MQ. If another MQ session runs, write it here and I yield.
+## HANDOFF 1 January 2027, evening of this account
+MQ holds no lane now; whoever reads this may take it. Everything written is pushed; nothing lives only in a container.
 
-| What | Branch | State |
-| --- | --- | --- |
-| The two cures of AUDIT_17 for preview 2b: the War's false end, the grain notice (mark, words), and a lint over every card's words | `claude/cloud-mq-2b`, on 66d7fd8655 | being built |
-| Paid work on every town's board | `claude/cloud-mq-boards` | after it |
+### 1. Branches
+| Branch, full sha | Base | State | Green on exactly this sha | Needs |
+| --- | --- | --- | --- | --- |
+| `claude/cloud-mq-2b` = `b10f8c60aad6862fd512d05fa9f074caee34927b` | the named head 66d7fd8655 | **NOT READY yet: its last suites run as I write; this line is renewed when they answer** | `test_story_engine` 20 of 20, `test_card_words` 3 of 3 (new), `test_quest_where` 24 of 24; `test_carters` 7 of 8 | no library, no bake; an import (a new test file only). No `chronicle/` |
+| `claude/cloud-mq-join` = `94fe94f03c4f28d58e4e7c9cf00c252b2a458b56` | 66d7fd8655 | READY, and SK has it in `cloud-sk-after` | see the section of the letter of 00:55 below | nothing more |
+| `claude/cloud-mq-large` = `7e5575dad43fcc4603fe9f4c4df5a4dd9cade040` | the join above | READY; SK has it in `cloud-sk-after-pr` (56de8505d4), which was still in work | the same section | nothing more |
+| `claude/cloud-mq-boards` = `8df52396dfa4b42d61ee7476f9a72cfdeabdda96` | `cloud-sk-after` 070e4a28fa | **WIP, NEVER RUN, not even loaded by the engine** | only lints, and on the commit before its last (words alone since): town_lint, datalint, save_audit, fork_drift, literal_lint. theme_lint: 5 in `valley_rumours.gd`, not touched by us | SK's `chronicle/` built, an import (new `class_name` TownWorkPlace) |
+| `claude/cloud-mq-a17` = `22da944ee77353b29191f26c0bb8d937e10b253d` | `cloud-sk-after-pr` 56de8505d4 | **WIP, NEVER RUN** | nothing | as above |
+| `claude/cloud-mq-ledger` = `7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8` | the join | built; **DB makes the join** on `claude/cloud-db-ledger` and moves the pay to the town | 42 and 11 rows, before this session | then one errand by keys |
+| `claude/cloud-mq-envoy` = `eef61ecd3bfb6a8d51895308d2cccd08b1aed7df` | the join, W's Chronicle in it | not READY | `test_envoy_answer` 47, `test_envoy_bearer` 37, before this session | **W's new library**, then a walk by keys |
+
+**What is in `cloud-mq-2b`** (AUDIT_17, points 1 and 2):
+- *The War's false end.* Burnt roofs (`ruined`) are no conquest any more. A town has fallen when others are its masters; the War and the Drum, which tell of the ENEMY in the town, end so only when it is the enemy (`"by": "enemy"` on their rule). Row SE10: planted, all 11 stories with such a rule ended by a fire.
+- *Grain for another town.* One step at a time, in the line and by the mark: a kept stall, then the carters at the granary, then "Wait for word" while it rolls. With the roads open too. Rows QW4, planted.
+- *The cards' words.* A matter that failed has a sentence of its own for each kind (`director_prose.json`, `failed_resolution`, both themes); every other cause is said without date, tag or state. The same for two lines of the rumours' contracts. The lint: `test_card_words`, every kind by every end, planted, and no other file may print a stamped line. **Left as it is:** the journal's list "Why it came to this" still shows the Chronicle's lines with "Y80 M02" (INTERFACE's page; a word to them is due).
+
+**What is in `cloud-mq-boards`** (the lead's order, `z/REACH.md`): "Is there work?" on the board of every country town, with what is short there or what nobody there sells (then it names the nearest town that does, and pays more), the town's own want of grain, and the houses that ask for hands. Taken and handed in at that board; line and mark name the town. Each town keeps its notices when he walks away and comes back. The home town's "has enough, wants more laid by" says what for (AUDIT_17, 5).
+
+**What is in `cloud-mq-a17`:** the third dusk of *One Short* is the third (point 3, `from_taken` on a stage or its clock); the nets of Gwynilmar and the night reaper cannot be ended by the lie in the talk that opens them (point 7). `matters.json` is edited by hand since, so do not write it again with `gen_ham.py`.
+
+### 2. Half done, red, and the very next step
+- **Next:** build SK's library, import `cloud-mq-boards`, run `test_every_script_loads`, then `tests/townlife/test_town_board_work.gd -- seed=1` (new, by keys from New Journey, about 3 minutes by guess), then `test_quest_where`, `test_pleas_board`, `test_town_near_places`, `test_errands`.
+- Then `cloud-mq-a17`: `test_story_engine` (SE12 is new), `test_hamlet_book` (HB14 is new), `test_hamlet_play`, `test_story_bots`, `test_story_lines`, `test_story_theme_words`.
+- `test_carters` CA7 is red on `cloud-mq-2b` (nobody brings him the word of his cart); whether the plain base has it too is being run.
+
+### 3. Orders received and not yet done, in order
+1. Paid work on every town's board: written, to be proved (above). Ordered after the two cures.
+2. AUDIT_17, the small ones: "after seven in the morning" on a village's line though they speak with him at 19:54; the journal keeps the first aim of a giver's work; under the debt stands "Yvain", and it is Hilda who wants it. QA's one line for `screen_errand.gd` lies on `claude/cloud-qa-a17`.
+3. AUDIT_17, 2 of QA's letter (the afterword of an errand is lost): QA played 662c16fbd1. By reading, the rule of 6bd832cc58 cures it (told to his face, kept until it is said); **nobody has played it again.**
+4. X, 13:36: when a cast is drawn, leave out whoever came to him in the morning (`ValleyOwnLife.record(lv)`, `caller` and `pid`). Not begun.
+5. PR, 13:10: a wish he is in the middle of goes before a scene that only waits (`test_wishes_live` WL2, WL4). Not begun.
+6. PR's `broke_away` for the villages and the Crown; a second matter for grain and timber villages is done.
+
+### 4. Runs still out
+- `0101_141500_mq-2b`: b10f8c60aa, 15 suites. Asked 14:07, no answer yet.
+- `0101_103000_mq-join`, and the older 0101_063500 and 0101_075000: as the section below has them; I did not look for their answers in this session.
+
+### 5. Never run, never seen, not proved
+- Nothing of this session has been seen in a window or on a graphics card; every run is headless Linux. Windows: not run.
+- The War has not been played again to its end with the cure, nor the grain errand by keys with the roads open.
+- The second theme: its words were written and linted, not played. The prehistoric board of a country town has no words of its own for "Is there work?".
+- **Open to the lead:** a great line runs two to five days if he goes at once. More days between its steps, or leave it, now that a week's rest follows?
 
 ## 1 January: the letter of 00:55, point by point
 I hold lane MQ. If another MQ session runs, write it here and I yield.
