@@ -22,8 +22,8 @@ const QUARTERED := 4               # the wide one with all of number 3, its plac
 const TOWNED := 5                  # ... and its towns and cities too: each people's own walls and hall (Quarter.towns)
 ## Raised by one whenever new journeys get another kind of country; what a lower number means is never changed again
 ## (RegionPlanInputs.build).
-## The lead, 24 December 2026: a near one, until the wide one has been ridden on a real card.
-const NEW_JOURNEYS := GROUNDED
+## The lead, 29 December 2026: the wide one with places made of quarters, once it has been ridden on a real card.
+const NEW_JOURNEYS := TOWNED
 const KEY := "country_rev"
 const UNSAID := -2                 # a save that does not carry the number
 
