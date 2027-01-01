@@ -6,7 +6,8 @@ extends SceneTree
 ## godot --path game --script res://world/grammar/tests/test_noise_seams.gd        (--headless: NS1 alone)
 
 const FILES := {"res://shaders/include/crag_stone.gdshaderinc": ["h2", "vnoise"], "res://shaders/include/region_look.gdshaderinc": ["lk_h", "lk_n"],
-	"res://world/grammar/falls_mist.gdshader": ["h21", "vnoise"], "res://world/grammar/falls_sheet.gdshader": ["h21", "vnoise"], "res://world/grammar/voxel_water.gdshader": ["h21", "vnoise"]}
+	"res://world/grammar/falls_mist.gdshader": ["h21", "vnoise"], "res://world/grammar/falls_sheet.gdshader": ["h21", "vnoise"], "res://world/grammar/voxel_water.gdshader": ["h21", "vnoise"],
+	"res://world/grammar/voxel_smoke.gdshader": ["h21", "vnoise"], "res://scenes/valley/dungeon_soft.gdshader": ["h2", "vn"], "res://shaders/include/bloom_far.gdshaderinc": ["bloom_h", "bloom_n"]}
 const SINE := "	return fract(sin(dot(p - 1024.0 * floor(p / 1024.0), vec2(127.1, 311.7))) * 43758.5453);\n}\n"
 const SIDE := 128
 

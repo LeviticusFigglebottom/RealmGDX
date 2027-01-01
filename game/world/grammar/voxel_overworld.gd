@@ -3254,8 +3254,10 @@ func _falls_task(out: Array) -> void:
 				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
 				uv2.append(Vector2(fell[k], 0.0))
-		for i in cols - 1:
-			for j in rows - 1:
+		# Row by row down the fall, for it is drawn in this order and no depth is kept of it: column by column the river behind a lip was
+		# painted over the water falling beside it, a row of dark triangles along every lip.
+		for j in rows - 1:
+			for i in cols - 1:
 				var a := base + i * rows + j
 				ix.append_array(PackedInt32Array([a, a + rows, a + rows + 1, a, a + rows + 1, a + 1]))
 	var arr: Array = []

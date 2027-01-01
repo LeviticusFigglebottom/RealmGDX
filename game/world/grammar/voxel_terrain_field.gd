@@ -1350,7 +1350,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
-				if grown_cliff and not on_road and (not padded or (soft_pads and not on_pad and shelf_grows(x, z))) and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
+				if grown_cliff and not on_road and (not padded or (soft_pads and shelf_grows(x, z))) and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:

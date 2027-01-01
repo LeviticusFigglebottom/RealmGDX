@@ -17,6 +17,7 @@ extends SceneTree
 ##   FR9 on the shelf before the pool there is turf, and grass and plants stand on it. Planted: all of it rock, as it was; turf that the
 ##       falls' pads keep bare
 ##   FR10 no cell of the pool's bank stands as a step over its neighbour, its sides raw earth. Planted: the bank as the pads cut it
+##   FR11 the falls' sheet is drawn from the river down to the pool, so nothing behind a lip lies over the water before it. Planted: by columns
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -229,6 +230,16 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
 
 
+## Triangles of a layer that begin more than a metre behind the foremost drawn before them (each row wavers by less).
+static func _back(ix: PackedInt32Array, at: PackedVector3Array) -> int:
+	var n := 0
+	var front := -INF
+	for t in range(0, ix.size(), 3):
+		n += int(at[ix[t]].z < front - 1.0)
+		front = maxf(front, at[ix[t]].z)
+	return n
+
+
 ## The cells of the pool's bank, a metre and a half over and under the water, that keep their own level beside a lower one.
 static func _stairs(f: VoxelTerrainField) -> Array:
 	var out: Array = []
@@ -361,6 +372,16 @@ func _run() -> void:
 	var stairs := _stairs(f)
 	var stairs_was := _stairs(hard.voxel_field)
 	_ok(stairs.is_empty() and stairs_was.size() > 20, "FR10 %d cells of the pool's bank stand as steps with sides of raw earth %s; planted, as it was: %d %s" % [stairs.size(), stairs.slice(0, 12), stairs_was.size(), stairs_was.slice(0, 12)])
+	var sheet: Array = [[]]
+	lv.world.overworld._falls_task(sheet)
+	var ix: PackedInt32Array = sheet[0][Mesh.ARRAY_INDEX]
+	var at: PackedVector3Array = sheet[0][Mesh.ARRAY_VERTEX]
+	var columns := PackedInt32Array()            # as it was: the same triangles sorted by column
+	var tri := range(0, ix.size() / 2, 3)
+	tri.sort_custom(func(a: int, b: int) -> bool: return at[ix[a]].x < at[ix[b]].x or (at[ix[a]].x == at[ix[b]].x and a < b))
+	for t: int in tri:
+		columns.append_array(ix.slice(t, t + 3))
+	_ok(ix.size() > 600 and _back(ix.slice(0, ix.size() / 2), at) == 0 and _back(columns, at) > 20, "FR11 the sheet is drawn from the back to the front: %d of %d triangles lie behind what was drawn before them; planted, column by column: %d" % [_back(ix.slice(0, ix.size() / 2), at), ix.size() / 6, _back(columns, at)])
 	var teeth := _teeth(lv.world.overworld, f)
 	VoxelOverworld.sheet_rides = false
 	var teeth_was := _teeth(lv.world.overworld, f)
