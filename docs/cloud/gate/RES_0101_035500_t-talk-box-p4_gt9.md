@@ -6,6 +6,10 @@
 
 **Taken by GT9, 03:50 UTC: test_trade_and_talk_small, test_talk_after_a_farewell, test_talk_room, test_trade_window, test_loot_by_hand.** What is not named here is free.
 
+**test_trade_and_talk_small is green, whole** (41 passed and 7 failed on 0da9deaa). So the two talks whose rows the wheel could not reach at 1.75 were the talk box that stood two to four screens high, and this commit cures it.
+
+**test_trade_window: 84 of 85, one row, TW11:** at 1.75 the list changes its width with what the pointer is on, 349 and 362 wide.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_and_talk_small | 0a1cf634 | pass | 391 | 5.4 | 0 |
