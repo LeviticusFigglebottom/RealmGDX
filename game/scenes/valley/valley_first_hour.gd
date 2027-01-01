@@ -139,6 +139,16 @@ func _stale(kind: String, since: int) -> bool:
 	return now_min() - ripe > int(_r("drop_after_min", 90))
 
 
+## Whether the towns' talk of who is on the roads may reach him as a notice yet: a newcomer who is being shown the valley
+## hears none of it on his first evening; everybody else none in his first `road_news.after_real_min` minutes at the
+## keyboard (they pass at the clock's own rate).
+func road_news_open() -> bool:
+	if shown_round or _resumed():
+		return first_morning()
+	var wait := float((_r("road_news", {}) as Dictionary).get("after_real_min", 10.0))
+	return float(played_min()) >= wait * RoadLifeMix.time_scale()
+
+
 # ------------------------------------------------------------------ names
 
 static func _common_words() -> Dictionary:
@@ -531,8 +541,8 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal() or _task_is_told() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
+	h.set_goal_on_card(_card_tells_goal() or _task_is_told(g) or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
@@ -581,24 +591,35 @@ static func _mends(it: ItemModel) -> bool:
 
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
+## A great line's word, said before the first line had begun and waiting here since, keeps waiting until the line is his no more.
+func _not_yet(kind: String) -> bool:
+	var e := StoryEngine.of(host.get(&"session") as Object) if kind == "story" and host.get(&"session") != null else null
+	return e != null and e.held(int(host.get(&"local_slot")))
+
+
 func _release() -> void:
 	for i in range(queue.size() - 1, -1, -1):
-		if _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
+		if _not_yet(String((queue[i] as Dictionary)["kind"])):
+			(queue[i] as Dictionary)["at"] = now_min()
+		elif _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
 			queue.remove_at(i)
 			dropped += 1
 	for i in queue.size():
 		var q: Dictionary = queue[i]
-		if may_show(String(q.text), String(q.kind)):
+		if not _not_yet(String(q.kind)) and may_show(String(q.text), String(q.kind)):
 			queue.remove_at(i)
 			_show(String(q.text), String(q.kind), float(q.duration))
 			return
 
 
 ## The corner card is open on the very step the goal line would name.
-## While the journal's pop-up tells of a task the old aim beside it would say something else: it waits until the card is gone.
-func _task_is_told() -> bool:
+## While the journal's pop-up tells his aim, the line beside it would say it twice: it waits until the card is gone. A pop-up of
+## another task, one without an aim, or one that waited so long that he is already further on, takes no aim from him (CG12, OT8:
+## whatever was written into the journal, his aim went out for twelve seconds).
+func _task_is_told(aim: String) -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
-	return orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and not (orch as WorldHudOrchestrator).task_card.current().is_empty()
+	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
+	return String(card.get("aim", "")) != "" and String(card["aim"]) == aim.strip_edges()
 
 
 func _card_tells_goal() -> bool:

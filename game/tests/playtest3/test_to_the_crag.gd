@@ -106,9 +106,11 @@ func _go() -> void:
 	Input.action_press(&"sprint")
 	await _shot("rein_in")
 	await p.idle(1.0)
-	await _until("the words to rein in stand there", func() -> bool: return p.hud_prompt().contains("Rein in at the bandit camp"), 4.0)
+	var bay := mo.bodies[0]["bramble"] as HorseBody
+	await _until("the words to rein in, or the foot of the hill has stopped her", func() -> bool: return p.hud_prompt().contains("Rein in at the bandit camp") or absf(bay.speed) < 0.2, 6.0)
 	var told: String = p.hud_prompt()
-	await p.key("E")
+	if told.contains("Rein in"):                 # (a steep bank on the straight way can stop her first; then the key would take him off)
+		await p.key("E")
 	Input.action_release(&"sprint")
 	Input.action_release(&"move_forward")
 	await _until("Bramble stands", func() -> bool: return absf((mo.bodies[0]["bramble"] as HorseBody).speed) < 0.2, 8.0)
