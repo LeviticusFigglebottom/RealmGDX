@@ -22,3 +22,4 @@ Still to come: test_n_time_e2e_as_before, test_n_rv_words_e2e, test_n_waking_e2e
 
 ## Notes
 - test_n_evening_e2e, test_sit_in_inns, test_n_tavern_e2e, test_n_family_e2e: GT6 claimed them first.
+- **test_n_time_e2e, 7 of 13 red, by the new hall and by the test's own path:** its to_flagon() (line 179) walks to the door and presses E there; with the hall the room is asked for at the bar, so there is no card, and TM03 to TM07, TM11 and TM12 follow. Its one row that uses the shared helper LJ.stand_for_rest (TM08) is green. Two more runs are coming: with REALM_TEST_AS_BEFORE=1, and a copy whose to_flagon() goes by LJ.stand_for_rest when the hall is there. test_n_weave_e2e is green.
