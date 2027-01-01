@@ -190,6 +190,9 @@ func shut_line(pt: Dictionary) -> String:
 		var why := (s.get(&"surfaces") as ValleySurfaces).closed_reason(open_market(s.get(&"surfaces"), pt["rec"], _chronicle(), s))
 		if why != "":
 			return why
+	var gone := _killed(pt)
+	if gone != "":
+		return gone
 	var crowd := SettlementTalk.crowd_of(host)
 	if st.has("building") and crowd != null and crowd.clock != null:
 		var h := crowd.clock.minute_f() / 60.0
@@ -207,11 +210,32 @@ func shut_line(pt: Dictionary) -> String:
 	return word("stall_not_today") % String(now["name"]) if int(now["from"]) < 0 else word("stall_shut") % [String(now["name"]), int(now["from"]), int(now["until"])]
 
 
+## Cloud U: whoever kept the stall, the shop or the beds was killed, and nobody has taken it over yet (LandDead).
+func _killed(pt: Dictionary) -> String:
+	var crowd := SettlementTalk.crowd_of(host)
+	var book := LandDead.of(_session())
+	if crowd == null or book == null or (book.dead.is_empty() and book.left.is_empty()):
+		return ""
+	@warning_ignore("integer_division")
+	var day := TownMemory.tick_of(_session()) / LandDead.DAY
+	var st: Dictionary = pt.get("stall", {})
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if String(tw.rec["id"]) == String(pt["settlement"]):
+			if String(pt["kind"]) == "bed":
+				return book.shut_line(tw.cast, String((pt["service"] as Dictionary).get("building", "")), "", day)
+			for s: Dictionary in tw.cast["stalls"]:
+				if String(s["id"]) == String(pt["id"]):
+					return book.shut_line(tw.cast, String(st.get("building", "")), String(s.get("seller", "")), day)
+	return ""
+
+
 ## Opens the card of a point from point_near. False for {}.
 func use_point(pt: Dictionary) -> bool:
 	if pt.is_empty():
 		return false
-	if String(pt["kind"]) == "bed":
+	if String(pt["kind"]) == "bed" and _killed(pt) != "":
+		_toast(_killed(pt))
+	elif String(pt["kind"]) == "bed":
 		open_inn_card(pt)
 	elif shut_line(pt) != "":
 		_toast(shut_line(pt))
@@ -781,6 +805,8 @@ func _on_choice(id: String) -> void:
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
 	if bool(r["ok"]):
+		if host is LivingValley:
+			(host as LivingValley).land_fighters().traces.paid_in(String((pt["rec"] as Dictionary)["id"]))      # cloud U: out of whose purse?
 		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "bought" if op == "buy" else "sold",
 			TownMemory.thing(ValleySurfaces.display_name(StringName(good)).to_lower()))
 		line = word("bought" if op == "buy" else "sold") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]

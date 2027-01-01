@@ -3173,6 +3173,11 @@
    ]
   },
   {
+   "id": "world.killing",
+   "match": "world/killing.json",
+   "collections": []
+  },
+  {
    "id": "world.roadside_vignettes",
    "match": "world/roadside_vignettes.json",
    "collections": [

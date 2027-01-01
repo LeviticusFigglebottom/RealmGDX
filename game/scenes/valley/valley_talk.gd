@@ -347,6 +347,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is
 	out = ValleyHuntingLaw.of(host).decorate_talk(host, player_slot, _resident_key(npc), out)  # cloud WE: the clerk writes a licence
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
+	if opening:
+		out = ValleyRumours.was_there(self, out, npc)  # cloud U: who told him of a place hears from him how it was
 	out = ValleyErrandTalk.decorate(self, out, npc, opening)  # cloud MQ: a resident's errand, its two ways, what came of it
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyMagicLife.talk_decorate(self, out, npc)  # cloud SK: the one who teaches the schools of magic

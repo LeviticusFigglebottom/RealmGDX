@@ -176,7 +176,7 @@ func _rows(at: Vector3, reach: float, town := false) -> Array[Dictionary]:
 
 func _town() -> TownFighters:
 	var host := lv() as LivingValley
-	return host.town_fighters() if host != null and not _below() else null
+	return host.fighters_about() if host != null and not _below() else null
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:

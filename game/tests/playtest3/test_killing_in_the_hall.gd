@@ -163,7 +163,7 @@ func _one(where: String) -> void:
 	if where in ["on the open floor", "planted: her quirk"]:      # Marta is at what she always does of an evening, a word on her lips, when the blow falls
 		TownFighters.planted_keeper_walks = where == "planted: her quirk"
 		var vh := ValleyLife.of(v).provider("habits") as ValleyHabits
-		for _i in 900:
+		for _i in 60 * 40:                 # (staging, no limit of the game's: she may still be on her way to where she stands, and that took more than fifteen seconds)
 			(tf.row_of(a.key)["f"] as Dictionary)["state_t"] = 0.0
 			if String(vh._doing.get("key", "")) == "marta_quillfeather":
 				break

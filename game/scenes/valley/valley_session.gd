@@ -786,6 +786,7 @@ func _register_session_subsystems() -> void:
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
+	LandDead.register(self)  # cloud U: whom of the country's people somebody has killed, and who has their place (CRIM, land_dead)
 	TownMemory.register(self)  # cloud X: what the country's townspeople remember of him, per slot (PLYR, town_memory)
 	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
 	WarCampaignLog.register(self)  # cloud U war: what each slot was told of the realm's war, its march (PLYR, war_campaign)
@@ -3430,6 +3431,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
 	ValleyHamletSave.begin_load(self)  # lane DG
+	LandDead.begin_load(self)      # cloud U: a save from before the book has no dead in the country
 	RumourBook.begin_load(self)    # what has been heard
 	MapKnowledge.begin_load(self)  # what has been uncovered of the map
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's

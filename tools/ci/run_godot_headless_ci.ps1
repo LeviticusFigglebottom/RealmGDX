@@ -1033,6 +1033,7 @@ $godotSuites = @(
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
+    @{ Name = "test_stop_and_ask_once"; Script = "res://tests/laws/test_stop_and_ask_once.gd" },
     @{ Name = "test_collector_absent"; Script = "res://tests/laws/test_collector_absent.gd" },
     # Cloud U plot (docs/cloud/u/PLOT.md): the rules and a real Chronicle's plots (half a minute); then the realm's plot met by keys from
     # New Journey, never by its page: joined and struck, given up, kept quiet, a ruler warned, a notable who takes the seat.
@@ -1345,6 +1346,18 @@ $godotSuites = @(
     @{ Name = "test_flagon_upper"; Script = "res://tests/world/test_flagon_upper.gd" },
     @{ Name = "test_round_walls"; Script = "res://tests/world/test_round_walls.gd" },
     @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
+    @{ Name = "test_land_dead"; Script = "res://world/killing/tests/test_land_dead.gd" },
+    @{ Name = "test_land_killed"; Script = "res://world/killing/tests/test_land_killed.gd" },
+    @{ Name = "test_land_horn"; Script = "res://world/killing/tests/test_land_horn.gd" },
+    @{ Name = "test_land_traces"; Script = "res://world/killing/tests/test_land_traces.gd" },
+    @{ Name = "test_land_kin"; Script = "res://world/killing/tests/test_land_kin.gd" },
+    @{ Name = "test_land_inn"; Script = "res://world/killing/tests/test_land_inn.gd" },
+    # Cloud U: the people of the road: the book, the journey by blows (about 5 min), and near a town of the open country (about 6 min).
+    @{ Name = "test_road_dead"; Script = "res://world/killing/tests/test_road_dead.gd" },
+    @{ Name = "test_road_killed"; Script = "res://world/killing/tests/test_road_killed.gd" },
+    @{ Name = "test_road_killed_country"; Script = "res://world/killing/tests/test_road_killed_country.gd" },
+    @{ Name = "test_road_killed_valley"; Script = "res://world/killing/tests/test_road_killed_valley.gd" },
+    @{ Name = "test_road_killed_wayside"; Script = "res://world/killing/tests/test_road_killed_wayside.gd" },
     @{ Name = "test_killing_in_the_hall"; Script = "res://tests/playtest3/test_killing_in_the_hall.gd" },
     @{ Name = "test_taken_by_the_watch"; Script = "res://tests/playtest3/test_taken_by_the_watch.gd" },
     @{ Name = "test_magic_on_the_fallen"; Script = "res://tests/playtest3/test_magic_on_the_fallen.gd" },

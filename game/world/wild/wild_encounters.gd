@@ -413,6 +413,7 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 		"pos": at if at.is_finite() else place_ahead(lv, place), "cast": c, "hook": hook, "facts": read["facts"], "fighters": [], "nodes": [],
 		"met": false}
 	e["vars"] = _vars(lv, kind, spec, c, read, hook)
+	(e["vars"] as Dictionary).merge(hook.get("vars", {}) as Dictionary, true)      # cloud U: whoever sends somebody says who it is (LandKin)
 	return e
 
 
@@ -1232,7 +1233,7 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(brain, {})
 		var spec := kit.duplicate()
 		spec.merge({
-			"id": fid, "display_name": String(cst["name"]) if casts else (String(names[i]) if i < names.size() else ""), "kind": "bandit",
+			"id": fid, "display_name": String(cst["name"]) if casts else (WildEncounterDirector.fill(String(names[i]), e["vars"]) if i < names.size() else ""), "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),

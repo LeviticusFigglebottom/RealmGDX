@@ -1369,6 +1369,189 @@
         }
       ]
     },
+    "kin_word": {
+     "who": "one of {dead}'s house",
+     "weight": {
+      "base": 0.0,
+      "add": {},
+      "mult": {},
+      "need": [],
+      "never": [
+       "in_town"
+      ]
+     },
+     "cast": {
+      "role": "commoner",
+      "count": [
+       1,
+       1
+      ]
+     },
+     "texts": {
+      "prompt": "[@interact] Somebody is standing in the road, waiting for you",
+      "title": "{kin}",
+      "body": "\"You do not know me. {dead} of {place} was of my house. I have walked a day to see what you look like, and now I have seen it.\"{answered}",
+      "travel": "Met somebody of {dead}'s house on {road}."
+     },
+     "choices": [
+      {
+       "id": "sorry",
+       "label": "Say that you are sorry",
+       "hint": "It changes nothing.",
+       "minutes": 10,
+       "trace": "talked",
+       "outcome": "\"So am I,\" says {kin}. \"Every morning.\" Then the road is empty."
+      },
+      {
+       "id": "why",
+       "label": "Tell how it came to it",
+       "hint": "They have a right to hear it.",
+       "minutes": 20,
+       "trace": "talked",
+       "outcome": "{kin} hears you to the end, and does not say whether it was worth the walk."
+      },
+      {
+       "id": "walk",
+       "label": "Say nothing and walk on",
+       "hint": "{kin} does not follow you.",
+       "minutes": 2,
+       "trace": "avoided",
+       "outcome": "You walk on. {kin} stands in the road until you are out of sight."
+      }
+     ]
+    },
+    "kin_blade": {
+     "who": "one of {dead}'s house",
+     "weight": {
+      "base": 0.0,
+      "add": {},
+      "mult": {},
+      "need": [],
+      "never": [
+       "in_town"
+      ]
+     },
+     "cast": {
+      "role": "commoner",
+      "count": [
+       1,
+       1
+      ]
+     },
+     "fighters": {
+      "brains": [
+       "bandit_skirmisher"
+      ],
+      "kit": "watch",
+      "hostile": true,
+      "names": [
+       "{kin}"
+      ]
+     },
+     "texts": {
+      "prompt": "[@interact] Somebody is standing in the road with a blade in the hand",
+      "title": "{kin}",
+      "body": "\"{dead} of {place}. Say the name. I want to hear you say it before we begin.\"{answered}",
+      "travel": "One of {dead}'s house waited on {road} with a blade."
+     },
+     "choices": [
+      {
+       "id": "say",
+       "label": "Say the name, and lower your hands",
+       "hint": "They may not be able to do it.",
+       "odds": {
+        "base": 0.55,
+        "infamy": -0.004
+       },
+       "win": {
+        "minutes": 10,
+        "trace": "talked",
+        "outcome": "You say it. The blade shakes, and goes down. {kin} sits down in the road and does not look up again."
+       },
+       "lose": {
+        "minutes": 2,
+        "hp": -14,
+        "trace": "talked",
+        "outcome": "You say it. It is not enough, and the blade is quicker than you thought. One cut, and {kin} stands there and stares at it, and runs."
+       }
+      },
+      {
+       "id": "fight",
+       "label": "Draw",
+       "hint": "Whoever comes at you with a blade has chosen it.",
+       "fight": true,
+       "trace": "fought",
+       "outcome": "\"Then so,\" says {kin}.",
+       "won": {
+        "trace": "fought",
+        "rumour": "One of {dead}'s house went out to meet the one who did it, and did not come home."
+       }
+      },
+      {
+       "id": "walk",
+       "label": "Say nothing and walk on",
+       "hint": "{kin} does not follow you.",
+       "minutes": 2,
+       "trace": "avoided",
+       "outcome": "You walk on. {kin} stands in the road until you are out of sight."
+      }
+     ]
+    },
+    "kin_offer": {
+     "who": "one of {dead}'s house",
+     "weight": {
+      "base": 0.0,
+      "add": {},
+      "mult": {},
+      "need": [],
+      "never": [
+       "in_town"
+      ]
+     },
+     "cast": {
+      "role": "commoner",
+      "count": [
+       1,
+       1
+      ]
+     },
+     "amounts": {
+      "stone": {
+       "pct": 0.2,
+       "min": 12,
+       "max": 90
+      }
+     },
+     "texts": {
+      "prompt": "[@interact] Somebody is standing in the road, a cap in the hands",
+      "title": "{kin}",
+      "body": "\"I am not here to fight you, I would lose. {dead} of {place} left two behind who are too small to work. {stone} {money}, and I shall tell them it came from a friend.\"{answered}",
+      "travel": "One of {dead}'s house asked for the children's bread on {road}."
+     },
+     "choices": [
+      {
+       "id": "give",
+       "label": "Give {stone} {money}",
+       "hint": "For the two who are left.",
+       "needs": {
+        "money": "stone"
+       },
+       "money": "-stone",
+       "minutes": 5,
+       "trace": "paid_toll",
+       "outcome": "{kin} counts it, and counts it again. \"They will ask me who the friend is,\" and then: \"I shall think of something.\"",
+       "rumour": "Somebody sees to it that the children of {dead}'s house have bread."
+      },
+      {
+       "id": "no",
+       "label": "Say no",
+       "hint": "They have asked, and that is all.",
+       "minutes": 2,
+       "trace": "avoided",
+       "outcome": "\"No,\" says {kin}. \"I thought so. I only had to be able to say that I asked.\""
+      }
+     ]
+    },
     "looters": {
       "who": "looters",
       "doc": "Drawn only through a place's hook (game/world/wild/places/valley_places.gd encounter_hooks): a fresh battlefield or a grave near the road. Weight 0 otherwise.",

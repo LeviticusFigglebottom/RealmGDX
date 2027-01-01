@@ -166,7 +166,8 @@ func tick(dt: float) -> void:
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
 	_round_the_kneeler()
-	StreetEyes.of(lv).tick(_t)
+	if lv.town_fighters() == self:      # (the country's and the road's have clocks of their own: LandFighters, RoadFighters)
+		StreetEyes.of(lv).tick(_t)
 
 
 ## A bow is drawn and a staff casts: their shots are no blow of this kind.

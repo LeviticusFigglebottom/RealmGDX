@@ -167,6 +167,8 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var elsewhere := false              # cloud U: held, and their body stands for them (LandFolk), or they hide: not drawn
+	var pose: StringName = &""          # cloud U: held, and what they do there (kneeling by the dead)
 	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
@@ -523,6 +525,32 @@ func rehome(sid: int, who: Dictionary) -> void:
 		tw.day_asked += 1
 		if tw.live:
 			_lay_begin(tw)
+
+
+## Cloud U: whoever was killed is gone, and who came after them has the place (LandDead). Asked again whenever the book has changed.
+func take_after(book: LandDead) -> void:
+	for tw: Town in towns:
+		if tw.lay_task >= 0:                       # the worker reads the cast
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		for key: String in book.dress(tw.cast["residents"]):
+			var a: Agent = tw.by_key.get(key)
+			if a == null:
+				continue
+			if _rigs != null:
+				_rigs.forget(_rig_id(a))
+			a.name = String(a.r["name"])
+			a.age = String(a.r["age_band"])
+			if a.rig != null and is_instance_valid(a.rig):
+				a.rig.queue_free()
+			a.rig = null
+			a.anim = null
+			a.look = null
+			a.drawn = false
+			a.held = false
+			a.elsewhere = false
+			a.synced = false
 
 
 ## What a knock at a door answers goes by the services' own copy of the cast, which outlives this crowd: it is told too, and set right when the crowd goes.
@@ -968,7 +996,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		a.vel = a.led
 	_ground(a)
 	a.dist = _dist(a, viewers)
-	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held)
+	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held) and not a.elsewhere
 	if not want:
 		_hide(a)
 		return
@@ -1025,6 +1053,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	if a.pose != &"":
+		return a.pose
 	if a.tool_held == &"lantern" and not a.ill:
 		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
@@ -2187,7 +2217,7 @@ func _path_between(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	return "settlement:" + a.key
+	return "settlement:" + a.key + ("#%d" % int(a.r["gen"]) if int(a.r.get("gen", 0)) != 0 else "")
 
 
 func _wealth_of(a: Agent) -> StringName:
@@ -2202,9 +2232,10 @@ func _look_person(a: Agent) -> Dictionary:
 	if strict < 1.0 and float((a.eid * 2654435761) & 0xFFFF) / 65536.0 >= strict:
 		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
 		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (a.eid & 0x3FF) % 3
+	var gen := int(a.r.get("gen", 0))            # cloud U: who came after one that was killed has a face of their own (LandDead)
 	return {
-		named = a.key,
-		person_seed = pseed,
+		named = a.key if gen == 0 else "",
+		person_seed = pseed + gen * 104729,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
 		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),

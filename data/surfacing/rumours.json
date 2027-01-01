@@ -69,7 +69,10 @@
     "blacksmith": "townsfolk", "noble": "townsfolk", "baker": "townsfolk", "child": "child", "hunter": "hunter", "": "townsfolk"
   },
   "topics": {
-    "trade": {"shut": "{ware} from {from}", "dear": "{ware} in {to}"}, "trade_most": 3,
+    "trade": {"shut": "{ware} from {from}", "dear": "{ware} in {to}",
+      "because": {"siege": ", with an army camped {there}", "plague": ", with the sickness {there}", "famine": ", with people going hungry {there}",
+        "unrest": ", with stones flying {there}", "fire": ", since the fire {there}", "flood": ", with the river over the bridge"},
+      "there": "there", "at": "at {place}", "without": ", and {to} goes without"}, "trade_most": 3,
     "doc": "A subject's topic from its source: Y's wild place template (wild_places.json), a nest or ground, a villain kind, or a heard event kind.",
     "made": {"doc": "The places under the ground that SiteComposer laid out, by their idea; `first` is what a teller with knows_first speaks of before anything else.", "first": "bearers_fire", "ideas": {"bearers_fire": "howe", "undermining": "cave", "pumps": "cave"}},
     "template": {"haunt": "haunt", "camp": "bandits", "battle": "battle", "grave": "grave", "ruin": "ruin", "shrine": "shrine", "wonder": "wonder", "work": "work", "dweller": "dweller", "bridge": "work", "spring": "wonder", "entrance": "cave", "nest": "beasts", "war_camp": "host", "siege_lines": "host"},
@@ -145,9 +148,15 @@
     "journal_body": {"true": "{Teller} said {claim}. It was so: {truth}.", "exaggerated": "{Teller} said {claim}. It is less than that: {truth}.", "false": "{Teller} said {claim}. Not so: {truth}."},
     "mark": {"true": "{Name}: as told", "exaggerated": "{Name}: less than told", "false": "{Name}: not as told", "faded": "{Name}: an old rumour"}
   },
-  "told": {
+  "answer": {
+    "doc": "What whoever told him of a place says when he comes back from it, by how it was (ValleyRumours.was_there), once.",
+    "true": ["You went, then. So it's true? I'd half hoped I had it wrong.", "It was as I said? Then I'll stop saying 'they say'.", "You've been to look. That's more than any of us did.", "So it's so. I shan't sleep better for knowing it."],
+    "exaggerated": ["Not as bad as I told you? It was worse when it was told to me.", "Smaller than I said? They always are, once somebody's been to look.", "So I made too much of it. I had help."],
+    "false": ["Nothing in it? Then somebody owes me the ale I gave him for that story.", "Not so at all? And I told four people. I'll have to find them again.", "I sent you all that way for nothing. I'm sorry. I believed it myself."]
+   },
+   "told": {
     "journal_title": "Heard: {name}",
-    "toast": "Rumour marked on your map: {mark}",
+    "toast_first": "It is marked on your map, where they say it is.",
     "retell": ["As I told you: {claim}. {Way}.", "Still what I said: {claim}. {Way}.", "I've only the one, and you've had it: {claim}.", "You had it from me already. They say {claim}."],
     "retell_doc": "retell: the same teller again. retell_other: somebody else, of a rumour the player holds already (it is on the map, so the way is not said again).",
     "retell_other": [
@@ -221,8 +230,8 @@
     "radius_max_m": 260.0,
     "toast": "From up here you can see far across the valley.",
     "height_m": 320.0,
-    "view_doc": "The toast is said only where one truly sees far (ValleyRumours.blind_why): by day, sight_least of the air's clearness, no wood round him, and in open_sides of 16 directions the ground is clear of his eyes out to far_m and lies drop_m lower there.",
-    "dark_most": 0.5, "sight_least": 0.7, "wood_most": 0.3, "open_sides": 5, "far_m": 240.0, "drop_m": 8.0,
+    "view_doc": "The toast is said only where one truly sees far (ValleyRumours.blind_why): by day, sight_least of the air's clearness, no wood round him, and in open_sides of 16 directions the ground is clear of his eyes out to far_m and lies drop_m lower there. Not in rain (0.75 of the air's clearness), not at the edge of a wood, and from a hillside only where nearly half the horizon lies open below him.",
+    "dark_most": 0.5, "sight_least": 0.8, "wood_most": 0.15, "open_sides": 7, "far_m": 240.0, "drop_m": 8.0,
     "cell_m": 32.0
   },
   "danger": {

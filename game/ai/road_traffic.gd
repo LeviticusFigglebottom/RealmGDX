@@ -93,6 +93,8 @@ class Group extends RefCounted:
 	var side := 1.0            # ... 1 to the right, -1 to the left
 	var waited := 0.0          # ... after it has stood this long (s)
 	var spoke := false         # ... and its carter has said so
+	var led: Dictionary = {}   # cloud U: i -> {pos, yaw, speed, hide}: one of them whom somebody else leads (RoadFolk.write)
+	var turn := 0              # cloud U: how often others have come in place of those who were struck down here (RoadDead.turns)
 	var lat := NAN             # ... where across the road it drives while its road is cut (NAN: its lane)
 
 
@@ -113,6 +115,8 @@ var parked: Dictionary = {}     # group id -> true: never drawn (a raided cart s
 
 var held: Dictionary = {}       # group id -> true: stands where it is (men across its road, ValleyShare)
 
+var struck: Dictionary = {}     # cloud U: group id -> true: somebody has hold of one of them, or they are scattered: it stands (RoadFolk)
+var gone: Dictionary = {}       # cloud U: group id -> true: struck down or scattered, on no road any more (RoadDead)
 var _doc: Dictionary = {}
 var _types: Dictionary = {}
 var _spawn_ring := 160.0
@@ -558,7 +562,7 @@ func tick(dt: float, players: Array) -> void:
 	breaks.tick(self, roads, dt)
 	for g: Group in groups:
 		g.t += dt
-		g.moving = g.moving_rank < share
+		g.moving = g.moving_rank < share and not gone.has(g.id) or struck.has(g.id)
 		if not g.moving:
 			c["camped"] += 1
 			g.dist = INF
@@ -568,7 +572,8 @@ func tick(dt: float, players: Array) -> void:
 			continue
 		c["moving"] += 1
 		_place(g, dt, players)
-		_tick_stop(g, dt, minute)
+		if not struck.has(g.id):
+			_tick_stop(g, dt, minute)
 		if g.stop_i >= 0:
 			c["stopped"] += 1
 		order.append(g)
@@ -793,6 +798,8 @@ func _place(g: Group, dt: float, players: Array) -> void:
 			g.waited = 0.0
 		g.yields = met
 		want_aside = give
+	if struck.has(g.id):
+		want_slow = 0.0
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
 	var was := g.aside
 	var wheels := g.is_cart or g.mules > 0
@@ -920,7 +927,14 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 				var poses: Array = (STOP_KINDS[String(stop["kind"])] as Dictionary)["poses"]
 				stop_pose = poses[i % poses.size()]
 			p = p.lerp(sp, blend)
-		g.walkers.step(i, dt, Vector2(p.x, p.z), pace, yaw, WALK_MOST, g.fresh)
+		var led: Dictionary = g.led.get(i, {})
+		if led.is_empty():
+			g.walkers.step(i, dt, Vector2(p.x, p.z), pace, yaw, WALK_MOST, g.fresh)
+		else:
+			stop_pose = &""
+			var lead := Vector2(sin(float(led["yaw"])), cos(float(led["yaw"]))) * float(led["speed"])
+			g.walkers.step(i, dt, Vector2((led["pos"] as Vector3).x, (led["pos"] as Vector3).z), lead, float(led["yaw"]), 6.0, g.fresh)
+		rig.visible = led.is_empty() or not bool(led["hide"])
 		var here := g.walkers.at[i]
 		var walk := g.walkers.speed(i)
 		p = Vector3(here.x, _ground(here.x, here.y), here.y)
@@ -954,12 +968,33 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	g.fresh = false
 
 
+const TURN := 0x4000003          # so far apart are the numbers of those who came and those who come after them
+
+## Others in place of group `id` (cloud U): the same way at the same hours, other names and other faces.
+func others(id: int, turn: int) -> void:
+	for g: Group in groups:
+		if g.id != id or g.turn == turn:
+			continue
+		g.turn = turn
+		_set_drawn(g, false)
+		for rig: CrowdRig in g.rigs:
+			rig.queue_free()
+		g.rigs.clear()
+		g.anims.clear()
+		g.looks.clear()
+		g.led.clear()
+		g.light = null
+		g.names.clear()
+		for k in g.people:
+			g.names.append(gate.road_name(g.id * 4 + k + turn * TURN) if gate != null else "Aldous Reeve")
+
+
 func _person_role(g: Group) -> StringName:
 	return {"cart": &"merchant", "mule_train": &"merchant", "pilgrim": &"priest", "hunter": &"hunter"}.get(g.type, &"commoner") as StringName
 
 
 func _look_person(g: Group, i: int) -> Dictionary:
-	var pid := g.id * 4 + i
+	var pid := g.id * 4 + i + g.turn * TURN
 	return {
 		person_seed = world_seed * 6151 + pid,
 		lineage_seed = pid + 1,
@@ -973,7 +1008,7 @@ func _look_person(g: Group, i: int) -> Dictionary:
 
 func _request_people(g: Group) -> void:
 	for i in range(g.rigs.size(), g.people):
-		_rigs.request("road:%d:%d" % [g.id, i], _look_person(g, i), {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
+		_rigs.request("road:%d:%d:%d" % [g.id, i, g.turn], _look_person(g, i), {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
 
 
 ## Takes the group's figures from the rig factory, in order, as far as they are ready and this frame's budget goes.
@@ -982,7 +1017,7 @@ func _build_people(g: Group) -> void:
 		_mat = RigBake.material()      # the rig material: what the camera's actor fade dithers
 	_request_people(g)
 	for i in range(g.rigs.size(), g.people):
-		var got := _rigs.take("road:%d:%d" % [g.id, i], _mat, _glow)
+		var got := _rigs.take("road:%d:%d:%d" % [g.id, i, g.turn], _mat, _glow)
 		if got.is_empty():
 			return
 		var rig := got["rig"] as CrowdRig
@@ -1015,7 +1050,7 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 	if gate == null:
 		return
 	for g: Group in groups:
-		if not g.moving:
+		if not g.moving or struck.has(g.id):
 			continue
 		if g.held > 1.5 and not g.told and not g.names.is_empty() and g.pos.distance_to(listener_pos) <= RoadBreaks.num("say_m"):      # lane DG
 			g.told = gate.say(g.names[0], RoadBreaks.words(g.id + g.turned), {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
@@ -1058,7 +1093,7 @@ func send_off(road: String) -> int:
 	if clock == null:
 		return 0
 	for g: Group in groups:
-		if g.road != road or not g.is_cart or parked.has(g.id) or g.moving_rank >= moving_share(clock.minute_f()):
+		if g.road != road or not g.is_cart or parked.has(g.id) or gone.has(g.id) or g.moving_rank >= moving_share(clock.minute_f()):
 			continue
 		if g.stop_i >= 0:
 			_end_stop(g)
