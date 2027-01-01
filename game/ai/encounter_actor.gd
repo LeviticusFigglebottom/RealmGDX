@@ -23,7 +23,7 @@ var encounter_id := ""
 var archetype := ""
 var targets: Array = []            # RigActors this one may strike (the encounter fills it every tick)
 var untouchable: Dictionary = {}   # RigActor -> true: getting up; a blow passes through it and nothing is reported
-var spec: Dictionary = {}          # the attack in progress: {id, damage, poise, guard_break, kind, seg, ranged}
+var spec: Dictionary = {}          # the attack in progress: {id, damage, poise, guard_break, kind, seg, ranged, strikes_as, guard_as}
 var base_table: Dictionary = {}    # the weapon's resolved third-person table
 var shared_table: Dictionary = {}
 var move_speed_now := 0.0          # set by the encounter: how fast it was moved this tick
@@ -397,11 +397,34 @@ func _combat(_dt: float) -> void:
 		var t0 := fsm.clip_t_prev
 		var t1 := fsm.clip_t
 		if t1 > t0 and t1 > a0 and t0 < a1:
-			if not _sweep_targets(maxf(t0, a0 - 0.0001), minf(t1, a1), a1):
+			# `strikes_as`: whom it strikes and when is another blow's, which this one is only drawn for (same length, same live part).
+			var drawn := fsm.clip
+			if spec.has("strikes_as"):
+				_turn_hafts()
+				fsm.clip = StringName("%s_%s" % [fsm.family, spec.strikes_as])
+			var struck := _sweep_targets(maxf(t0, a0 - 0.0001), minf(t1, a1), a1)
+			if spec.has("strikes_as"):
+				_turn_hafts()
+			if fsm.clip != drawn and fsm.is_attack():
+				fsm.clip = drawn
+				_pose_at(fsm.clip_t)
+			elif not struck:
 				_pose_at(t1)
 		_seg_prev = _segment()
 	elif fsm.state == ActionFSM.State.WINDUP:
 		_seg_prev = _segment()
+
+
+## The plan of how the haft turns in the hand is made once a swing (RigActor._planned_roll); a blow drawn as one and struck as another has two.
+var _other_haft: Array = ["", PackedFloat32Array(), 0.0]
+
+
+func _turn_hafts() -> void:
+	var was := [_haft_key, _haft_plan, _haft_ct]
+	_haft_key = _other_haft[0]
+	_haft_plan = _other_haft[1]
+	_haft_ct = _other_haft[2]
+	_other_haft = was
 
 
 ## RigActor._sweep_substeps against the hurtboxes of `targets`: the blade's arc from clip time ta to tb in steps of at
@@ -549,7 +572,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 		zone_gap = hb.signed_distance(r.point),
 		from = global_position, dir = (travel if travel.length() > 0.001 else global_transform.basis.z).normalized(),
 		push = (target.global_position - global_position) * Vector3(1, 0, 1),
-		swing = fsm.dir, heavy = fsm.heavy, family = family, kind = &"shove" if shove else &"swing",
+		swing = StringName(String(spec.get("guard_as", fsm.dir))), heavy = fsm.heavy, family = family, kind = &"shove" if shove else &"swing",
 		style = &"simple", stance = stance, from_back = from_back,
 		damage = dmg, dtype = "crush" if (shove or family == &"heavy") else "cut",
 		knock = knock_v,

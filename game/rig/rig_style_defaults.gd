@@ -9,6 +9,7 @@ extends RefCounted
 
 const FAMILIES := [&"blade", &"heavy"]
 const DIRS := [&"right", &"left", &"overhead", &"thrust"]
+const LIKE := {&"slant": &"right", &"under": &"overhead", &"low": &"right"}
 
 
 static func make(kind: StringName) -> RigStyle:
@@ -199,6 +200,11 @@ static func _default() -> RigStyle:
 				keys = [[0.0, StringName("%s_ready" % f)], [tm[0], StringName(pre + "wind")],
 					[(tm[1] + tm[2]) * 0.5, StringName(pre + "mid")], [tm[2], StringName(pre + "end")],
 					[tm[3], StringName("%s_ready" % f)]]}
+		for d: StringName in LIKE:                         # drawn another way, timed as the blow they stand for
+			var like: Dictionary = c[StringName("%s_%s" % [f, LIKE[d]])]
+			if p.has(StringName("%s_%s_wind" % [f, d])):
+				c[StringName("%s_%s" % [f, d])] = like.merged({keys = like.keys.map(func(k: Array) -> Array:
+					return [k[0], StringName(String(k[1]).replace("_%s_" % LIKE[d], "_%s_" % d))])}, true)
 		c[StringName("%s_shove" % f)] = {mask = &"upper", loop = false, windup = 0.16, active = [0.18, 0.3], length = 0.55,
 			keys = [[0.0, StringName("%s_ready" % f)], [0.16, StringName("%s_shove_wind" % f)],
 				[0.28, StringName("%s_shove_hit" % f)], [0.55, StringName("%s_ready" % f)]]}

@@ -128,11 +128,11 @@
       "kind": "bandit",
       "weapon": "great_dane_axe",
       "behaviour": {"pushes_forward": true},
-      "pattern": ["overhead_chop", "sweep"],
+      "pattern": ["low_hew", "falling_cut"],
       "pattern_doc": "inferred: the spec lists the two attacks but not an order",
       "attacks": [
-        {"id": "overhead_chop", "windup_s": 0.85, "active_s": 0.2, "recover_s": 1.3, "token": "melee", "guard_break": true, "hyper_armour_from_s": 0.3, "poise_taken_mult": 0.3, "flash_s": 0.1, "flash_doc": "0.1 s flash on the axe head at the commit point"},
-        {"id": "sweep", "windup_s": 0.75, "active_s": 0.22, "recover_s": 0.9, "token": "melee", "arc": "wide"}
+        {"id": "low_hew", "windup_s": 0.85, "active_s": 0.2, "recover_s": 1.3, "token": "melee", "guard_break": true, "hyper_armour_from_s": 0.3, "poise_taken_mult": 0.3, "flash_s": 0.1, "flash_doc": "0.1 s flash on the axe head at the commit point", "doc": "no guard and no parry holds it, so it is drawn low behind him and hewn up (test_blow_reach); whom it strikes is as it was when it came from above"},
+        {"id": "falling_cut", "windup_s": 0.75, "active_s": 0.22, "recover_s": 0.9, "token": "melee", "arc": "wide", "doc": "may be parried, so it is drawn up over the shoulder and falls slanting, round"}
       ]
     },
     {

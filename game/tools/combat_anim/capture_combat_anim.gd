@@ -508,7 +508,7 @@ func _enemy_windups() -> void:
 	var beats: Array[String] = []
 	for f in 48:
 		if f == 2:
-			heavy.begin({id = "overhead_chop", windup_s = 0.85, active_s = 0.2, recover_s = 1.3, dir = "overhead", heavy = true, guard_break = true})
+			heavy.begin({id = "overhead", windup_s = 0.85, active_s = 0.2, recover_s = 1.3, dir = "overhead", heavy = true, guard_break = true})
 		if f == 9:                     # so both blows land together: 0.85 - 0.6 s = 7.5 frames later
 			light.begin({id = "light_slash", windup_s = 0.6, active_s = 0.15, recover_s = 0.5, dir = "right", heavy = false})
 		for e: EncounterActor in [light, heavy]:

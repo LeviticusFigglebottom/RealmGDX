@@ -441,7 +441,7 @@
     }
   },
   "telegraphs": {
-    "doc": "Enemy attack timings in ticks: windup_f (never below floor_f, the 0.40 s telegraph floor), active_f, recover_f. cue fires cue_lead_f ticks before the active frame (the 'now' tell); parryable/blockable say how the player may answer; guard_break attacks break a raised guard; poise is the poise damage of a landed blow. Valley rows equal data/ai/combat_enemies.json seconds x 60 rounded up (the test checks).",
+    "doc": "Enemy attack timings in ticks: windup_f (never below floor_f, the 0.40 s telegraph floor), active_f, recover_f. cue fires cue_lead_f ticks before the active frame (the 'now' tell); parryable/blockable say how the player may answer; guard_break attacks break a raised guard (a row with a `source` has none of the three: there that file's guard_break says it, and CombatSysData.telegraph reads it); poise is the poise damage of a landed blow. Valley rows equal data/ai/combat_enemies.json seconds x 60 rounded up (the test checks).",
     "floor_f": 24,
     "enemies": {
       "bandit_skirmisher": {
@@ -453,9 +453,6 @@
             "recover_f": 30,
             "cue": "glint",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 12
           },
@@ -465,9 +462,6 @@
             "recover_f": 54,
             "cue": "glint",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 12
           },
@@ -477,9 +471,6 @@
             "recover_f": 36,
             "cue": "shield_flash",
             "cue_lead_f": 10,
-            "parryable": false,
-            "blockable": true,
-            "guard_break": true,
             "heavy": false,
             "poise": 24
           }
@@ -488,27 +479,21 @@
       "bandit_cleaver": {
         "source": "data/ai/combat_enemies.json",
         "attacks": {
-          "overhead_chop": {
+          "low_hew": {
             "windup_f": 51,
             "active_f": 12,
             "recover_f": 78,
             "cue": "glint_heavy",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": true,
             "poise": 30
           },
-          "sweep": {
+          "falling_cut": {
             "windup_f": 45,
             "active_f": 14,
             "recover_f": 54,
             "cue": "glint_heavy",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": true,
             "poise": 26
           }
@@ -523,9 +508,6 @@
             "recover_f": 54,
             "cue": "bowstring",
             "cue_lead_f": 10,
-            "parryable": false,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8,
             "ranged": true
@@ -536,9 +518,6 @@
             "recover_f": 42,
             "cue": "boot_lift",
             "cue_lead_f": 10,
-            "parryable": false,
-            "blockable": true,
-            "guard_break": true,
             "heavy": false,
             "poise": 20
           }
@@ -553,9 +532,6 @@
             "recover_f": 57,
             "cue": "glint_heavy",
             "cue_lead_f": 10,
-            "parryable": false,
-            "blockable": false,
-            "guard_break": true,
             "heavy": true,
             "poise": 26
           },
@@ -565,9 +541,6 @@
             "recover_f": 36,
             "cue": "glint",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 12
           }
@@ -582,9 +555,6 @@
             "recover_f": 66,
             "cue": "light_at_hand",
             "cue_lead_f": 10,
-            "parryable": false,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8,
             "ranged": true
@@ -595,9 +565,6 @@
             "recover_f": 48,
             "cue": "staff_drawn",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 12
           }
@@ -612,9 +579,6 @@
             "recover_f": 42,
             "cue": "fist_drawn",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8
           }
@@ -629,9 +593,6 @@
             "recover_f": 48,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 18
           },
@@ -641,9 +602,6 @@
             "recover_f": 33,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8
           }
@@ -658,9 +616,6 @@
             "recover_f": 48,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 18
           },
@@ -670,9 +625,6 @@
             "recover_f": 33,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8
           }
@@ -687,9 +639,6 @@
             "recover_f": 48,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 18
           },
@@ -699,9 +648,6 @@
             "recover_f": 33,
             "cue": "snarl",
             "cue_lead_f": 10,
-            "parryable": true,
-            "blockable": true,
-            "guard_break": false,
             "heavy": false,
             "poise": 8
           }
@@ -867,7 +813,7 @@
         "guard_break_attack": "buckler_bash"
       },
       "bandit_cleaver": {
-        "guard_break_attack": "overhead_chop"
+        "guard_break_attack": "low_hew"
       },
       "bandit_marksman": {
         "guard_break_attack": "kick"

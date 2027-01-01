@@ -22,12 +22,13 @@ var _failed := 0
 
 
 ## The wind-ups a valley bandit plays (valley_combat_encounters._attack_spec: "strike" alternates right and
-## left, "combo_second" is the left backhand, "overhead_chop" the overhead); the hero shares them. combat-anim
+## left, "combo_second" is the left backhand); the hero shares them. combat-anim
 ## added the two-handed family (both fists are looked at: the left hand rides the haft) and the staff's three
 ## spell gestures (both hands work), and runs every case through the whole held coil, charge and tremble
 ## included, not only to the first still frame. [family, dir, stance, gesture]
 const CASES: Array = [[&"blade", &"overhead"], [&"blade", &"right"], [&"blade", &"left"], [&"blade", &"thrust"],
 	[&"heavy", &"overhead"], [&"heavy", &"right"], [&"heavy", &"left"], [&"heavy", &"thrust"],
+	[&"heavy", &"slant"], [&"heavy", &"under"], [&"blade", &"low"],
 	[&"heavy", &"right", &"staff_channel", &"flame"], [&"heavy", &"right", &"staff_channel", &"tide"],
 	[&"heavy", &"right", &"staff_channel", &"storm"]]
 const HOLD_S := 0.85          # held this long the charge is full (ActionFSM.charge) and the coil at its deepest

@@ -160,12 +160,25 @@ static func enemy_attacks(kind: String) -> Dictionary:
 	return ((section("telegraphs").get("enemies", {}) as Dictionary).get(kind, {}) as Dictionary).get("attacks", {}) as Dictionary
 
 
+static func _rule_of(kind: String, attack_id: String) -> Dictionary:
+	for e: Dictionary in CombatData.file("ai/combat_enemies.json").get("enemies", []):
+		if String(e.get("id", "")) == kind and e.get("attacks") is Array:
+			for a: Dictionary in e.attacks:
+				if String(a.get("id", "")) == attack_id:
+					var breaks := bool(a.get("guard_break", false))
+					return {"guard_break": breaks, "parryable": not breaks and not bool(a.get("projectile", false)), "blockable": not breaks}
+	return {}
+
+
 ## The telegraph row of one enemy attack with every default filled in and the floor applied:
 ## {id, windup_f, active_f, recover_f, cue, cue_lead_f, parryable, blockable, guard_break, heavy, ranged, poise}.
 ## An unknown attack gets a floor-length generic row (so a live enemy never strikes untelegraphed).
 static func telegraph(kind: String, attack_id: String) -> Dictionary:
 	var raw: Dictionary = enemy_attacks(kind).get(attack_id, {}) as Dictionary
 	var fl := telegraph_floor()
+	# What may be done against a blow of the valley's fighters stands in their own table and nowhere else.
+	if String(((section("telegraphs").get("enemies", {}) as Dictionary).get(kind, {}) as Dictionary).get("source", "")) != "" and not raw.is_empty():
+		raw = raw.merged(_rule_of(kind, attack_id))
 	return {
 		"id": attack_id,
 		"known": not raw.is_empty(),

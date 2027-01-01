@@ -3,7 +3,7 @@ extends SceneTree
 ##   REACH  the held coil is reached early (by 55 % of the wind-up for a light, 62 % for a heavy)
 ##   HOLD   then held, weapon in sight (a heavy one straining a little deeper); HITCH the last 14 % draws it back
 ##   SHAPE  light and heavy differ at a distance: the heavy's weapon is higher and further back, its hips lower
-##   TIME   the wind-up lasts what data/ai/combat_enemies.json gives it (light_slash 0.6 s, overhead_chop 0.85 s)
+##   TIME   the wind-up lasts what data/ai/combat_enemies.json gives it (light_slash 0.6 s, low_hew 0.85 s)
 ##   SMOOTH no jump from the held coil into the blow (the hold is let go over the drive)
 ##   BEATS  windup_start, windup_full (at the coil), strike, in order
 ## Run: godot --headless --path game --script res://rig/tests/test_enemy_telegraph.gd   (exit = failed checks)
@@ -106,18 +106,18 @@ func _run() -> void:
 	var light_w := 0.6
 	var heavy_w := 0.85
 	var txt := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/ai/combat_enemies.json"))
-	check(txt.contains("\"light_slash\", \"windup_s\": 0.6,") and txt.contains("\"overhead_chop\", \"windup_s\": 0.85,"),
-		"the wind-ups are the table's (data/ai/combat_enemies.json: light_slash 0.6 s, overhead_chop 0.85 s)")
+	check(txt.contains("\"light_slash\", \"windup_s\": 0.6,") and txt.contains("\"low_hew\", \"windup_s\": 0.85,"),
+		"the wind-ups are the table's (data/ai/combat_enemies.json: light_slash 0.6 s, low_hew 0.85 s)")
 	var a := _fighter(stage, "arming_sword", 0.0)
 	var b := _fighter(stage, "great_dane_axe", 3.0)
 	var light := _swing(a, {id = "light_slash", windup_s = light_w, active_s = 0.15, recover_s = 0.5, dir = "right", heavy = false})
-	var heavy := _swing(b, {id = "overhead_chop", windup_s = heavy_w, active_s = 0.2, recover_s = 1.3, dir = "overhead", heavy = true, guard_break = true})
+	var heavy := _swing(b, {id = "overhead", windup_s = heavy_w, active_s = 0.2, recover_s = 1.3, dir = "overhead", heavy = true, guard_break = true})
 	check(not light.is_empty() and not heavy.is_empty(), "both fighters swing (%d, %d ticks)" % [light.size(), heavy.size()])
 	if light.is_empty() or heavy.is_empty():
 		_end(stage)
 		return
 	var L := _report("light", light, _logs["light_slash"], light_w, 0.55, 0.12)
-	var H := _report("heavy", heavy, _logs["overhead_chop"], heavy_w, 0.62, 0.3)
+	var H := _report("heavy", heavy, _logs["overhead"], heavy_w, 0.62, 0.3)
 	# Seen from 4-5 m: the heavy's weapon is high over and behind the head, the light's cocked at the shoulder.
 	var lc: Vector3 = L.coil
 	var hc: Vector3 = H.coil

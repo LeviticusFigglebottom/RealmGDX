@@ -110,7 +110,7 @@ func _data() -> void:
 	var saved: Dictionary = (steps[1] as Dictionary).duplicate()
 	(steps[1] as Dictionary)["id"] = String((steps[0] as Dictionary)["id"])
 	(steps[1] as Dictionary)["stamina_mult"] = 0.0
-	var tl: Dictionary = (((d["telegraphs"] as Dictionary)["enemies"] as Dictionary)["bandit_cleaver"] as Dictionary)["attacks"]["sweep"]
+	var tl: Dictionary = (((d["telegraphs"] as Dictionary)["enemies"] as Dictionary)["bandit_cleaver"] as Dictionary)["attacks"]["falling_cut"]
 	var saved_w := int(tl["windup_f"])
 	tl["windup_f"] = 12
 	var errs2 := CombatSysData.validate()
@@ -551,7 +551,7 @@ func _fight(p_seed: int) -> CombatSys:
 		if t % 70 == 0:
 			s.begin_telegraph("b1", "light_slash", 0)
 		if t % 95 == 5:
-			s.begin_telegraph("b2", "overhead_chop", 1)
+			s.begin_telegraph("b2", "low_hew", 1)
 		if t % 60 == 30:
 			s.begin_telegraph("w1", "lunge", 0)
 		if t % 70 == 20:

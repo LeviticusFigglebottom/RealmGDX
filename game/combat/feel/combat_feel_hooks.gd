@@ -194,7 +194,7 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	var counter := kind == "hit_taken" and bool(event_info.get("counter", false))   # caught mid-swing
 	var ev := {
 		"kind": kind, "weight": weight,
-		"heavy": counter or String(event_info.get("attack_id", "")) in ["overhead_chop"],
+		"heavy": counter or String(event_info.get("attack_id", "")) in ["low_hew"],
 		"material": shield_material if kind != "hit_taken" else "leather",
 		"reduced_motion": reduced_motion(), "hit_stop_scale": _hit_stop_scale(),
 	}

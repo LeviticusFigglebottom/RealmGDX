@@ -2468,7 +2468,7 @@ const STARTLE_S := 0.45
 const STARTLE_MPS := 4.4               # easing off over STARTLE_S: a metre
 const STARTLE_HOLD_S := 1.6
 const _ATTACK_DAMAGE_MULT := {
-	"light_slash": 1.0, "combo_second": 1.15, "buckler_bash": 0.4, "overhead_chop": 1.0, "sweep": 0.8,
+	"light_slash": 1.0, "combo_second": 1.15, "buckler_bash": 0.4, "low_hew": 1.0, "falling_cut": 0.8, "sweep": 0.8,
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
 }
 ## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
@@ -2546,7 +2546,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	f["attack_poise"] = float(f["base_poise"]) * (2.0 if bool(a.get("poise_damage", false)) else 1.0)
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
-	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
+	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "low_hew"
 	if forced_id == "" and String(f.get("teach", "")) == "":
 		_brain_react(f)
 	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
@@ -2597,11 +2597,20 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["dir"] = "left"                    # the backhand
 		"strike":
 			spec["dir"] = "right" if (int(f.get("swings", 0)) & 1) == 0 else "left"
-		"overhead_chop":
-			spec["dir"] = "overhead"
+		"low_hew":                                   # no guard holds it: so it comes from below (whom it strikes: as when it came from above)
+			spec["dir"] = "under"
+			spec["strikes_as"] = "overhead"
+			spec["guard_as"] = "right"
 			spec["heavy"] = true
+		"falling_cut":                               # may be parried: so it comes from above, and round
+			spec["dir"] = "slant"
+			spec["strikes_as"] = "right"
+			spec["guard_as"] = "overhead"
 		"sweep":
-			spec["heavy"] = bool(spec["guard_break"])    # the one no guard holds is drawn back as far as a heavy cut goes
+			if bool(spec["guard_break"]):            # no guard holds it: low, and round
+				spec["heavy"] = true
+				spec["dir"] = "low"
+				spec["strikes_as"] = "right"
 		"buckler_bash":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_SHIELD

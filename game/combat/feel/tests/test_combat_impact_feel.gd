@@ -307,7 +307,7 @@ func _run() -> void:
 		"hitstop %d ms" % roundi(host._hitstop_t * 1000.0))
 	ctrl.motion_reduction = true
 	var n_k := ctrl.kicks.size()
-	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_cleaver", "attack_id": "overhead_chop"}, Vector3(0, 1, -1))
+	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_cleaver", "attack_id": "low_hew"}, Vector3(0, 1, -1))
 	_gate("FEEL-14", ctrl.kicks.size() == n_k, "Hooks: under motion reduction a blow taken moves no camera")
 	# P2 hooks: a body with `anim_event` times the tell and whoosh; state edges then do not fire them twice.
 	var rig := FakeRig.new()

@@ -153,7 +153,7 @@ Branch `claude/prod-combat-anim`, merged with integration `0e1e62cb` (combat-fee
   are on the reins.
 - **Enemy wind-ups read from the body.** A valley fighter reaches its coil early in the table's wind-up and
   holds it there, weapon in sight; the last 14 % draws it back, the hitch before the blow. A light attack snaps
-  into a compact coil at the shoulder and waits; a heavy one (overhead_chop, or any two-handed fighter) heaves
+  into a compact coil at the shoulder and waits; a heavy one (any two-handed fighter) heaves
   up slowly, sinks, twists and keeps straining deeper. The wind-up lengths are the table's to the frame.
 
 ### Code

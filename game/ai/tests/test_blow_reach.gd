@@ -3,9 +3,17 @@ extends SceneTree
 ## strikes, played by the real body through the real clip, against a ring of bodies round him.
 ##   BLOW   where the tip is at the held coil, how it travels while it is live, and whether a parry turns it (the rule)
 ##   RING   per direction (degrees, + = his left) the distances struck, with the moment and the zone
+## One language for all of them (the lead, 31 December): what may be parried comes from above, what may not comes low.
+##   BR1 each blow of the table tells its rule by the height of the held weapon (planted: the cleaver's two as they were)
+##   BR2 whom a blow strikes, when and where on the body is what it was before it was drawn another way (`strikes_as`)
+##   BR3 and the blade that is seen comes near whoever it hurts
 ## godot --headless --fixed-fps 60 --path game --script res://ai/tests/test_blow_reach.gd [-- ring=bandit_cleaver]
 
 const DT := 1.0 / 60.0
+## Below this part of his height the held weapon is low. A boot is always low, and may be parried: it is not wide, and it is named here.
+const LOW := 0.62
+const NAMED := ["bandit_marksman kick"]
+const NEAR_M := 0.55
 const DISTS := [0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 3.2]
 
 
@@ -18,6 +26,16 @@ class Probe extends EncounterActor:
 		if not struck.has(hb.actor):
 			struck[hb.actor] = [clock, String(hb.zone), hb.multiplier()]
 		return false
+
+
+var _p := 0
+var _f := 0
+
+
+func _ok(id: String, ok: bool, what: String) -> void:
+	print("  [%s] [%s] %s" % ["PASS" if ok else "FAIL", id, what])
+	_p += int(ok)
+	_f += int(not ok)
 
 
 func _initialize() -> void:
@@ -59,12 +77,26 @@ func _run() -> void:
 				var f := {"id": e.id, "attack_id": a.id, "windup_sec": a.windup_s, "active_sec": a.active_s, "recover_sec": a.recover_s,
 					"attack_damage": 10.0, "attack_poise": 10.0, "guard_break": bool(a.get("guard_break", false)), "swings": n}
 				var spec: Dictionary = ce.call(&"_attack_spec", f)
-				_look(p, String(e.id), spec)
-				if String(e.id) == ring:
-					_ring(p, spec, marks)
+				var at := _look(p, String(e.id), spec)
+				var nm := "%s %s %s" % [e.id, a.id, spec.dir]
+				if not NAMED.has("%s %s" % [e.id, a.id]):
+					_ok("BR1", (at < LOW) == bool(spec.guard_break), "%s: %s, the weapon is held at %.2f of his height" % [nm, "no parry" if bool(spec.guard_break) else "parry", at])
+				if spec.has("strikes_as"):
+					var was := spec.duplicate()
+					was["dir"] = spec.strikes_as
+					was.erase("strikes_as")
+					was.erase("guard_as")
+					if String(a.id) != "sweep":
+						var before := _look(p, String(e.id) + " (as it was)", was)
+						_ok("BR1", (before < LOW) != bool(spec.guard_break), "planted: %s as it was drawn before says the opposite (%.2f)" % [nm, before])
+					var old := _ring(p, was, marks, false)
+					var now := _ring(p, spec, marks, String(e.id) == ring)
+					_ok("BR2", str(old.struck) == str(now.struck) and not (old.struck as Dictionary).is_empty(), "%s strikes %d places, as before, at the same moment and the same spot" % [nm, (now.struck as Dictionary).size()])
+					_ok("BR3", float(now.far) <= NEAR_M, "%s: the blade one sees comes within %.2f m of whoever it hurts (as it was: %.2f); off: %s" % [nm, now.far, old.far, now.off])
 		p.queue_free()
 	ce.free()
-	quit(0)
+	print("test_blow_reach: %d passed, %d failed" % [_p, _f])
+	quit(mini(_f, 1))
 
 
 func _blow(p: Probe, spec: Dictionary, each := Callable()) -> void:
@@ -84,7 +116,8 @@ func _blow(p: Probe, spec: Dictionary, each := Callable()) -> void:
 			each.call()
 
 
-func _look(p: Probe, who: String, spec: Dictionary) -> void:
+## How high the tip is at the held coil, as a part of his height.
+func _look(p: Probe, who: String, spec: Dictionary) -> float:
 	var inv := p.global_transform.affine_inverse()
 	p.targets = []
 	var wind: Array = []
@@ -93,7 +126,7 @@ func _look(p: Probe, who: String, spec: Dictionary) -> void:
 		var tip: Vector3 = inv * (p._segment()[1] as Vector3)
 		(wind if p.fsm.state == ActionFSM.State.WINDUP else live).append(tip))
 	if wind.is_empty() or live.is_empty():
-		return
+		return -1.0
 	var coil: Vector3 = wind[int(wind.size() * 0.84)]
 	var down := 0.0
 	var side := 0.0
@@ -104,24 +137,40 @@ func _look(p: Probe, who: String, spec: Dictionary) -> void:
 		prev = t
 	print("BLOW %s %s dir %s heavy %s: parry %s, tip at the coil (%.2f %.2f %.2f) of %.2f m, live down %.2f m and across %.2f m, ends at %.2f, %d ticks wind %d live"
 		% [who, spec.id, spec.dir, spec.heavy, "NO" if bool(spec.guard_break) else "yes", coil.x, coil.y, coil.z, p.figure_height, down, side, (live.back() as Vector3).y, wind.size(), live.size()])
+	return coil.y / p.figure_height
 
 
-func _ring(p: Probe, spec: Dictionary, marks: Array[RigActor]) -> void:
-	var n := 0
+func _ring(p: Probe, spec: Dictionary, marks: Array[RigActor], say: bool) -> Dictionary:
+	var struck := {}
+	var far := 0.0
+	var off: Array[String] = []
 	for deg in range(-180, 180, 15):
 		var at := Vector3(sin(deg_to_rad(deg)), 0.0, cos(deg_to_rad(deg)))
 		for i in marks.size():
 			(marks[i] as EncounterActor).place(p.global_position + at * float(DISTS[i]), deg_to_rad(deg) + PI)
 			marks[i].force_update_transform()
 		p.targets = marks.duplicate()
-		_blow(p, spec)
+		var near: Array[float] = []
+		near.resize(marks.size())
+		near.fill(9.0)
+		_blow(p, spec, func() -> void:
+			if p.fsm.state != ActionFSM.State.ACTIVE:
+				return
+			var sg: Array = p._segment()
+			for i in marks.size():
+				var feet := marks[i].global_position
+				var c := Geometry3D.get_closest_points_between_segments(sg[0], sg[1], feet + Vector3(0, 0.1, 0), feet + Vector3(0, 1.55, 0))
+				near[i] = minf(near[i], (c[0] as Vector3).distance_to(c[1])))
 		var line := ""
 		for i in marks.size():
 			if p.struck.has(marks[i]):
 				var s: Array = p.struck[marks[i]]
-				line += " %.1f@%.2f%s*%.2f" % [DISTS[i], s[0], s[1], s[2]]
-				n += 1
-		if line != "":
+				struck["%d %.1f" % [deg, DISTS[i]]] = [snappedf(s[0], 0.001), s[1], s[2]]
+				far = maxf(far, near[i])
+				if near[i] > NEAR_M:
+					off.append("%d at %.1f m: %.2f" % [deg, DISTS[i], near[i]])
+				line += " %.1f@%.2f%s(%.2f)" % [DISTS[i], s[0], s[1], near[i]]
+		if line != "" and say:
 			print("RING %s %4d:%s" % [spec.id, deg, line])
 	p.targets = []
-	print("RING %s strikes %d of %d places" % [spec.id, n, 24 * marks.size()])
+	return {struck = struck, far = far, off = off}

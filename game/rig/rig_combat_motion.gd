@@ -55,6 +55,21 @@ const BODY := {
 		heavy_drive_k = 1.0,
 		follow = {yaw = 2.0, pitch = 4.0, roll = 0.0, x = 0.0, y = -0.3, z = 0.2, lunge = 0.0},
 	},
+	&"slant": {
+		coil = {yaw = -12.0, pitch = -7.0, roll = -4.0, x = -0.4, y = 0.2, z = -0.8, lunge = -4.0},
+		drive = {yaw = 14.0, pitch = 12.0, roll = 5.0, x = 0.5, y = -0.7, z = 1.1, lunge = 14.0},
+		follow = {yaw = 12.0, pitch = 4.0, roll = 3.0, x = 0.3, y = -0.2, z = 0.2, lunge = 0.0},
+	},
+	&"low": {
+		coil = {yaw = -14.0, pitch = 3.0, roll = -4.0, x = -0.5, y = -1.2, z = -0.7, lunge = -4.0},
+		drive = {yaw = 16.0, pitch = 6.0, roll = 5.0, x = 0.6, y = -1.0, z = 1.0, lunge = 14.0},
+		follow = {yaw = 12.0, pitch = 4.0, roll = 3.0, x = 0.3, y = -0.4, z = 0.2, lunge = 0.0},
+	},
+	&"under": {
+		coil = {yaw = -12.0, pitch = 4.0, roll = -5.0, x = -0.5, y = -1.4, z = -0.8, lunge = -4.0},
+		drive = {yaw = 10.0, pitch = -4.0, roll = 2.0, x = 0.3, y = -0.2, z = 1.4, lunge = 16.0},
+		follow = {yaw = 4.0, pitch = -3.0, roll = 0.0, x = 0.0, y = 0.2, z = 0.2, lunge = 0.0},
+	},
 	&"thrust": {
 		# The thrust drives along the point: little pitch or sink (a trunk bowing over swings a long point down
 		# across its own line; test_weapon_fit "thrust").

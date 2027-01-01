@@ -12,8 +12,8 @@ Every windup is at least 0.4 s. Times in seconds.
 | Crag Skirmisher | light_slash | 0.45 | 0.15 | 0.5 | melee | 0.44 / 0.15 / 0.48 |
 |  | combo_second | 0.4 | 0.15 | 0.75 | melee |  |
 |  | buckler_bash | 0.5 | 0.12 | 0.6 | melee |  |
-| Ironhand Cleaver | overhead_chop | 0.85 | 0.2 | 1.1 | melee | 0.72 / 0.18 / 0.95 |
-|  | sweep | 0.65 | 0.22 | 0.9 | melee |  |
+| Ironhand Cleaver | low_hew | 0.85 | 0.2 | 1.1 | melee | 0.72 / 0.18 / 0.95 |
+|  | falling_cut | 0.65 | 0.22 | 0.9 | melee |  |
 | Watchtower Marksman | bow_loose | 1 | 0.1 | 0.9 | ranged | 0.95 / 0.1 / 1.15 |
 |  | kick | 0.5 | 0.12 | 0.7 | melee |  |
 | Ser Aldric of Belorgard | strike | 0.55 | 0.16 | 0.52 | melee | 0.55 / 0.16 / 0.52 |
@@ -66,7 +66,7 @@ for `wolf_pack_brain.gd`. combo_second is modelled as cancelling light_slash's r
 
 - INFO    E07 15 archetypes.json attacks are under 0.4 s; the lead raises them (list in archetype_floor)
 - INFO    E08 bandit_skirmisher light_slash: windup 0.44 -> 0.45, recover 0.48 -> 0.5 (code -> spec)
-- INFO    E08 bandit_cleaver overhead_chop: windup 0.72 -> 0.85, active 0.18 -> 0.2, recover 0.95 -> 1.1 (code -> spec)
+- INFO    E08 bandit_cleaver low_hew: windup 0.72 -> 0.85, active 0.18 -> 0.2, recover 0.95 -> 1.1 (code -> spec)
 - INFO    E08 bandit_marksman bow_loose: windup 0.95 -> 1, recover 1.15 -> 0.9 (code -> spec)
 - INFO    E08 wolf_alpha lunge: windup 0.48 -> 0.5, active 0.16 -> 0.25, recover 0.62 -> 0.8 (code -> spec)
 - INFO    E08 wolf_stalker nip: windup 0.48 -> 0.4, active 0.16 -> 0.12, recover 0.62 -> 0.55 (code -> spec)

@@ -602,6 +602,28 @@ const ATTACKS := {
 		r = {fist = Vector3(-2.01, 3.95, 5.73), fwd = Vector3(0.76, 0.54, 0.35), up = Vector3(-0.46, 0.07, -0.88), pole = Vector3(-0.99, -0.79, -0.01)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
 		r = {fist = Vector3(-3.60, 4.93, 6.63), fwd = Vector3(0.95, -0.10, 0.29), up = Vector3(0.22, -0.45, -0.87), pole = Vector3(-0.30, -0.90, -0.30)}},
+	# The language of the blows (test_blow_reach): what may be parried comes from above, what may not comes low. A great weapon's wide
+	# cut that may be parried is drawn up over the shoulder and falls slanting, round and down; one that breaks any guard is drawn low
+	# behind a back turned to the foe and hewn up before him.
+	&"heavy_slant_wind": {slide_l = 1.0, hips = Vector3(0, -44, 0), torso = Vector3(-10, -33, 0), head = Vector3(10, 70, 0), hips_offset = Vector3(0, -0.5, -0.6),
+		r = {fist = Vector3(-3.37, 8.71, 5.87), fwd = Vector3(-0.37, 0.89, -0.28), up = Vector3(-0.13, -0.35, -0.93), pole = Vector3(-1.07, -0.42, -0.82)}},
+	&"heavy_slant_mid": {hips = Vector3(0, -12, 0), torso = Vector3(8, -30, 0), head = Vector3(-6, 34, 0),
+		r = {fist = Vector3(-2.0, 4.2, 6.0), fwd = Vector3(0.74, 0.34, 0.58), up = Vector3(-0.34, 0.03, -0.94)}},
+	&"heavy_slant_end": {hips = Vector3(0, 20, 0), torso = Vector3(14, 44, 0), head = Vector3(-10, -50, 0), hips_offset = Vector3(0, -1.0, 0.6),
+		r = {fist = Vector3(-2.8, 3.2, 5.6), fwd = Vector3(0.80, -0.45, 0.40), up = Vector3(-0.3, 0.0, -0.95)}},
+	&"heavy_under_wind": {hips = Vector3(0, -44, 0), torso = Vector3(16, -54, 0), head = Vector3(-12, 84, 0), hips_offset = Vector3(0, -3.0, -0.6),
+		r = {fist = Vector3(-0.04, 2.60, 4.95), fwd = Vector3(-0.84, -0.52, 0.16), up = Vector3(-0.49, 0.62, -0.61), pole = Vector3(-1.26, 0.35, -0.32)}},
+	&"heavy_under_mid": {hips = Vector3(0, -14, 0), torso = Vector3(14, -24, 0), head = Vector3(-12, 32, 0), hips_offset = Vector3(0, -2.2, 0.8),
+		r = {fist = Vector3(-2.4, 2.4, 6.2), fwd = Vector3(0.42, -0.24, 0.87), up = Vector3(-0.04, 0.96, 0.28), pole = Vector3(-0.60, -0.70, -0.40)}},
+	&"heavy_under_end": {hips = Vector3(0, 6, 0), torso = Vector3(-4, -6, 0), head = Vector3(2, 2, 0), hips_offset = Vector3(0, -0.4, 1.0),
+		r = {fist = Vector3(-2.4, 6.2, 6.2), fwd = Vector3(0.3, 0.76, 0.57), up = Vector3(-0.37, 0.65, -0.67), pole = Vector3(-0.60, -0.70, -0.40)}},
+	# The same with a sword in one hand: drawn back low beside a bent knee, and round at the height of the knees and hips.
+	&"blade_low_wind": {hips = Vector3(0, -26, 0), torso = Vector3(14, -44, 0), head = Vector3(-10, 62, 0), hips_offset = Vector3(0, -2.8, -0.6),
+		r = {fist = Vector3(-6.8, 1.2, -0.6), fwd = Vector3(-0.62, -0.42, -0.66), up = Vector3(-0.25, 0.91, -0.34)}},
+	&"blade_low_mid": {hips = Vector3(0, -6, 0), torso = Vector3(14, -14, 0), head = Vector3(-10, 18, 0), hips_offset = Vector3(0, -2.6, 0.6),
+		r = {fist = Vector3(-5.0, 1.8, 6.0), fwd = Vector3(0.2, -0.16, 0.97), up = Vector3(0.22, 0.97, 0.12)}},
+	&"blade_low_end": {hips = Vector3(0, 14, 0), torso = Vector3(12, 36, 0), head = Vector3(-8, -42, 0), hips_offset = Vector3(0, -1.6, 0.6),
+		r = {fist = Vector3(1.0, 3.2, 6.2), fwd = Vector3(0.95, 0.02, 0.3), up = Vector3(0.22, 0.65, -0.73)}},
 	&"heavy_thrust_wind": {grip = "thrust", hips = Vector3(0, -18, 0), torso = Vector3(0, -38, 0), head = Vector3(0, 48, 0),
 		r = {fist = Vector3(-5.2, 4.0, 5.0), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(0.0, 1.0, 0.0)}},   # round eleven: fist 0.4 higher (was 3.6; at 4.8 the haft hand crossed the face, test_windup_pose_face)
 	&"heavy_thrust_mid": {grip = "thrust", hips = Vector3(0, -18, 0), torso = Vector3(4, -36, 0), head = Vector3(-2, 46, 0),
@@ -849,7 +871,7 @@ static func attack_poses() -> Dictionary:
 	var out := {}
 	for fam: String in ["blade", "heavy"]:
 		var ready := stance_pose(&"blade_1h" if fam == "blade" else &"heavy_2h", &"ready")
-		for dir: String in ["right", "left", "overhead", "thrust", "shove"]:
+		for dir: String in ["right", "left", "overhead", "thrust", "shove", "slant", "under", "low"]:
 			var prev := ready
 			for part: String in (["wind", "hit"] if dir == "shove" else ["wind", "mid", "end"]):
 				var name := StringName("%s_%s_%s" % [fam, dir, part])
