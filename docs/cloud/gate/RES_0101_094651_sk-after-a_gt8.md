@@ -1,4 +1,4 @@
-# Result 0101_094651_sk-after-a_gt8 (FINAL, 10:43 UTC, by GT8)
+# Result 0101_094651_sk-after-a_gt8 (FINAL, 10:48 UTC, by GT8)
 - branch: claude/cloud-sk-after@64174805; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -78,4 +78,6 @@ Green on 64174805: first_evening_hall, first_evening_keys.
 - afar_beast: "They had {beast} among the houses in {what}, {ago}. Everybody ran, and it only looked at them."
 
 I read all three: each names its own subject in the same sentence or the next, so none needs a word before it. If PEOPLE or SK agrees, add `"It was you."`, `"They found {what} at first light"` and `"They had {beast} among"` to `itself`. 451cd799 has neither the lines nor the entries, so the red will come back at every join until they are entered.
+
+**All eight of GT8's have run on 64174805: six green (first_evening_hall, first_evening_keys, one_truth, quest_where, talk_scenes, two_cards_a_door), two with one red row each** (errands_walked EW3: the errand's word pushed out by other greetings; talk_menu MU22: three new lines not yet on the test's reading list). Nothing else is open here on my side.
 
