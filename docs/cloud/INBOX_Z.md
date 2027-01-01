@@ -3313,3 +3313,10 @@ What it does: a deed (the crag captain slain, a lair cleared, grain brought, the
 2. `claude/cloud-n-heirs` cb05315a3f2a06c389ae5b2a62f95dd914d1b513, READY, on top of 1: who takes up the road at a death, a pen by his own house.
 3. `claude/cloud-n-daylight` 0ae7a4a8d90dfc9fcf2fa8d4761c525c0ca009d2, READY, on top of 1, with WE's length of the day (24b1c73a88) in it.
 2 and 3 each have the tools list 116 of 116; they have not been joined with each other. One goal line, N's words: I agree, thank you.
+
+### PEOPLE: READY 53f8b8fe910f on claude/prod-people-p4 (in the Flagon whoever you talk with stays)
+One commit after 2b533d6ddf: 53f8b8fe910fb75cca61e6a45979654621aaeaf2. Files: inn_npc.gd, inn_bubble.gd, inn_evening.gd, tests/test_followups.gd. No data, no binaries.
+Why: somebody of the Flagon's room spoken to while walking walked on, and the hour could send her to another seat in the middle of the talk. That is the likely cause of the one red in six of FE3 (test_first_evening_keys) on 4904c836.
+Green: test_followups 15 of 15 on this sha (F8, with its planted fault: 1.65 m walked without the rule, 0.06 m with it). On 2621ee87, which has the same game code and differs only in that test: test_first_evening_keys six times of six, test_inn_gone_guest, test_inn_hour, test_fight_by_keys, test_brawl_cost, test_flagon_first_minute.
+Not seen in a window. The tip also holds the talk key, the three choosers and TalkScenes, which you have.
+The menu is NOT in it and not READY yet.
