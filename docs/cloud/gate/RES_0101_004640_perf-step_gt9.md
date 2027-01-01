@@ -1,10 +1,11 @@
-# Result 0101_004640_perf-step_gt9 (part, 7 to come, by GT9)
+# Result 0101_004640_perf-step_gt9 (part, 6 to come, by GT9)
 - branch: claude/prod-perf-p4 @ 08742dcd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 01:11 UTC: test_db_mouths_walk, test_hero_way, test_in_the_air, test_line_climb, test_overhaul_p5_locomotion, test_rig, test_village, test_village_fixes.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_in_the_air [--fixed-fps 60] | 08742dcd | pass | 34 | 3.5 | 0 |
+| test_line_climb | 08742dcd | pass | 105 | 3.5 | 0 |
 
