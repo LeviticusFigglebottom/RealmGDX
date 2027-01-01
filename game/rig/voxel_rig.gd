@@ -2708,6 +2708,10 @@ func set_fade(amount: float, asker: int = 0) -> void:
 			sk.set_instance_shader_parameter(&"fade", fade)
 	for sname: StringName in sockets:
 		_fade_tree(sockets[sname] as Node, fade)
+	for on: Array in [[&"torso", ^"SlingStrap"], [&"hips", ^"Quiver"]]:      # (on the bones themselves: they hung in the air without him)
+		var worn := (bones[on[0]] as Node3D).get_node_or_null(on[1]) if bones.has(on[0]) else null
+		if worn != null:
+			_fade_tree(worn, fade)
 
 
 ## What this person's deeds have left on his skin (BodyMarks): on this body alone, and only when it changes.
@@ -2737,6 +2741,8 @@ func set_pallor(amount: float) -> void:
 static func _fade_tree(n: Node, amount: float) -> void:
 	if n is GeometryInstance3D:
 		(n as GeometryInstance3D).set_instance_shader_parameter(&"fade", amount)
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).get_active_material(0) is BaseMaterial3D:
+			(n as GeometryInstance3D).transparency = amount          # (a scabbard's leather knows no dither: it hung there alone)
 	for c in n.get_children():
 		_fade_tree(c, amount)
 
