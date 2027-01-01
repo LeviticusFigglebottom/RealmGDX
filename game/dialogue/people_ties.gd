@@ -32,7 +32,7 @@ static func line(store: Object, npc: int, subj: int, seed_v: int) -> String:
 		return ""
 	var third := String(((store.get(&"extra") as Dictionary).get(int(best["to"]), {}) as Dictionary).get("key", ""))
 	var why: Dictionary = ties.get("why", {})
-	var reason := String(why.get("%s|%s" % [key, third], why.get("%s|%s" % [third, key], "")))
+	var reason := HomeCast.reason(key, third) if HomeCast.on() else String(why.get("%s|%s" % [key, third], why.get("%s|%s" % [third, key], "")))
 	return (_pick(ties, String(best["kind"]), seed_v).format({"first": first, "third": String(store.call(&"first_name", int(best["to"])))}) + " " + reason).strip_edges()
 
 

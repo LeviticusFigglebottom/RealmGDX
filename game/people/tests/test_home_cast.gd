@@ -152,4 +152,8 @@ func _tables() -> void:
 		var b := int(st.call(&"person_by_key", StringName(String(t[1]))))
 		if a != 0 and b != 0 and not (st.call(&"rel", a, b) as Dictionary).is_empty():
 			tied += 1
+	var why := {}
+	for t: Array in HomeCast._now["ties"]:
+		why[HomeCast.reason(String(t[0]), String(t[1]))] = true
+	_check(why.size() * 2 == (HomeCast._now["ties"] as Array).size() and not why.has("") and not str(why.keys()).contains("{"), "HC5 every tie has a reason of its own", why.keys())
 	_check(tied == (HomeCast._now["ties"] as Array).size(), "HC5 all ties are in the store", [tied, HomeCast._now["ties"]])

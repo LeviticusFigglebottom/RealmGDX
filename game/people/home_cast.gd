@@ -178,6 +178,16 @@ static func _hand_family(full: String) -> bool:
 	return (ValleyNames.canon().get("people", []) as Array).any(func(p: Variant) -> bool: return String(p).ends_with(" " + last))
 
 
+## What lies between the two, as a townsman tells it; "" where the tie came with the work, or in the preset's town.
+static func reason(key_a: String, key_b: String) -> String:
+	for t: Array in _now.get("ties", []):
+		if t[0] == key_a and t[1] == key_b and t.size() > 5:
+			var w: Array = t[5]
+			var lines: Array = (cfg()["reasons"] as Dictionary)[w[0]]
+			return String(lines[int(w[1]) % lines.size()]).format({"a": holder(String(w[2]))["first"], "b": holder(String(w[3]))["first"]})
+	return ""
+
+
 ## Rows as `relationships` of valley_cast.json: [from, to, opinion, familiarity, bonds], both ways.
 static func _ties(seed: int, keys: Array, doc: Dictionary) -> Array:
 	var rule: Dictionary = doc["ties"]
@@ -188,6 +198,7 @@ static func _ties(seed: int, keys: Array, doc: Dictionary) -> Array:
 		met["%s>%s" % f] = true
 		met["%s>%s" % [f[1], f[0]]] = true
 	var i := 0
+	var told_of := {}
 	var kin := {}
 	for kind: String in ["kin", "rival", "friend"]:
 		var span: Array = rule[kind + "_opinion"]
@@ -205,8 +216,15 @@ static func _ties(seed: int, keys: Array, doc: Dictionary) -> Array:
 				kin[a] = true
 				kin[b] = true
 			var bonds: Array = [kind] if kind != "friend" else []
+			var why: Array = (doc["reasons"] as Dictionary)[kind]
+			var w := _draw(seed, "tie_why", i, 0, why.size() - 1)
+			for _try in why.size():            # each once in a town, while there are any left
+				if not told_of.has("%s%d" % [kind, w]):
+					break
+				w = (w + 1) % why.size()
+			told_of["%s%d" % [kind, w]] = true
 			for pair: Array in [[a, b], [b, a]]:
-				out.append([pair[0], pair[1], _draw(seed, "tie_op", out.size(), int(span[0]), int(span[1])), 230 if kind == "kin" else 205, bonds])
+				out.append([pair[0], pair[1], _draw(seed, "tie_op", out.size(), int(span[0]), int(span[1])), 230 if kind == "kin" else 205, bonds, [kind, w, a, b]])
 			left -= 1
 	return out
 
