@@ -110,6 +110,7 @@ var ride := false             # astride a mount: the ride pose takes the seat (n
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
 var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
+var ride_lift := 0.0          # m the mount has set him above where her back would carry him (what of her bounce he does not go along with)
 
 # ---- in the water (lane prod-motion; RigActor sets them while he swims) ----
 var swim := false
@@ -1914,6 +1915,31 @@ static func _spring_steps(dt: float) -> int:
 const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
 
 
+## How much of her back's own up and down he does not go along with, by gait: his knees and hips take it. Sitting he cannot help
+## most of it; standing in the irons at the gallop he is all but still over her.
+const RIDE_QUIET := {&"walk": 0.0, &"trot": 0.35, &"canter": 0.4, &"gallop": 0.85}
+const POST_AT := 0.42              # of her stride: the top of his rise at the trot
+const POST_UP := 0.8
+const POST_NOD := 0.45
+const GALLOP_LOW := 1.0             # voxels under the style's own forward seat
+
+
+static var ride_snaps := false     # tests: true = as it was: up out of the saddle in a fourteenth of a second, down in another, all her bounce his
+
+func ride_quiet() -> float:
+	if ride_snaps:
+		return 0.0
+	var q := 0.0
+	for g: StringName in RIDE_GAITS:
+		q += float(_ride_g[g]) * float(RIDE_QUIET[g])
+	return q * smoothstep(0.0, 1.0, ride_w)
+
+
+## 0 in the saddle .. 1 risen, at the trot, by her stride.
+static func ride_post(phase_: float) -> float:
+	return 0.5 + 0.5 * cos(TAU * (phase_ - POST_AT)) if not ride_snaps else smoothstep(0.0, 0.7, maxf(0.0, sin(TAU * phase_)))
+
+
 ## The ride pose for this tick (style degrees, hips_offset voxels), from her gait and stride:
 ##   walk    seated deep, the hips swaying with her back, the hands giving with her nod;
 ##   trot    posting: up out of the saddle and forward on one diagonal beat, down on the next;
@@ -1939,27 +1965,28 @@ func _ride_pose(dt: float) -> Dictionary:
 	if sp.is_empty():
 		sp = style.pose(&"sit").duplicate()
 	# Posting: rise through the first half of each stride, sit through the second (one rise per two beats).
-	var post := smoothstep(0.0, 0.7, maxf(0.0, sin(ph))) * wt
-	if post > 0.001:
-		sp = _lerp_pose(sp, style.pose(&"ride_post"), post)
+	# One soft wave: up as her back comes up under him on one beat, down as it comes to meet him before the other.
+	var post := ride_post(ride_phase) * wt
+	if post > 0.0001:
+		var trunk := [sp.get(&"hips", Vector3.ZERO), sp.get(&"torso", Vector3.ZERO), sp.get(&"head", Vector3.ZERO)]
+		sp = _lerp_pose(sp, style.pose(&"ride_post"), post if ride_snaps else POST_UP * post)
+		for i in 3:                                      # his trunk goes along with that a little: it does not nod at every step
+			var b: StringName = [&"hips", &"torso", &"head"][i]
+			sp[b] = (trunk[i] as Vector3).lerp(sp[b], 1.0 if ride_snaps else POST_NOD)
 	if wt > 0.001:
 		_add(sp, &"torso", Vector3(8.0 * wt, 0, 0))     # the trot's seat sits a little forward all through
 	if wg > 0.001:
 		sp = _lerp_pose(sp, style.pose(&"ride_gallop"), wg)
-		# The knees and ankles soak up her bound (two beats a stride), so the trunk rides level over it.
-		var soak := sin(ph * 2.0) * wg
-		_add(sp, &"lower_leg_r", Vector3(9.0 * soak, 0, 0))
-		_add(sp, &"lower_leg_l", Vector3(9.0 * soak, 0, 0))
-		_add(sp, &"upper_leg_r", Vector3(-5.0 * soak, 0, 0))
-		_add(sp, &"upper_leg_l", Vector3(-5.0 * soak, 0, 0))
-		_add(sp, &"hips_offset", Vector3(0, -0.5 * soak, 0))
+		if not ride_snaps:                               # with his knees bent, or his legs had nothing left to take her bound with
+			_add(sp, &"hips_offset", Vector3(0.0, -GALLOP_LOW * wg, 0.0))
+		# (His knees soak up her bound: ride_quiet, and _ride_legs keeps his feet in the irons under it.)
 	if wc > 0.001:
 		# The canter's rocking horse: the trunk tips back as she lifts her forehand and forward as she lands on it.
 		var rock := sin(ph) * wc
 		_add(sp, &"torso", Vector3(5.0 * wc + 6.0 * rock, 0, 0))
 		_add(sp, &"hips", Vector3(-4.0 * rock, 0, 0))
 		_add(sp, &"head", Vector3(-5.0 * rock - 3.0 * wc, 0, 0))
-		_add(sp, &"hips_offset", Vector3(0, 0, 0.5 * rock))
+		_add(sp, &"hips_offset", Vector3(0, 0.35 * wc, 0.5 * rock))
 	if ww > 0.001:
 		# Her walking back swings the seat side to side; the trunk stays over it.
 		var sway := sin(ph) * ww
@@ -2007,7 +2034,7 @@ const RIDE_REACH := 0.985         # of his leg's length: he rises no higher in t
 
 
 func iron_ankle(sfx: String) -> Vector3:
-	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG, IRON.z)
+	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG - ride_lift, IRON.z)
 
 
 func _ride_legs(sp: Dictionary) -> void:
