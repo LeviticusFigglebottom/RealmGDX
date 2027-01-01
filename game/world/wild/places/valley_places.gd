@@ -2382,11 +2382,11 @@ func _toast(lv: Node, text: String) -> void:
 		(hud as Object).call(&"show_toast", text)
 
 
-func _rumour(lv: Node, rid: String, text: String) -> void:
+func _rumour(lv: Node, rid: String, text: String, short := "") -> void:
 	var s := _session(lv)
 	var ql: Object = s.get(&"quest_log") if s != null else null
 	if ql != null and text != "":
-		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.active_settlement_id), "tick": _tick(lv), "text": text})
+		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.active_settlement_id), "tick": _tick(lv), "text": text, "short": short})
 
 
 func _on_card_dismissed() -> void:
