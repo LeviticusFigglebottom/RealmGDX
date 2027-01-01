@@ -1827,6 +1827,8 @@ $godotSuites = @(
     @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
     # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
     @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
+    # lane N: the doors of the houses by the hour, and who goes through them (~4 min).
+    @{ Name = "test_n_house_doors"; Script = "res://scenes/valley/n/tests/test_n_house_doors.gd" }
     # lane N: an evening at the inn: every inn's room and benches, who sits there, the dice, the words (~1 min).
     @{ Name = "test_n_evening"; Script = "res://scenes/valley/n/tests/test_n_evening.gd" }
     # lane N: the same by keys in every place of the near country at 18, 20 and 22, the bed and the morning after (~8 min).

@@ -571,6 +571,12 @@ func _cast(lv: Node, h: Dictionary) -> Dictionary:
 	return SettlementServices.cast_of(h["rec"], _design(lv).seed_val) if h.has("rec") else {}
 
 
+## Whether somebody of the country house `h` would open to a stranger now, and why: {open, why}. The one place that knows it: the card at the
+## door and the door's leaf (HouseDoors) both ask here, so that they never say two things.
+func answers(lv: Node, h: Dictionary) -> Dictionary:
+	return SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), String((h["b"] as Dictionary)["id"]), _cast(lv, h)), int(TownLife.hour_of(lv)))
+
+
 func knock_town(lv: Node, bid: String) -> Dictionary:
 	_lv = lv
 	_site = ID_TOWN + bid
@@ -578,7 +584,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var v := _town_vars(lv, h)
-	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
+	var op := answers(lv, h)
 	var open := bool(op["open"])
 	var body := word("town_nobody_home", v)
 	if open:
