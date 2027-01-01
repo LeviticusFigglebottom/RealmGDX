@@ -846,6 +846,14 @@ func interact_from_player() -> bool:
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
 
 
+## The one of `key` among those who can be spoken to now, {} when they cannot.
+func candidate(key: String) -> Dictionary:
+	for c: Dictionary in _candidates():
+		if String(c["key"]) == key:
+			return c
+	return {}
+
+
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
 func _sun() -> DirectionalLight3D:
