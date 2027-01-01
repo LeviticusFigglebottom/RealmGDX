@@ -77,6 +77,19 @@ fx seat_lure(const World& w, const Person& p, fx coh) {
 }
 bool may_plot(const World& w, const Person& p) { return p.office || ((p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL) && w.P.politics_living && p.liege &&
                                                                           (one_town(w, p.liege) || w.faction(p.liege).succession_law == SUCC_ELECTIVE)); }
+// §20.22. How much of a grudge turns to plotting: a wrong of full weight, fresh, outweighs a content realm and a ruler well thought of.
+constexpr fx kGrudgePlots = FXR(18, 10);
+fx grudge_push(const Person& p, const GrudgeView& g, fx coh) {
+    if (!g.kind) return 0;
+    const fx x = fx_mul(kGrudgePlots, g.weight);
+    if (g.kind != GR_PASSED_OVER) return x;
+    return fx_add(x, fx_mul(g.weight, fx_add(fx_mul(F(4, 10), coh), fx_mul(F(4, 10), fx_max(0, tr(p, T_AMBITIOUS))))));   // the better the realm, the more was taken from him
+}
+// Whoever has a wrong of his own to right may plot without an office: the late ruler's blood, a house put out of its lands.
+bool may_avenge(const Person& p, const GrudgeView& g) { return g.kind && p.role != ROLE_CHILD && p.role != ROLE_RULER && !(p.flags & PF_PLAYER); }
+// A plot begun for a wrong has a cause that others can take up (its kind stands on the event it began with).
+constexpr fx kRally = FXR(3, 10);
+fx rally(const World& w, const Situation& s) { return s.event && w.event(s.event).kind == EK_PLOT_FORMED && w.event(s.event).payload[0] && !w.is_player(s.wanting[0]) ? kRally : 0; }
 fx plot_share(const World& w, const Situation& s) {
     EntityId f = s.subjects[0];
     u32 total = w.realm_population(f), held = 0;
@@ -139,6 +152,39 @@ void yearly_life(Ctx& c, const Person& p) {
 }
 } // namespace
 
+const char* grudge_token(u8 g) {
+    static const char* n[] = {"none", "passed_over", "office_lost", "taxes", "kin_hanged", "town_lost"};
+    return g < GR_COUNT ? n[g] : "none";
+}
+// The heaviest wrong of his own house a person holds against his ruler (§20.22): read from what he remembers, so it fades as memory does,
+// is kept by the save as memory is, and goes with the ruler it is held against.
+GrudgeView grudge_of(const World& w, const Person& p, Tick t) {
+    GrudgeView g;
+    if (p.facts.empty() || !p.liege || !vast_realm(w, p.liege)) return g;
+    const EntityId ruler = w.faction(p.liege).leader;
+    if (!ruler) return g;
+    fx sum = 0, most = 0;
+    for (const Fact& f : p.facts) {
+        if (f.subject != ruler || f.valence > -30) continue;
+        const Event& e = w.event(f.event);
+        u8 k = GR_NONE;
+        switch (e.kind) {
+        case EK_SUCCESSION: k = GR_PASSED_OVER; break;
+        case EK_OFFICE_GRANTED: k = GR_OFFICE_LOST; break;
+        case EK_HEAVY_TAXES: k = GR_TAXES; break;
+        case EK_EXECUTION: if (f.valence == -90) k = GR_KIN_HANGED; break;
+        case EK_SETTLEMENT_CAPTURED: case EK_SACKED: case EK_FAMINE: if (e.place == p.residence) k = GR_TOWN_LOST; break;
+        default: break;
+        }
+        if (!k) continue;
+        const fx x = fx_mul(FXR(-f.valence, 100), FXR(eff_salience(t, f), 255));
+        sum = fx_add(sum, x);
+        if (x > most) { most = x; g.event = f.event; g.kind = k; }
+    }
+    g.weight = fx_min(sum, FX_ONE);                  // wrongs add up; the heaviest gives its name
+    return g;
+}
+
 // ---------------------------------------------------------------- P6 weekly: notables
 // Perf only (S11 round 2). A notable's data was last touched a week ago, so one intent waits on a chain
 // of cache misses: its row, its relation and fact arrays, the rumour partner's row and facts, the ruler's
@@ -192,7 +238,7 @@ void prepare_notable_pass(const World& w, Tick tick, NotablePassCache& nc) {
     nc.op_spread_10 = fx_mul(fx_from_int(10), w.R.spread_scale[stream_slot(Stream::PPL_Opinion)]);
     nc.op_spread_15 = fx_mul(fx_from_int(15), w.R.spread_scale[stream_slot(Stream::PPL_Opinion)]);
     nc.fac.resize(w.factions.size() + 1);
-    nc.fac[0] = {0, 0, 0, 0, 0, 0, 0};
+    nc.fac[0] = {0, 0, 0, 0, 0, 0, 0, 0};
     for (size_t i = 0; i < w.factions.size(); ++i) {
         const Faction& f = w.factions[i];
         const bool al = (f.flags & FF_ALIVE) != 0;
@@ -201,7 +247,7 @@ void prepare_notable_pass(const World& w, Tick tick, NotablePassCache& nc) {
         const i32 lco = al ? (fx_round(fx_mul(fx_sub(f.legitimacy, F(1, 2)), fx_from_int(600))) +
                               fx_round(fx_mul(fx_sub(f.cohesion, F(1, 2)), fx_from_int(500))))
                            : 0;
-        nc.fac[i + 1] = {lrow, f.leader, f.plot, f.cohesion, lco, (u8)(al ? 1 : 0), (u8)(ldr ? 1 : 0)};
+        nc.fac[i + 1] = {lrow, f.leader, f.plot, f.cohesion, lco, (u8)(al ? 1 : 0), (u8)(ldr ? 1 : 0), (u8)(vast_realm(w, f.id) ? 1 : 0)};
     }
     nc.fac_gen = w.faction_gen;
     nc.fac_seed = w.R.seed;
@@ -423,7 +469,9 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
             op2_tgt = r.id; op2_seq = seq++; op2_val = (i16)nop; op2_hint = r_hint;
 
             // Fast exit when no plot branch can possibly trigger (most notables).
-            if (!p.plot && !fc.plot && !(may_plot(w, p) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id)) { finish_item(); continue; }
+            const GrudgeView gv = fc.vast ? grudge_of(w, p, tick) : GrudgeView{};
+            const fx gr = grudge_push(p, gv, fc.coh);
+            if (!p.plot && !fc.plot && !((may_plot(w, p) || may_avenge(p, gv)) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id)) { finish_item(); continue; }
 
             Ctx c{w, tick, p.id, out, key_ok ? ok : 0};
             c.issuer_h = e.eh; c.key_pass = pass; c.key_lazy = !key_ok; c.seq = seq;
@@ -433,14 +481,14 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
             const size_t before_plot = out.cmds.size();
             if (!p.plot) {
                 if (!fc.plot) {
-                    fx u = fx_mul(F(-12, 10), o_fx);
+                    fx u = fx_add(gr, fx_mul(F(-12, 10), o_fx));
                     u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
                     u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                     u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
                     u = fx_sub(u, fx_mul(F(8, 10), coh));
                     u = fx_add(u, seat_lure(w, p, coh));
                     u = fx_sub(fx_add(u, noise()), F(25, 100));
-                    if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, p.liege);
+                    if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, p.liege, gv.kind, 0, 0, 0, gv.event);
                 } else {
                     const Situation& s = w.situation(fc.plot);
                     const Rel* lr = w.rel(p, s.wanting[0]);
@@ -448,7 +496,7 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                     for (auto& re : p.rels) if (re.opinion > 200) { const Person* q = living_row(w, re.to); if (q && q->plot == s.id) ++friends; }
                     if (lr || friends || p.office) {
                         fx ol = FXR(lr ? lr->opinion : 0, 1000);
-                        fx u = fx_mul(-FX_ONE, o_fx);
+                        fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o_fx));
                         u = fx_add(u, fx_mul(F(1, 2), ol));
                         u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
                         u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
@@ -467,14 +515,14 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                     fx need = fx_sub(fx_add(F(10, 100), fx_mul(F(45, 100), coh)), fx_mul(F(5, 100), tr(p, T_BOLD)));
                     if (share >= need && (!w.P.politics_living || plot_holds_land(w, s))) { c.emit(OP_DECLARE_REVOLT, s.id); }
                     else {
-                        fx u = fx_mul(F(-12, 10), o_fx);
+                        fx u = fx_add(gr, fx_mul(F(-12, 10), o_fx));
                         u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
                         u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                         u = fx_add(fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), seat_lure(w, p, coh)), noise());
                         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
                     }
                 } else {
-                    fx u = fx_mul(-FX_ONE, o_fx);
+                    fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o_fx));
                     u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
                     u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
                     u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());
@@ -582,17 +630,19 @@ void intent_notable(Ctx& c) {
     // The decision noise is drawn only where a branch below uses it (perf, S11 round 3). PPL_Decision has no
     // other draw in this intent and draws are counter-based, so skipping an unused draw changes nothing.
     auto noise = [&]() { return fx_mul(rd.bell(F(15, 100)), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT)))); };
+    const GrudgeView gv = grudge_of(w, p, c.tick);
+    const fx gr = grudge_push(p, gv, f.cohesion);
     if (!p.plot) {
         if (!f.plot) {
-            if (may_plot(w, p) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id) {
-                fx u = fx_mul(F(-12, 10), o);
+            if ((may_plot(w, p) || may_avenge(p, gv)) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id) {
+                fx u = fx_add(gr, fx_mul(F(-12, 10), o));
                 u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
                 u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                 u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
                 u = fx_sub(u, fx_mul(F(8, 10), coh));
                 u = fx_add(u, seat_lure(w, p, coh));
                 u = fx_sub(fx_add(u, noise()), F(25, 100));
-                if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, f.id);
+                if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, f.id, gv.kind, 0, 0, 0, gv.event);
             }
         } else {
             // Recruitment runs along relationship edges: the leader or a friend must be known.
@@ -602,7 +652,7 @@ void intent_notable(Ctx& c) {
             for (auto& e : p.rels) if (e.opinion > 200) { const Person* q = living_row(w, e.to); if (q && q->plot == s.id) ++friends; }
             if (!lr && !friends && !p.office) return;                  // office holders are reached by letter at court
             fx ol = FXR(lr ? lr->opinion : 0, 1000);
-            fx u = fx_mul(-FX_ONE, o);
+            fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o));
             u = fx_add(u, fx_mul(F(1, 2), ol));
             u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
             u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
@@ -620,13 +670,13 @@ void intent_notable(Ctx& c) {
         fx share = plot_share(w, s);
         fx need = fx_sub(fx_add(F(10, 100), fx_mul(F(45, 100), coh)), fx_mul(F(5, 100), tr(p, T_BOLD)));
         if (share >= need && (!w.P.politics_living || plot_holds_land(w, s))) { c.emit(OP_DECLARE_REVOLT, s.id); return; }
-        fx u = fx_mul(F(-12, 10), o);
+        fx u = fx_add(gr, fx_mul(F(-12, 10), o));
         u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
         u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
         u = fx_add(fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), seat_lure(w, p, coh)), noise());
         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
     } else {
-        fx u = fx_mul(-FX_ONE, o);
+        fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o));
         u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
         u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
         u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());
@@ -638,7 +688,31 @@ void intent_notable(Ctx& c) {
 static const TagId kRoleOfGood[NUM_GOODS] = {ROLE_FARMER, ROLE_HERDER, ROLE_LABORER, ROLE_LABORER, ROLE_MINER, ROLE_ARTISAN, ROLE_ARTISAN, ROLE_ARTISAN};
 TagId role_of_good(u8 g) { return g < NUM_GOODS ? kRoleOfGood[g] : (TagId)ROLE_LABORER; }
 
-void intent_demography(Ctx& c) {
+Tick town_year_begin(EntityId town, Tick t) {
+    const Tick own = (Tick)(mix64(town) % 12) * TICKS_PER_MONTH;                   // chronicle.cpp ensure_sett_slices: its month
+    const Tick b = t / TICKS_PER_YEAR * TICKS_PER_YEAR + own;
+    return b <= t ? b : b - TICKS_PER_YEAR;
+}
+bool town_by_days(const World& w, EntityId town, Tick t) {
+    for (const TownDays& r : w.town_days) if (r.town == town) return r.since < town_year_begin(town, t);
+    return false;
+}
+// A mother and a father of an age for it, as demography asks it.
+bool can_have_children(const World& w, const std::vector<Member>& members) {
+    const bool named = w.P.politics_living && !w.elders_only;
+    bool mother = false, father = false;
+    for (const Member& m : members) {
+        const Tick age = w.tick - m.birth_tick;
+        if (age < 16 * TICKS_PER_YEAR || (m.promoted_id && !named)) continue;
+        if (m.sex == 1) mother |= age < 46 * TICKS_PER_YEAR; else father |= age < 66 * TICKS_PER_YEAR;
+    }
+    return mother && father;
+}
+int town_day_of(EntityId household) { return (int)((mix64(household ^ 0x544F574E44415953ull) >> 16) % 360); }
+
+namespace {
+// `from` < 0: the whole town at once, as every town is reckoned on its own day. Else the households whose day lies in [from, to].
+void demography(Ctx& c, int from, int to) {
     const World& w = c.w;
     const Settlement& s = w.settlement(c.issuer);
     const Province& pv = w.province(s.province);
@@ -703,7 +777,8 @@ void intent_demography(Ctx& c) {
             trade_v[g] = v;
         }
     }
-    const u32 trade_slice = (u32)((c.tick / TICKS_PER_YEAR) % 5);
+    const Tick year_from = from < 0 ? c.tick : town_year_begin(s.id, c.tick);
+    const u32 trade_slice = (u32)((year_from / TICKS_PER_YEAR) % 5);
     fx ruin = s.households.empty() ? 0 : FXR(s.ruined, (i64)s.households.size());
     // Precompute settlement-constant death/birth/migration thresholds and migration destination once (exact same bits).
     static constexpr fx kDeathP[8] = {F(45, 1000), F(6, 1000), F(9, 1000), F(18, 1000), F(40, 1000), F(90, 1000), F(200, 1000), F(400, 1000)};
@@ -743,10 +818,28 @@ void intent_demography(Ctx& c) {
     const Tick bt5 = tick - Y5, bt15 = tick - Y15, bt16 = tick - Y16, bt31 = tick - Y31;
     const Tick bt40 = tick - Y40, bt46 = tick - Y46, bt55 = tick - Y55, bt65 = tick - Y65;
     const Tick bt66 = tick - Y66, bt75 = tick - Y75, bt85 = tick - Y85;
+    const bool young_named = w.P.politics_living && !w.elders_only;
+    // Who moves out in a player's town does so with somebody (§20.23), elsewhere alone or with brothers and sisters. Weddings are there to be
+    // seen, not to fill the land: a house that can have children only for its wedding (HF_WED) adds no births to the town, they are spread over all
+    // that can have them. tests/town_year Y5.
+    fx birth_here = birth_q;
+    bool weddings = false;
+    for (EntityId hid : s.households) if (w.household(hid).flags & HF_WED) { weddings = true; break; }
+    if (weddings) {
+        i64 wed = 0, others = 0;
+        for (EntityId hid : s.households) {
+            const Household& h = w.household(hid);
+            if (can_have_children(w, h.members)) ++((h.flags & HF_WED) ? wed : others);
+        }
+        if (wed) birth_here = fx_mul(birth_q, FXR(others, others + wed));
+    }
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         w.prefetch_household_ahead(s.households, hi);
         const EntityId hid = s.households[hi];
+        if (from >= 0) { const int d = town_day_of(hid); if (d < from || d > to) continue; }
         const Household& h = w.household(hid);
+        if (from >= 0 && h.created >= year_from) continue;            // a house of this very year: its people were reckoned where they came from
+        if (w.reckoned) w.reckoned->push_back({hid, c.tick});
         const u64 heh = rng_entity(w.R, hid);
         const u64 dpre = mix64(mix64(heh ^ dsalt_tag) ^ (u64)tick);
         u32 dmask = 0, survivors = 0, dn = 0; bool fem = false, male = false, promoted = false;
@@ -754,7 +847,13 @@ void intent_demography(Ctx& c) {
         const Member* ms = h.members.data();
         for (u32 i = 0; i < nm; ++i) {
             const Member& mem = ms[i];
-            if (mem.promoted_id) { promoted = true; ++survivors; continue; }
+            if (mem.promoted_id) {
+                promoted = true; ++survivors;
+                // politics.model living (§20.25): whoever has a name is still somebody's mother or father at home. While the eldest were raised it
+                // hardly mattered; now their houses stood without a child, and a land lost up to eight in a hundred of its people.
+                if (young_named && mem.birth_tick <= bt16) { if (mem.sex == 1) { if (mem.birth_tick > bt46) fem = true; } else if (mem.birth_tick > bt66) male = true; }
+                continue;
+            }
             const Tick bt = mem.birth_tick;
             const int br = bt > bt40 ? (bt > bt15 ? (bt > bt5 ? 0 : 1) : 2)
                          : (bt > bt65 ? (bt > bt55 ? 3 : 4) : (bt > bt75 ? 5 : (bt > bt85 ? 6 : 7)));
@@ -768,7 +867,7 @@ void intent_demography(Ctx& c) {
         u32 births = 0, sexbits = 0;
         if (fem && male && survivors < MAX_MEMBERS) {
             const u64 bpre = mix64(mix64(heh ^ bsalt_tag) ^ (u64)tick);
-            if ((fx)(mix64(bpre) >> 48) < birth_q) {
+            if ((fx)(mix64(bpre) >> 48) < birth_here) {
                 births = 1;
                 sexbits = (u32)((((u64)(u32)(mix64(bpre ^ 1ull) >> 32)) * 2u) >> 32);
                 if ((fx)(mix64(bpre ^ 2ull) >> 48) < F(2, 100) && survivors + 2 <= MAX_MEMBERS) {
@@ -793,16 +892,26 @@ void intent_demography(Ctx& c) {
                       && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
                       && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv))
             trade_arg |= (i64)(need_good + 1) << 8;
-        if (dmask || births || smask || (trade_arg >> 8)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
+        if (from >= 0 && (dmask || births || smask)) trade_arg |= 1ll << 32;      // told of (apply.cpp)
+        if (dmask || births || smask || ((trade_arg >> 8) & 0xFF)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
         if (push && mig_dest && !promoted && survivors > 0) {
             const u64 mpre = mix64(mix64(heh ^ msalt_tag) ^ (u64)tick);
             if ((fx)(mix64(mpre) >> 48) < mig_q) c.emit(OP_MIGRATE, hid, (i64)mig_dest);
         }
     }
+    if (from >= 0 && to < 359) return;                                // a town grows a tier once a year, as ever
     u32 t = settlement_tier_for_pop(s.population), mt = (u32)fx_floor(w.P.max_tier);
     if (t > mt) t = mt;
     if (t != s.tier) c.emit(OP_SET_TIER, s.id, t);
 }
+} // namespace
+
+void intent_demography(Ctx& c) { demography(c, -1, -1); }
+void intent_town_day(Ctx& c) {
+    const int d = (int)((c.tick - town_year_begin(c.issuer, c.tick)) / TICKS_PER_DAY);
+    demography(c, d, d);
+}
+void intent_town_rest(Ctx& c) { demography(c, (int)((c.tick - town_year_begin(c.issuer, c.tick)) / TICKS_PER_DAY), 359); }
 
 // ---------------------------------------------------------------- the harvest feast
 // Once a year every town that can feed itself keeps a feast (kFeastDay): a rich one where the stores are full and the

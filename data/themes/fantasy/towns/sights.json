@@ -61,7 +61,73 @@
     "title": "One short at {town}",
     "text": [
      "They counted at {town} last night, and were one short. It was you."
-    ]
+    ],
+    "owes": {
+     "evenings": 3,
+     "cost": 6,
+     "minutes": 60,
+     "standing": 0.3,
+     "said": [
+      "nothing",
+      "one log",
+      "two logs",
+      "three logs"
+     ],
+     "title": "A log owed at {town}",
+     "now": [
+      "They count at {town} tonight, and you won't be there. They'll be one short, and it's you."
+     ],
+     "debt": [
+      "For that you owe the watch fire a log, three evenings running. It's {log_cost} a log from the pile, or an hour in the wood."
+     ],
+     "missed": [
+      [
+       "There was no log from you at {town} last night. The woman at the fire laid one of her own, and said your name with it. You owe {owe}."
+      ],
+      [
+       "Your log wasn't on the fire at {town} again. It was seen, and nobody said so. You owe {owe}."
+      ],
+      [
+       "That's three evenings without a log from you at {town}. They've stopped looking round. It can still be laid, on any day: {owe}."
+      ]
+     ],
+     "choices": [
+      {
+       "id": "owe_buy",
+       "text": "Lay the log you owe",
+       "hint": "",
+       "after": [
+        "You take one from the pile, and put the money in the pot for the one who cut it. The woman at the fire moves two others aside, so that yours shall lie at the bottom."
+       ]
+      },
+      {
+       "id": "owe_fetch",
+       "fetch": true,
+       "text": "Fetch it from the wood yourself",
+       "hint": "An hour, and only by daylight.",
+       "after": [
+        "It takes an hour, and your back knows about it. It isn't a good log. It has a bend in it. \"That's a log,\" says the woman at the fire, and turns it round until she has found where the bend goes."
+       ]
+      },
+      {
+       "id": "owe_all",
+       "all": true,
+       "text": "Lay all that you owe",
+       "hint": "",
+       "after": [
+        "You carry them over one at a time, since it would look wrong all at once. The woman at the fire counts them, half aloud. It isn't many. She counts them all the same."
+       ]
+      }
+     ],
+     "left": [
+      "You owe {owe} more."
+     ],
+     "clear": [
+      "\"That's you in the count again,\" she says. \"Don't make me say a name three times. It's the third that I don't like.\""
+     ],
+     "journal": "I laid a log that I owed the watch fire at {town}. I owe {owe} more.",
+     "journal_clear": "I've laid the last of what I owed the watch fire at {town}. They count me again."
+    }
    },
    "things": [
     {
@@ -83,7 +149,12 @@
      "custom": true,
      "scale": 1.3,
      "half": 1.2,
-     "reach": 3.0
+     "reach": 3.0,
+     "prompt_owed": "[@interact] Look at the fire: you owe it {owe}",
+     "owed": [
+      "There's a place left in it, near the bottom, about as long as your arm. Nobody has put anything there.",
+      "You owe it {owe}."
+     ]
     },
     {
      "id": "boards",
@@ -178,6 +249,10 @@
      },
      "first": [
       "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\""
+     ],
+     "prompt_owed": "[@interact] Speak with the woman at the fire: you owe {owe}",
+     "owed": [
+      "\"It's {owe},\" she says. \"I don't hold it against anybody. I only count.\""
      ]
     }
    ],

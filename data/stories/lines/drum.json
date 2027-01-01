@@ -530,6 +530,12 @@
     "held": {
       "title": "The Bridge Is Ours",
       "text": "{across} sits down in the road, quite slowly, with both hands held out in front, as if somebody had to be helped. They pull back after that, up past the mill, and somebody on your side is cheering and stops. {file} stands in the middle of the bridge with one foot on each side of the join. \"Well,\" says {file}. \"There it is.\" Then {file} goes over and picks up {across}'s hat, and doesn't seem to know what to do with it.",
+      "morning": {
+        "at": "mill",
+        "who": "miller",
+        "title": "The Nail",
+        "body": "\"You needn't knock,\" says {miller}. \"It's yours.\" One of the two receipts has been taken down from beside the door. \"I thought that I'd get used to it. But now I see the nail.\" The wheel goes round. \"They came for their flour last night, after it was over. The ones from across. It was paid for, so I handed it out at the back. You won't mention it to {file}?\" {miller} looks at the nail again. \"It was {file} who carried one of the sacks.\""
+      },
       "after": {
         "at": "bridge",
         "who": "file",
@@ -602,6 +608,12 @@
     "broken": {
       "title": "In at the Gap",
       "text": "It's over before the drum can get out of the way. You remember a good many knees. When it stops, you're all back on the near side, and they are on the bridge, and look every bit as surprised as you do. Somebody is calling out the names, to see who answers. They all do, one or two of them rather thickly. Over the water Colm is holding up a shoe, and shouting to ask whose it is.",
+      "morning": {
+        "at": "stakes",
+        "who": "file",
+        "title": "Nineteen",
+        "body": "\"This one is yours, I think,\" says {file}. It isn't. \"Then that's one more over.\" The shoes stand in a row on the grass, and somebody has cleaned them. \"They called across, this morning. I thought, now it comes. And they wanted to know if we had all got up.\" {file} turns a small one round, so that it faces the same way as the rest. \"I said yes. I said, and you? They were just going to answer. And then I suppose that somebody remembered.\""
+      },
       "after": {
         "at": "bridge",
         "who": "drummer",
@@ -660,6 +672,12 @@
     "stone": {
       "title": "Nobody's Mill",
       "text": "It's a good mill, with a good wheel, and it goes round and round and does nothing at all. Both sides have been in to look. Then they stood outside for a time, eighteen of them, with their spears, like people who have come on the wrong day. In the end somebody said something about the hay. It has rained since then on the place where the stone lies, behind the mill, and the grass has begun to take.",
+      "morning": {
+        "at": "stakes",
+        "who": "file",
+        "title": "A Particular Blister",
+        "body": "\"I've sent them home,\" says {file}. \"I said, that's all for today. And then nobody could say what it was that was all.\" There are two flour sacks on the one nail, with nothing in them. \"One of mine has a blister. It's a very particular blister, right across here, as if from the edge of something round and heavy. I've told people that it's from the spear.\" {file} takes a look at your hands, too. \"You want to put something on that,\" says {file}."
+      },
       "after": {
         "at": "mill",
         "who": "miller",
@@ -723,6 +741,12 @@
     "gap": {
       "title": "The Place Where You Stood",
       "text": "It holds for a time, a row with a gap in it. People lean in from both sides. {home} hears about it by noon, with the names of those who were hurt, and it's told quite fairly: that you were only a stranger, that you'd every right, that it was never your border. That's the worst of it. They move up for you at the Flagon, as they always did. They only move up a little further.",
+      "morning": {
+        "at": "stakes",
+        "who": "drummer",
+        "title": "I Had Got to Eight",
+        "body": "\"That's for you,\" says {drummer}, and means the stool. \"They went round with a hat, for the cushion. I was to say that nobody thinks anything of it.\" A pause. \"I've said it now.\" The drum is hanging the wrong way round, on {drummer}'s back. \"I go by the feet, you know. I hear nine of them stop, and then I begin. I stood there with both sticks up.\" Two fingers beat it out on the edge of the stool, very lightly. \"I had got to eight.\""
+      },
       "after": {
         "at": "stakes",
         "who": "file",
@@ -777,6 +801,12 @@
     "burnt": {
       "title": "So That Nobody Has It",
       "text": "One can see it from the green. It burns the way a thing burns that has been dry inside for a hundred years, all at once and with a sort of sigh. Both files are there with buckets, on both sides of the water, and get in each other's way. {miller} has carried out the two receipts, and stands holding them. Towards morning the wheel comes off and goes down the river by itself. It's still turning.",
+      "morning": {
+        "at": "stakes",
+        "who": "across",
+        "title": "The Other Half",
+        "body": "\"I've brought the other half,\" says {across}, who hasn't been on this side of the water since the spring, and lets it down on the grass. \"It was lying on ours. It must have jumped.\" The two halves are pushed together, and very nearly fit. \"Some of mine wanted to keep it. I said, keep it for what?\" {across} stands there and doesn't know which way to look. \"It smells of toast. The whole valley. I was hungry all night. One oughtn't to be, ought one?\""
+      },
       "after": {
         "at": "mill",
         "who": "miller",
@@ -840,6 +870,12 @@
     "days": {
       "title": "Spelt Right",
       "text": "It's a very handsome paper. It has two crowns on it, side by side and exactly as large as each other; that took them most of a day. The mill will grind for the one and then for the other, and on the seventh it rests its feet. Your name is on it as well, further down, among the reasons. {file} has had it read aloud three times. In the hat there were twenty-six coppers and a button, and nobody will say who put in the button.",
+      "morning": {
+        "at": "mill",
+        "who": "across",
+        "title": "Mind the Step",
+        "body": "\"It's our day,\" says {across}, and hasn't gone in. \"I've stood here since it got light. I can't get used to it, that it's open.\" Behind the door somebody is laughing, and stops, and starts again. \"One of yours held it for me. He said, mind the step. I've known that step for thirty years!\" {across} puts a foot on it, to see if it's still the same one. \"They say that there was a button in the hat. I'd only like to know if it was one of ours.\""
+      },
       "after": {
         "at": "mill",
         "who": "miller",
@@ -903,6 +939,12 @@
     "nine": {
       "title": "Nine Names",
       "text": "\"One,\" says {envoy}. \"I asked for one.\" Nobody steps back. Then some of the forty who were only passing find that they were at the bridge as well, or as good as; there's an old woman who gives two names, one for her husband, who's dead, but would have been. {envoy} writes and writes. It goes over onto the back. \"I can't take this home,\" says {envoy}, in the end. \"Somebody would have to do something about it.\" And it's folded up small, and put away in a boot.",
+      "morning": {
+        "at": "stakes",
+        "who": "miller",
+        "title": "After the Paw",
+        "body": "{miller} is looking for a place on the list. \"I stayed at home,\" says {miller}. \"I sat behind the door, with two receipts on it, and thought that I'd see how it came out. And then I saw that it had come out.\" The pencil is licked. \"Is there somewhere for a person who wasn't there, and was rather glad of it?\" It takes a while, and it's written very small. \"There's a dog above me,\" says {miller}. \"Well. The dog was there.\""
+      },
       "after": {
         "at": "stakes",
         "who": "file",
@@ -975,6 +1017,12 @@
     "sleeve": {
       "title": "The Lord's Own Braid",
       "text": "Nobody says it aloud. It's only that forty people are looking at one cuff, and then at the man who carried the box, who has a cuff like it, and is standing just where somebody would stand who was good at throwing. {envoy} folds up the list. \"I think that we have all the names we need,\" says {envoy}. The box is forgotten. Two weeks later the paper about the days comes back, signed, without a word, and with rather a large present for Colm's ear.",
+      "morning": {
+        "at": "stakes",
+        "who": "across",
+        "title": "It Wanted Something",
+        "body": "\"It was I who shouted that it was you people,\" says {across}. \"When the stone came. I was quite certain. I'd seen it come from your side.\" {across} has walked over the bridge to say so, and looks as if the bridge had been longer than usual. \"It did come from your side. That's what's so clever.\" The stone lies on the box with a bit of gold braid round it. \"I tied that on. It wanted something. Colm would like to have it, when you've done with it. He says that it's his ear.\""
+      },
       "after": {
         "at": "stakes",
         "who": "file",
@@ -1043,6 +1091,12 @@
     "named": {
       "title": "Hat in Hand",
       "text": "{file} goes up there and is written down, and has to say it twice, since {envoy} didn't catch it the first time. It isn't a rope. It's only the spear that has to be handed in, and the file, and the coat, because the coat was the lord's. {file} folds it before giving it back. The paper about the mill is signed on the same box. Then {file} walks home across the green in shirtsleeves, and people hold their doors open, and don't know what for.",
+      "morning": {
+        "at": "stakes",
+        "who": "drummer",
+        "title": "The Way {file} Says It",
+        "body": "\"We fell in this morning with nobody at the end,\" says {drummer}. \"I beat, and we stood there. Nobody went off. And then somebody said, 'Well', the way {file} says it, and we all looked round.\" The coat lies folded on the box, and has been brushed. \"One of us has tried it on. It fitted. He took it off again and said that it was tight.\" {drummer} gives the drum half a tap, with the flat of the hand. \"Is one allowed to say good morning to {file}? Nobody has told us.\""
+      },
       "after": {
         "at": "mill",
         "who": "file",
@@ -1107,6 +1161,12 @@
     "victory": {
       "title": "Two Victories",
       "text": "It's the finest battle that was ever written on a flour sack. In one of them forty stood against nine, and in the other one ninety. Both have a sunset. By evening there's a bonfire on each side of the water, and a barrel from each of the lords, and somebody on the far side has started on the duck. They come in late. Nobody has said anything about the mill, and on the way home it occurs to one or two of them that nobody has.",
+      "morning": {
+        "at": "stakes",
+        "who": "envoy",
+        "title": "Eighteen People and a Duck",
+        "body": "\"I'm taking it back with me today,\" says {envoy}. The flour sack has been rolled up like a map. \"I've read it twice more. The sunset is very good.\" There's an empty barrel by the stakes, and {envoy} looks into it, and then all round. \"I was there, you know. I stood on the bank. I saw eighteen people and a duck.\" {envoy} puts the sack under one arm, with care. \"And yet I find, when I read it, that I was very brave.\""
+      },
       "after": {
         "at": "stakes",
         "who": "drummer",
@@ -1164,6 +1224,12 @@
     "alone": {
       "title": "Eight",
       "text": "They went down with eight. It could be seen from over there, and somebody pointed. Nobody is dead; it's said to you several times on the green, and always with a look at the stakes. The mill grinds for {enemy} now. {file} went over that same night with a torch, and stood in front of the door with it for an hour, and then {miller} came out and gave {file} some soup.",
+      "morning": {
+        "at": "stakes",
+        "who": "file",
+        "title": "Half Up",
+        "body": "\"You'd have made nine,\" says {file}. \"No, stay where you are. It's only that I can't stop. I counted the people on the green this morning. I had got to nine before I noticed, in five different ways.\" The sack with the other lord's mark lies there, turned inside out. \"I saw you go by, the day before. I had my hand half up.\" {file} shows you how far. \"And then I thought, it isn't that one's border. It was quite a reasonable thing to think.\""
+      },
       "after": {
         "at": "mill",
         "who": "miller",

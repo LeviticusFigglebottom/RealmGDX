@@ -1,0 +1,200 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "one_street",
+ "title": "Nut Cake for One Row of Huts",
+ "summary": "The stone-cook has nut meal for one row of huts for a week, or for the whole camp till the day after tomorrow, and would like somebody else to say which.",
+ "roles": {
+  "baker": {
+   "label": "the stone-cook"
+  },
+  "thief": {
+   "label": "somebody from the other row"
+  },
+  "elder": {
+   "label": "the oldest by the back huts"
+  }
+ },
+ "stages": {
+  "flour": {
+   "title": "Six Bags",
+   "journal": "{baker} has six bags of nut meal left, and nobody else knows.",
+   "body": "{baker} shows you six bags behind a hide, and lets the hide fall again, as if they were asleep. \"That's a week, for one row of huts. Or it's the day after tomorrow, for everybody. And then it's nothing, for everybody.\" The fingers are white to the wrist, from habit. There's been no cooking today. \"I've lain awake with it. If I decide, I've to live here afterwards. You could decide. You could leave.\"",
+   "choices": {
+    "lane": {
+     "text": "\"The back huts. That's where the children are.\"",
+     "hint": "Eleven children eat for a week. The other rows will smell it.",
+     "result": "\"I'll cook at night,\" says {baker}. \"With the door-hide closed. As if you could shut a smell in.\""
+    },
+    "all": {
+     "text": "\"Everybody. Thin.\"",
+     "hint": "Nobody is chosen and nobody is full. It buys two days for a sledge to come.",
+     "result": "\"Thin,\" says {baker}, and looks at the bags as you'd look at people. \"I can make it look like nut cake.\""
+    },
+    "buy": {
+     "text": "Put shells down. Buy nuts from the next sledge, for the camp.",
+     "hint": "Fifty of your own shells, and it may only be a few bags more.",
+     "result": "{baker} has to sit down on a bag. \"That's two bags. That's two bags! That's nobody's row. That's just nut cake.\""
+    },
+    "later": {
+     "text": "Not today.",
+     "hint": "It will keep a day or two. Then somebody else will have seen to it."
+    },
+    "no": {
+     "text": "\"It's your nut meal.\"",
+     "hint": "It is. You'll hear what became of it.",
+     "result": "\"Yes,\" says {baker}. \"That's what I was afraid of.\""
+    }
+   },
+   "task": "ask {baker} about the last six bags"
+  },
+  "queue": {
+   "title": "The Last in the Row",
+   "journal": "There's nut cake this morning, by the back huts. {baker} wants you to hand it out.",
+   "body": "The children have been and gone, with both hands full, and now it's the others. {baker} has put the basket into your arms and gone to be busy somewhere else. There are more people than you'd been told, and they stand very straight, the way people stand who've decided not to push. {elder} is the last. {elder} has counted too, and got to the same number as you, and nods to you, as if to say: go on, child, begin.",
+   "choices": {
+    "hand": {
+     "text": "Begin.",
+     "hint": "You'll be one short.",
+     "result": "The basket's empty. {elder} looks into it, politely, as if it had been a pleasure to see it. \"Tomorrow, then,\" says {elder}. {elder} is older than anybody can count, and says 'tomorrow' like anybody else.",
+     "hands": {
+      "prompt": "[@interact] Give out the next cake",
+      "why": "hand out the nut cake by the back huts",
+      "begin": "The first holds out a lap of hide.",
+      "steps": {
+       "0": "\"It's warm!\" As if that were the point.",
+       "1": "This one breaks it before turning round, and it's gone before the next hut.",
+       "2": "This one doesn't take it. \"Is it from the same as yesterday's? The good one?\" There was no nut cake yesterday.",
+       "3": "The last. It's a small one. The child who gets it looks at the empty basket, and then at {elder}, and walks away fast."
+      }
+     }
+    },
+    "own": {
+     "text": "Give {elder} what you've got in your own bag.",
+     "hint": "Your supper, and tomorrow's.",
+     "result": "{elder} takes it, breaks it, and gives you the bigger piece. There's no way to refuse that."
+    },
+    "cut": {
+     "text": "Cut everything into five.",
+     "hint": "It's fair. Fair is a small piece.",
+     "result": "They watch the flint. You've never cut anything so carefully in your life, and still somebody says, quite softly, \"That one's bigger.\""
+    }
+   },
+   "task": "hand out the nut cake with {elder} looking on"
+  },
+  "crowd": {
+   "title": "The Last in the Row",
+   "journal": "There's thin nut cake for everybody this morning, on the open ground. {baker} wants you to hand it out.",
+   "body": "The whole camp stands round the open ground in a row that has no beginning, because nobody will say that they were first. The nut cake is mostly rind, and {baker} has cut it with a string, to waste nothing. You start somewhere. When you come round to where you started, {elder} is still standing there, and the flat stone is empty. \"I let some go ahead of me,\" says {elder}. \"I must have let one too many.\"",
+   "choices": {
+    "sorry": {
+     "text": "\"There'll be more tomorrow.\"",
+     "hint": "It may even be true.",
+     "result": "\"Tomorrow, then,\" says {elder}. {elder} is older than anybody can count, and says 'tomorrow' like anybody else."
+    },
+    "own": {
+     "text": "Give {elder} what you've got in your own bag.",
+     "hint": "Your supper, and tomorrow's.",
+     "result": "{elder} takes it, breaks it, and gives you the bigger piece. There's no way to refuse that."
+    },
+    "ask": {
+     "text": "Ask, aloud, who has some to spare.",
+     "hint": "Somebody may. Everybody will have been asked.",
+     "result": "It's quiet. Then a child comes over and holds out a rind with a bite out of it, and after that nobody can hold out any longer. In the end {elder} has more than anybody, and stands there with both arms full and is quite angry about it."
+    }
+   },
+   "task": "hand out the thin nut cake, and mind {elder}"
+  },
+  "night": {
+   "title": "Behind the Hide",
+   "journal": "{baker} heard somebody at the back of the cooking hut, and doesn't want to call the night watch yet.",
+   "body": "{thief} from the row by the lodge is sitting behind the hide, on the last bag but one, with a flint in one hand and nothing in the other. The bag hasn't been cut. \"I can't do it,\" says {thief}. \"I've been here half the night. I've got it as far as the string.\" There's a small cough from outside, where somebody has been told to wait and to be quiet. \"That's my girl. She thinks I work here.\"",
+   "choices": {
+    "work": {
+     "text": "\"Then work here. {baker} needs somebody to carry.\"",
+     "hint": "One more mouth on the bags. One more pair of hands, and one fewer with a flint.",
+     "result": "{baker} comes in with the fat-lamp, looks at the string, and at the flint, and at the door-hide with the cough behind it. \"Can you be here before first light?\" says {baker}. \"In the dark? Every day?\""
+    },
+    "half": {
+     "text": "Cut the string yourself. Give them a bowlful, and let them go.",
+     "hint": "It isn't yours. {baker} will count.",
+     "result": "You hold the bag, {thief} holds the ladle, and it's quite hard to say who's stealing. In the morning {baker} looks at the string, and at you, and says it must have been mice."
+    },
+    "watch": {
+     "text": "Call the night watch.",
+     "hint": "The nut meal's safe, and everybody knows now that there is nut meal.",
+     "result": "They come with torches. The girl outside says, \"We work here,\" to each of them, one after another."
+    }
+   },
+   "clock": {
+    "text": "Somebody got in at the back of the cooking hut. {baker} has put a beam across the door-hide, and cooks for whoever knocks in a certain way."
+   },
+   "task": "see what {thief} is doing in the cooking hut"
+  }
+ },
+ "endings": {
+  "open": {
+   "title": "Before First Light",
+   "text": "There's a light in the cooking hut before first light, and three people in it, one of them asleep on a bag. It's still too little. But it's too little for everybody, and nobody had to climb in for it.",
+   "later": "The one who hands out the little cakes, with the girl? Best stone-cook's hand in the camp. Came to it late, they say. By the back.",
+   "after": {
+    "title": "The String",
+    "body": "{thief} has nut meal up to both ears and is tying up a bag. \"I kept it,\" says {thief}. There's a bit of string round the wrist, with one strand cut through. \"She asked me what it's for. I said it's for remembering when to get up.\""
+   },
+   "town": {
+    "0": "{thief}? Cooks, now. I had one of the first ones. You could have knapped flint with it. They're better now.",
+    "1": "There's somebody new at the cooking hut. Comes with a girl. She counts the bags, and she's never wrong."
+   },
+   "mark": {
+    "prompt": "Look at the bag by the cooking hut",
+    "title": "Hers",
+    "look": "A nut meal bag with a dent in it the size of a sleeping child. Somebody has sewn a bone toggle on it, for no reason, or for company.",
+    "prop": "sack"
+   }
+  },
+  "thin": {
+   "title": "Mice",
+   "text": "The nut meal ran out a day sooner than {baker} had reckoned, and the sledge came the same evening. {baker} still says it was mice.",
+   "later": "That was the week we ate air with a rind on it. I've had worse, since, from full bags.",
+   "after": {
+    "title": "For the Mice",
+    "body": "There's a clamshell of nut meal on the cooking hut step. \"For the mice,\" says {baker}, very seriously. In the morning it's always empty, and washed."
+   },
+   "town": {
+    "0": "I found a stone in mine. I was quite glad of it. It was something to chew.",
+    "1": "Mice, says {baker}. I've had mice. They don't tie the bag up again."
+   },
+   "mark": {
+    "prompt": "Look at the clamshell on the step",
+    "title": "Washed",
+    "look": "A clamshell, quite clean, upside down on the cooking hut step, to dry. Beside it lies a bone toggle. Mice have never been known to give anything back.",
+    "prop": "basket"
+   }
+  },
+  "barred": {
+   "title": "A Certain Knock",
+   "text": "There's a beam across the cooking hut now. Those who know the knock have nut cake. By the end of the week everybody knows the knock, and the bags are empty, and nobody will tell you who had the last one.",
+   "later": "You still hear it, on doorposts here. Two, and then one. People put down what they're doing, and then remember that it's over.",
+   "after": {
+    "title": "Two, and Then One",
+    "body": "{elder} is knocking on a log, two, and then one, two, and then one. \"I never used it,\" says {elder}. \"I knew it. I had it from the children. I thought, if I go and knock, then I'm somebody who knocks.\""
+   },
+   "town": {
+    "0": "Two, and then one. Everybody knew it. Nobody told anybody. That's what I can't get over.",
+    "1": "I had nut cake that week. I'm only saying it because you'll hear it anyway."
+   },
+   "mark": {
+    "prompt": "Look at the beam",
+    "title": "Two, and Then One",
+    "look": "The beam has been taken down and leaned on the wall. The post behind it is worn pale in one place, at the height of a knuckle, and lower down there's a second place, at the height of a small one.",
+    "prop": "palisade"
+   }
+  }
+ },
+ "hook": {
+  "call": "Can you count to six?",
+  "town": {
+   "0": "{baker} walked past me with both hands in a bag that was empty. I said good morning. I don't think it was heard.",
+   "1": "There's no smell from the cooking hut. You don't notice a smell like that until it's gone."
+  }
+ }
+}

@@ -6,6 +6,7 @@ extends SceneTree
 ##   OS02 played by keys to a public end by the fourth day, one quick save and load on the way; the board proclaims it
 ##   OS03 what it leaves stands in the town and is looked at by E; the square's own thing says how it ended
 ##   OS04 the town speaks of it, and every other place of the country has one word about it, once, also after a save
+##   OS10 the day after it is not empty: the map names who is looking for him, he goes there by keys and hears the morning's word, once
 ##   OS05 left alone it ends without him on the third day; refused it is not offered again
 ##   OS06 PLANTED: the same world under another rule does not have it; no world has two of them
 ##   OS07 0 SCRIPT ERROR
@@ -68,6 +69,8 @@ func _go() -> void:
 		"OS02 played by keys to a public end", [hist, end, r["days"], r["saved"], p.lost])
 	await _left(line, end, String(row["thing"]))
 	_spoken(line, run)
+	var dawn: Dictionary = await p.morning_after(line, String(row["title"]))
+	u.check(bool(dawn["ok"]), "OS10 the day after somebody comes because of it", dawn)
 	await _slept(e.run_of(v.local_slot, line), String(row["last"]))      # (a load has laid the run anew)
 	u.check(p.trap.count == 0, "OS07 0 SCRIPT ERROR", p.trap.lines)
 	await p.finish()
@@ -84,9 +87,12 @@ func _slept(run: Dictionary, last: String) -> void:
 	run["stage_day"] = e.day
 	if String(e.stage_of(run).get("hours", "")) == "night":
 		var law := RealmLawLife.of(v)
+		var clock_was := e.now_min                     # the morning after (OS10) has been lived: it is asked at eleven at night
+		e.now_min = e.day * StoryEngine.TICKS_PER_DAY + 23 * 60
 		var card: Dictionary = law.stop_card(v, v.local_slot, "Wat", false)
 		var may: bool = (card["choices"] as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == "called" and bool(c["enabled"]) and not String(c["text"]).contains("{"))
 		var let: Dictionary = law.answer(v, v.local_slot, "called")
+		e.now_min = clock_was
 		u.check(may and bool(let["ok"]) and String(let["line"]) != "" and not String(let["line"]).contains("{"), "OS09 who is waited for after dark has a reason for the curfew", [card["choices"], let])
 	run["clock_due"] = e.day
 	e._tick_clock(v.local_slot, run, e.day)

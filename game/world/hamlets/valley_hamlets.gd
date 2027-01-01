@@ -38,6 +38,7 @@ var _card_said := ""
 var _card_plain: Dictionary = {}      # a card with nothing to choose on it, as it is shown
 var _bodies: StandIns = null
 var _body_sig := ""
+var company := RoadCompany.new()      # whom he meets on the road between the villages
 var _spots: Dictionary = {}           # hamlet id -> where the thing outside lies, once he is near enough to know the ground
 
 
@@ -100,6 +101,8 @@ func on_loaded(_lv: Node) -> void:
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_now += dt
+	if _session(lv) != null and _hero(lv) != null and SettlementTalk.crowd_of(lv) != null and not bool(lv.get(&"_in_dungeon")):
+		company.tick(lv, self, _flat(_hero(lv).global_position), dt)
 	_poll_t -= dt
 	if _poll_t > 0.0:
 		return
@@ -113,6 +116,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_in = _hamlet_at(lv, at)
 	if _in != was and _in != "":
 		enter(lv, _in)
+	company.look(lv, self, at)
 	_post(lv)
 	sync(lv)
 	_call(lv)
@@ -138,6 +142,7 @@ func enter(lv: Node, hid: String) -> Dictionary:
 		have["day"] = today(lv)
 		log.append({"day": have["day"], "hid": hid, "what": "seen", "matter": have["matter"]})
 	if not have.is_empty():
+		_shut_out(lv, have)
 		return have
 	var ctx := context(lv, hid)
 	if ctx.is_empty():
@@ -264,7 +269,7 @@ static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
 	if String(g["who"]) == HamletBook.TRACE:
 		return of(lv).trace_spot(lv, run)
 	if String(g["who"]) == HamletBook.HANDS:
-		return of(lv).work_spots(lv, run)[0]
+		return of(lv).work_spots(lv, run)[0] if not RoadCompany.walks(run) else _ground(lv, RoadCompany.stands_at(run))
 	return person_pos(lv, run, String(g["who"]))
 
 
@@ -592,20 +597,35 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	var asks: Array = []
 	var day := today(lv)
 	for run: Dictionary in _runs_here(b, slot, rec_id):
+		if RoadCompany.is_road(run) and HamletBook.open(run) and not HamletBook.has(run, "found"):      # nobody has told him of it yet
+			continue
 		var role := HamletBook.role_of(run, key)
 		if HamletBook.open(run):
 			# Whoever it concerns begins of themselves, the first time he stands before them (two fresh readers: "make arrival deliver").
 			if opening and not narrow and role != "" and not HamletBook.has(run, "met_" + role) and not _trouble_first(lv, slot, run) \
 					and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked"):
-				lines.append({"who": int(resp.get("npc", 0)), "text": HamletBook.ask(run, role), "kind": "deed"})
+				lines = [{"who": int(resp.get("npc", 0)), "text": HamletBook.ask(run, role), "kind": "deed"}]      # alone: no greeting before it
+				resp["grave"] = true                       # and nothing of the day after it (QA AUDIT_11, 1; SettlementTalk keeps to it)
+				run["spoke_day"] = day
 				vh.log.append({"day": day, "hid": run["hid"], "what": "asked", "role": role})
 				vh._journal(lv, run)
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
 				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))}.merged({"anew": true} if role != "" else {}))      # anew: there is something he has not heard from this one (TalkMenu)
+		elif HamletBook.over(run) and HamletBook.ever(run, role, day) != "" and String(HamletBook.after(run, day).get("role", "")) != role:
+			# one who never comes round: that, and nothing else; whose door is shut to him has no more to say than that
+			if opening:
+				lines = [{"who": int(resp.get("npc", 0)), "text": HamletBook.ever(run, role, day), "kind": "deed"}]
+				resp["grave"] = true
+				vh.log.append({"day": day, "hid": run["hid"], "what": "ever", "role": role, "text": lines[0]["text"]})
+			if not HamletBook.shut(run).is_empty():
+				resp["lines"] = lines
+				resp["menu"] = menu.filter(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "farewell")
+				return resp
 		elif opening and HamletBook.over(run):
-			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
+			if vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0))):
+				resp["grave"] = true
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
 	if opening and not kept.is_empty() and int(kept["said"]) != day and day - int(kept["day"]) <= int(HamletBook.rule("minds_days")):
 		kept["said"] = day
@@ -626,25 +646,61 @@ static func _way_rows(run: Dictionary, role: String) -> Array:
 	return HamletBook.ways(run, role).map(func(w: Dictionary) -> Dictionary: return {"id": "%s%s:%s" % [DO, run["hid"], w["id"]], "label": w["label"]})
 
 
+## Tests only: the villages thank him with coin alone, as they did.
+static var planted_coin_only := false
+
+
+## The thing a village thanks him with (lane W's TownSavedFor), and its name; "" where it cannot be given (he has that bed already, or no
+## house there keeps one, or his pack cannot take it): then it is the coin, with the words for the coin.
+static func _thanks(lv: Node, g: Dictionary) -> String:
+	if g.is_empty() or planted_coin_only:
+		return ""
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	if tl == null or ((SavedFor.thing(String(g["id"])).get("gives", {}) as Dictionary).has("bed") and TownSavedFor.house_of(tl, lv, "s%d" % int(g["sid"]), String(g["id"])).is_empty()):
+		return ""
+	var r := TownSavedFor.give(lv, String(g["id"]), int(g["sid"]), String(g["by"]))
+	if not bool(r.get("ok", false)):
+		return ""
+	var hud: Object = lv.get(&"hud")
+	if hud != null and is_instance_valid(hud):
+		hud.call(&"show_toast", HamletBook.word("got", {"name": r["name"]}))
+	return String(r["name"])
+
+
 ## A week after: the one who has a word for him says it. Else the first of the village he speaks with that day says what it is like now.
-func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: int, lines: Array, npc: int) -> void:
+func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: int, lines: Array, npc: int) -> bool:
 	var role := HamletBook.role_of(run, key)
 	var w := HamletBook.after(run, day)
 	if role != "" and String(w.get("role", "")) == role:
-		lines.append({"who": npc, "text": w["say"], "kind": "deed"})
+		var got := _thanks(lv, w["gift"])
+		if got != "":
+			w["say"] = w["gift"]["say"]
+			w["give"] = 0
+			run["got"] = got
+		lines.assign([{"who": npc, "text": w["say"], "kind": "deed"}])
 		if int(w["give"]) > 0:
 			ValleyManor.of(_session(lv)).purse_move(_slot(lv), int(w["give"]))
 		run["state"] = "said"
-		log.append({"day": day, "hid": run["hid"], "what": "after", "role": role, "text": w["say"], "give": w["give"]})
-		return
+		log.append({"day": day, "hid": run["hid"], "what": "after", "role": role, "text": w["say"], "give": w["give"], "got": got})
+		return true
 	var k := "folk_day" if String(run["id"]) == rec_id else "other_day"
 	var text := HamletBook.says_of_it(run, rec_id, _tick(_session(lv)))
 	if int(run[k]) == day or text == "" or HamletBook.names_them(run, key, text):
-		return
+		return false
 	run[k] = day
 	# What has become of the village, said once a day by the first he speaks with: no small talk of the place (TalkMenu), and to his face if he did it.
 	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true, "deed": "village:" + String(run["hid"])} if String(run["end"]) != HamletBook.LEFT else {}))
 	log.append({"day": day, "hid": run["hid"], "what": "folk", "text": text, "at": rec_id})
+	return true
+
+
+## Whether the resident `key` has told him something grave today (a matter's own words): then nothing of the day is hung on what they say.
+static func grave_for(lv: Node, key: String) -> bool:
+	var b := book(lv)
+	for run: Dictionary in (b.runs(_slot(lv)).values() if b != null else []):
+		if HamletBook.role_of(run, key) != "" and (int(run.get("spoke_day", -1)) == today(lv) and HamletBook.has(run, "met_" + HamletBook.role_of(run, key)) or int(run["end_day"]) == today(lv)):
+			return true
+	return false
 
 
 ## One of the rows above chosen: the talk's next response, {} when it is not ours.
@@ -663,6 +719,7 @@ static func answer(lv: Node, slot: int, rec_id: String, key: String, choice: Str
 		said = vh.act(lv, run, role, choice.get_slice(":", 3))
 	elif role != "":
 		said = HamletBook.ask(run, role)
+		run["spoke_day"] = today(lv)
 		vh.log.append({"day": today(lv), "hid": run["hid"], "what": "asked", "role": role})
 	else:
 		said = HamletBook.hint(run)
@@ -721,6 +778,22 @@ func _done(lv: Node, run: Dictionary, hours: int) -> void:
 ## Every house of the village thinks better or worse of him for the end (TownLifeLog: "They think of you").
 func _regard(lv: Node, run: Dictionary) -> void:
 	think(lv, "s" + String(run["sid"]), int(HamletBook.end_of(run).get("regard", 0)))
+	_shut_out(lv, run)
+
+
+## The house of one he has made an enemy of serves him no more, whatever time and money mend elsewhere (TownLife.banned).
+func _shut_out(lv: Node, run: Dictionary) -> void:
+	var p := HamletBook.shut(run)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	if p.is_empty() or tl == null:
+		return
+	var sid := "s" + String(run["other_sid" if int(p["far"]) == 1 else "sid"])
+	for e: Dictionary in tl.towns(lv):
+		for b: Dictionary in (e["businesses"] as Array if String((e["town"] as Dictionary).get("sid", "")) == sid else []):
+			if String(b.get("keeper", "")) == String(p["name"]):
+				var st := tl.state_of(lv, b)
+				tl._friend(st, -200)
+				TownLifeLog.of(_session(lv)).set_biz(_slot(lv), String(b["bid"]), st)
 
 
 static func think(lv: Node, sid: String, n: int) -> void:
@@ -787,6 +860,8 @@ func trace_spot(lv: Node, run: Dictionary) -> Vector3:
 	if _spots.has(hid):
 		return _spots[hid]
 	var c := Vector2(float(run["place"]["cm"][0]), float(run["place"]["cm"][1])) / 100.0
+	if RoadCompany.is_road(run):
+		return _ground(lv, c)
 	var t := town(lv, String(run["id"]))
 	var to: Vector2 = ((t.rec["pos"] as Vector2) - c).normalized() if t != null else Vector2.RIGHT
 	var r := HamletBook.rule("trace_off_m")
@@ -890,7 +965,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and _flat(a.pos).distance_to(_flat(pos)) <= TALK_M:
 			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "person": true, "bias_deg": GOAL_FIRST_DEG if key in first else PERSON_FIRST_DEG})
 	for run: Dictionary in b.runs(_slot(lv)).values():
-		if not HamletBook.hands(run).is_empty():
+		if not HamletBook.hands(run).is_empty() and not RoadCompany.walks(run):
 			for q: Vector3 in work_spots(lv, run):
 				if _flat(q).distance_to(_flat(pos)) <= WORK_M * 2.0:
 					out.append({"id": ID + "work:%s:%s" % [run["hid"], q], "hid": run["hid"], "work": true, "pos": Vector3(q.x, pos.y, q.z), "reach": WORK_M, "fixed": true, "bias_deg": WORK_FIRST_DEG})
@@ -926,7 +1001,10 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return HamletBook.word("keep_prompt", {"thing": HamletBook.keep(run)["name"]})
 	if t.has("work"):
 		return HamletBook.fill(run, String(HamletBook.hands(run).get("prompt", "")))
-	return HamletBook.word("trace_prompt", {"thing": HamletBook.def(run)["trace"]["name"]}) if not run.is_empty() else ""
+	if run.is_empty():
+		return ""
+	var tr: Dictionary = HamletBook.def(run)["trace"]
+	return HamletBook.fill(run, String(tr["prompt"])) if tr.has("prompt") else HamletBook.word("trace_prompt", {"thing": tr["name"]})
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
@@ -951,6 +1029,20 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_journal(lv, run)
 	_present(lv)
 	return true
+
+
+## What whoever walks with him says next; with the last of it they are there, and that is on a card.
+func company_says(lv: Node, run: Dictionary) -> void:
+	var got := HamletBook.lend_a_hand(run, today(lv))
+	if got.is_empty():
+		return
+	log.append({"day": today(lv), "hid": run["hid"], "what": "work", "way": got["way"], "text": got["say"]})
+	if String(got["over"]) == "":
+		ValleyFirstHour.tell(lv, String(got["say"]), "story", 7.0)
+		return
+	log.append({"day": today(lv), "hid": run["hid"], "what": "way", "way": got["way"], "end": String(run["end"])})
+	_journal(lv, run)
+	_show(lv, run, String(HamletBook.args(run)["title"]), "%s\n\n%s" % [got["say"], got["over"]])
 
 
 ## One piece of the work by the key: its words; after the last, what came of it on a card, and the hours the rest took.
@@ -985,12 +1077,12 @@ func card_spec(lv: Node) -> Dictionary:
 		return _card_plain
 	var run := book(lv).run_of(_slot(lv), _card_hid)
 	var tr: Dictionary = HamletBook.def(run)["trace"]
-	var nm := String(tr["name"])
+	var nm := HamletBook.fill(run, String(tr["name"]))
 	var choices: Array = []
-	for w: Dictionary in HamletBook.ways(run, HamletBook.TRACE):
+	for w: Dictionary in (HamletBook.ways(run, HamletBook.TRACE) if not RoadCompany.walks(run) else []):
 		choices.append({"id": w["id"], "text": w["label"], "hint": "", "enabled": true})
 	choices.append({"id": "close", "text": HamletBook.word("leave"), "hint": "", "enabled": true})
-	return {"title": nm.left(1).to_upper() + nm.substr(1), "subtitle": HamletBook.word("trace_sub", HamletBook.args(run)), "body": _card_said if _card_said != "" else HamletBook.fill(run, String(tr["say"])),
+	return {"title": nm.left(1).to_upper() + nm.substr(1), "subtitle": HamletBook.word("road_sub" if RoadCompany.is_road(run) else "trace_sub", HamletBook.args(run)), "body": _card_said if _card_said != "" else HamletBook.fill(run, String(tr["say"])),
 		"facts": [], "choices": choices, "show_hints": true}
 
 
@@ -1069,7 +1161,7 @@ func things(lv: Node) -> Array:
 				var q: Vector2 = (door["at"] as Vector2) + (door["side"] as Vector2) * float(p[1]) + (door["out"] as Vector2) * float(p[2])
 				out.append({"rec": rec_id, "model": String(p[0]), "pos": _ground(lv, q), "yaw": atan2((door["out"] as Vector2).x, (door["out"] as Vector2).y) + deg_to_rad(float(p[3]))})
 		var h := HamletBook.hands(run)
-		for q: Vector3 in (work_spots(lv, run) if not h.is_empty() else []):
+		for q: Vector3 in (work_spots(lv, run) if not h.is_empty() and not RoadCompany.walks(run) else []):
 			out.append({"rec": HamletBook.HANDS, "model": String(h["model"]), "pos": q, "yaw": fposmod(q.x * 1.7, TAU)})
 		if HamletBook.trace_open(run):
 			var c := trace_spot(lv, run)

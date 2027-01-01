@@ -57,9 +57,15 @@ const DEED_FOR := {
 }
 
 
+## Has the theme words for this matter? (A villain's rule, "tyrant", is a matter of the town's with songs, and no sentence: whoever was asked
+## how things are said nothing.)
+static func has_words(grammar: Object, m: Dictionary) -> bool:
+	return grammar == null or grammar.has_symbol("town.%s.%s" % [String(m.reason), String(m.stage)])
+
+
 ## The matter `speaker` would talk about now ({} when the town has none): {reason, stage, days, since}.
-static func pick_matter(store: Object, speaker: int, seed: int) -> Dictionary:
-	var ms: Array = Story.live_matters(store.town_story, int(store.tick))
+static func pick_matter(store: Object, speaker: int, seed: int, grammar: Object = null) -> Dictionary:
+	var ms: Array = Story.live_matters(store.town_story, int(store.tick)).filter(func(m: Dictionary) -> bool: return has_words(grammar, m))
 	if ms.is_empty():
 		return {}
 	var p: Dictionary = store.persons.get(speaker, {})
@@ -220,7 +226,9 @@ static func line(store: Object, grammar: Object, speaker: int, player: int, purp
 		memory: Object = null, overrides: Dictionary = {}, max_len: int = 0) -> Dictionary:
 	if store == null or grammar == null or not store.persons.has(speaker):
 		return {}
-	var matter := pick_matter(store, speaker, seed)
+	var matter := pick_matter(store, speaker, seed, grammar)
+	if matter.is_empty() and not Story.live_matters(store.town_story, int(store.tick)).is_empty():
+		return {}                            # there is something, and nobody has words for it: not that all is well
 	var deed := player_deed(store, speaker, player, matter) if player != 0 and purpose != "notice" else {}
 	var sym := ""
 	match purpose:

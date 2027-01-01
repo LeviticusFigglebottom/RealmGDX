@@ -127,6 +127,7 @@ private:
     size_t cached_sett_n_ = 0;
     std::vector<EntityId> all_sett_ids_;
     std::vector<EntityId> sett_day_slice_[6];
+    void town_days_pass(Tick t);
     std::vector<EntityId> sett_month_slice_[12];
 };
 } // namespace chr

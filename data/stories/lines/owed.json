@@ -1,0 +1,295 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "owed",
+  "title": "Owed",
+  "season": {
+    "family": "own",
+    "causes": [
+      "own_lost"
+    ]
+  },
+  "summary": "Somebody he crossed in his first month has thought about what to do to him, and has decided to be kind.",
+  "orphan": "worse",
+  "roles": {
+    "foe": {
+      "rule": "cause:who",
+      "fallback": "figure:townsfolk",
+      "label": "somebody you crossed"
+    },
+    "friend": {
+      "rule": "labourer",
+      "fallback": "figure:townsfolk",
+      "label": "a neighbour"
+    }
+  },
+  "start": "paid",
+  "stages": {
+    "paid": {
+      "act": 1,
+      "at": "flagon",
+      "who": "foe",
+      "hours": "dusk",
+      "title": "Your Bed Is Paid For",
+      "journal": "Somebody has been paying for your bed at the Flagon. It is {foe}.",
+      "body": "Your bed's paid for, they tell you, and the bowl, and yesterday's. {foe} is sitting on the bench outside with folded hands. \"{cause}\" It's said without any heat. \"I thought about what I'd do. I was going to break something of yours. I had a stick picked out. And then I thought, no. I'll be good to you. I'll be so good to you that you can't stand it.\" {foe} moves over, to make room.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit down. \"How long do you mean to keep it up?\"",
+          "hint": "You let it go on. The town will have something to look at.",
+          "result": "\"I've put by for the winter,\" says {foe}. \"So, till spring.\"",
+          "next": "kind"
+        },
+        {
+          "id": "back",
+          "text": "Put the money for the bed down on the bench.",
+          "hint": "Your own coin. It may not be taken.",
+          "result": "You walk off. In the morning it's outside your door, in a clean handkerchief, with an apple.",
+          "next": "kind",
+          "cost": 12
+        },
+        {
+          "id": "sorry",
+          "text": "\"I'd do it again. But I'm sorry that it was you.\"",
+          "hint": "It's the truth, or near enough. It doesn't settle anything yet.",
+          "result": "{foe} thinks it over. \"That's half of something,\" says {foe}. \"I'll pay for half the bed.\"",
+          "next": "kind",
+          "set": {
+            "half": 1
+          }
+        },
+        {
+          "id": "later",
+          "text": "Not today.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "\"Keep your money. And keep away.\"",
+          "hint": "It ends here. So does any chance of its ending well.",
+          "result": "\"As you like,\" says {foe}, and gets up, and tells the whole bar good night, by name, except you.",
+          "next": "end:refused"
+        }
+      ],
+      "task": "ask {foe} why your bed is paid for"
+    },
+    "kind": {
+      "act": 1,
+      "at": "green",
+      "who": "friend",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "What a Heart",
+      "journal": "The town talks of nothing but how good {foe} is to you.",
+      "body": "{friend} catches you on the green. \"Your coat's been mended. While you slept! That's {foe}. After what you did!\" Three people look at the coat. It's beautifully mended. \"There's a cake as well. I had a bit. I hope that's all right.\" {friend} drops the voice. \"Between us, it's horrible. {foe} doesn't sleep. There's a light in there all night, and in the morning there's cake. Couldn't you do something?\"",
+      "choices": [
+        {
+          "id": "say",
+          "text": "Stand on the green and say it aloud: you wronged {foe}.",
+          "hint": "Everybody hears it, and believes it for good. {foe} would sleep. Your word weighs less here afterwards.",
+          "result": "You say it to the well, more or less. A shutter opens across the green, and stays open.",
+          "next": "end:said",
+          "effects": [
+            {
+              "do": "renown",
+              "by": -1
+            },
+            {
+              "do": "mood",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "text": "Ask what {foe} would be doing now, if it weren't for you.",
+          "hint": "A day's work with your own hands, beside somebody who can't bear you.",
+          "result": "\"The wall,\" says {friend} at once. \"All spring it was: when I've got my wall. {foe} had the stones carted up already. Since that business with you they just lie there.\"",
+          "next": "wall"
+        },
+        {
+          "id": "eat",
+          "text": "Eat the cake.",
+          "hint": "Nothing gets better by it. It's very good cake.",
+          "result": "It has honey in it. You have a second piece. That night the light burns again, and in the morning there are two cakes.",
+          "next": "end:worse"
+        }
+      ],
+      "clock": {
+        "days": 3,
+        "next": "end:worse",
+        "text": "The cakes have stopped. {foe}'s shutters are closed, and nobody has asked why."
+      },
+      "task": "hear what {friend} says about {foe}"
+    },
+    "wall": {
+      "act": 2,
+      "at": "terraces",
+      "who": "foe",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "The Stones",
+      "journal": "{foe} was going to build a wall, before you came into it. The stones are there.",
+      "body": "The stones lie in the grass where they were tipped, with nettles through them. {foe} has come out with a cake under a cloth, sees you with your sleeves rolled up, and stops. \"What's that for?\" You say it's for the wall. \"I've stopped wanting it. It'd be a wall for nobody.\" {foe} walks once round the stones. \"It'd have to be straight, though.\"",
+      "choices": [
+        {
+          "id": "build",
+          "text": "Build it. All of it, today.",
+          "hint": "Nobody needs it. {foe} might.",
+          "result": "{foe} stands with a hand on it for some time, and then leans, to see whether it holds. It holds. \"Well,\" says {foe}. \"That's a stupid place for a wall.\" And sits down on it, and falls asleep.",
+          "next": "end:quits",
+          "hands": {
+            "at": "terraces",
+            "n": 4,
+            "model": "rubble",
+            "prompt": "[@interact] Set the next stone",
+            "why": "build a wall for {foe}, where none is needed",
+            "begin": "\"Big ones at the bottom,\" says {foe}, and puts the cake down.",
+            "steps": [
+              "{foe} turns it round, and it fits.",
+              "\"Not there. Who taught you?\"",
+              "You lift one together, because it can't be lifted otherwise.",
+              "The last one has a snail on it. {foe} moves the snail."
+            ]
+          }
+        },
+        {
+          "id": "half",
+          "text": "\"I said I'd do it again. I would. But not like that.\"",
+          "hint": "Only half of it was wrong, and you say which half. {foe} may take it.",
+          "result": "You tell it from the start, and leave out nothing, not even the part where you were pleased with yourself.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "half": 1
+            }
+          },
+          "check": {
+            "base": 0.6,
+            "win": "end:quits",
+            "lose": "end:worse",
+            "won": "{foe} listens to the end. \"You were pleased with yourself,\" says {foe}. \"I knew it. I only wanted to hear it.\" And then, since you're both there, and the stones are: \"Big ones at the bottom.\" By evening it stands.",
+            "lost": "{foe} listens to the end, takes the cake up again, and goes home with it. \"I made it for you,\" says {foe}, from the gate. \"Now I'd choke on it.\""
+          }
+        },
+        {
+          "id": "cake",
+          "text": "\"Let's just eat the cake.\"",
+          "hint": "You both know what it's for.",
+          "result": "You sit on the stones and eat it. It takes a while. Neither of you says that it's dry.",
+          "next": "end:worse"
+        }
+      ],
+      "task": "see to {foe}'s wall"
+    }
+  },
+  "endings": {
+    "quits": {
+      "title": "A Wall for Nobody",
+      "text": "There's a wall on the terraces now that holds nothing in and keeps nobody out. {foe} goes up and sits on it. The cakes have stopped. You're surprised to find that you miss them.",
+      "later": "They call it the Quits, that bit of wall. When two people fall out here, somebody says: go up and lay a stone.",
+      "after": {
+        "at": "terraces",
+        "who": "foe",
+        "title": "A Loose One",
+        "body": "{foe} is on the wall, working a stone back and forth with one foot. \"This one's loose. You laid it.\" A pause. \"I'm not complaining. I only thought you'd want to come up some day and see to it.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "owed.last",
+          "value": "quits"
+        },
+        {
+          "do": "mood",
+          "by": 2
+        }
+      ],
+      "town": [
+        "Have you seen that wall? It doesn't go anywhere. My two want to live on it.",
+        "{foe}'s asleep up there again. In the sun. I went round."
+      ],
+      "mark": {
+        "at": "terraces",
+        "off": [0.0, 2.8],
+        "prop": "stone_stack",
+        "prompt": "Look at the bit of wall",
+        "title": "The Quits",
+        "look": "Four paces of it, quite straight, with a field on both sides. One stone near the end can be moved with a finger. Somebody has scratched into the top of it, small, so that you have to sit down to read it: STUPID PLACE FOR A WALL."
+      }
+    },
+    "said": {
+      "title": "To the Well",
+      "text": "You said it, and now it's so. {foe} slept that night, eleven hours. Here and there somebody who used to ask what you thought of a thing asks somebody else.",
+      "later": "{foe} tells it best, how somebody stood on the green and said sorry to the well. {foe} does the voice, too.",
+      "after": {
+        "at": "green",
+        "who": "foe",
+        "title": "A Good Night",
+        "body": "\"I slept,\" says {foe}, sounding quite put out. \"All week. I'd got used to the nights. I'd got a good deal done.\" {foe} looks at the patch on your coat. \"I could've done that corner better.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "owed.last",
+          "value": "said"
+        }
+      ],
+      "town": [
+        "I had my shutter open. I wasn't listening. Every word, I heard.",
+        "So it was you, and you said so. Hm. I'd have kept quiet, me."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [-1.4, 2.4],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "Where It Was Said",
+        "look": "Somebody has put a stool where you stood, facing the houses. It isn't meant kindly, or perhaps it is. A child is standing on it, telling the green that it was the cat."
+      }
+    },
+    "worse": {
+      "title": "No More Cake",
+      "text": "In the end there's no more cake. {foe} greets you in the street, politely, by your whole name, and in the evening your bed isn't paid for. It turns out that it was easier the other way.",
+      "later": "Those two? They greet each other. You want to stand well back when they do.",
+      "after": {
+        "at": "flagon",
+        "who": "foe",
+        "title": "The Stick",
+        "body": "{foe} has a stick across both knees, a good one, and is taking the bark off it. \"It's only a stick,\" says {foe}. \"I've had it a while.\" It's getting very smooth."
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "owed.last",
+          "value": "worse"
+        },
+        {
+          "do": "mood",
+          "by": -1
+        }
+      ],
+      "town": [
+        "Good morning, {foe} says to you. Did you hear how? I'd sooner be spat at.",
+        "No cake today either? Pity. You might have thought of the rest of us."
+      ],
+      "mark": {
+        "at": "flagon",
+        "off": [-1.4, 2.4],
+        "prop": "bench",
+        "prompt": "Look at the bench",
+        "title": "Very Smooth",
+        "look": "A heap of bark lies under the bench, peeled off in long strips, all one width. There's more of it than one stick would give."
+      }
+    }
+  },
+  "adapt": [],
+  "hook": {
+    "call": "You! Your bed's paid for.",
+    "town": [
+      "{foe} asked me what you like to eat. I said I didn't know. It was written down, whatever I said next.",
+      "There's been a light at {foe}'s every night this week. It smells of honey."
+    ]
+  }
+}

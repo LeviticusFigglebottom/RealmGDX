@@ -28,6 +28,7 @@ var paths: Dictionary = {}         # name -> {want, avoid, endings}
 var path := ""
 var asked := true                  # its lead has to be asked for (false: it comes of itself on the first evening)
 var save_after := 3
+var max_iter := 90
 var live_days := 8
 var last_run: Dictionary = {}      # the run as it stood when the line ended
 var checks := 0
@@ -37,6 +38,11 @@ var fails := 0
 ## [ok, words]: what the ending should have left in the world.
 func world_check(_p: Object, _run_v: Dictionary) -> Array:
 	return [true, ""]
+
+
+## What has to be so before he looks for it (a short line begins on its own day, not on the first).
+func before(_p: Object) -> void:
+	pass
 
 
 ## More to check of the way through ([[id, ok, what, detail], ...]).
@@ -63,19 +69,27 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + str(detail).left(900) + "]") if str(detail) != "" else ""])
 
 
-## The market's price of grain as it stands, and what it would be without the stories' term: [bp, bp].
-func _grain(p: Object) -> Array:
+## The market's prices as they stand, and what they would be without the stories' term: [{good: bp}, {good: bp}].
+func _prices(p: Object) -> Array:
 	var s: ValleySession = p.v.session
 	var e := StoryEngine.of(s)
 	s._sync_market_prices_from_chronicle(s.active_settlement_id)     # the stall keeps the morning's price; both are asked of this minute
-	var now := int(s.surfaces.market.price_mult_bp[&"grain"])
+	var now: Dictionary = s.surfaces.market.price_mult_bp.duplicate()
 	var keep := e.price_bp
 	e.price_bp = 0
 	s._sync_market_prices_from_chronicle(s.active_settlement_id)
-	var plain := int(s.surfaces.market.price_mult_bp[&"grain"])
+	var plain: Dictionary = s.surfaces.market.price_mult_bp.duplicate()
 	e.price_bp = keep
 	s._sync_market_prices_from_chronicle(s.active_settlement_id)
 	return [now, plain]
+
+
+## Does the term (`bp`) stand in the price of every good? At either bound a good may hide it (grain after a good harvest costs less
+## than the least the stall can show, with the term and without it), but never moves against it; a board of nothing else proves nothing: false.
+static func _term_shows(now: Dictionary, plain: Dictionary, bp: int) -> bool:
+	var moved := func(g: Variant) -> int: return signi(int(now[g]) - int(plain[g])) * signi(bp)
+	var inside := plain.keys().filter(func(g: Variant) -> bool: return int(plain[g]) > ValleySurfaces.MIN_PRICE_MULT_BP and int(plain[g]) < ValleySurfaces.MAX_PRICE_MULT_BP)
+	return bp == 0 or not inside.is_empty() and inside.all(func(g: Variant) -> bool: return moved.call(g) == 1) and plain.keys().all(func(g: Variant) -> bool: return moved.call(g) >= 0)
 
 
 func _play() -> void:
@@ -93,7 +107,8 @@ func _play() -> void:
 		await _end(p)
 		return
 	var title := String(StoryEngine.line(line_id).get("title", ""))
-	var r := await p.play_line(line_id, title, way["want"], way["avoid"], 90, save_after, 8 if asked else 0)
+	await before(p)
+	var r := await p.play_line(line_id, title, way["want"], way["avoid"], max_iter, save_after, 8 if asked else 0)
 	var e := StoryEngine.of(p.v.session)
 	var run: Dictionary = e.run_of(p.v.local_slot, line_id)
 	var stages: Array = (run.get("history", []) as Array).map(func(h: Array) -> String: return "%s:%s" % [String(h[1]), String(h[2])])
@@ -124,8 +139,8 @@ func _play() -> void:
 	var term := 0
 	for ef: Dictionary in en.get("effects", []):
 		term += int(ef.get("by", 0)) if String(ef.get("do", "")) == "price" else 0
-	var g := _grain(p)
-	_gate("P5", bool(w[0]) and (term == 0 or (g[0] < g[1]) == (e.price_bp < 0) and (g[0] != g[1] or e.price_bp == 0)), "a week later the ending is in the world", "%s; the ending's price term %+d bp, all stories' %+d bp: grain %d bp, without them %d bp" % [w[1], term, e.price_bp, g[0], g[1]])
+	var g := _prices(p)
+	_gate("P5", bool(w[0]) and (term == 0 or _term_shows(g[0], g[1], e.price_bp)), "a week later the ending is in the world", "%s; the ending's price term %+d bp, all stories' %+d bp: %s, without them %s" % [w[1], term, e.price_bp, g[0], g[1]])
 	_gate("P6", lived["after"] != "", "a week later somebody has a word about it", lived["after"])
 	var talk: Array = (lived["said"] as Array).filter(func(l: Dictionary) -> bool: return String(l["kind"]) == "stories")
 	var own: Array = (en.get("town", []) as Array).map(func(x: String) -> String: return e.fmt(p.v.local_slot, run, x))

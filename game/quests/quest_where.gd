@@ -49,6 +49,8 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		return ValleyHamlets.quest_at(lv, slot, qid)
 	if qid.begins_with(ValleyOwnTasks.PREFIX):
 		return ValleyOwnTasks.place(lv, slot, e)
+	if qid.begins_with(TownTrial.QUEST):
+		return {"at": TownTrial.where(lv, qid)}
 	if qid.begins_with(ValleyLawTasks.PREFIX):
 		return TaskKeeper.place(lv, slot, e)
 	if qid.begins_with(SiegeWatch.QUEST) and int(e.get("settlement_id", 0)) == int(s.active_settlement_id):      # the serjeant at the works (elsewhere: that town)

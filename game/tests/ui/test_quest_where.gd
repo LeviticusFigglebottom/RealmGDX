@@ -221,6 +221,10 @@ func _notices() -> Array:
 	var book := PleaBook.of(v.session)
 	var bd := v.session.quest_board
 	for scene: String in (PleaBook.data()["kinds"] as Dictionary):
+		if scene.begins_with("wish_"):                   # a wish of the town's own: its quest brings the scene's own notice, so that has to name who asks (WishPleas)
+			if not String(PleaBook.data()["kinds"][scene]["notice"]).contains("{a}"):
+				wrong.append([scene, "its notice names nobody"])
+			continue
 		var qid := "t_told_" + scene
 		var q := _quest(qid, scene.trim_suffix("_wolves"), home)
 		q["surfaces"]["notice"] = "Bring word to the Crooked Lantern."

@@ -71,6 +71,7 @@ var wars_seen: Dictionary = {}      # "R|E" -> {realm, enemy, since}
 var leaders: Dictionary = {}        # realm id -> [leader id, leader name]
 var levies: Dictionary = {}         # army id -> {realm, raised, troops0, troops_last, town_levy, share_pm, marched, fates, closed, closed_tick}
 var owners_seen: Dictionary = {}    # settlement id -> owner (settlements within reach)
+var realms_seen: Dictionary = {}    # realm id -> true: whoever is new among them has risen against another
 var famine_seen: Dictionary = {}    # settlement id -> true while starving
 var log: Array = []                 # newest last: {id, kind, title, text, tick, realm}
 var last_day: int = -1
@@ -173,6 +174,7 @@ func reset() -> void:
 	leaders.clear()
 	levies.clear()
 	owners_seen.clear()
+	realms_seen.clear()
 	famine_seen.clear()
 	log.clear()
 	absent_keys.clear()
@@ -207,6 +209,7 @@ func update(journey_start: bool = false) -> Dictionary:
 	var ongoing := journey_start or first
 	for rid: int in watched:
 		out.heralds += _watch_realm(w, rid, now, ongoing)
+	out.heralds += _watch_breaks(w, watched, now, ongoing)
 	out.heralds += _watch_reach(w, valley_sid, vrealm, now, ongoing, out)
 	if journey_start and int(out.refugees) == 0:
 		out.refugees = int(out.refugees) + _first_day_refugees(w, valley_sid, now)
@@ -347,6 +350,31 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 		n += _herald("crisis|%d|%d" % [rid, claimant], "crisis", {"realm": rname, "ruler": lname,
 			"claimant": String(r.get("crisis_claimant_name", "a rival")), "date": _date(int(r.get("crisis_since", now)))},
 			rid, now, 0.8, "event.SuccessionCrisis")
+	return n
+
+
+## A realm that was not there yesterday and came out of another: cried where the old one rules, and where the new one does. A worker of the Old Empire
+## was told the price of timber on the day fourteen of his realm's towns went their own way, and had it three days later from a watchman's talk.
+func _watch_breaks(w: _World, watched: Array[int], now: int, ongoing: bool) -> int:
+	var quiet := ongoing or realms_seen.is_empty()             # a journey's first day, or a save from before this was kept
+	var ids: Array = w.realms.keys()
+	ids.sort()
+	var n := 0
+	for id: int in ids:
+		if realms_seen.has(id):
+			continue
+		realms_seen[id] = true
+		var r: Dictionary = w.realms[id]
+		var old: Dictionary = w.realms.get(int(r.get("origin", 0)), {})
+		if quiet or old.is_empty() or not bool(r.get("alive", true)) or int(r.get("settlements", 0)) < 1:
+			continue
+		var k := int(r["settlements"])
+		var v := {"new": String(r.get("name", "")), "realm": String(old.get("name", "")), "leader": String(r.get("leader_name", "")), "n": k, "all": int(old.get("settlements", 0)) + k,
+			"capital": String((w.setl.get(int(r.get("capital", 0)), {}) as Dictionary).get("name", "")), "more": k - 1}
+		if int(old["id"]) in watched:
+			n += _herald("broke|%d" % id, "broke_away" if k > 1 else "broke_away_one", v, int(old["id"]), now, 0.95, "event.Revolt")
+		if id in watched:
+			n += _herald("broke_ours|%d" % id, "broke_ours" if k > 2 else ("broke_ours_two" if k == 2 else "broke_ours_one"), v, id, now, 0.95, "event.Revolt")
 	return n
 
 
@@ -1038,7 +1066,7 @@ func _seed() -> int:
 
 func to_save_dict() -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION, "proclaimed": proclaimed.duplicate(true), "wars_seen": wars_seen.duplicate(true),
-		"leaders": leaders.duplicate(true), "levies": levies.duplicate(true), "owners_seen": owners_seen.duplicate(true),
+		"leaders": leaders.duplicate(true), "levies": levies.duplicate(true), "owners_seen": owners_seen.duplicate(true), "realms_seen": realms_seen.duplicate(true),
 		"famine_seen": famine_seen.duplicate(true), "absent_keys": absent_keys.duplicate(true), "log": log.duplicate(true),
 		"last_day": last_day, "started": started}
 	if not knob_systems_migration:
@@ -1049,7 +1077,7 @@ func to_save_dict() -> Dictionary:
 func from_save_dict(d: Dictionary) -> String:
 	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported realm watch schema_version"
-	for f: String in ["proclaimed", "wars_seen", "leaders", "levies", "owners_seen", "famine_seen"]:
+	for f: String in ["proclaimed", "wars_seen", "leaders", "levies", "owners_seen", "realms_seen", "famine_seen"]:
 		if not (d.get(f, {}) is Dictionary):
 			return "realm watch %s is not a Dictionary" % f
 	if not (d.get("absent_keys", {}) is Dictionary) or not (d.get("log", []) is Array):
@@ -1059,6 +1087,7 @@ func from_save_dict(d: Dictionary) -> String:
 	leaders = (d.get("leaders", {}) as Dictionary).duplicate(true)
 	levies = (d.get("levies", {}) as Dictionary).duplicate(true)
 	owners_seen = (d.get("owners_seen", {}) as Dictionary).duplicate(true)
+	realms_seen = (d.get("realms_seen", {}) as Dictionary).duplicate(true)
 	famine_seen = (d.get("famine_seen", {}) as Dictionary).duplicate(true)
 	absent_keys.clear()                              # in place: the schedule table holds this Dictionary
 	absent_keys.merge(d.get("absent_keys", {}) as Dictionary)

@@ -1,7 +1,7 @@
 {
  "format": "realm-hamlet-matters",
  "schema_version": 1,
- "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. learnt: for each mark, what the journal keeps of it. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth.",
+ "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. learnt: for each mark, what the journal keeps of it. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth. An end may have `ever` {who, say: [three or more], shut}: from then on that one says this and nothing else to him, a day's line each time, the last for good; with `shut` their counter and their talk stay closed to him.",
  "rules": {
   "left_days": 10,
   "asked_days": 16,
@@ -10,6 +10,11 @@
   "in_m": 14,
   "out_m": 45,
   "minds_days": 12,
+  "road_from_m": 300,
+  "road_to_m": 640,
+  "road_ahead_m": 110,
+  "walk_mps": 2.6,
+  "walk_near_m": 16,
   "road_days": 20,
   "trace_off_m": 7,
   "not_by": [
@@ -45,6 +50,10 @@
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
   "free_called": "{village}, {dir} by the road: {breath}.",
   "objective_hands": "{place}{way}: {why} ({done} of {all}).",
+  "objective_walk": "With {carrier}, on the road: {why}.",
+  "road_place": "the road to {village}",
+  "road_sub": "On the road to {village}",
+  "pin_road": "On the road to {village}: {title}",
   "pin_hands": "{title}: {why}",
   "card_talk": "Speak with {who} about {about}",
   "card_talk_hint": "Not about the shop.",
@@ -72,8 +81,10 @@
   "objective_trace": "By {place}{way}, day or night: {why}.",
   "journal": "{village}: {title}",
   "if_late": "If nobody helps them, they'll find an end to it by themselves, and not the best one.",
+  "seen_road": "Somebody has sat down by the road to {village}, with a cradle, and doesn't go on.",
   "called": "{who} would like a word with you.",
-  "done": "{title}: settled."
+  "done": "{title}: settled.",
+  "got": "Yours: {name}."
  },
  "notices": {
   "first": [
@@ -893,7 +904,7 @@
     },
     {
      "who": "elder",
-     "why": "ask {elder} who sleeps badly by the water",
+     "why": "ask {elder} about the nights by the water",
      "if": [
       "cut"
      ]
@@ -2372,7 +2383,13 @@
      "week": {
       "who": "smith",
       "say": "\"I've nine blades here that nobody ought to have.\" {smith} is beating one of them flat. \"They'll be scythes. The carter's widow gets the first. And you get the bag that was under the stone. It's your bag, I should think, if it's anybody's.\"",
-      "give": 40
+      "give": 40,
+      "gift": {
+       "id": "knife",
+       "by": "smith",
+       "in": "here",
+       "say": "\"I've blades here that nobody ought to have.\" {smith} is beating one of them flat. \"They'll be scythes. The carter's widow gets the first.\" Another lies on the bench, cut down short, with a new handle. \"That one's yours. It has never done anything. I'd like it to cut bread.\""
+      }
      },
      "greet": "Slept well? So did we!",
      "eve": "Listen. No, listen! Nothing! Isn't it wonderful?",
@@ -2679,7 +2696,7 @@
     ],
     "lender": [
      {
-      "say": "\"Came in with the fog, and with their ears cut fresh?\" {lender} smiles, not very far up. \"I lent money to a weaver in {other}, against eleven sheep. The night before I came for them, they walked off. And here I'm not allowed to count. Prove whose they are, and there's {pay} in it. Somebody was up to something out by {place}; there's wool all over the thorns.\"",
+      "say": "There's a second cup on the table before you've sat down. \"You're the first who's asked me, and not {shepherd}.\" {lender} pours carefully, up to the rim. \"I lent money to a weaver in {other}, when nobody else would, against eleven sheep. The night before I came for them, they walked off. And here come eleven, out of the fog, with their ears cut fresh! Prove whose they are, and there's {pay} in it. Somebody was up to something out by {place}, there's wool all over the thorns. I'm glad you've come. I mean that.\"",
       "marks": [
        "debt"
       ]
@@ -2740,7 +2757,7 @@
      ],
      "cost": "debt",
      "end": "paid",
-     "say": "{lender} counts it, and then again, and is visibly put out. \"And what do you get from it?\" You can't think of an answer that {lender} would understand. The next morning {weaver} comes over with the loom on a cart, since the sheep have got used to it here."
+     "say": "{lender} counts it, and then again. \"I'd have let that weaver keep four,\" says {lender}. \"I only wanted to be asked. Now I've been paid off. In front of people. By you.\" The second cup is taken off the table, still full. The next morning {weaver} comes over with the loom on a cart, since the sheep have got used to it here."
     },
     {
      "id": "shear",
@@ -2758,7 +2775,7 @@
       "model": "yarn_basket",
       "prompt": "[@interact] Shear the next one",
       "why": "shear the flock, before anybody comes to count it",
-      "begin": "{shepherd} looks at the flock, and at you, and begins to grin. \"All of them. Ours too, ears and all, before {lender} has finished dinner. Then let {lender} find eleven.\" You're handed a pair of shears. \"Hold the head. They forgive you, if you hold the head.\"",
+      "begin": "{shepherd} looks at the flock, and at you, and begins to grin, and stops. \"{lender} will know who thought of it. I've lived beside {lender} for thirty years. You don't know what it's like, to be in that book.\" You're handed a pair of shears all the same. \"Ours too, then, ears and all. Hold the head. They forgive you, if you hold the head.\"",
       "steps": [
        "The first looks like a badly made bed.",
        "People come out with shears of their own.",
@@ -2770,19 +2787,19 @@
     {
      "id": "point",
      "at": "lender",
-     "label": "They're in {shepherd}'s fold. All eleven. ({pay})",
+     "label": "It's your eleven, in {shepherd}'s fold. I've seen the ears. ({pay})",
      "if": [
       "found"
      ],
      "pay": "hush",
      "end": "seized",
-     "say": "\"There, you see,\" says {lender}, and pays in small coins, so that it takes longer. The sheep are driven out by the front gate at noon, when everybody's in the street. {shepherd} holds the gate open for them. {shepherd} looks at you, not at {lender}."
+     "say": "\"There, you see,\" says {lender}, and fills your cup, and pays. The sheep are driven out by the front gate at noon, when everybody's in the street. {shepherd} holds the gate open for them. {shepherd} looks at you, not at {lender}, and goes on looking when they've gone."
     }
    ],
    "goal": [
     {
      "who": "shepherd",
-     "why": "tell {shepherd} to hide the flock, or see {lender} paid",
+     "why": "settle with {shepherd} whether to hide, to pay or to tell",
      "if": [
       "owned"
      ]
@@ -2855,20 +2872,35 @@
       "Is that a loom?",
       "That's three, now."
      ],
-     "folk": "There's a loom going by the fold from morning till night. {lender} is the best customer. Complains about every ell, and buys it.",
+     "folk": "There's a loom going by the fold from morning till night. {lender} is the best customer. Complains about every ell, and buys it, and never says your name. It's 'that person', here.",
      "other": "Our weaver works over in {village} now, and comes home on Saturdays with cloth on the arm. We've never had such trousers.",
      "road": "If you need a cloak, go to {village}. Somebody paid a stranger's debt there, and they've been showing off ever since.",
      "week": {
       "who": "weaver",
       "say": "\"Hold still.\" {weaver} measures you across the shoulders with a cord, without asking. \"I can't pay it back. Not this year. But this is the first piece off the loom, and I've sold it, and half is yours. Don't pull such a face. I know how to count too.\"",
-      "give": 35
+      "give": 35,
+      "gift": {
+       "id": "mantle",
+       "by": "weaver",
+       "in": "other",
+       "say": "\"Hold still.\" {weaver} measures you across the shoulders with a cord, without asking, and then holds up something that is finished already. \"I thought so. I measured you by eye, that day.\" It has a hood, and it smells of sheep. \"I can't pay it back. Not this year. But nobody's to say you got wet on our account.\""
+      }
      },
      "greet": "Hold still, I need your size!",
      "eve": "You paid {lender}? With money? {lender} has been counting it ever since, out of pure grief.",
      "regard": 20,
      "keep": {
       "name": "the first cloth",
-      "say": "A square of it hangs by the door, grey, and not quite straight on one side. Eleven small notches are woven into the edge. The twelfth figure has two legs, and your boots."
+      "say": "A square of it hangs by the door, grey, and not quite straight on one side. Eleven small notches are woven into the edge. After the eleventh comes a small figure on two legs, in your boots."
+     },
+     "ever": {
+      "who": "lender",
+      "shut": true,
+      "say": [
+       "\"Nine years I was good to that weaver,\" says {lender}. \"And then you come by with a purse, and it was nothing. You made it look like nothing.\"",
+       "\"I know what you paid me. I know what you've got left, too.\" {lender} doesn't look up. \"I always know.\"",
+       "\"No,\" says {lender}. \"Not to you.\" You hadn't asked for anything yet."
+      ]
      }
     },
     "shorn": {
@@ -2912,20 +2944,34 @@
       "Cold day to be a sheep.",
       "I didn't see a sheep."
      ],
-     "folk": "{lender} has asked every one of us. Every one of us has a bad memory. It runs in the village.",
+     "folk": "{lender} has asked every one of us. Every one of us has a bad memory. But I'd not stand with my back to that house, if I were you.",
      "other": "{weaver} is paying {lender} off now, in wool, a bale at a time. Nobody knows where it comes from. We all know where it comes from.",
      "road": "Never seen such naked sheep as in {village}. I asked whose they were. The whole street began to talk about the weather.",
      "week": {
       "who": "shepherd",
       "say": "\"{lender} came with a man from the court. He looked at the sheep for a long time, and he said that he couldn't take evidence from anything so ugly.\" {shepherd} grins. \"Our own wool's sold. We took a vote. The first of the money is yours.\"",
-      "give": 20
+      "give": 20,
+      "gift": {
+       "id": "mantle",
+       "in": "here",
+       "say": "\"{lender} came with a man from the court. He looked at the sheep for a long time, and he said that he couldn't take evidence from anything so ugly.\" {shepherd} grins, and puts a mantle over your arm. \"That's them. All eleven. We took a vote. It keeps the rain off, only I'd not wear it past {lender}'s.\""
+      }
      },
      "greet": "We never saw you. Welcome!",
      "eve": "I've got blisters on my thumbs and I've seen nothing. Remember that. Nothing.",
      "regard": 25,
      "keep": {
-      "name": "the wool on the nail",
-      "say": "A tuft of wool on a nail by the fold, with a slip of wood: LAST ONE, DONE BY THE STRANGER. It was a very badly shorn sheep. They're proud of it."
+      "name": "the wool and the paper",
+      "say": "A tuft of wool on a nail by the fold, with a slip of wood: LAST ONE, DONE BY THE STRANGER. Under it somebody else has nailed a paper, in a very neat hand: NO CREDIT, NO BED, NO CANDLE TO THIS PERSON. There's a drawing. The nose is unfair, but it's you."
+     },
+     "ever": {
+      "who": "lender",
+      "shut": true,
+      "say": [
+       "\"I poured you a cup,\" says {lender}. That's all, for a while. \"I told the man from the court they'd been handsome sheep. He wrote it down. He was laughing.\"",
+       "\"There's a book. Everybody in this village is in it, because they owe me money.\" {lender} looks at you quite calmly. \"You don't. You've got a page all the same.\"",
+       "\"I look at your page before I go to sleep,\" says {lender}. \"It does me good.\""
+      ]
      }
     },
     "seized": {
@@ -2953,16 +2999,13 @@
        40
       ]
      ],
-     "gone": [
-      "shepherd"
-     ],
      "bark": [
       "Quiet, that fold.",
       "There's nobody in it."
      ],
-     "folk": "{shepherd} gave up the fold. Said a gate's no use if it's always the wrong one who comes through. {lender} is keeping the sheep. They don't thrive.",
+     "folk": "{shepherd} took the gate off its hinges and stands where it was. All day, some days. {lender} is keeping the sheep. They don't thrive.",
      "other": "There's a loom standing in the road, if you want it. {weaver} put it there and went away. It's been rained on.",
-     "road": "Somebody sold a weaver's sheep for silver, over in {village}. They'll tell you what the fellow looked like, too. A good deal like you, as it happens.",
+     "road": "Somebody sold a weaver's sheep for a handful of coins, over in {village}. They'll tell you what the fellow looked like, too. A good deal like you, as it happens.",
      "week": {
       "who": "lender",
       "say": "\"Business is business,\" says {lender}, \"and people here used to know that.\" Nobody else is standing anywhere near. \"Have something on me. Stay a while. You needn't talk, if you'd rather not.\"",
@@ -2973,7 +3016,16 @@
      "regard": -20,
      "keep": {
       "name": "the gate",
-      "say": "It has been taken off and leaned on the wall. The hinge side is worn quite smooth, by one hand."
+      "say": "It has been taken off and leaned on the wall. The hinge side is worn quite smooth, by one hand. It would hang again in a minute. Nobody has asked."
+     },
+     "ever": {
+      "who": "shepherd",
+      "shut": true,
+      "say": [
+       "{shepherd} is standing where the gate was. \"You go round,\" says {shepherd}.",
+       "\"Round,\" says {shepherd}.",
+       "{shepherd} looks at you, and says nothing, and doesn't move."
+      ]
      }
     },
     "left": {
@@ -3008,7 +3060,7 @@
       "They broke the gate.",
       "It wasn't even locked."
      ],
-     "folk": "{lender} hired four men from the city. {shepherd} stood in the gate. That's all, stood there. They say the arm will never be straight.",
+     "folk": "{lender} hired four men from the city. {shepherd} stood in the gate. That's all, stood there. They broke the arm in two places. It'll never be straight.",
      "other": "{weaver} walked over to {village} when it was too late, to say that it wasn't {shepherd}'s doing. People do things like that when it's too late.",
      "road": "Four men with sticks against one shepherd, in {village}. And the gate was open the whole time, that's what gets me.",
      "week": {
@@ -3078,22 +3130,23 @@
    ],
    "overheard": [
     [
-     "Whose cart is that?",
-     "Nobody's. Unload it."
+     "Where's the driver, then?",
+     "Gone home. On foot, I hear."
     ],
     [
-     "Did he sing?",
-     "There was no he."
+     "Candles, half price!",
+     "Whose candles?"
     ]
    ],
-   "hint": "It came in at dawn two days ago, by itself. The mule knew the way. {trader} has the goods, and {porter} had the washing of the cart.",
+   "hint": "It came in before it was light. I heard the mule, and nobody with it. {trader} says the driver sold up and walked home. {porter} had the washing of the cart.",
    "learnt": {
-    "goods": "A mule brought the cart to {trader}'s door, and nobody with it. {trader} is unpacking the goods.",
+    "story": "{trader} says the driver was sick of the road, sold everything he had on the cart, and walked home by {place}. {porter} washed the cart.",
     "blood": "{porter} washed blood off the brake. The mule hasn't a scratch, but it was wet to the belly, and only the way by {place} is as wet as that.",
     "pot": "{waiting} of {other} is waiting for the driver, and has put the pot on twice.",
-    "found": "The driver sits dead by {place}. In his coat are a bill, to be paid in {other}, and a wooden horse, not quite finished.",
-    "owned": "The load was sold already, to {other}. {waiting}'s name stands on the bill.",
-    "told": "{waiting} knows that he won't come.",
+    "found": "The driver sits dead by {place}. In his coat are a wooden horse, not quite finished, and the bill for the load, paid by {other}. He signed it with his whole name.",
+    "twice": "{trader} has a receipt with a cross on it: the driver couldn't write, {trader} says. The bill says whom the load was for: {waiting} of {other}.",
+    "told": "{waiting} knows that he won't come. All of {other} had paid for that load, for the winter, and would settle for half of it.",
+    "accused": "{trader} says that a wheel went over the driver's leg. You hadn't said anything about a leg.",
     "buried": "He lies buried where he sat. You have the wooden horse."
    },
    "says": {
@@ -3102,24 +3155,24 @@
       "if": [
        "found"
       ],
-      "say": "{trader} reads the bill twice, although it's short. \"To be paid in {other}. So he'd already sold it.\" The crates behind {trader} are half unpacked, and very neatly. \"I said to myself, he'll have run off. They do run off. I said it several times a day.\" Under the sum on the bill stands a name. \"{waiting}. Do they know? I haven't sent word. You might.\"",
       "marks": [
-       "owned"
-      ]
+       "twice"
+      ],
+      "say": "{trader} looks at the bill for exactly as long as it takes to read it. \"Dreadful. So it was on the way home. After he'd sold to me.\" And here is a paper, and it's smoothed flat on the counter. \"Received in full, for the whole load, and his mark. A cross. He couldn't write, poor soul.\" A hand on your arm. \"You've had a shock. Sit down. Have a candle.\" On the back of the bill he wrote whom he was to bring it to: {waiting}."
      },
      {
-      "say": "\"It came by itself. The mule walked in at dawn and stood before my door, so I ask you, whose is it?\" {trader} is ticking off a list. \"Some of it spoils. Should I let it rot, out of respect? Respect for whom?\" The pen stops. \"{porter} washed the cart. There was nothing to see. You can ask {porter}.\"",
       "marks": [
-       "goods"
-      ]
+       "story"
+      ],
+      "say": "\"You're looking at the candles. Half price! The driver wanted to be rid of the lot. Sick of the road, he said. He sat where you're standing, had two cups with me, and walked home by {place}, singing.\" {trader} tells it well, and does the voice. \"He left me the mule. He said she'd never liked him. Ask {porter}, who washed the cart! There was nothing to see.\""
      }
     ],
     "porter": [
      {
-      "say": "\"There was blood on the brake. I washed it off. {trader} said the mule must've cut itself.\" {porter} rubs one palm with the other thumb. \"I looked that mule over twice. There isn't a scratch on it. But it was wet up to the belly, and there's one way only that's as wet as that, and it goes by {place}.\"",
       "marks": [
        "blood"
-      ]
+      ],
+      "say": "\"There was blood on the brake. I washed it off. {trader} said the mule must've cut itself.\" {porter} rubs one palm with the other thumb. \"I looked that mule over twice. There isn't a scratch on it. But it was wet up to the belly, and there's one way only that's as wet as that, and it goes by {place}.\""
      }
     ],
     "waiting": [
@@ -3127,10 +3180,10 @@
       "not": [
        "told"
       ],
-      "say": "\"Late? He's always late. He sings when he comes to the last bend, so that we've time to put the pot on.\" {waiting} is carrying two bowls, and wipes one of them, which is dry. \"I've put it on twice already. It's all right. It's soup, it only gets better.\"",
       "marks": [
        "pot"
-      ]
+      ],
+      "say": "\"Late? He's always late. He sings when he comes to the last bend, so that we've time to put the pot on.\" {waiting} is carrying two bowls, and wipes one of them, which is dry. \"I've put it on twice already. It's all right. It's soup, it only gets better.\""
      },
      {
       "if": [
@@ -3165,7 +3218,7 @@
       40
      ]
     ],
-    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a bill for the whole load, to be paid in {other}, and a wooden horse, not quite finished. He'd got as far as the ears. It's the load that {trader} is unpacking.",
+    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a wooden horse, not quite finished, he'd got as far as the ears, and the bill for the load: paid by {other}, to be brought to {other}. He's signed it at the bottom, his whole name, with a flourish under it. He must've been proud of that flourish. It's the load that {trader} is selling.",
     "marks": [
      "found"
     ]
@@ -3200,14 +3253,14 @@
      "marks": [
       "told"
      ],
-     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\" You have seen that load. It stands behind {trader}, half unpacked."
+     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. We'd all of us paid him for it, for the winter. He wrote the list out himself, he'd only learnt it last year, he wrote on everything. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\" You have seen that load. {trader} is selling it, at half price."
     },
     {
      "id": "send",
      "at": "trader",
-     "label": "It's their winter that's in those crates. Send it. All of it.",
+     "label": "He wrote his whole name on this bill. So who made your cross?",
      "if": [
-      "owned"
+      "twice"
      ],
      "end": "sent",
      "hours": 2,
@@ -3218,60 +3271,78 @@
       "model": "crate",
       "prompt": "[@interact] Load a crate",
       "why": "load their winter back on the cart",
-      "begin": "\"All of it,\" says {trader}, and looks at the bill, and tears it across. \"You take the crates, then. If I touch them again I'll start counting.\"",
+      "begin": "{trader} begins three sentences. The shop has gone quiet. There are five people in it, and not one of them is buying. {porter} takes the paper out of {trader}'s hand, holds it beside yours, and looks from the one to the other, for longer than it takes. Then {porter} goes out to put the mule to the cart. \"I was about to say,\" says {trader}, \"that they should have it.\"",
       "steps": [
        "Candles. A whole winter of evenings.",
        "Salt, and something wrapped in a child's shirt.",
        "{porter} takes one off your shoulder without a word.",
-       "The last one. {trader} puts something on top and won't say what."
+       "The last one. {trader} remarks that you're loading it wrong."
       ]
      }
+    },
+    {
+     "id": "murder",
+     "at": "trader",
+     "label": "You killed him.",
+     "if": [
+      "twice"
+     ],
+     "not": [
+      "accused"
+     ],
+     "marks": [
+      "accused"
+     ],
+     "say": "{trader} isn't even offended. \"I? A wheel went over that leg. That's nobody's fault, that's roads.\" It gets very quiet in the shop. You hadn't said anything about a leg."
     },
     {
      "id": "halve",
      "at": "trader",
      "label": "They're asking for half. They don't want any trouble.",
      "if": [
-      "owned",
+      "twice",
       "told"
      ],
      "end": "halved",
-     "say": "\"Half,\" says {trader}, quickly, before you can think of a different number. \"That's very decent. That's decent on both sides, isn't it?\" The better half stays on the shelves. It isn't a lie, nobody asked which half."
+     "say": "\"Half,\" says {trader}, quickly, before you can think of a different number. \"As a present. Not that I owe it to anybody, I've a receipt.\" The better half stays on the shelves. It isn't even a lie. Nobody asked which half."
     },
     {
      "id": "keep",
      "at": "trader",
-     "label": "Nobody else has seen this bill. ({pay})",
+     "label": "A cross will do for me, if it's worth something to you. ({pay})",
      "if": [
-      "owned"
+      "twice"
      ],
      "not": [
       "told"
      ],
      "pay": "hush",
      "end": "kept",
-     "say": "{trader} holds the bill to the lamp, and it's a surprisingly small flame. Then you get your money. Then {trader} asks whether you'd like a drink, and you both stand there and wait for somebody to say something to drink to."
+     "say": "{trader} asks to see the bill once more, the one with the name on it, and holds it to the lamp, and it's a surprisingly small flame. Then you get your money. Then {trader} tells you again how the driver sat there and had two cups, and this time there were three, and you both nod."
     }
    ],
    "goal": [
     {
      "who": "trader",
-     "why": "tell {trader} where the winter goods belong",
+     "why": "tell {trader} about the cross on the receipt, or settle for half",
      "if": [
-      "found",
+      "twice",
       "told"
      ]
     },
     {
      "who": "waiting",
-     "why": "tell {waiting} what became of the driver",
+     "why": "show {waiting} the name on the bill",
      "if": [
-      "owned"
+      "twice"
+     ],
+     "not": [
+      "told"
      ]
     },
     {
      "who": "trader",
-     "why": "ask {trader} about the bill",
+     "why": "show {trader} the driver's bill",
      "if": [
       "found"
      ]
@@ -3287,17 +3358,17 @@
      "who": "porter",
      "why": "ask {porter} who washed the cart",
      "if": [
-      "goods"
+      "story"
      ]
     },
     {
      "who": "trader",
-     "why": "ask {trader} who came with the cart"
+     "why": "ask {trader} where the load came from"
     }
    ],
    "ends": {
     "sent": {
-     "sum": "The dead driver's load went on from {village} to {other}, whole.",
+     "sum": "The dead driver's load went on from {village} to {other}, whole, and a false receipt was nailed to the door.",
      "price_bp": 400,
      "look": [
       [
@@ -3340,10 +3411,20 @@
       ]
      ],
      "bark": [
-      "Shelves are bare!",
-      "So they are."
+      "What's a candle, today?",
+      "Get it in writing."
      ],
-     "folk": "{trader} made a loss and tells everybody about it, rather proudly. The mule lives here now. It's called Late.",
+     "folk": [
+      {
+       "if": [
+        "accused"
+       ],
+       "say": "It wasn't murder. But nobody had said a word about a leg, and we all heard it, and after that the cross was only the rest of it. {trader} tells it now as if sending the load had been {trader}'s own idea."
+      },
+      {
+       "say": "{trader} tells it now as if sending the load had been {trader}'s own idea. We let it be told. But nobody buys so much as a candle there without asking to have it in writing."
+      }
+     ],
      "other": [
       {
        "if": [
@@ -3355,7 +3436,7 @@
        "say": "The whole winter's stores, down to the last nail. We went and fetched him home ourselves."
       }
      ],
-     "road": "An honest trader, in {village}! I took a detour to look. Seems quite an ordinary person.",
+     "road": "There's a shop in {village} where the customers make the shopkeeper sign for things. I've never seen that anywhere else.",
      "week": {
       "who": "waiting",
       "say": [
@@ -3369,14 +3450,37 @@
         "say": "People take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. Here, the village put this together. We're bad at owing.\""
        }
       ],
-      "give": 35
+      "give": 35,
+      "gift": {
+       "id": "bed",
+       "in": "other",
+       "say": [
+        {
+         "if": [
+          "buried"
+         ],
+         "say": "{waiting} has the wooden horse along. Somebody has finished the ears. \"They're too long,\" says {waiting}. \"I'm no good at it. They've got to stay like that now.\" A nod, over towards the inn. \"Your name's on the board there. A bed and a bowl, whenever you come. The village voted. We're bad at owing.\""
+        },
+        {
+         "say": "People take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. They had a meeting, about you. Nobody had any money, so it's a bed. Your name's on the board at the inn. For life, they said, and then they all went rather quiet.\""
+        }
+       ]
+      }
      },
      "greet": "The mule's asking for you!",
-     "eve": "{porter} was practising, all the way down the street. A song! Somebody ought to tell {porter}.",
+     "eve": "It was all a mistake of the clerk's, {trader} says. There isn't any clerk.",
      "regard": 18,
      "keep": {
-      "name": "the bill",
-      "say": "The torn bill has been stuck together again and nailed up, with the sum crossed out. Under it, in another hand: PAID. And under that, a small horse, quite well finished, down to the hooves."
+      "name": "the two papers",
+      "say": "They're nailed up side by side, a receipt and a bill. On the one there's a cross. On the other there's a name, with a flourish under it. Between them somebody has written, in large careful letters, like a person who is learning: HE COULD."
+     },
+     "ever": {
+      "who": "trader",
+      "say": [
+       "\"I knew all along, of course.\" {trader} lowers the voice. \"I was waiting to see if somebody would notice. As a test. Of the village.\"",
+       "\"I went out there myself, you know, that first night. With a lantern. I looked everywhere.\" {trader} shows you how the lantern was held.",
+       "\"I closed his eyes,\" says {trader}, and looks out of the window, and by now it's quite possible that {trader} believes it."
+      ]
      }
     },
     "halved": {
@@ -3414,7 +3518,7 @@
       "Decent of {trader}.",
       "Hm. Which half?"
      ],
-     "folk": "It was all done very properly. {porter} loaded the half for {other}, and hasn't spoken to {trader} since.",
+     "folk": "It was all done very properly. {trader} tells everybody it was a present. {porter} loaded it for {other}, and hasn't spoken to {trader} since.",
      "other": "They sent us half. It's the half with the ribbons and the pepper. We'd hoped for the half with the salt.",
      "road": "They've pepper on their porridge in {other} this winter. No salt, no oil, but pepper!",
      "week": {
@@ -3491,7 +3595,7 @@
      }
     },
     "left": {
-     "sum": "{other} came looking for its driver, and found the cart in {village}.",
+     "sum": "{other} came looking for its driver, and found the cart in {village}, and a receipt.",
      "price_bp": 900,
      "look": [
       [
@@ -3528,8 +3632,18 @@
       "Is the shop shut?",
       "The shop's gone."
      ],
-     "folk": "They came over from {other}, a dozen of them, and there was his cart. {trader} swore he'd known nothing. Perhaps he hadn't. They took everything, the shelves too.",
-     "other": "We found him ourselves, in the end. He'd been sitting there for a fortnight, with his leg tied up. A fortnight, and {village} was selling our salt.",
+     "folk": "They came over from {other}, a dozen of them, and there was his cart. {trader} showed them the paper with the cross on it. And one of them took out a shopping list, in his hand, and laid it on the counter. They took everything, the shelves too.",
+     "other": [
+      {
+       "if": [
+        "buried"
+       ],
+       "say": "We found him ourselves, in the end, with a lantern at his head. Some stranger had buried him, and hadn't said a word to us. And {village} was selling our salt the whole time."
+      },
+      {
+       "say": "We found him ourselves, in the end. He'd been sitting there for a fortnight, with his leg tied up. A fortnight, and {village} was selling our salt."
+      }
+     ],
      "road": "They smashed up the trading post at {village}. On account of a mule that knew the way.",
      "week": {
       "who": "porter",
@@ -3541,10 +3655,411 @@
    },
    "notice": {
     "title": "One cart, one mule, no driver",
-    "offer": "It came into {village} by itself. Does nobody miss him? Whoever knows the roads {dir} of Belorgard is asked to come and look. {porter}, {village}."
+    "offer": "They say he sold up and walked home. I never knew a driver to walk home without his mule. Whoever knows the roads {dir} of Belorgard is asked to come to {village} and look. {porter}."
    },
-   "breath": "a cart came in there by itself, and nobody asks after the driver",
-   "arrive": "{village}: {trader} is unloading a cart that nobody came with."
+   "breath": "a cart came in there, and they say the driver walked home without it",
+   "arrive": "{village}: {trader} waves you over to buy candles, and tells you why they're cheap."
+  },
+  {
+   "id": "cradle",
+   "trade": "road",
+   "road": true,
+   "title": "Send the cradle",
+   "about": "the cradle",
+   "breath": "somebody sits by the road there with a cradle, and doesn't go on",
+   "people": {
+    "young": {
+     "pick": [
+      "home"
+     ]
+    },
+    "carrier": {
+     "pick": [
+      "elder",
+      "home"
+     ],
+     "in": "other"
+    }
+   },
+   "sight": [],
+   "overheard": [
+    [
+     "{young}'s at the window.",
+     "{young}'s always there now."
+    ],
+    [
+     "Who's it for, the drawer?",
+     "Ask at {young}'s."
+    ]
+   ],
+   "hint": "{young} has written a letter, after two years. Four words. I know, because the carter can read.",
+   "learnt": {
+    "found": "{carrier} of {other} has stopped on the road with a cradle. {young} in {village} wrote for it: 'Send the cradle.' It doesn't say 'bring'.",
+    "met_carrier": "{young} is {carrier}'s eldest. They haven't had a word from each other in two years.",
+    "came": "{carrier} is waiting at the first fence of {village} with the cradle, and wants to hear how {young} shuts the door.",
+    "alone": "{carrier} gave you the cradle and went home. One of its rockers is a thumb too short, and {young} knows that."
+   },
+   "arrive": "{village}: {young} stands at the window, and it isn't the weather.",
+   "notice": {
+    "title": "Send the cradle",
+    "offer": "From {village}, {dir} of Belorgard."
+   },
+   "trace": {
+    "needs": [],
+    "name": "{carrier}",
+    "prompt": "[@interact] Speak with {carrier}",
+    "prop": [
+     [
+      "cradle",
+      0.9,
+      0.3,
+      20
+     ]
+    ],
+    "marks": [
+     "found",
+     "met_carrier"
+    ],
+    "say": "{carrier} of {other} is sitting at the side of the road beside a cradle, as if the two of them were waiting for a cart. \"It's oak. It isn't heavy. I've only stopped.\" A piece of paper comes out of a pocket and goes back in. \"From {young}, my eldest, in {village}. Two years without a word, and then four. 'Send the cradle. {young}.'\" {carrier} looks up the road, and down it. \"Send, it says. It doesn't say bring.\""
+   },
+   "says": {
+    "carrier": [
+     {
+      "say": "\"I've only stopped,\" says {carrier}."
+     }
+    ],
+    "young": [
+     {
+      "if": [
+       "came"
+      ],
+      "say": "{young} has flour up to the elbows and hears you out. \"A delivery.\" Something in the house starts to cry, and leaves off again. \"It's nineteen days old. It sleeps in the drawer with the spoons.\" {young} looks past you down the lane, and doesn't ask who."
+     },
+     {
+      "if": [
+       "alone"
+      ],
+      "say": "{young} takes the cradle from you over the doorstep and sets it down, and it rocks, and it rocks crooked. \"So it came by itself,\" says {young}. In the house something starts to cry. \"How far did {carrier} get?\""
+     },
+     {
+      "say": "\"A cradle? Who told you I wrote about a cradle?\" {young} shuts the door, and opens it again. \"Did they get it? In {other}?\""
+     }
+    ]
+   },
+   "ways": [
+    {
+     "id": "walk",
+     "at": "trace",
+     "label": "I'm going that way. Come on, I'll walk with you.",
+     "if": [
+      "found"
+     ],
+     "not": [
+      "came",
+      "alone"
+     ],
+     "marks": [
+      "came"
+     ],
+     "say": "At the first house {carrier} puts the cradle down and takes hold of the fence. \"You go in front, to {young}. Say there's somebody with a delivery. Don't say who. If the door shuts, I'll hear how it shuts, and I can go home with that.\"",
+     "hands": {
+      "at": "road",
+      "n": 5,
+      "walk": true,
+      "model": "cradle",
+      "prompt": "",
+      "why": "go with {carrier} as far as {village}",
+      "begin": "\"Are you?\" {carrier} gets up so quickly that the cradle rocks. \"Well, then. If you're going anyway.\"",
+      "steps": [
+       "{carrier}: \"I made it myself. Both my hands were better then. One of the rockers is a thumb too short.\"",
+       "{carrier}: \"{young} rocked crooked for a year and never minded. Perhaps that's where the temper comes from.\"",
+       "{carrier}: \"We fell out over a cow. It was a good cow. She's dead now, the cow.\"",
+       "{carrier}: \"What does one say, after two years? I've been practising. I always get as far as 'Well.'\"",
+       "{carrier}: \"There are the roofs. Would you mind if we went a little slower?\""
+      ]
+     }
+    },
+    {
+     "id": "take",
+     "at": "trace",
+     "label": "Give it to me. I'll carry it over.",
+     "if": [
+      "found"
+     ],
+     "not": [
+      "came",
+      "alone"
+     ],
+     "marks": [
+      "alone"
+     ],
+     "say": "{carrier} lets go of it one hand at a time. \"Tell {young} one rocker's a thumb too short. No. {young} knows that.\" Then, from some way up the road: \"Say I'd have come. Say it was the leg.\" There's nothing wrong with either leg."
+    },
+    {
+     "id": "home",
+     "at": "trace",
+     "label": "Go home. {young} didn't ask for you.",
+     "if": [
+      "found"
+     ],
+     "not": [
+      "came",
+      "alone"
+     ],
+     "end": "home",
+     "say": "{carrier} nods for a long time. \"No. That's so. It doesn't say so.\" The cradle goes up on the shoulder again, and goes back up the road with {carrier}, and from behind it looks as if somebody were being carried."
+    },
+    {
+     "id": "truth",
+     "at": "young",
+     "label": "It's {carrier}. By the fence, holding on to it.",
+     "if": [
+      "came"
+     ],
+     "end": "together",
+     "say": "{young} wipes both hands, and then wipes them again. It's about forty steps to the fence, and they take a good while. You can't hear what is said there. It seems to be one word. Then {young} has the cradle by one end and {carrier} by the other, and they carry it in, and knock it against the doorpost, and both of them say whose fault that was."
+    },
+    {
+     "id": "gate",
+     "at": "young",
+     "label": "There's a cradle at the fence. I was asked not to say who brought it.",
+     "if": [
+      "came"
+     ],
+     "end": "gate",
+     "say": "\"I see,\" says {young}, and stands there rather longer than it takes to say that. When you come to the fence, the two of you, there's only the cradle. On one spot the grass has been trodden quite flat. {young} carries it in alone."
+    },
+    {
+     "id": "afraid",
+     "at": "young",
+     "label": "Half way. {carrier} was afraid to come.",
+     "if": [
+      "alone"
+     ],
+     "end": "carried",
+     "say": "{young} nods, as if it were a matter of the weather. \"So was I,\" says {young}. \"To write. It was four words, and it took me since the spring.\" The cradle gets a push with one foot. \"I'll have to write again, then. Longer.\" {young} looks for a pencil, and doesn't look as if this were going to be easy."
+    },
+    {
+     "id": "stone",
+     "at": "young",
+     "label": "Half way. It was the leg.",
+     "if": [
+      "alone"
+     ],
+     "end": "carried",
+     "say": "\"The leg,\" says {young}. It's quiet, and then {young} laughs, and has to sit down on the cradle, which isn't made for it. \"Tell {carrier}... No. I'll write.\" {young} looks for a pencil. \"What's a word for 'come' that doesn't sound like it?\""
+    }
+   ],
+   "goal": [
+    {
+     "who": "young",
+     "why": "tell {young} who is at the fence with the cradle",
+     "if": [
+      "came"
+     ]
+    },
+    {
+     "who": "young",
+     "why": "tell {young} how you came by the cradle",
+     "if": [
+      "alone"
+     ]
+    },
+    {
+     "who": "trace",
+     "why": "ask {carrier} why they don't go on with the cradle"
+    }
+   ],
+   "ends": {
+    "together": {
+     "sum": "{carrier} of {other} brought the cradle to {young} in {village}, and stayed.",
+     "price_bp": 0,
+     "gone": [
+      "carrier"
+     ],
+     "look": [
+      [
+       "cradle",
+       -1.7,
+       0.9,
+       0
+      ],
+      [
+       "bench",
+       1.9,
+       0.9,
+       0
+      ]
+     ],
+     "other_look": [],
+     "greet": "Crooked ones rock best!",
+     "bark": [
+      "Who's that at the fence?",
+      "That's family. On trial."
+     ],
+     "eve": "There's still a light at {young}'s. They're having words about how one holds a child. I've never heard {young} so happy.",
+     "folk": "{carrier} is still here, and has put {young}'s fence right. It only leaned in one place. Nobody had asked.",
+     "other": "{carrier}'s chimney has been cold since the day of the cradle. We took it for a bad sign. Then word came that we could have the hens.",
+     "road": "You see all kinds of things carried on this road. I saw you, on the way to {village}, with a cradle for company. I took my hat off. To the cradle.",
+     "week": {
+      "who": "young",
+      "say": "\"Well,\" says {young}. \"That's what was said, by the fence. 'Well.' And I said it too.\" Something is put into your hand. \"It's from both of us. We've quarrelled about how much.\"",
+      "give": 15
+     },
+     "keep": {
+      "name": "the short rocker",
+      "say": "The cradle stands by the door to air. Under the short rocker somebody has put a flat stone, and somebody else has taken it out again. That seems to have happened several times."
+     },
+     "regard": 15
+    },
+    "gate": {
+     "sum": "The cradle came to {young} in {village}, and nobody said who had carried it.",
+     "price_bp": 0,
+     "look": [
+      [
+       "cradle",
+       -1.7,
+       0.9,
+       0
+      ],
+      [
+       "stool",
+       3.0,
+       2.6,
+       0
+      ]
+     ],
+     "other_look": [],
+     "greet": "Did you see who it was?",
+     "bark": [
+      "Who brought it?",
+      "Gone before I looked."
+     ],
+     "eve": "Somebody stood at the end of the lane there till dark, well back, and looked at one window. I took it for a thief. A thief with its hat off.",
+     "folk": "{young} goes down to the fence of an evening now. Only to lean on it, says {young}.",
+     "other": "{carrier} came home without the cradle. We asked how it had gone. 'It's delivered,' says {carrier}, and not a word since.",
+     "road": "Somebody old passed me on the {other} road, going home at a great rate, with nothing on their back, and bent as if there were.",
+     "week": {
+      "who": "carrier",
+      "say": "\"They've given it a name,\" says {carrier}. \"The carter told me. It's mine. It's my name. Now, what do you suppose they mean by that?\" It's asked the way one asks how far it is to somewhere.",
+      "give": 0
+     },
+     "keep": {
+      "name": "the stool by the fence",
+      "say": "It stands on the one spot where the grass hasn't come up again, and it has been wiped this morning."
+     },
+     "regard": 4
+    },
+    "carried": {
+     "sum": "{young} of {village} has the cradle, and means to write to {other} for the one who made it.",
+     "price_bp": 0,
+     "look": [
+      [
+       "cradle",
+       -1.7,
+       0.9,
+       0
+      ],
+      [
+       "table",
+       2.0,
+       1.0,
+       0
+      ]
+     ],
+     "other_look": [],
+     "greet": "How do you spell 'come'?",
+     "bark": [
+      "Has it gone off, the letter?",
+      "It's being improved."
+     ],
+     "eve": "{young} has been round to everybody for a word that means 'come' and doesn't sound like it. We've sent over eleven.",
+     "folk": "{young} has been writing a letter ever since you were here. It has been finished four times.",
+     "other": "{carrier} asks the carter for letters now. Every time. And then talks quickly about something else.",
+     "road": "I was to carry a letter from {village}. I was given it, and asked for it back, and given it. In the end I set off without it, and they paid me all the same.",
+     "week": {
+      "who": "young",
+      "say": "\"In the end I went over there myself,\" says {young}. \"With the child on my back, and no letter. I stood at the door and said, 'Well.' And do you know what came from inside? 'Well.'\"",
+      "give": 10
+     },
+     "keep": {
+      "name": "a sheet under a stone",
+      "say": "It's a letter, with most of it crossed out. What has been left standing is: 'the cradle came. it rocks as it always did. there is room for one more, not in a drawer.'"
+     },
+     "regard": 12
+    },
+    "home": {
+     "sum": "{carrier} carried the cradle home again to {other}.",
+     "price_bp": 0,
+     "look": [
+      [
+       "basket",
+       -1.7,
+       0.9,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "cradle",
+       -1.9,
+       1.6,
+       0
+      ]
+     ],
+     "greet": "Meet anybody on the road?",
+     "bark": [
+      "Has it come yet?",
+      "Don't ask in there."
+     ],
+     "eve": "{young} was out on the road until dark. To see about the weather.",
+     "folk": "{young}'s little one sleeps in a drawer. One gets used to it, says {young}. {young} says it at the window, mostly.",
+     "other": "There's a cradle in {carrier}'s woodshed. One hears it rocking, of an evening.",
+     "road": "I met somebody carrying a cradle away from {village}. It was empty. I've seldom seen anything look so heavy.",
+     "week": {
+      "who": "carrier",
+      "say": "\"You said {young} hadn't asked for me.\" {carrier} isn't angry. \"I've read it again. It's only four words. One could read it either way. I'd wanted somebody to say it for me, that was all. And you did.\"",
+      "give": 0
+     },
+     "keep": {
+      "name": "the drawer on the sill",
+      "say": "It has been put out to air, lined with a shawl. The spoons stand in a jug beside it. The jug is new."
+     },
+     "regard": -6
+    },
+    "left": {
+     "sum": "The cradle for {village} stood by the road until the rain got into it.",
+     "price_bp": 0,
+     "look": [
+      [
+       "basket",
+       -1.7,
+       0.9,
+       0
+      ],
+      [
+       "pail",
+       1.7,
+       0.9,
+       0
+      ]
+     ],
+     "other_look": [],
+     "greet": "There was a cradle. Rain.",
+     "bark": [
+      "Whose cradle is that?",
+      "It's by the road. Nobody's."
+     ],
+     "folk": "There was a cradle by the road, all the time it rained. {young} has it now. It won't hold a child any more. They keep kindling in it.",
+     "other": "{carrier} came home one night without it. 'I must have put it down somewhere,' says {carrier}.",
+     "road": "A cradle stood by the road to {village}, and a hen had moved in. Then somebody came for it at a run. The hen was very put out.",
+     "week": {
+      "who": "young",
+      "say": "\"It rocks crooked,\" says {young}, and gives it a push with one foot, kindling and all. \"It always did.\" It goes on for some time. Neither of you says anything until it has stopped.",
+      "give": 0
+     }
+    }
+   }
   }
  ]
 }

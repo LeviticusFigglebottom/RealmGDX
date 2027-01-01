@@ -236,15 +236,19 @@ func _village() -> void:
 	for a: SettlementCrowd.Agent in SettlementTalk.crowd_of(p.v).drawn_agents():
 		if not met and String(a.town.rec["id"]) == String(r.get("village", "")) and String(r["deed"]).contains(a.name.get_slice(" ", 0)) and HamletBook.role_of(run, a.key) != "":
 			await p.travel(ValleyHamlets.person_pos(p.v, run, HamletBook.role_of(run, a.key)), 3.0, 120.0)
-			p.look_at(a.pos)
-			await p.frames(20)
-			pr = p.prompt()
+			for _i in 5:                                   # they may take a step: up to them until the words come
+				await p.walk_keys(a.pos, 1.6, 6.0)
+				p.look_at(a.pos)
+				await p.frames(20)
+				pr = p.prompt()
+				if _named(pr, g):
+					break
 			met = await p.talk_with(a.key)
 	var tk := SettlementTalk.of(p.v)
 	if tk.is_open():
 		tk.close()
 	var after := await _line()
-	_gate("GD3", bool(took["ok"]) and far and _says_all(r) and left < 40.0 and met and run["marks"] != marks and after != g, "%s, from the line alone: \"%s\"" % [run["matter"], g],
+	_gate("GD3", bool(took["ok"]) and far and _says_all(r) and left < 40.0 and met and _named(pr, g) and run["marks"] != marks and after != g, "%s, from the line alone: \"%s\"" % [run["matter"], g],
 		"%.0f m left; met %s by '%s'; marks %s -> %s; then: %s" % [left, met, pr, marks, run["marks"], after])
 	# the same evening
 	for _i in 14:
@@ -259,7 +263,7 @@ func _village() -> void:
 	var indoors := ag != null and ag.phase == SettlementCrowd.PH_INDOORS
 	if x.is_empty():
 		print("  (what is next is not a person: day or night) %s" % g)
-	_gate("GD4", g.contains("day or night") if x.is_empty() else (_says_all(r) and not _within(r, _hour()) and indoors), "at %.0f h the line says from when: \"%s\"" % [_hour(), g], "%s indoors %s" % [who, indoors])
+	_gate("GD4", g.contains("day or night") if x.is_empty() else (_says_all(r) and not _within(r, _hour()) and indoors), "at %.0f h the line says from when: \"%s\"" % [_hour(), g], "%s indoors %s: %s" % [who, indoors, "nobody" if ag == null else "%s at %s %s, %s" % [ag.key, ag.place_kind, ag.phase, ag.pos]])
 	if not x.is_empty():
 		var lie := read(HamletBook.objective(run, "", 12.0))
 		_gate("GD5", _within(lie, 15.0) and not _within(lie, 21.0) and indoors, "planted: the day's words at night send him to a shut door, and are found out", str(lie))

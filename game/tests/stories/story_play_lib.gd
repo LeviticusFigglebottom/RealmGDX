@@ -920,6 +920,30 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 	return pressed
 
 
+## The work he has said he will do with his own hands: he goes to the pin, to each piece he sees lying there, and does it with E.
+## False when there is none, or when a piece could not be done (said as lost).
+func do_work(line_id: String) -> bool:
+	var vs: ValleyStories = ValleyLife.of(v).provider(ValleyStories.NAME)
+	var any := false
+	for _i in 12:
+		var mine: Array = vs.works(v).filter(func(w: Dictionary) -> bool: return String(w["line"]) == line_id)
+		if mine.is_empty():
+			return any
+		var q: Vector3 = mine[0]["pos"][0]
+		await close_all()
+		var left := await go(q, 1.4)
+		var ask := String(StoryEngine.hands_of(StoryEngine.of(v.session).run_of(v.local_slot, line_id)).get("prompt", "")).trim_prefix("[@interact] ")
+		var pr := await find_prompt(q, ask)
+		step("the work: %s" % ask, "%.1f m short; HUD prompt '%s'; goal '%s'" % [left, pr, goal().left(120)])
+		if not pr.contains(ask):
+			lost_here("due, the work", "a piece of the work cannot be done at %s" % q)
+			return false
+		await key(KEY_E)
+		await frames(8)
+		any = true
+	return any
+
+
 ## Plays one line from wherever it stands to an ending, by what is on screen. `line_id` is used only to read the
 ## journal's Active/Settled state (the J screen); `title` is the words the cards and pins carry. Returns
 ## {ending, iterations, walks, sleeps, days}.
@@ -939,6 +963,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			sit_out = false
 			sleeps += 1
 			await sleep_flagon("(he lets the days run out)")
+			continue
+		if await do_work(line_id):
+			meetings += 1
+			await answer_card(title, want, avoid)
+			await idle(1.5)
 			continue
 		var t := read_target_for(title)
 		if t.is_empty():
@@ -1011,6 +1040,8 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			continue
 		sleeps += 1
 		await sleep_flagon("(waiting: '%s')" % g.left(80))
+	if save_after_stage >= 0 and meetings >= save_after_stage and not saved:      # ended before there was a middle (Eleven Names, burned): then the ending goes through the save
+		saved = await quick_save_load()
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
@@ -1019,10 +1050,10 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 ## Lives `days` days on in the same journey after an ending, by keys: greets whoever is about on the green, morning and
 ## afternoon; the second day goes and looks at what the ending left (nobody sends him: he passes its place); the third
 ## listens to the singer; goes to the one who "has a word for you" when the map says so; sleeps at the Flagon. Every word he
-## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, after, song}.
+## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, morning, after, song}.
 func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
 	want_span = ""
-	var out := {"said": [], "mark": "", "after": "", "song": ""}
+	var out := {"said": [], "mark": "", "morning": "", "after": "", "song": ""}
 	var d0 := day()
 	while day() - d0 <= days:
 		var today := day()
@@ -1034,7 +1065,9 @@ func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
 			out["song"] = await _look_at(ValleyStories.anchor_pos("singer"), "singer")
 			_lived("the singer", "", String(out["song"]))
 		if out["after"] == "":
-			out["after"] = await _hear_after_now(title)
+			var word := await _hear_after_now(title)
+			if word != "":
+				out["morning" if day() - d0 < StoryEngine.AFTER_DAYS else "after"] = word
 		for _k in 2:
 			for l: Dictionary in await greet():
 				l["day"] = day() - d0
@@ -1139,13 +1172,34 @@ func hear_after(title: String) -> String:
 
 
 ## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".
+## The morning after a world's own story: slept through, told, found by its pin, heard on a card, and then nobody asks again.
+func morning_after(line: String, title: String) -> Dictionary:
+	await close_all()
+	for _n in 2:
+		if StoryEngine.of(v.session).day <= int(StoryEngine.of(v.session).run_of(v.local_slot, line)["ended"]):   # the Chronicle's days, both
+			await sleep_flagon("(to the morning after)")
+			await close_all()
+	var e := StoryEngine.of(v.session)
+	var run := e.run_of(v.local_slot, line)
+	await _hour_to(9.0)
+	await idle(3.0)
+	var waits := String(run.get("morning", ""))
+	var want := e.fmt(v.local_slot, run, String(StoryEngine.after_of(run, "morning").get("body", "?")))
+	var said := await _hear_after_now(title)
+	await close_all()
+	await idle(2.0)
+	var again := await _hear_after_now(title)
+	return {"ok": waits == "waiting" and e.day == int(run["ended"]) + 1 and said.replace("\n", " ").contains(want.left(60)) and String(run.get("morning", "")) == "met" and again == "",
+		"ending": run["ending"], "waits": waits, "day": e.day, "ended": run["ended"], "want": want.left(120), "said": said.left(300), "again": again.left(80)}
+
+
 func _hear_after_now(title: String) -> String:
 	for p: Dictionary in pins():
 		var lbl := String(p["label"])
 		if not lbl.ends_with("has a word for you (" + title + ")"):
 			continue
 		var said := await _look_at(Vector3(float(p["x"]), 0.0, float(p["z"])), lbl.get_slice(" has a word", 0))
-		_lived(lbl.get_slice(" has a word", 0), "(a week on)", said)
+		_lived(lbl.get_slice(" has a word", 0), "(after it)", said)
 		return said
 	return ""
 

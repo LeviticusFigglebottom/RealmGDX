@@ -65,6 +65,9 @@ static func needs(s: ValleySession, key: String) -> String:
 			if line.is_active(slot) and line.current_step_id(slot) in WilkinLine.EVENING:
 				var title := String(s.quest_log.get_entry(slot, line.entry_id(slot)).get("title", ""))
 				return title if title != "" else line.current_step_id(slot)
+	var asked := WishPleas.needs(s, key)      # he gave his word between two of the town: both of them, whichever the journal names
+	if asked != "":
+		return asked
 	var name := s.deeds.store.first_name(s.deeds.person_by_key(key)) as String
 	for slot: int in s.quest_log.slot_ids():
 		for e: Dictionary in s.quest_log.get_entries(slot, "active"):

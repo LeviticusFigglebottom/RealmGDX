@@ -1518,6 +1518,52 @@
    ]
   },
   {
+   "kind": "worked",
+   "t": "There's the one who worked on {what} with us, {ago}. My back remembers it too.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "worked",
+   "t": "Your hands got better again? Mine haven't, since {what}.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "worked",
+   "t": "Whenever I go past {what} I say, that bit's ours. Nobody asks which bit.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "worked",
+   "t": "You put in an hour on {what}, {ago}, when you could have walked past. We've talked about that.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "worked",
+   "t": "You again! They'd have managed {what} without you. A week later, and worse.",
+   "least": 3,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
    "kind": "paid",
    "t": "I had your coin {ago}, and it was good coin. Come in, come in.",
    "who": [

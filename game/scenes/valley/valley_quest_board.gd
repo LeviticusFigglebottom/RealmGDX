@@ -109,6 +109,7 @@ func on_sync(q_sync: Dictionary) -> void:
 					_proclaim(q2, st, "m5")
 		if int(density.current_tick) + TICKS_PER_DAY <= now:
 			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
+	WishPleas.tend(session)
 	errand_book().refresh()
 	for kind: String in ["newly_moot", "newly_resolved", "newly_failed"]:
 		for qid_v: Variant in q_sync.get(kind, []):
@@ -260,7 +261,7 @@ func far_wants() -> Array[Dictionary]:
 
 
 ## What the notice board shows `slot`'s player: open work first (most urgent first), then the proclamations.
-## Each notice: {quest_id, source ("chronicle" | "m5"), title, offer, objective, clock, days_remaining, stage,
+## Each notice: {quest_id, source ("chronicle" | "m5" | "wish" | "errand"), title, offer, objective, clock, days_remaining, stage,
 ## settlement_id, accepted}.
 func notices(slot: int, settlement_id: int = 0) -> Array:
 	var out: Array = []
@@ -276,6 +277,10 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
 			if _to_end(session.quest_log.get_entry(slot, String(q.quest_id)), q, sid):
 				out.append(_with_way(_notice(q, "m5", acc.has(String(q.quest_id)), sid), slot, q))
+	for q: Dictionary in WishPleas.quests(session):          # the town's own people, stopped by one another (spec G047)
+		var e: Dictionary = session.quest_log.get_entry(slot, String(q["quest_id"]))
+		if _to_end(e, q, sid):
+			out.append(_with_way(_notice(q, "wish", not e.is_empty(), sid), slot, q))
 	for q3: Dictionary in errand_book().open_for(slot, out.size()):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
@@ -413,6 +418,12 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}  # l10n: ok (a log line)
 	if quest_id.begins_with(AnySword.PREFIX):
 		return {"ok": AnySword.accept(session, slot, quest_id), "quest_id": quest_id, "source": "muster"}
+	if WishPleas.is_wish(quest_id):
+		var qw := WishPleas.quest(session, quest_id)
+		var ok: bool = not qw.is_empty() and session.quest_log.accept_quest(slot, qw, int(session.chronicle.call(&"get_tick")))
+		if ok:
+			_journal_words(slot, qw)
+		return {"ok": ok, "quest_id": quest_id, "source": "wish", "error": "" if ok else "no such notice"}  # l10n: ok (a log line)
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):
@@ -447,7 +458,7 @@ func _journal_words(slot: int, q: Dictionary) -> void:
 		var way := String(n["way_words"])
 		session.quest_log.set_objective(slot, qid, PleaBook.word("grain_line", {"town": n["settlement_name"], "way": way.left(1).to_lower() + way.substr(1)}))
 	var run := PleaBook.of(session).run_of(slot, qid)
-	var asks := String(run["people"][String((PleaBook.run_def(run)["first"] as Array)[0])]["name"]) if not run.is_empty() else String(n["settlement_name"])
+	var asks := String(run["people"][String((PleaBook.run_def(run)["first"] as Array)[0])]["name"]) if not run.is_empty() else String(q["giver_name"] if q.has("wish") else n["settlement_name"])
 	var left := int((q.get("clock", {}) as Dictionary).get("days_remaining", 0))
 	session.quest_log.set_task(slot, qid, {"who": asks, "why": String(n["offer"]), "scale": PlayerQuestLog.SCALE_TOWN if String(q.get("situation_kind", "")) in ["shortage", "famine", "threat", "caravan_missing"] else PlayerQuestLog.SCALE_ERRAND,
 		"due": int(session.chronicle.call(&"get_tick")) / TICKS_PER_DAY + left if left > 0 else -1, "if_late": PleaBook.word("if_late") if left > 0 else ""})

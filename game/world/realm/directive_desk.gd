@@ -49,6 +49,8 @@ const LEAVE_KIND := 15
 const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20,
 	"bear_as_is": 21, "bear_kinder": 22, "bear_ruder": 23, "bear_paid": 24}
 const LEAGUE_KIND := 14
+## A ruler's work in one of his towns, "works_<kind>:<town>" (Chronicle DIR_WORKS_*; WorksDesk's card). Told as any crown's work (TownYear.WORKS), not as a decree.
+const WORKS_KINDS := {"works_roofs": 25, "works_granary": 26, "works_well": 27, "works_road": 28, "works_bridge": 29}
 
 
 ## The decree kind of an option id: "declare_war:<town>" -> "declare_war"; every other id is its own kind.
@@ -63,7 +65,7 @@ static func is_directive(directive_id: String) -> bool:
 			return true
 	if directive_id.begins_with("terms_") and directive_id.get_slice(":", 1).is_valid_int():
 		return TERMS.any(func(t: Dictionary) -> bool: return String(t["id"]) == kind_of(directive_id))
-	if ENVOY_KINDS.has(kind_of(directive_id)):
+	if ENVOY_KINDS.has(kind_of(directive_id)) or WORKS_KINDS.has(kind_of(directive_id)):
 		return directive_id.get_slice(":", 1).is_valid_int()
 	return (directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":")) and directive_id.get_slice(":", 1).is_valid_int()
 
@@ -93,6 +95,7 @@ const REASONS := {
 	"no_partner": "Nobody who fears them has a free hand to answer.",
 	"not_feared": "They do not outweigh your realm.",
 	"cold": "Their ruler does not think well enough of you.",
+	"nothing_to_mend": "No house there stands open.",
 }
 
 ## Terms of peace (cloud U, AUDIT_2 #1): Chronicle directive kinds 7-11, applied at once (players.cpp terms_check
@@ -452,6 +455,9 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 	if ENVOY_KINDS.has(kind_of(directive_id)):
 		war_town = int(directive_id.get_slice(":", 1))
 		kind_row = {"id": kind_of(directive_id), "kind": int(ENVOY_KINDS[kind_of(directive_id)])}
+	if WORKS_KINDS.has(kind_of(directive_id)):
+		war_town = int(directive_id.get_slice(":", 1))
+		kind_row = {"id": kind_of(directive_id), "kind": int(WORKS_KINDS[kind_of(directive_id)])}
 	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":") or directive_id.begins_with("terms_"):
 		war_town = int(directive_id.get_slice(":", 1))
 	for k: Dictionary in TERMS:
@@ -502,6 +508,8 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 			res["event_id"] = int(ev.get("id", 0))
 			res["text"] = RealmLawBook.with_motive(session, ev, _body(String(ev.get("text", "")), int(ev.get("tick", 0))))
 			res["place"] = int(ev.get("place", 0))
+		elif WORKS_KINDS.has(kind_of(directive_id)) and int(ev.get("kind", 0)) == TownYear.WORKS and int(ev.get("place", 0)) == war_town:
+			res.merge({"ok": true, "event_id": int(ev.get("id", 0)), "text": "", "place": war_town}, true)
 	if not bool(res["ok"]):
 		var rej: Array = ch.call(&"directive_rejections", 0)
 		var why := String((rej.back() as Dictionary).get("reason", "pending")) if rej.size() > rej_before else "pending"

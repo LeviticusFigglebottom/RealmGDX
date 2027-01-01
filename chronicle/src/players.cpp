@@ -723,16 +723,17 @@ void resolve_live_params(World& w, const Knobs& k) {
 }
 
 const char* directive_kind_token(u8 kind) {
-    static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
+    static const char* n[DIR_COUNT] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
                               "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town",
                               "recall_war", "terms_dictated", "call_league", "leave_league", "envoy_gift", "envoy_pact", "break_pact", "pay_demand", "send_home",
-                              "bear_as_is", "bear_kinder", "bear_ruder", "bear_paid"};
+                              "bear_as_is", "bear_kinder", "bear_ruder", "bear_paid",
+                              "works_roofs", "works_granary", "works_well", "works_road", "works_bridge"};
     return kind < DIR_COUNT ? n[kind] : "unknown";
 }
 const char* directive_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_kind", "bad_realm", "not_sworn", "not_officer", "active",
                               "at_peace", "treasury", "bad_settlement", "walls_max", "not_ruler", "not_neighbour",
-                              "at_war", "pacted", "cant_feed", "terms", "no_partner", "not_feared", "cold"};
+                              "at_war", "pacted", "cant_feed", "terms", "no_partner", "not_feared", "cold", "nothing_to_mend"};
     return r < DR_COUNT ? n[r] : "unknown";
 }
 
@@ -800,6 +801,11 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
     if (kind >= DIR_ENVOY_GIFT && kind <= DIR_SEND_HOME) {
         if (f.leader != issuer) return DR_NOT_RULER;
         return envoy_check(w, fid, directive_war_target(w, target), kind).why;
+    }
+    if (kind >= DIR_WORKS_ROOFS && kind <= DIR_WORKS_BRIDGE) {        // work in one of his towns: his own coin, so his alone (sys_economy.cpp)
+        if (f.leader != issuer) return DR_NOT_RULER;
+        if (!valid_settlement_id(w, target) || w.settlement(target).owner != fid) return DR_BAD_SETTLEMENT;
+        return works_check(w, target, (u16)(kind - DIR_WORKS_ROOFS + WK_ROOFS));
     }
     if (kind >= DIR_TERMS_WHITE) {                                   // terms of peace: the crown's alone
         if (f.leader != issuer) return DR_NOT_RULER;
@@ -877,6 +883,7 @@ void apply_directive(World& w, const Command& c) {
     if (kind == DIR_CALL_LEAGUE) { apply_league_call(w, c, fid, directive_war_target(w, target)); return; }
     if (kind >= DIR_ENVOY_GIFT && kind <= DIR_SEND_HOME) { apply_envoy(w, c, fid, directive_war_target(w, target), kind); return; }
     if (kind >= DIR_BEAR_AS_IS && kind <= DIR_BEAR_PAID) { bear_answer(w, c.issuer, fid, waiting_demand(w, fid, directive_war_target(w, target)), kind); return; }
+    if (kind >= DIR_WORKS_ROOFS && kind <= DIR_WORKS_BRIDGE) { apply_works(w, c.issuer, target, (u16)(kind - DIR_WORKS_ROOFS + WK_ROOFS)); return; }
     if (kind == DIR_LEAVE_LEAGUE) { leave_league(w, fid, directive_war_target(w, target), c.issuer); return; }
     if (kind >= DIR_TERMS_WHITE) { apply_terms(w, c, kind, fid, target); return; }
     Faction& f = w.faction(fid);

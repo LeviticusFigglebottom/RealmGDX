@@ -125,9 +125,13 @@ std::string describe(const World& w, const Event& e) {
         else if (e.subkind == SH_CLAIM)   // a player seated a chosen claimant (players.cpp OP_P_SEAT, §20.13)
             std::snprintf(b, sizeof b, "CLAIM     %s takes the rule of %s from %s, raised by %s", person_name(w, A(1)).c_str(),
                           realm_name(w, A(0)).c_str(), person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        else if (e.subkind == SH_VOTE)    // the council chose another head (sys_politics.cpp elections_day, §20.24)
+            std::snprintf(b, sizeof b, "VOTE      %s takes the seat of %s in %s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str());
         else std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                            realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : "");
         break;
+    case EK_ELECTION: std::snprintf(b, sizeof b, "ELECTION  %s is chosen %sto head %s, %lld voices of a hundred; %s stood against", person_name(w, A(1)).c_str(), e.subkind ? "" : "again ",
+                                    realm_name(w, A(0)).c_str(), (long long)e.payload[0], person_name(w, A(2)).c_str()); break;
     case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_PLOT_REVEALED:
         switch (e.subkind) {    // PlotReveal: how it came to light (§20.12)
@@ -173,7 +177,11 @@ std::string describe(const World& w, const Event& e) {
     case EK_PLOT_FORMED:
         if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s for %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(),
                                 person_name(w, A(2)).c_str());
-        else std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str());
+        else {
+            static const char* why[] = {"", ", passed over for the seat", ", whose house was put out of its lands", " over the levy", ", whose kin was hanged", ", whose town was left to its fate"};
+            std::snprintf(b, sizeof b, "PLOT      %s%s begins to plot against %s", person_name(w, A(0)).c_str(), e.payload[0] > 0 && e.payload[0] < GR_COUNT ? why[e.payload[0]] : "",
+                          realm_name(w, A(1)).c_str());
+        }
         break;
     case EK_PLOT_JOINED:
         if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s is won to the plot of %s by %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(),
@@ -182,6 +190,14 @@ std::string describe(const World& w, const Event& e) {
         break;
     case EK_PLOT_ABANDONED: std::snprintf(b, sizeof b, "PLOT      %s gives up a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
+    case EK_TOWN_BIRTH: std::snprintf(b, sizeof b, "CRADLE    %s born at %s, %s", ((e.payload[1] >> 16) & 0xFF) > 1 ? "twins are" : "a child is", town(w, e.place).c_str(), given_name((u64)e.payload[0]).c_str()); break;
+    case EK_TOWN_DEATH: std::snprintf(b, sizeof b, "BURIAL    %s is buried at %s, aged %lld", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str(), (long long)(e.payload[1] & 0xFF)); break;
+    case EK_TOWN_HOUSE: std::snprintf(b, sizeof b, "HEARTH    %s%s%s into a new house at %s", given_name((u32)(u64)e.payload[0]).c_str(),
+                                    (u64)e.payload[0] >> 32 ? (" and " + given_name((u32)((u64)e.payload[0] >> 32))).c_str() : "", (u64)e.payload[0] >> 32 ? " move" : " moves", town(w, e.place).c_str()); break;
+    case EK_TOWN_WORKS: {
+        static const char* kWork[] = {"the town", "the roofs", "the granary", "the well", "the road", "the bridge"};
+        std::snprintf(b, sizeof b, "WORKS     work on %s at %s, and %s pays", kWork[e.subkind <= WK_BRIDGE ? e.subkind : 0], town(w, e.place).c_str(), person_name(w, A(1)).c_str()); break;
+    }
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_BIRTH: std::snprintf(b, sizeof b, "BIRTH     a child, %s, is born to %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
@@ -393,10 +409,23 @@ std::string describe(const World& w, const Event& e) {
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
         break;
     }
+    case EK_TRIAL: {
+        static const char* kHow[] = {"stands before the bench", "is called before the bench", "is let go", "is fined", "is sent away"};
+        std::snprintf(b, sizeof b, "TRIAL     %s, who spoke for %s, %s%s%s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), kHow[e.subkind <= TRIAL_SENT_AWAY ? e.subkind : 0],
+                      e.subkind == TRIAL_SENT_AWAY && e.payload[0] ? " to " : "", e.subkind == TRIAL_SENT_AWAY && e.payload[0] ? town(w, (EntityId)e.payload[0]).c_str() : ""); break;
+    }
+    case EK_RIOT: {
+        static const char* kHow[] = {"is out in the street", "stands before its granary, and bread is at %lld in 100 of its price", "is heard, and goes home", "is not heard, and goes home", "has bread again, and goes home", "is given bread by one who came by", "has broken open its granary", "is driven from its square by the watch"};
+        char how[96]; std::snprintf(how, sizeof how, kHow[e.subkind <= RIOT_CLEARED ? e.subkind : 0], (long long)e.payload[0]);
+        std::snprintf(b, sizeof b, "RIOT      %s %s", town(w, e.place).c_str(), how); break;
+    }
     case EK_RELIEF:
         if (e.subkind == RELIEF_CAME) std::snprintf(b, sizeof b, "RELIEF    wagons from %s bring %lld measures of grain to %s", town(w, A(1)).c_str(), (long long)e.payload[0], town(w, e.place).c_str());
         else std::snprintf(b, sizeof b, "RELIEF    %s sends grain from %s to hungry %s: %lld measures, %lld day%s on the road", person_name(w, A(2)).c_str(), town(w, A(1)).c_str(),
                            town(w, e.place).c_str(), (long long)e.payload[0], (long long)e.payload[1], e.payload[1] == 1 ? "" : "s");
+        break;
+    case EK_HEAVY_TAXES:
+        std::snprintf(b, sizeof b, "TAXES     %s asks more of %s than it bears, and %s answers for it", person_name(w, A(1)).c_str(), town(w, e.place).c_str(), person_name(w, A(0)).c_str());
         break;
     case EK_SIEGE_LAID:
         std::snprintf(b, sizeof b, "SIEGE     %s lays siege to %s of %s with %lld men", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
@@ -420,7 +449,7 @@ bool is_major(const Event& e, fx min_imp) {
     if (e.flags & EF_SECRET) return false;
     switch (e.kind) {
     case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
-    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: return false;
+    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: case EK_TOWN_BIRTH: case EK_TOWN_DEATH: case EK_TOWN_HOUSE: case EK_TOWN_WORKS: return false;
     default: return e.base_importance >= min_imp;
     }
 }

@@ -60,6 +60,7 @@ const CLI_TAGS: Array[String] = [
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
 	"WAR", "ORE",
 	"SETTLERS", "HEARTH", "HELP",   # a player's place (SIM_CONTRACT 20.19)
+	"TAXES",                        # a levy past what a province bears (SIM_CONTRACT 20.22)
 ]
 
 ## Player-facing tag labels ("CROWN" -> "Crown") are theme data: data/themes/<theme>/chronicle/tags.json, read

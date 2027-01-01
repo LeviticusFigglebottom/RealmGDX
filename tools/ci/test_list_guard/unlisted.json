@@ -31,6 +31,7 @@
     "world/region/tests/test_ways_ridden.gd": "Rides seven sets of ways, about half an hour in all: run by set (-- set=0 to 6). All seven green on 25 December 2026 (GT4, GT10, on 960e7c320).",
     "world/settlement/dress/tests/test_dress_countries.gd": "Red on 25 December 2026 (GT7): two breaches of dress in frozen countries, an inn without a rail and a bare plot; worldgen has it. Goes into the full list when it is green.",
     "world/region/tests/test_city_state.gd": "Red on 25 December 2026 (GT3): CS5, the breach 42 and 44 m outside the city's ground, 40 allowed; lane FC has it. Goes into the full list when it is green.",
+    "tests/stories/test_story_play_season.gd": "Four matters of the second month with three or four endings each, every one a whole journey by keys of twenty minutes to two hours: run by hand, one ending at a time (-- line= path=). What the engine does with them is held by test_story_season and test_story_lines, which are listed.",
     "tests/townlife/test_lit_choices_hold.gd": "Presses every lit choice of Belorgard once, some of them for minutes: over the runner's half hour (cut off on 25 December 2026, cloud T, with no refusal up to there). Run by hand in parts (-- from= upto=) after a change to the cards.",
     "world/settlement/tests/test_hamlets_whole.gd": "Red on 25 December 2026 (GT6): seed 6, a sheepfold before a house's door in one hamlet; worldgen has it. Goes into the full list when it is green."
   }

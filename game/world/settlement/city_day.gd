@@ -375,7 +375,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 				# (called to his own work, and his stall is that work at this hour: there he is met, and people can buy)
 				if String(c[2]) == "work" and String(c[3]) == String(r.get("work", "")) and String((out[h] as Array)[1]) == SettlementStall.TYPE and planted != "shut_stall":
 					continue
-				out[h] = [String(c[2]), String(c[3])]
+				out[h] = [String(c[2]), String(c[3]) if String(c[3]) != "" or String(c[2]) != "home" else String(r["home"])]      # ("home" of no house: his own)
 	return out
 
 

@@ -49,4 +49,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", TownSavedFor.PART, TownSavedFor.new())  # cloud W: a thing of the place worth saving for (parts/town_saved_for.gd)
 	(tl as Object).call(&"add_handler", "service", TownDuties.new())  # cloud W: forge, kitchen and still at the town's own houses, by role (parts/town_duties.gd)
 	(tl as Object).call(&"add_handler", TownTables.PART, TownTables.new())  # cloud CT: mugs and food before who sits at an inn's table (parts/town_tables.gd)
+	(tl as Object).call(&"add_handler", TownWorks.PART, TownWorks.new())  # cloud PR: the crown's works, on the board and from the keepers (parts/town_works.gd)
+	(tl as Object).call(&"add_handler", TownRiot.PART, TownRiot.new())  # cloud PR: a hungry town before its granary (parts/town_riot.gd)
+	(tl as Object).call(&"add_handler", TownTrial.PART, TownTrial.new())  # cloud PR: whoever spoke for it before the bench (parts/town_trial.gd)
 	(tl as Object).call(&"add_handler", "visitors", TownVisitors.new())  # cloud CT: three traders from away on market day (parts/town_visitors.gd)

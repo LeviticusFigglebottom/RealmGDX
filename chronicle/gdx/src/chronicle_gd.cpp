@@ -128,6 +128,10 @@ Array Chronicle::get_realms() const {
         d["army"] = (int64_t)f.army;
         const chr::Event* ls = f.last_succession ? find_event(w, f.last_succession) : nullptr;
         d["last_succession_tick"] = (int64_t)(ls ? ls->tick : -1);
+        // Who ruled before (cloud PR): the last succession's AR_VICTIM, "" when nobody did or the history has forgotten it.
+        chr::EntityId before = 0;
+        if (ls && ls->kind == chr::EK_SUCCESSION) for (const auto& ac : ls->actors) if (ac.role == chr::AR_VICTIM) before = ac.id;
+        d["ruler_before_name"] = before && w.person_exists(before) ? S(theme::person_name(w, before)) : String();
         // A succession crisis is public (a rival claimant's plot opened by EK_SUCCESSION_CRISIS); an ordinary plot is
         // secret and is never exposed here.
         chr::EntityId claimant = 0; int64_t crisis_since = -1;
@@ -380,6 +384,15 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["home"] = (int64_t)home;
         d["payload0"] = (int64_t)e.payload[0];
         d["payload1"] = (int64_t)e.payload[1]; d["subkind"] = (int64_t)e.subkind;
+        // A player's town, day by day: who it was (they have no row, and the dead no household any more), how old, how many.
+        if (e.kind == chr::EK_TOWN_BIRTH || e.kind == chr::EK_TOWN_DEATH || e.kind == chr::EK_TOWN_HOUSE) {
+            d["who"] = S(theme::given_name((chr::u32)(chr::u64)e.payload[0]));
+            const chr::u32 with = (chr::u32)((chr::u64)e.payload[0] >> 32);
+            d["with"] = with ? S(theme::given_name(with)) : String();
+            d["age"] = (int64_t)(e.payload[1] & 0xFF);
+            d["sex"] = (int64_t)((e.payload[1] >> 8) & 0xFF); d["many"] = (int64_t)((e.payload[1] >> 16) & 0xFF);
+        }
+        if (e.kind == chr::EK_TOWN_WORKS) d["who"] = S(theme::person_name(w, e.actors[1].id));      // who pays for the works
         out.push_back(d);
     }
     return out;
@@ -1308,6 +1321,9 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
     chr::i64 host = 0;                                       // the price in the treasury's coin, and the men it calls up
     d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, k, &host)); d["host"] = (int64_t)host;
+    if (k >= chr::DIR_WORKS_ROOFS && k <= chr::DIR_WORKS_BRIDGE && chr::id_type((chr::EntityId)settlement_id) == chr::T_SETTLEMENT && has_settlement(w, (chr::EntityId)settlement_id)) {   // §20.29
+        d["cost"] = (int64_t)chr::fxl_floor(chr::works_cost(w, (chr::EntityId)settlement_id)); d["wanted"] = (int64_t)chr::works_wanted(w, (chr::EntityId)settlement_id);
+    }
     if (const chr::Directive* a = fid ? w.directive_of(fid, k) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }
@@ -1699,6 +1715,12 @@ Array Chronicle::tax_rejections(int64_t since_index) const {
     }
     return out;
 }
+int64_t Chronicle::opinion_of(int64_t who, int64_t whom) const {
+    if (!ok()) return 0;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)who);
+    return p && (p->flags & chr::PF_ALIVE) ? (int64_t)w.opinion(*p, (chr::EntityId)whom) : 0;
+}
 Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const {
     Dictionary d;
     if (!ok()) return d;
@@ -1707,6 +1729,62 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     d["ruler"] = (int64_t)st.ruler; d["officers_mean"] = (int64_t)st.mean; d["officers"] = (int64_t)st.officers;
     d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);  // theme-lint: ok (field token)
     d["refuse_opinion"] = (int64_t)w.P.tax_refuse_opinion;
+    return d;
+}
+
+// ---- a town that has risen for bread (OP_P_RIOT, SIM_CONTRACT §20.28) ----
+bool Chronicle::submit_riot(int64_t actor_id, int64_t slot, int64_t settlement_id, int64_t way, int64_t amount, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_RIOT;
+    pc.args[0] = settlement_id; pc.args[1] = way; pc.args[2] = amount; pc.args[3] = 0;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+String Chronicle::riot_check(int64_t actor_id, int64_t settlement_id, int64_t way, int64_t amount) const {
+    if (!ok()) return "no_world";
+    return String(chr::riot_reject_token(chr::riot_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)settlement_id, way, amount)));
+}
+Dictionary Chronicle::riot_state(int64_t settlement_id, int64_t pledge_cp) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::RiotState st = chr::riot_state(ch_->world(), (chr::EntityId)settlement_id, pledge_cp);
+    if (!st.rose) return d;
+    d["rose"] = (int64_t)st.rose; d["since"] = (int64_t)st.since; d["until"] = (int64_t)st.until; d["ruler"] = (int64_t)st.ruler;
+    d["from"] = (int64_t)st.from; d["load"] = (int64_t)st.load; d["days"] = (int64_t)st.days;
+    const chr::World& w = ch_->world();                              // whoever speaks for them (§20.30): a commoner, who is not raised by asking
+    const auto [hid, mi] = chr::riot_voice(w, (chr::EntityId)settlement_id, st.rose, w.event(st.rose).tick);
+    if (hid) {
+        const chr::Person p = w.member_person(hid, mi);
+        if (p.id) { Dictionary v; v["id"] = (int64_t)p.id; v["name"] = S(theme::given_name(p.name_seed)); v["age"] = (int64_t)w.age_years(p.birth_tick); v["sex"] = (int64_t)p.sex; d["voice"] = v; }
+    }
+    return d;
+}
+
+// ---- whoever spoke for a risen town before the bench (OP_P_TRIAL, SIM_CONTRACT §20.30) ----
+bool Chronicle::submit_trial(int64_t actor_id, int64_t slot, int64_t settlement_id, int64_t verdict, int64_t side, int64_t amount, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_TRIAL;
+    pc.args[0] = settlement_id; pc.args[1] = verdict; pc.args[2] = side; pc.args[3] = amount;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+String Chronicle::trial_check(int64_t actor_id, int64_t settlement_id, int64_t verdict, int64_t side, int64_t amount) const {
+    if (!ok()) return "no_world";
+    return String(chr::trial_reject_token(chr::trial_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)settlement_id, verdict, side, amount)));
+}
+Dictionary Chronicle::trial_state(int64_t settlement_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::TrialState st = chr::trial_state(w, (chr::EntityId)settlement_id);
+    if (!st.called) return d;
+    d["called"] = (int64_t)st.called; d["who"] = (int64_t)st.who; d["who_name"] = S(theme::person_name(w, st.who)); d["ruler"] = (int64_t)st.ruler; d["ruler_name"] = S(theme::person_name(w, st.ruler));
+    d["day"] = (int64_t)st.day; d["how"] = (int64_t)st.how; d["weight"] = (int64_t)st.weight;
+    if (const chr::Person* p = w.find_person(st.who)) { d["age"] = (int64_t)w.age_years(p->birth_tick); d["sex"] = (int64_t)p->sex; d["alive"] = (p->flags & chr::PF_ALIVE) != 0; }
     return d;
 }
 
@@ -1879,6 +1957,10 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
         const chr::Situation& s = w.situation(o.plot);
         d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
         d["leak"] = fxd(chr::plot_leak(w, s));
+        // The wrong it began with (§20.22): none | passed_over | office_lost | taxes | kin_hanged | town_lost, and the event that did it.
+        const bool wronged = s.event && w.event(s.event).kind == chr::EK_PLOT_FORMED && w.event(s.event).payload[0] > 0;
+        d["grudge"] = String(chr::grudge_token(wronged ? (chr::u8)w.event(s.event).payload[0] : (chr::u8)0));
+        d["grudge_event"] = (int64_t)(wronged ? w.event(s.event).causes[0] : 0);
         // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
         if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
         d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
@@ -1908,6 +1990,7 @@ Array Chronicle::plot_people(int64_t actor_id) const {
         PackedInt32Array t;
         for (int i = 0; i < chr::NUM_TRAITS; ++i) t.push_back(p.traits[i]);
         d["traits"] = t;
+        d["grudge"] = String(chr::grudge_token(chr::grudge_of(w, p, w.tick).kind));      // a wrong of their own house (§20.22)
         std::vector<const chr::Fact*> bad;
         for (const auto& x : p.facts) if (x.subject == f.leader && x.valence < 0) bad.push_back(&x);
         auto weight = [](const chr::Fact& x) { return (int64_t)-x.valence * x.salience / 255; };
@@ -2141,7 +2224,16 @@ void Chronicle::_bind_methods() {
     // Tax at the collector (OP_P_TAX; cloud-m-treasury).
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
+    ClassDB::bind_method(D_METHOD("opinion_of", "who", "whom"), &Chronicle::opinion_of);
     ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
+    // A town that has risen for bread (OP_P_RIOT, §20.28; cloud-pr-riot).
+    ClassDB::bind_method(D_METHOD("submit_riot", "actor_id", "slot", "settlement_id", "way", "amount", "client_seq"), &Chronicle::submit_riot);
+    ClassDB::bind_method(D_METHOD("riot_check", "actor_id", "settlement_id", "way", "amount"), &Chronicle::riot_check);
+    ClassDB::bind_method(D_METHOD("riot_state", "settlement_id", "pledge_cp"), &Chronicle::riot_state);
+    // Whoever spoke for a risen town before the bench (OP_P_TRIAL, §20.30; cloud-pr-trial).
+    ClassDB::bind_method(D_METHOD("submit_trial", "actor_id", "slot", "settlement_id", "verdict", "side", "amount", "client_seq"), &Chronicle::submit_trial);
+    ClassDB::bind_method(D_METHOD("trial_check", "actor_id", "settlement_id", "verdict", "side", "amount"), &Chronicle::trial_check);
+    ClassDB::bind_method(D_METHOD("trial_state", "settlement_id"), &Chronicle::trial_state);
     // A player's place (OP_P_PLACE, §20.19; cloud-dg-hamlet).
     ClassDB::bind_method(D_METHOD("submit_place", "actor_id", "slot", "place_id", "action", "args", "name", "client_seq"), &Chronicle::submit_place);
     ClassDB::bind_method(D_METHOD("place_check", "actor_id", "place_id", "action", "args", "name"), &Chronicle::place_check);

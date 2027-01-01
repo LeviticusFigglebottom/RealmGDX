@@ -43,7 +43,10 @@ const TICKS_PER_DAY := 1440
 const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd of leads)
 const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
+const MORNING_DAYS := 1          # the morning after an ending somebody comes because of it ("morning": the world's own stories)
+const MORNING_LASTS_DAYS := 3   # and is there for three days
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
+const NIGHT_ENDS := 5.0           # until then it is still the night of the day before, for whoever is to go along
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
@@ -59,8 +62,21 @@ const PRICE_CAP_BP := 2500       # the market's story price term stays within +-
 const TALK_DAYS := 20            # how long the townsfolk speak of a settled matter of the town ("town_talk")
 const STAGES_MIN := 8
 const STAGES_MAX := 12
+const ALONG_DAYS_MAX := 1         # who goes along is never gone longer than that behind one card (the lead, 30 December)
+const HALTS_MAX := 3              # evenings on the way ("halt": true) a line may have beside its stages
 const ENDINGS_MIN := 3
 const PACK_STAGES_MIN := 2       # a mod's story may be short (V177)
+const SEASON_STAGES_MIN := 3     # a short line of the world's own matters ("season"): three to five steps, two endings or more
+const SEASON_STAGES_MAX := 5
+const SEASON_ENDINGS_MIN := 2
+const FAMILIES: Array[String] = ["court", "neighbour", "town", "own"]
+const SEASON_FROM := 20          # from this day of the journey one of them is always open, as long as the world gives a cause
+const SEASON_AGAIN_DAYS := 60    # none comes a second time sooner
+const OWN_FROM := 22             # his own first month comes back from this day,
+const OWN_GAP_DAYS := 10         # and no oftener than this
+const OWN_MET := 2               # only somebody he has had to do with on two days or more
+const OWN_KEPT := 24
+const LONG_AGO := -100000        # the day a journey began whose save does not say: nothing in it waits for a day
 const BUILTIN_ENDS: Array[String] = ["refused", "left"]
 const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
@@ -68,7 +84,7 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
 const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat", "standing", "expose", "village"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
-const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost", "village"]
+const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost", "village", "cause", "far"]
 ## The village a line's people go out to (ValleyStories.out_village, at every sync), "" without a country.
 static var village := ""
 ## The first hour of a new journey (AUDIT1_ORDERS item 7): game minutes from the slot's first day in the stories
@@ -89,6 +105,7 @@ var good_bp: Dictionary = {}      # the same for one good: {good: basis points}
 var names: Dictionary = {}        # {home, realm}: the snapshot's names (for words)
 var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you,
                                   #          quiet_until (game minute; -1 not begun), asked}
+var seasons_on := true             # tests: false = nothing but the great lines, as before the second month
 var now_min := -1                 # the game clock (Chronicle tick: minutes) as of the last snapshot; -1 unknown
 var market_every := 7             # the town keeps market every so many days,
 var market_at := 6                # on the days that leave this remainder (snapshot "market": ValleyClock.is_market_day)
@@ -203,7 +220,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "matter"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "why", "begin", "steps", "matter"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
@@ -253,6 +270,28 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 	if base is String and top is String and (free or key in WORD_FIELDS):
 		return top
 	return base
+
+
+## The causes a line names (StoryCauses): a season has a family and one or more, a waiting line its days and its causes.
+static func _check_causes(def: Dictionary, id: String, errs: Array[String]) -> void:
+	var lists := {}
+	if def.has("season"):
+		var se: Dictionary = def["season"] if def["season"] is Dictionary else {}
+		if not (String(se.get("family", "")) in FAMILIES):
+			errs.append("%s: season of an unknown family %s" % [id, String(se.get("family", ""))])
+		lists["season"] = se.get("causes", [])
+	var lead: Dictionary = def.get("lead", {})
+	if lead.has("waits"):
+		var wa: Dictionary = lead["waits"] if lead["waits"] is Dictionary else {}
+		if int(wa.get("day", 0)) < 1 or int(wa.get("last", 0)) <= int(wa.get("day", 0)):
+			errs.append("%s: waits for no day, or its last is before its first" % id)
+		lists["waits"] = wa.get("causes", [])
+		for k: String in ["early", "late"]:
+			if wa.has(k):
+				lists["waits " + k] = wa[k]
+	for k: String in lists:
+		if not (lists[k] is Array) or (lists[k] as Array).is_empty() or (lists[k] as Array).any(func(c: Variant) -> bool: return not StoryCauses.known(str(c))):
+			errs.append("%s: %s names no cause, or one that StoryCauses does not know: %s" % [id, k, str(lists[k])])
 
 
 ## Tests only: adds (or replaces) a line definition in memory, as if it were a data file.
@@ -346,15 +385,20 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 	var ends: Dictionary = def.get("endings", {})
 	var roles: Dictionary = def.get("roles", {})
 	var anc := anchors()
-	var fewest := PACK_STAGES_MIN if short else STAGES_MIN
-	if stages.size() < fewest or stages.size() > STAGES_MAX:
-		errs.append("%s: %d stages (want %d-%d)" % [id, stages.size(), fewest, STAGES_MAX])
+	var season := def.has("season")
+	var fewest := PACK_STAGES_MIN if short else (SEASON_STAGES_MIN if season else STAGES_MIN)
+	var most := SEASON_STAGES_MAX if season else STAGES_MAX
+	_check_causes(def, id, errs)
+	var halts := stages.values().filter(func(x: Variant) -> bool: return x is Dictionary and bool((x as Dictionary).get("halt", false))).size()
+	if stages.size() - halts < fewest or stages.size() - halts > most or halts > HALTS_MAX:
+		errs.append("%s: %d stages and %d halts (want %d-%d, and %d halts at most)" % [id, stages.size() - halts, halts, fewest, most, HALTS_MAX])
 	var real_ends := 0
 	for e: String in ends.keys():
 		if not (e in BUILTIN_ENDS):
 			real_ends += 1
-	if real_ends < (1 if short else ENDINGS_MIN):
-		errs.append("%s: %d endings (want %d or more)" % [id, real_ends, 1 if short else ENDINGS_MIN])
+	var ends_min := 1 if short else (SEASON_ENDINGS_MIN if season else ENDINGS_MIN)
+	if real_ends < ends_min:
+		errs.append("%s: %d endings (want %d or more)" % [id, real_ends, ends_min])
 	if not stages.has(String(def.get("start", ""))):
 		errs.append("%s: start stage %s missing" % [id, String(def.get("start", ""))])
 	if not ends.has(String(def.get("orphan", ""))):
@@ -364,7 +408,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 		known_args.append(r)
 		var spec: Dictionary = roles[r]
 		var rule := String(spec.get("rule", ""))
-		if not StoryCast.PERSON_RULES.has(rule) and not StoryCast.PLACE_RULES.has(rule) and not rule.begins_with("figure:") and rule != "past":
+		if not StoryCast.PERSON_RULES.has(rule) and not StoryCast.PLACE_RULES.has(rule) and not rule.begins_with("figure:") and rule != "past" and rule != StoryCast.RULER_BEFORE and not rule.trim_prefix("cause:") in (["who", "other", "realm", "other_realm", "place"] if rule.begins_with("cause:") else []):
 			errs.append("%s: role %s has unknown rule %s" % [id, r, rule])
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		known_args.append(k)
@@ -476,6 +520,19 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 							errs.append("%s: %s choice %s: the dice say nothing (a result, or won and lost)" % [id, where, cid])
 					if part == "fight" and not roles.has(String(p.get("role", ""))):
 						errs.append("%s: %s choice %s fights unknown role" % [id, where, cid])
+			if c.has("hands"):
+				var h: Dictionary = c["hands"] if c["hands"] is Dictionary else {}
+				var steps: Array = h.get("steps", []) if h.get("steps") is Array else []
+				if not anc.has(String(h.get("at", ""))) or int(h.get("n", 0)) < 1 or steps.size() != int(h.get("n", 0)) or String(h.get("model", "")) == "":
+					errs.append("%s: %s choice %s: work by hand wants a known at, a model, and a word for each of its n pieces" % [id, where, cid])
+				if not c.has("next") or int(c.get("cost", 0)) > 0 or bool(c.get("stay", false)):
+					errs.append("%s: %s choice %s: work by hand goes to a next, costs nothing and is no dice" % [id, where, cid])
+				for hk0: String in ["prompt", "why", "begin"]:
+					if String(h.get(hk0, "")) == "":
+						errs.append("%s: %s choice %s: work by hand has no %s" % [id, where, cid, hk0])
+					check_text.call(where, String(h.get(hk0, "")))
+				for x: Variant in steps:
+					check_text.call(where, str(x))
 			if n_targets != 1 and not bool(c.get("stay", false)):
 				errs.append("%s: %s choice %s needs exactly one of next/check/fight (or stay)" % [id, where, cid])
 			if String(c.get("next", "")) in ["end:refused", "end:left"]:
@@ -489,8 +546,12 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				if String(al.get(k, "")) == "":
 					errs.append("%s: %s along has no %s" % [id, where, k])
 				check_text.call("%s along" % where, String(al.get(k, "")))
-			if int(st.get("wait_days", 0)) <= 0 or bool(span(String(st.get("hours", ""))).get("market_day", false)):
+			if (int(st.get("wait_days", 0)) <= 0 and String(st.get("hours", "")) == "") or bool(span(String(st.get("hours", ""))).get("market_day", false)):
 				errs.append("%s: %s has an along and nothing to wait for" % [id, where])
+			if int(st.get("wait_days", 0)) > ALONG_DAYS_MAX:
+				errs.append("%s: %s has an along of %d days behind one card (want %d: put a halt between)" % [id, where, int(st["wait_days"]), ALONG_DAYS_MAX])
+		if bool(st.get("halt", false)) and (not st.has("along") or (st.get("clock", {}) as Dictionary).is_empty()):
+			errs.append("%s: %s is a halt and wants an along and a clock (they go on without him)" % [id, where])
 		var clock: Dictionary = st.get("clock", {})
 		if not clock.is_empty():
 			if int(clock.get("days", 0)) <= 0:
@@ -523,14 +584,19 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				errs.append("%s: ending %s has no %s" % [id, en, k])
 			check_text.call("ending %s" % en, String(e.get(k, "")))
 		check_text.call("ending %s" % en, String(e.get("later", "")))
-		var af: Dictionary = e.get("after", {})
-		if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
-			errs.append("%s: ending %s has no after with a known at and who (a word a week later)" % [id, en])
-		for k: String in ["title", "body"]:
-			if String(af.get(k, "")) == "":
-				errs.append("%s: ending %s after has no %s" % [id, en, k])
-			check_text.call("ending %s after" % en, String(af.get(k, "")))
+		for wk: String in WORDS:                       # who has a word for him about it: the morning after (the world's own stories), a week on
+			if wk == "morning" and not e.has(wk) and not own_world(def):
+				continue
+			var af: Dictionary = e.get(wk, {})
+			if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
+				errs.append("%s: ending %s has no %s with a known at and who (a word about it)" % [id, en, wk])
+			for k: String in ["title", "body"]:
+				if String(af.get(k, "")) == "":
+					errs.append("%s: ending %s %s has no %s" % [id, en, wk, k])
+				check_text.call("ending %s %s" % [en, wk], String(af.get(k, "")))
 		var says: Array = e.get("town", []) if e.get("town") is Array else []
+		if own_world(def) and says.size() < 2:
+			errs.append("%s: ending %s has town words for one alone (two people speak of it on the day after)" % [id, en])
 		if says.is_empty() or says.any(func(x: Variant) -> bool: return not (x is String) or String(x) == "" or String(x).length() > 140):
 			errs.append("%s: ending %s has no town words, or one over 140 characters (what people say of it)" % [id, en])
 		for x: Variant in says:
@@ -648,7 +714,7 @@ static func validate_all() -> Dictionary:
 
 func _slot(s: int) -> Dictionary:
 	if not slots.has(s):
-		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false}
+		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false, "born": -1, "people_then": 0, "met": {}, "own": [], "wishes": {}}
 	return slots[s]
 
 
@@ -681,6 +747,8 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 	a.merge(set_args(run), true)
 	for r: String in (run.get("cast", {}) as Dictionary).keys():
 		a[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
+	a["cause"] = String(run.get("cause_text", ""))
+	a["far"] = String(run.get("far", ""))
 	if a["you"] == "":
 		a["you"] = word("you")
 	return a
@@ -723,16 +791,20 @@ static func begin_well(text: String, args: Dictionary) -> String:
 
 # ------------------------------------------------------------------ casting and the world each run watches
 
-func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
+func cast_line(snap: Dictionary, line_id: String, cause: Dictionary = {}) -> Dictionary:
 	var def := line(line_id)
 	var cast := {}
 	var taken := {}
 	StoryCast.names_taken(snap, {}, taken)
 	var role_ids: Array = (def.get("roles", {}) as Dictionary).keys()
 	role_ids.sort()
-	for r: String in role_ids:
+	var by_cause: Array = role_ids.filter(func(r: String) -> bool: return String(def["roles"][r].get("rule", "")).begins_with("cause:"))
+	for r: String in by_cause + role_ids.filter(func(r: String) -> bool: return not (r in by_cause)):       # whom it is about first: nobody else may be cast as them
 		var spec: Dictionary = (def["roles"] as Dictionary)[r]
-		var e := StoryCast.cast_role(snap, line_id, r, spec, taken)
+		var e := StoryCauses.cast(snap, cause, String(spec["rule"]).trim_prefix("cause:"), taken) if r in by_cause else {}
+		if e.is_empty():
+			e = StoryCast.cast_role(snap, line_id, r, spec, taken)
+		e["role"] = r
 		if String(spec.get("rule", "")) == "past":
 			e = _past_entry(snap, line_id, r)
 		cast[r] = e
@@ -1063,6 +1135,11 @@ func step_day(snap: Dictionary, d: int) -> void:
 	slot_ids.sort()
 	for s_v: Variant in slot_ids:
 		var s := int(s_v)
+		if int(_slot(s).get("born", LONG_AGO)) == -1:
+			slots[s]["born"] = d
+			slots[s]["people_then"] = int(StoryCast.settlement(snap, int(snap.get("home", 0))).get("population", 0))
+		_learn(s, snap)
+		snap["people_then"] = int(slots[s].get("people_then", 0))
 		var ids: Array = (runs(s)).keys()
 		ids.sort()
 		for lid: String in ids:
@@ -1084,23 +1161,39 @@ func step_day(snap: Dictionary, d: int) -> void:
 		_offer_lead(snap, s, d)
 
 
-## The ending's "after" block: {at, who, title, body}; {} when the ending has none.
-static func after_of(run: Dictionary) -> Dictionary:
+## The words somebody has for him when a line is over, in the order they come: run[word] is "" (not yet), waiting, met, passed.
+const WORDS: Array[String] = ["morning", "after"]
+const WORD_FROM := {"morning": MORNING_DAYS, "after": AFTER_DAYS}
+const WORD_LASTS := {"morning": MORNING_LASTS_DAYS, "after": AFTER_LASTS_DAYS}
+
+
+## The ending's block for one of WORDS: {at, who, title, body}; {} when the ending has none.
+static func after_of(run: Dictionary, which := "after") -> Dictionary:
 	var e: Dictionary = (line(String(run.get("line", ""))).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
-	return e.get("after", {})
+	return e.get(which, {})
 
 
-## A line that has ended: a week on, one of its cast waits with a word about it (run.after: waiting, met, passed); a
+## Which of WORDS somebody is waiting with now, "" for none.
+static func word_waiting(run: Dictionary) -> String:
+	for w: String in WORDS if String(run.get("state", "")) == "done" else ([] as Array[String]):
+		if String(run.get(w, "")) == "waiting":
+			return w
+	return ""
+
+
+## A line that has ended: the morning after and again a week on one of its cast waits with a word about it (WORDS); a
 ## speaker who has died in between has none. A year on its "later" words go round as talk.
 func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	var since := d - int(run.get("ended", d))
-	var how := String(run.get("after", ""))
-	if how == "" and since >= AFTER_DAYS:
-		var who: Dictionary = (run["cast"] as Dictionary).get(String(after_of(run).get("who", "")), {})
-		var gone := who.is_empty() or (String(who.get("kind", "")) == "person" and not StoryCast.alive(snap, int(who.get("ref", 0))))
-		run["after"] = "passed" if gone or since >= AFTER_DAYS + AFTER_LASTS_DAYS else "waiting"
-	elif how == "waiting" and since >= AFTER_DAYS + AFTER_LASTS_DAYS:
-		run["after"] = "passed"
+	for w: String in WORDS:
+		var how := String(run.get(w, ""))
+		var over: bool = since >= int(WORD_FROM[w]) + int(WORD_LASTS[w])
+		if how == "" and since >= int(WORD_FROM[w]):
+			var who: Dictionary = (run["cast"] as Dictionary).get(String(after_of(run, w).get("who", "")), {})
+			var gone := who.is_empty() or (String(who.get("kind", "")) == "person" and not StoryCast.alive(snap, int(who.get("ref", 0))))
+			run[w] = "passed" if gone or over else "waiting"
+		elif how == "waiting" and over:
+			run[w] = "passed"
 	if since >= LATER_DAYS and not bool(run.get("later_told", false)):
 		run["later_told"] = true
 		var en: Dictionary = (line(String(run["line"])).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
@@ -1108,13 +1201,13 @@ func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 			_queue(s, run, [{"do": "rumour", "text": String(en["later"])}, {"do": "notice", "text": String(en["later"])}], d)
 
 
-## The player has heard the word somebody had for them a week after the ending. False when nobody waits.
-func meet_after(s: int, line_id: String) -> bool:
+## The player has heard the word somebody had for them after the ending: which of WORDS it was, "" when nobody waits.
+func meet_after(s: int, line_id: String) -> String:
 	var run := run_of(s, line_id)
-	if String(run.get("after", "")) != "waiting" or String(run.get("state", "")) != "done":
-		return false
-	run["after"] = "met"
-	return true
+	var w := word_waiting(run)
+	if w != "":
+		run[w] = "met"
+	return w
 
 
 # ------------------------------------------------------------------ what the town makes of it
@@ -1127,7 +1220,7 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 	var newest := -1
 	for lid: String in runs(s).keys():
 		var run: Dictionary = runs(s)[lid]
-		var own := beside(lid)                    # the world's own story, ended before everybody: spoken of the same day, by more than one
+		var own := own_world(line(lid))           # the world's own story, ended before everybody: spoken of the same day, by more than one
 		if int(run.get("town_day", -1)) == day and not own:
 			return {}
 		var ended := int(run.get("ended", day))
@@ -1251,7 +1344,8 @@ func story_day(s: int) -> bool:
 						or int(run.get("stage_day", -1)) >= 0 and due_day(run) == day:
 					return true
 			"done":
-				if int(run.get("ended", -1)) == day or (int(run.get("ended", -1)) + AFTER_DAYS == day and String(run.get("after", "")) in ["waiting", "met"]):
+				if int(run.get("ended", -1)) == day or WORDS.any(func(w: String) -> bool:
+						return int(run.get("ended", -1)) + int(WORD_FROM[w]) == day and String(run.get(w, "")) in ["waiting", "met"]):
 					return true
 	return false
 
@@ -1385,6 +1479,119 @@ static func beside(line_id: String) -> bool:
 	return bool((line(line_id).get("lead", {}) as Dictionary).get("beside", false))
 
 
+## The world's own story: it settles within days, with him or without ("lead": "settles"), so its third day must not be empty:
+## every ending has its morning after, and two people who speak of it.
+static func own_world(def: Dictionary) -> bool:
+	return (def.get("lead", {}) as Dictionary).has("settles")
+
+
+# ------------------------------------------------------------------ the second month
+
+## What he did to whom, from the snapshot (`own`: the provider reads it out of the notices he ended), each once; the newest kept.
+func _learn(s: int, snap: Dictionary) -> void:
+	var own: Array = _slot(s).get_or_add("own", [])
+	for o: Dictionary in (snap.get("own", {}) as Dictionary).get(s, []):
+		if not own.any(func(x: Dictionary) -> bool: return String(x["key"]) == String(o["key"])):
+			own.append(o.merged({"used": false}))
+			saw(s, int(o["id"]), int(o["day"]))
+	while own.size() > OWN_KEPT:
+		own.pop_front()
+
+
+## He has had to do with `pid` on this day (a talk, a notice): days are counted, not words.
+func saw(s: int, pid: int, on := -1) -> void:
+	if pid == 0:
+		return
+	var met: Dictionary = _slot(s).get_or_add("met", {})
+	var d := on if on >= 0 else day
+	var row: Array = met.get(str(pid), [0, -1])
+	if int(row[1]) != d:
+		met[str(pid)] = [int(row[0]) + 1, maxi(d, int(row[1]))]
+
+
+## The rows of his past that may come back now: not yet used, and he has met the person on two days or more. The oldest first.
+func own_rows(s: int) -> Array:
+	var met: Dictionary = _slot(s).get("met", {})
+	return (_slot(s).get("own", []) as Array).filter(func(o: Dictionary) -> bool: return not bool(o["used"]) and int((met.get(str(int(o["id"])), [0, -1]) as Array)[0]) >= OWN_MET)
+
+
+func journey_day(s: int, d: int) -> int:
+	return d - int(_slot(s).get("born", LONG_AGO))
+
+
+static func family_of(line_id: String) -> String:
+	return String((line(line_id).get("season", {}) as Dictionary).get("family", ""))
+
+
+## Why a great line that waits ("lead": {"waits": {day, last, causes, early, late}}) may begin today: the cause, {"id": ""} when it needs
+## none, {} when it must wait still. After its last day whatever holds serves, and nothing if nothing does: no line is lost.
+func may_begin(snap: Dictionary, s: int, def: Dictionary, d: int) -> Dictionary:
+	var wa: Dictionary = (def.get("lead", {}) as Dictionary).get("waits", {})
+	if wa.is_empty() or int(_slot(s).get("born", LONG_AGO)) == LONG_AGO:
+		return {"id": ""}
+	var early := StoryCauses.best(snap, wa.get("early", []))
+	if not early.is_empty():
+		return early
+	var jd := journey_day(s, d)
+	if jd < int(wa["day"]):
+		return {}
+	var c := StoryCauses.best(snap, wa["causes"], [], StoryCauses.WITHIN_DAYS if jd < int(wa["last"]) else StoryCauses.NEWS_DAYS)
+	if c.is_empty() and jd >= int(wa["last"]):                # ("late": states of the world that will do when nothing has happened)
+		c = StoryCauses.best(snap, wa.get("late", []))
+		if c.is_empty():
+			return {"id": ""}
+	return c
+
+
+## The world's own matter that opens today: {line, cause}, {} when one is open, or none has a cause. Never the family of the last,
+## never one of the last sixty days (a second time running only where no other family has a cause, and then for another cause), his own past from day 22 and at most every ten days; an event before a state, the nearer first.
+func season_due(snap: Dictionary, s: int, d: int) -> Dictionary:
+	if not seasons_on or journey_day(s, d) < SEASON_FROM:
+		return {}
+	var last := ""
+	var last_cause := ""
+	var last_day := LONG_AGO
+	var last_own := LONG_AGO
+	for lid: String in runs(s):
+		var fam := family_of(lid)
+		if fam == "":
+			continue
+		var r: Dictionary = runs(s)[lid]
+		if String(r.get("state", "")) in ["lead", "active"]:
+			return {}
+		var began := int(r.get("started", LONG_AGO))
+		if began > last_day:
+			last_day = began
+			last = fam
+			last_cause = String(r.get("cause", ""))
+		if fam == "own":
+			last_own = maxi(last_own, began)
+	var out := {}
+	var same := {}
+	for lid: String in line_ids():
+		var fam := family_of(lid)
+		if fam == "" or not requires_met(snap, line(lid)):
+			continue
+		if fam == "own" and (journey_day(s, d) < OWN_FROM or d - last_own < OWN_GAP_DAYS):
+			continue
+		var old := run_of(s, lid)
+		if not old.is_empty() and d - int(old.get("started", LONG_AGO)) < SEASON_AGAIN_DAYS:
+			continue
+		var c := StoryCauses.best(snap, (line(lid)["season"] as Dictionary)["causes"], own_rows(s), StoryCauses.WITHIN_DAYS)
+		if c.is_empty():
+			continue
+		if fam == last:
+			if String(c["id"]) == last_cause:
+				c = StoryCauses.best(snap, ((line(lid)["season"] as Dictionary)["causes"] as Array).filter(func(x: String) -> bool: return x != last_cause), own_rows(s))
+			if not c.is_empty() and (same.is_empty() or StoryCauses._before(c, same["cause"])):
+				same = {"line": lid, "cause": c}
+			continue
+		if out.is_empty() or fam == "own" and family_of(String(out["line"])) != "own" and int((out["cause"] as Dictionary)["event"]) == 0 \
+				or StoryCauses._before(c, out["cause"]) and family_of(String(out["line"])) != "own":
+			out = {"line": lid, "cause": c}
+	return out if not out.is_empty() else same
+
+
 func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	for lid: String in line_ids():
 		if beside(lid) and run_of(s, lid).is_empty() and requires_met(snap, line(lid)):
@@ -1398,14 +1605,27 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		return
 	if held(s):
 		return
+	var due := season_due(snap, s, d)
+	if not due.is_empty():
+		runs(s).erase(String(due["line"]))       # it came once, sixty days ago or more, with others
+		_begin_run(snap, s, String(due["line"]), d, due["cause"])
+		sl["lead"] = String(due["line"])
+		for o: Dictionary in sl.get("own", []):
+			if ((due["cause"] as Dictionary).get("own", {}) as Dictionary).get("key", "") == o["key"]:
+				o["used"] = true
+		return
+	var why := {}
 	var at := d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
-		if not run_of(s, lid).is_empty() or beside(lid) or lid in (_passed.get(s, []) as Array):
+		if not run_of(s, lid).is_empty() or beside(lid) or family_of(lid) != "" or lid in (_passed.get(s, []) as Array):
 			continue
 		var def := line(lid)
 		if not requires_met(snap, def):
+			continue
+		var may := may_begin(snap, s, def, d)
+		if may.is_empty():
 			continue
 		if hushed(s, lid, at):
 			continue
@@ -1413,24 +1633,29 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		if p < best_p:
 			best_p = p
 			best = lid
+			why = may
 	if best == "" and not (_passed.get(s, []) as Array).is_empty():
 		_passed.erase(s)                 # all have been named: the first of them comes round again
 		_offer_lead(snap, s, d)
 		return
 	if best == "":
 		return
-	_begin_run(snap, s, best, d)
+	_begin_run(snap, s, best, d, why)
 	sl["lead"] = best
 
 
-func _begin_run(snap: Dictionary, s: int, best: String, d: int) -> void:
+func _begin_run(snap: Dictionary, s: int, best: String, d: int, cause: Dictionary = {}) -> void:
 	var def := line(best)
-	var cast := cast_line(snap, best)
+	var cast := cast_line(snap, best, cause)
 	var past: Dictionary = snap.get("past", {})
 	var vars := {"past": String(past.get("preset", "")), "tie": String(past.get("tie", "")), "family": String(past.get("family", ""))}
 	var run := {"line": best, "state": "lead", "stage": String(def["start"]), "cast": cast, "vars": vars, "started": d, "stage_day": d,
 		"set": posmod(RealmRng.hash_string("%d:%s:set" % [seed_v, best]), maxi(1, (def.get("sets", []) as Array).size())),
 		"clock_due": -1, "history": [], "ending": "", "notes": [], "world": _watch_state(snap, cast), "seen": d}
+	if String(cause.get("id", "")) != "":
+		run["cause"] = String(cause["id"])                # why it begins now, said by the one who asks (args {cause}; the card's first page)
+		run["cause_text"] = StoryCauses.said(snap, cause)
+		run["far"] = StoryCauses.far_name(snap, cause)     # {far}: where the others come from
 	runs(s)[best] = run
 
 
@@ -1466,6 +1691,37 @@ func ready(run: Dictionary) -> bool:
 	return minutes_to_hours(st) == 0
 
 
+## The work he has said he will do with his own hands (a choice's `hands`): it with {choice, done}, {} for none. The stage waits for it;
+## when the world moves the line on meanwhile, the work is over.
+static func hands_of(run: Dictionary) -> Dictionary:
+	var h: Dictionary = run.get("hands", {})
+	if h.is_empty() or String(run.get("state", "")) != "active" or String(h["stage"]) != String(run.get("stage", "")):
+		return {}
+	for c: Dictionary in ((line(String(run["line"])).get("stages", {}) as Dictionary).get(String(run["stage"]), {}) as Dictionary).get("choices", []):
+		if String(c.get("id", "")) == String(h["choice"]) and c.has("hands"):
+			return (c["hands"] as Dictionary).merged({"choice": String(h["choice"]), "done": int(h["done"])})
+	return {}
+
+
+## Where the run has him go next: to its work, else to its meeting.
+func next_at(run: Dictionary) -> String:
+	return String(hands_of(run).get("at", stage_of(run).get("at", "")))
+
+
+## One piece of that work done: {say, over: what the choice came to (as choose), {} before the last piece}. {} when there is none.
+func lend_a_hand(s: int, line_id: String) -> Dictionary:
+	var run := run_of(s, line_id)
+	var h := hands_of(run)
+	if h.is_empty():
+		return {}
+	var n := int(h["done"])
+	(run["hands"] as Dictionary)["done"] = n + 1
+	var out := {"say": fmt(s, run, String((h["steps"] as Array)[n])), "over": {}}
+	if n + 1 >= int(h["n"]):
+		out["over"] = choose(s, line_id, String(h["choice"]), {"hands_done": true})
+	return out
+
+
 ## Game minutes until a run's meeting is offered (its days, then its hours; a day meeting: from the hour he would be there,
 ## MEET_HOUR), 0 when it is now. What "along" passes.
 func minutes_to_meeting(run: Dictionary) -> int:
@@ -1495,24 +1751,33 @@ func meetings(s: int) -> Array:
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
 			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
-	for lid: String in ids:          # last: a word about something that is over never takes the place of a meeting
+	# a word about something that is over never takes the place of a meeting he has agreed to, but goes before one who only asks for
+	# him: that one stands there until he has an answer, and behind him nobody ever came to say the word
+	var agreed := out.filter(func(m: Dictionary) -> bool: return not bool(m["lead"]))
+	var asks := out.filter(func(m: Dictionary) -> bool: return bool(m["lead"]))
+	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
-		if String(run.get("state", "")) == "done" and String(run.get("after", "")) == "waiting":
-			var af := after_of(run)
-			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
+		if word_waiting(run) != "":
+			var af := after_of(run, word_waiting(run))
+			agreed.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
 				"role": String(af.get("who", "")), "lead": false, "after": true})
-	return out
+	return agreed + asks
 
 
 func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 	run["stage"] = sid
 	run["stage_day"] = d
 	var st := stage_of(run)
+	if st.has("along") and st.has("hours") and int(st.get("wait_days", 0)) > 0 and now_min >= 0 and now_min / TICKS_PER_DAY == d and hour() < NIGHT_ENDS:
+		run["stage_day"] = d - 1             # agreed in the small hours: "tomorrow" is the morning he is waiting for, not the one after it
 	var clock: Dictionary = st.get("clock", {})
 	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+	if bool(st.get("halt", false)) and int(st.get("wait_days", 0)) == 0 and now_min >= 0 and hour() >= float(span(String(st.get("hours", ""))).get("to", 24.0)):
+		run["clock_due"] = int(run["clock_due"]) + 1          # its evening is over for today: the next one is still his
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
+	run.erase("hands")
 	var h: Array = run.get("history", [])
 	run["from"] = "%s/%s" % [h.back()[1], h.back()[2]] if not h.is_empty() else ""      # _hist wrote it just before
 	if target.begins_with("end:"):
@@ -1701,7 +1966,8 @@ func odds(run: Dictionary, chk: Dictionary) -> float:
 ## unmet need is refused and changes nothing.
 func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) -> Dictionary:
 	var run := run_of(s, line_id)
-	if run.is_empty() or not ready(run):
+	var by_hand := bool(ctx.get("hands_done", false)) and not hands_of(run).is_empty()      # the last piece may fall after the hour he agreed to it in
+	if run.is_empty() or not (ready(run) or by_hand):
 		return {"ok": false, "why": "not_ready"}
 	var c := {}
 	for c_v: Variant in stage_of(run).get("choices", []):
@@ -1725,6 +1991,10 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 			sl["lead"] = ""
 		if not beside(line_id):
 			sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if c.has("hands") and bool(ctx.get("by_hand", false)):          # said, and now to be done (without the word, as for the bots, it passes on the card)
+		if String(hands_of(run).get("choice", "")) != choice_id:     # said twice, it is not begun twice
+			run["hands"] = {"stage": stage_id, "choice": choice_id, "done": 0}
+		return res.merged({"hands": true, "text": fmt(s, run, String((c["hands"] as Dictionary)["begin"])), "next": "", "state": String(run["state"]), "ending": ""})
 	if c.has("check"):
 		var chk: Dictionary = c["check"]
 		var p := odds(run, chk)
@@ -1834,6 +2104,13 @@ static func _untouched(run: Dictionary) -> bool:
 	return String(run.get("state", "")) == "lead" or (String(run.get("state", "")) == "active" and String(run.get("stage", "")) == String(line(String(run["line"])).get("start", "")))
 
 
+## Has he himself had a say in it? What a clock did, or the town settled after his "not today", is none of his journal's.
+static func answered(run: Dictionary) -> bool:
+	var stages: Dictionary = line(String(run.get("line", ""))).get("stages", {})
+	return (run.get("history", []) as Array).any(func(h: Array) -> bool:
+		return ((stages.get(String(h[1]), {}) as Dictionary).get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == String(h[2]) and not bool(c.get("stay", false))))
+
+
 ## The player takes a posted lead off the board: the line is open and its first meeting still to come. False when none waits.
 func take_up(s: int, line_id: String) -> bool:
 	var run := run_of(s, line_id)
@@ -1892,10 +2169,17 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
+			"cause_text": String(run.get("cause_text", "")),      # why it began when it did: the journal page's first line
+			"word_from": StoryWishes.word_from(run),              # over, and somebody has a word for him: {name, where, sid, pos}
 			"task": task_of(s, run), "spot": spot_of(st, maxi(0, due_day(run) - day)),
 			"why": fmt(s, run, why_of(run)), "clock_days": days_open(run),
 			"scale": int(def.get("scale", 1)), "sent": String(run.get("from", "")) == "adapt" or String(run.get("from", "")).ends_with("/clock"),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
+		var work := hands_of(run)
+		if not work.is_empty():                                  # his own work is what comes next
+			e["task"] = word("hands_why", {"why": fmt(s, run, String(work["why"])), "done": int(work["done"]), "all": int(work["n"])})
+			e["where"] = where_name(String(work["at"]))
+			e["spot"] = spot_of({"at": work["at"]})
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
 			e["ending_title"] = fmt(s, run, String(en.get("title", "")))
@@ -1968,7 +2252,9 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 	var sl: Dictionary = slots[slot_i]
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "runs": (sl["runs"] as Dictionary).duplicate(true), "lead": String(sl["lead"]),
 		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", "")),
-		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
+		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false)),
+		"born": int(sl.get("born", LONG_AGO)), "people_then": int(sl.get("people_then", 0)), "met": (sl.get("met", {}) as Dictionary).duplicate(true), "own": (sl.get("own", []) as Array).duplicate(true), "wishes": (sl.get("wishes", {}) as Dictionary).duplicate(true),
+		"year": (sl.get("year", {}) as Dictionary).duplicate(true)}, false)
 
 
 const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold"]
@@ -2004,6 +2290,8 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 		for role: Variant in (r.get("cast", {}) as Dictionary).keys():
 			var ce: Dictionary = (r["cast"] as Dictionary)[role]
 			ce["ref"] = int(ce.get("ref", 0))
+		if r.has("hands"):
+			r["hands"]["done"] = int(r["hands"]["done"])
 		var w: Dictionary = r.get("world", {})
 		for f: String in ["realm", "enemy", "ruler", "owner"]:
 			if w.has(f):
@@ -2021,7 +2309,22 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 		(o as Dictionary)["day"] = int((o as Dictionary).get("day", 0))
 	slots[s] = {"runs": rs, "lead": String(dd.get("lead", "")), "next_lead_day": int(dd.get("next_lead_day", -1)),
 		"renown": int(dd.get("renown", 0)), "outbox": ob, "you": String(dd.get("you", "")),
-		"quiet_until": int(dd.get("quiet_until", 0)), "asked": bool(dd.get("asked", false))}   # a save before the first-hour rule: no quiet
+		"quiet_until": int(dd.get("quiet_until", 0)), "asked": bool(dd.get("asked", false)),   # a save before the first-hour rule: no quiet
+		"born": int(dd.get("born", LONG_AGO)), "people_then": int(dd.get("people_then", 0)), "met": {}, "own": [], "wishes": {}}      # and one before the second month waits for no day
+	for k: String in (dd.get("met", {}) as Dictionary):
+		slots[s]["met"][k] = [int(dd["met"][k][0]), int(dd["met"][k][1])]
+	if not (dd.get("year", {}) as Dictionary).is_empty():                  # what of the town's own news he has been told (TownYear)
+		slots[s]["year"] = {"told": (dd["year"].get("told", []) as Array).map(func(x: Variant) -> String: return str(x)), "day": int(dd["year"].get("day", -1))}
+	for k: String in (dd.get("wishes", {}) as Dictionary):
+		if k in StoryWishes.IDS:                                    # (one that is no longer offered is forgotten)
+			slots[s]["wishes"][k] = (dd["wishes"][k] as Dictionary).duplicate(true)
+			slots[s]["wishes"][k]["price"] = int(dd["wishes"][k]["price"])
+			slots[s]["wishes"][k]["told_tick"] = int(dd["wishes"][k]["told_tick"])
+	for o: Dictionary in dd.get("own", []):
+		var row := o.duplicate()
+		row["id"] = int(o["id"])
+		row["day"] = int(o["day"])
+		(slots[s]["own"] as Array).append(row)
 	return {"ok": true, "error": ""}
 
 

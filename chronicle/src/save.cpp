@@ -208,6 +208,12 @@ template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (a
 template <class A> void anml(A& a, World& w) { vec_size(a, w.animals); for (auto& n : w.animals) io_animal(a, n); }
 template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
 template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (auto& d : w.directives) io_directive(a, d); }
+// TDAY v1 (a player's town, its year reckoned day by day): by town.
+template <class A> void town_days(A& a, World& w) {
+    vec_size(a, w.town_days);
+    for (auto& r : w.town_days) { a.v(r.town); a.v(r.since); }
+    if constexpr (A::reading) for (auto& r : w.town_days) if (id_type(r.town) != T_SETTLEMENT || id_index(r.town) >= w.settlements.size()) a.ok = false;
+}
 template <class A> void news(A& a, World& w) {
     vec_size(a, w.news);
     for (auto& n : w.news) { a.v(n.event); a.v(n.agent); a.v(n.place); a.v(n.since); a.v(n.change); a.v(n.salience); a.v(n.reach); }
@@ -278,6 +284,7 @@ const ChunkDef kChunks[] = {
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
     {"DIRV", 1, dirv<Out>, dirv<In>, true, true},   // staged optional (player directives): absent while empty
     {"NEWS", 1, news<Out>, news<In>, true, true},   // optional (a player's deeds on the road): absent while empty
+    {"TDAY", 1, town_days<Out>, town_days<In>, true, true},   // optional (a player's town day by day): absent while empty
     {"HEIR", 1, heir<Out>, heir<In>, true, true},   // optional (a player's heir plays on): absent while empty
     {"RWTH", 1, rwth<Out>, rwth<In>, true, true},   // staged optional (§20.18): absent until a host tells the weather
     {"PLCE", 1, plce<Out>, plce<In>, true, true},   // staged optional (a player's place, §20.19): absent while empty
@@ -298,6 +305,7 @@ bool chunk_absent(const ChunkDef& d, const World& w) {
     if (std::memcmp(d.tag, "DIRV", 4) == 0) return w.directives.empty();
     if (std::memcmp(d.tag, "NEWS", 4) == 0) return w.news.empty();
     if (std::memcmp(d.tag, "PLCE", 4) == 0) return w.places.empty();
+    if (std::memcmp(d.tag, "TDAY", 4) == 0) return w.town_days.empty();
     if (std::memcmp(d.tag, "HEIR", 4) == 0) return w.heirs.empty();
     return !w.road_weather.known;                                // RWTH
 }
@@ -566,6 +574,8 @@ const RowTable kRowTables[] = {
              [](Rec& r, World& w, u64) { dirv(r, w); }, [](In& in, World& w, u64, bool) { dirv(in, w); return true; }},
     RowTable{"NEWS", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { news(r, w); }, [](In& in, World& w, u64, bool) { news(in, w); return true; }},
+    RowTable{"TDAY", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { town_days(r, w); }, [](In& in, World& w, u64, bool) { town_days(in, w); return true; }},
     RowTable{"HEIR", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { heir(r, w); }, [](In& in, World& w, u64, bool) { heir(in, w); return true; }},
     // RWTH (optional): one row, sent only when the base or the target knows the weather on the roads.
@@ -582,12 +592,13 @@ const RowTable kRowTables[] = {
 enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
 constexpr u32 kDeltaMagic = 0x32544C44;   // "DLT2": per-table chunk versions
 bool optional_table(const RowTable& t) {
-    return std::memcmp(t.tag, "DIRV", 4) == 0 || std::memcmp(t.tag, "NEWS", 4) == 0 || std::memcmp(t.tag, "HEIR", 4) == 0 || std::memcmp(t.tag, "RWTH", 4) == 0 || std::memcmp(t.tag, "PLCE", 4) == 0;
+    return std::memcmp(t.tag, "DIRV", 4) == 0 || std::memcmp(t.tag, "NEWS", 4) == 0 || std::memcmp(t.tag, "TDAY", 4) == 0 || std::memcmp(t.tag, "HEIR", 4) == 0 || std::memcmp(t.tag, "RWTH", 4) == 0 || std::memcmp(t.tag, "PLCE", 4) == 0;
 }
 bool table_empty(const RowTable& t, const World& w) {
     if (std::memcmp(t.tag, "DIRV", 4) == 0) return w.directives.empty();
     if (std::memcmp(t.tag, "NEWS", 4) == 0) return w.news.empty();
     if (std::memcmp(t.tag, "PLCE", 4) == 0) return w.places.empty();
+    if (std::memcmp(t.tag, "TDAY", 4) == 0) return w.town_days.empty();
     if (std::memcmp(t.tag, "HEIR", 4) == 0) return w.heirs.empty();
     return !w.road_weather.known;                                // RWTH
 }

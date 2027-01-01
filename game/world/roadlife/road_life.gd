@@ -53,6 +53,7 @@ var _place_grounds: Array = []
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
 var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure_roads)
 var _roads_for := ""                 # the world and town the roads were built for
+var guests: Dictionary = {}               # sid -> a party somebody else moves (RoadCompany): drawn with the others, never met as one of them
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
 var _list_at := Vector3.INF          # where and when `_near` was last read
@@ -217,7 +218,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			p["night"] = dark
 		if came:
 			view.arrive()
-		view.update(dt, _near, pos, fwd)
+		view.update(dt, _near + guests.values(), pos, fwd)      # and who walks with him (cloud MQ: RoadCompany)
 
 
 # ------------------------------------------------------------------ the parties (contract for the other parts)

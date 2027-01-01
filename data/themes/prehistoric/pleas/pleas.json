@@ -12,7 +12,27 @@
   "take_hint": "It goes on your memory-cord.",
   "why_cost": "You have not that many on you.",
   "fact_money": "Your store",
-  "answered": "It is spoken in {place}: \"{title}\" is answered. {text}"
+  "answered": "It is spoken in {place}: \"{title}\" is answered. {text}",
+  "zones": {
+   "market": "at the trading ground",
+   "east_road": "on the herd trail",
+   "forge": "at the knapping floor",
+   "fields": "on the gathering slopes",
+   "yard": "on the spear ground",
+   "granary": "by the drying racks",
+   "patrol": "walking round the camp",
+   "jetty": "at the canoe landing",
+   "inn_bar": "at the long hearth",
+   "inn_tables": "at the long hearth",
+   "homes": "at home",
+   "well": "by the spring",
+   "crossroads": "at the stone crossing",
+   "shrine": "by the spirit stone",
+   "town": "about the camp"
+  },
+  "wish_no": "Well. You know where I am. I'm generally here.",
+  "wish_over": "That? No, that's over and done with.",
+  "wish_short": "you have not that many on you"
  },
  "names": {
   "rough": [
@@ -39,7 +59,6 @@
  },
  "kinds": {
   "debt": {
-   "notice": "{a} owes {b} {sum}, and {b} will have them, or the hide-frame. Somebody with a cool head is asked for.",
    "goal": [
     {},
     {
@@ -107,10 +126,167 @@
       }
      }
     }
+   },
+   "notice": "{a} owes {b} {sum}, and {b} will have them, or the hide-frame. Somebody with a cool head is asked for.",
+   "again": [
+    "\"I'm not the first you've had with this, am I? No. It goes round.\"",
+    "\"They say you've been asked about debts before. Then you know how I sleep.\"",
+    "\"You'll have heard one like it. They're all alike until the mark's over your own door.\"",
+    "\"You know how these go. I wish I did.\""
+   ],
+   "causes": {
+    "horse": {
+     "notice": "{b} wants {sum}, or the sledge dog back. {a} wants a few days, or somebody who can talk.",
+     "goal": [
+      {
+       "why": "hear why {b} wants the {sum} or the dog now."
+      },
+      {
+       "why": "hear how {a} came to owe {sum} for a sledge dog."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"I've still {sum} to give for my grey,\" says {a}. \"The sledge dog. {b} wants them all now, or the grey back. A sledge with nobody in front of it is a bed.\""
+      },
+      "b": {
+       "body": "\"I traded {a} a sound dog,\" says {b}. \"I'm still owed {sum}, since the thaw. I've heard all about the crossing. Nobody asked me if the grey liked crossings. I'm paid, or I take him back. Which of us are you here for?\""
+      }
+     },
+     "ways": {
+      "hear": {
+       "label": "Ask what is wrong with the grey",
+       "text": "\"Nothing. Only he won't go over the stone crossing, and the meat's over the crossing. I go round by the shallows, so it's two loads a day and not five. {b} knew. {b} didn't say, and I didn't ask.\""
+      },
+      "seize": {
+       "label": "Take the grey back to {b}",
+       "text": "{a} takes the strap off, then puts it back on, and gives you the end. The grey goes with you without looking round. {a} sees that."
+      },
+      "pay": {
+       "hint": "{a} keeps the grey. Nobody gives them back to you.",
+       "text": "{b} counts them, twice. \"Tell {a} to try a hide over his head,\" says {b}. \"At the crossing. I always did.\""
+      },
+      "surety": {
+       "text": "{b} walks round you once and looks at your feet. \"Sound enough,\" says {b}. \"Seven days, then. I know where to find you.\""
+      }
+     },
+     "ends": {
+      "paid": {
+       "sum": "You gave {b} the {sum}. {a} keeps the grey.",
+       "after": {
+        "body": "\"I tried the hide,\" says {a}. \"Over he went. Then he wouldn't come back, but that's only half as much trouble as before. I've put {give} by for you. It isn't {sum}. I know it isn't.\""
+       }
+      },
+      "seized": {
+       "sum": "You took the grey back to {b}. {b} calls it settled.",
+       "after": {
+        "body": "\"I pull it myself now,\" says {a}. \"The sledge. Light loads. I go over the crossing, mind you, which is more than he did. {b} has traded him on. I met him on the path. He looked at the sledge.\""
+       }
+      },
+      "surety": {
+       "after": {
+        "yes": {
+         "body": "\"All of them,\" says {a}. \"Given back. I hauled stone, day and night, round by the shallows. The grey isn't speaking to me. I thought you'd better hear it from me, before {b} tells you it was luck.\""
+        },
+        "no": {
+         "body": "\"{a} is still going round by the shallows,\" says {b}, \"and still short. You said you'd stand for it. {sum}.\""
+        }
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "You left that business of {a}'s grey. {By} saw to it in the end. He's still {a}'s.",
+       "{a}'s grey? {By}."
+      ],
+      "own": [
+       "You left that business of {a}'s grey. {b} let the debt go, would you believe. Said it was for the dog's sake.",
+       "{a}'s grey? {b} let it go."
+      ],
+      "failed": [
+       "You left that business of {a}'s grey. Nobody came, and the day went by. He's tied up at {b}'s.",
+       "{a}'s grey is gone. Nobody came."
+      ]
+     }
+    },
+    "roof": {
+     "notice": "{a} has a new roof and has not given what it cost. {b} has a knife. Somebody ought to speak to one of them.",
+     "goal": [
+      {
+       "why": "hear why {b} wants the {sum} or the roof now."
+      },
+      {
+       "why": "hear why {sum} are still owing on the new roof."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"You'll have seen my roof,\" says {a}. \"New hides. There's {sum} still owing on it. {b} says I give them now or it comes off again, and goes on somebody who can afford to be dry.\""
+      },
+      "b": {
+       "body": "\"My people laced that roof on in the rain,\" says {b}. \"{sum} still owing, since the thaw. They're my hides until then. I'm paid, or I send for the knife. Which of us are you here for?\""
+      }
+     },
+     "ways": {
+      "hear": {
+       "label": "Ask why it is still owing",
+       "text": "\"It leaks. Just the one place, over the furs. I said I'd pay when it stopped. {b} said it'd stop when I paid. That was at the thaw. I've moved the furs four times.\""
+      },
+      "seize": {
+       "label": "Strip the roof for {b}",
+       "hint": "{b} gives you {pay}. {a} sleeps under the sky.",
+       "text": "The hides come off faster than they went on. {a} folds them by the path for you, edge to edge, as if it mattered."
+      },
+      "pay": {
+       "hint": "{a} keeps the roof. Nobody gives them back to you.",
+       "text": "{b} counts them, twice. \"Good. I'll send somebody up to see to the leak.\" Then {b} hears what {b} has just said, and goes in."
+      },
+      "surety": {
+       "text": "{b} looks you over as if for leaks. \"Seven days, then. I know where to find you.\""
+      }
+     },
+     "ends": {
+      "paid": {
+       "sum": "You gave {b} the {sum}. {a} keeps the roof.",
+       "after": {
+        "body": "\"It rained in the night,\" says {a}. \"I lay there and listened to it not coming in. I'd have been round to thank you sooner, but I was enjoying it. Here's {give}. I know it isn't {sum}.\""
+       }
+      },
+      "seized": {
+       "sum": "You took the roof off {a}'s hut. {b} calls it settled.",
+       "after": {
+        "body": "\"You get used to the stars,\" says {a}. \"You don't get used to the owls. I've branches up now. {b}'s hides are in a heap behind the hut, going green. I'd have thought they were wanted for something.\""
+       }
+      },
+      "surety": {
+       "after": {
+        "yes": {
+         "body": "\"All of them,\" says {a}. \"Given back. I let a drummer sleep in the dry half, and he gave me his winter furs for it. He knows the one song. I thought you'd better hear about it from me, because after dark you'll hear it anyway.\""
+        },
+        "no": {
+         "body": "\"{a} came up short,\" says {b}. \"I could have the roof off. But I've your word, and your word's easier to carry. {sum}.\""
+        }
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "You left that business of {a}'s roof. {By} saw to it in the end. {a} is still under it.",
+       "{a}'s roof? {By}."
+      ],
+      "own": [
+       "You left that business of {a}'s roof. {b} let it go, would you believe. And sent somebody up to mend the leak.",
+       "{a}'s roof? {b} let it go."
+      ],
+      "failed": [
+       "You left that business of {a}'s roof. Nobody came, and the day went by. {b}'s people had it off by noon.",
+       "{a}'s roof is off. Nobody came."
+      ]
+     }
+    }
    }
   },
   "feud": {
-   "notice": "{a} says {b} moved the boundary stake. {b} says it moved by itself. Would somebody please go and look at it.",
    "goal": [
     {},
     {},
@@ -165,13 +341,161 @@
       "body": "\"There are dogs on my grandmother's grass,\" says {a}. \"Nine. I counted. I've nothing else to do when it gets dark, now I don't speak to anyone on that side.\""
      }
     }
+   },
+   "notice": "{a} says {b} moved the boundary stake. {b} says it moved by itself. Would somebody please go and look at it.",
+   "again": [
+    "\"You'll have seen this before,\" says {a}. \"So have I.\"",
+    "\"They tell me you've been asked to take sides before now. Then you'll know which one to believe.\"",
+    "\"You'll say it's always the same. It is always the same. Only this one's mine.\"",
+    "\"I know. Another one. You could ask for a bone at the door.\""
+   ],
+   "causes": {
+    "well": {
+     "notice": "{b} has rolled a boulder over the spring. {a} has cut a very long pole. Everybody else is thirsty.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "hear about the new boulder on the spring."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"Both hearths dug that spring out, for both hearths,\" says {a}. \"Now {b} has rolled a boulder over it. A boulder, on water. Swear to the elder it was always shared, and there's {pay} in it for you.\""
+      },
+      "b": {
+       "body": "\"My grandmother dug that spring out,\" says {b}. \"Alone, with an antler and a bad temper. I let {a}'s lot drink from it because I'm soft. Then I found a boot in it. Tell the elder it's mine. {pay}, and you may have the boot.\""
+      }
+     },
+     "ways": {
+      "back_a": {
+       "hint": "{a} gives you {pay}, and the boulder comes off. {b} will not forget who swore.",
+       "text": "You swear to it. You were not born when it was dug, and the elder does not ask. {a} counts out what was promised on the path."
+      },
+      "back_b": {
+       "hint": "{b} gives you {pay}, and keeps the spring. {a} will not forget who swore.",
+       "text": "You swear to it. You were not born when it was dug, and the elder does not ask. {b} counts out what was promised on the path."
+      },
+      "peace_a": {
+       "hint": "They take turns at the spring. The meat is {cost}, and it is yours to give. Nobody gives you anything.",
+       "text": "It takes the whole meal, and a skin of water that neither of them will pour. In the end you pour it. They both drink."
+      },
+      "peace_b": {
+       "hint": "They take turns at the spring. The meat is {cost}, and it is yours to give. Nobody gives you anything.",
+       "text": "It takes the whole meal, and a skin of water that neither of them will pour. In the end you pour it. They both drink."
+      }
+     },
+     "ends": {
+      "peace": {
+       "sum": "You sat {a} and {b} down at one fire. They take turns at the spring.",
+       "after": {
+        "body": "\"{a} has the mornings,\" says {b}. \"I have the evenings. Noon is nobody's, so we both go at noon, to see that the other one doesn't. We've rolled a log over there, to sit on.\""
+       }
+      },
+      "for_a": {
+       "sum": "You swore for {a} before the elder. The boulder is off the spring.",
+       "after": {
+        "body": "\"{a} leaves the skins lying in it,\" says {b}. \"Every time. My grandmother dug that spring out. You swore otherwise, and it's done. I only thought she'd like somebody to say so.\""
+       }
+      },
+      "for_b": {
+       "sum": "You swore for {b} before the elder. {b} keeps the spring, and the boulder on it.",
+       "after": {
+        "body": "\"I go down to the river now,\" says {a}. \"Six skins a day. I can hear that boulder from my furs. Grind. {b} is thirsty a great deal, for one person, and always when I'm outside.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{a} and {b}, over that spring. You left it, and {by} sat them down instead. The boulder's in the river now.",
+       "{a} and {b}? {By}."
+      ],
+      "own": [
+       "{a} and {b} have made it up, over that spring. The boulder stuck, and it took the both of them to shift it.",
+       "{a} and {b} have made it up."
+      ],
+      "failed": [
+       "Nobody got between {a} and {b}, over that spring. There are two boulders on it now, and nobody can drink.",
+       "{a} and {b}? It's worse now."
+      ]
+     }
+    },
+    "dowry": {
+     "notice": "A joining is over and a bearskin is left. {a} says it was lent. {b} says it was given. Neither is sleeping.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "hear whose the bearskin is, now the joining is over."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"My sister was joined to that hearth,\" says {a}. \"We sent a bearskin with her. My father killed it. She's come home, and the bearskin hasn't. Swear to the elder it was only lent, and there's {pay} in it for you.\""
+      },
+      "b": {
+       "body": "\"It was a bride-gift,\" says {b}. \"Who lends a bride-gift? She left my brother for a man with a canoe, and now she's to have the bearskin as well? Tell the elder it was given. {pay}, and no hard feelings.\""
+      }
+     },
+     "ways": {
+      "back_a": {
+       "hint": "{a} gives you {pay} and has the bearskin. {b} will not forget who swore.",
+       "text": "You swear to it. You were not at the joining, and the elder does not ask. {a} counts out what was promised on the path."
+      },
+      "back_b": {
+       "hint": "{b} gives you {pay} and has the bearskin. {a} will not forget who swore.",
+       "text": "You swear to it. You were not at the joining, and the elder does not ask. {b} counts out what was promised on the path."
+      },
+      "peace_a": {
+       "hint": "They trade the bearskin and halve what it brings. The meat is {cost}, and it is yours to give. Nobody gives you anything.",
+       "text": "It takes the whole meal. They get as far as who used to snore under it. {b} says, \"Well, he did,\" and after that it is easier."
+      },
+      "peace_b": {
+       "hint": "They trade the bearskin and halve what it brings. The meat is {cost}, and it is yours to give. Nobody gives you anything.",
+       "text": "It takes the whole meal. They get as far as who used to snore under it. {b} says, \"Well, he did,\" and after that it is easier."
+      }
+     },
+     "ends": {
+      "peace": {
+       "sum": "You sat {a} and {b} down at one fire. The bearskin is to be traded, and they halve what it brings.",
+       "after": {
+        "body": "\"We went to see the bearskin off,\" says {b}. \"{a} and I. The trader put it on and it had moths. They all came out at once. We laughed until we had to sit down. In the path.\""
+       }
+      },
+      "for_a": {
+       "sum": "You swore for {a} before the elder. {a} has the bearskin back.",
+       "after": {
+        "body": "\"My brother sleeps in his boots,\" says {b}. \"He says it's good for his back. Nobody lent anybody that bearskin. He asked me who you were, that swore to it. I said, somebody who wasn't there.\""
+       }
+      },
+      "for_b": {
+       "sum": "You swore for {b} before the elder. {b} keeps the bearskin.",
+       "after": {
+        "body": "\"My sister asked after it,\" says {a}. \"The bearskin. I said it was being looked after. Nobody sleeps under it, did you know? {b} has it hung on the wall with its mouth open, like a guest.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{a} and {b}, over that bearskin. You left it, and {by} sat them down instead. On the bearskin, I heard.",
+       "{a} and {b}? {By}."
+      ],
+      "own": [
+       "{a} and {b} have made it up, over that bearskin. The two of them came back for it. Together. Nobody had thought to ask them.",
+       "{a} and {b} have made it up."
+      ],
+      "failed": [
+       "Nobody got between {a} and {b}, over that bearskin. Somebody has cut it in half. It's worse now.",
+       "{a} and {b}? It's worse now."
+      ]
+     }
+    }
    }
   },
   "missing_person": {
-   "notice": "{x} has not been home for three nights. {k} asks anybody leaving the camp to look.",
    "says": {
     "k": {
-     "body": "\"{x} has been gone three nights,\" says {k}. \"Somebody saw a fire, {where_x}. I'd go myself. I've been told not to, by everyone, twice. There's {pay} for you if you bring {x} home.\""
+     "body": "\"{x} has been gone three nights,\" says {k}. \"Somebody saw a fire. Try {where_x}. I'd go myself. I've been told not to, by everyone, twice. There's {pay} for you if you bring {x} home.\""
     },
     "x": {
      "variant": {
@@ -222,10 +546,224 @@
       "body": "\"I hear {h} fall down whenever I shut my eyes,\" says {x}. \"I'm not complaining. I'd sooner hear that than the bones.\""
      }
     }
+   },
+   "notice": "{x} has not been home for three nights. {k} asks anybody leaving the camp to look.",
+   "again": [
+    "\"They say you've been asked to look for somebody before,\" says {k}. \"That's why I'm asking.\"",
+    "\"You've had people stand in front of you like this. I can see it. I'll be quick.\"",
+    "\"People do go missing here. You'd know. I never thought it would be anyone of mine.\"",
+    "\"You'll have heard this from somebody else. With the same face on, I expect.\""
+   ],
+   "causes": {
+    "wedding": {
+     "notice": "{x} is missing, all over feathers, so not hard to pick out. Please do not ask {k} about the joining feast.",
+     "goal": [
+      {},
+      {},
+      {},
+      {
+       "why": "ask why {x} was not at {x}'s own joining feast."
+      }
+     ],
+     "says": {
+      "k": {
+       "body": "\"It was {x}'s joining feast,\" says {k}. \"Three days ago. {x} went out for some air, and the drummer's still here. Somebody saw feathers going by at a run. Try {where_x}. I'm not angry. Say I'm not angry. There's {pay} for you if you bring {x} home.\"",
+       "if": {
+        "word": "{k} has {x}'s good furs over one arm, and looks at your face, and folds them."
+       }
+      },
+      "x": {
+       "variant": {
+        "left": "{x} is sitting in feast paint with both boots off, eating honeycomb. \"I took the one piece,\" says {x}. \"I never said no. Nobody asked me. They measured me. Tell {k} I'm well, if you like. But I'm not going back to be finished.\"",
+        "hurt": "{x} is lying in the gully in feast paint, with one foot turned the wrong way. \"I only wanted some air,\" says {x}. \"I've been shouting for days. Did they eat without me?\"",
+        "held": "{x} is tied to a tree in feast paint. \"They thought I must be worth something,\" says {x}. \"It's the feathers. I told them they're borrowed.\""
+       }
+      },
+      "h": {
+       "body": "\"We don't often get one with feathers on,\" says {h}. \"{sum}, and {x} can go home to the feast. Or stay and talk. We've been thinking of holding it here.\""
+      }
+     },
+     "ways": {
+      "home": {
+       "text": "{x} walks ahead of you with the boots in one hand, and stops at the first huts to put them on."
+      },
+      "word": {
+       "text": "\"Tell {k} it's nobody's fault,\" says {x}. \"Tell {k} it was the counting-cord. There was a knot for everything.\""
+      },
+      "tell": {
+       "text": "{k} sits down on the nearest thing. \"Was it the cord?\" says {k}. You say it was the cord."
+      },
+      "lie": {
+       "text": "\"Then something has happened to {x},\" says {k}, and counts them out to you. \"I was so afraid it was something we did.\""
+      },
+      "carry": {
+       "text": "{x} holds on round your neck and sheds feathers all the way home."
+      },
+      "bonesetter": {
+       "text": "It takes one pull. {x} says a word that nobody says in feast paint."
+      },
+      "ransom": {
+       "text": "{h} counts them, cuts the cord, and wishes {x} many children."
+      }
+     },
+     "ends": {
+      "home_left": {
+       "after": {
+        "body": "\"They've put it off,\" says {x}. \"{k} burned the counting-cord. Then tied a shorter one. I'm on it twice. I'll be gone before they've finished it. I wanted you to know, so that you needn't come and look.\""
+       }
+      },
+      "let_go": {
+       "after": {
+        "body": "\"The drummer stayed,\" says {k}. \"He plays by the fire of an evening. Slow things. There was a bundle from {x}. It was the leaf the honeycomb was in. Washed.\""
+       }
+      },
+      "lied": {
+       "after": {
+        "body": "\"The other hearth sent their gifts back,\" says {k}. \"They've been very decent. I keep a share of everything by, in case. You did look in the river? You'd have said, if you'd looked in the river.\""
+       }
+      },
+      "carried": {
+       "after": {
+        "body": "\"I was joined on one leg,\" says {x}. \"It set crooked, so I lean. Everybody thought I was overcome. Well, I was. But I was also leaning.\""
+       }
+      },
+      "healed": {
+       "after": {
+        "body": "\"I danced,\" says {x}. \"At my own feast, on that foot. Twice round. The bone-reader came, and watched it the whole time. Not me. It.\""
+       }
+      },
+      "ransomed": {
+       "after": {
+        "body": "\"We're joined,\" says {x}. \"Every time somebody gave us something I thought, that's a bit off what it cost you. We've eleven bone spoons now. I'd like you to have one. I'd like you to have all of them.\""
+       }
+      },
+      "freed": {
+       "after": {
+        "body": "\"I was joined with a black eye,\" says {x}. \"People asked. I said, you should have seen {h}. Then I thought about {h}, and I had to go and sit down for a bit.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "You heard that {x} was gone. {By} went and looked, and {x} is home. They had the feast after all. The meat was cut already.",
+       "{x} is found. {By}."
+      ],
+      "own": [
+       "{x} is home. Walked in, all over feathers, and asked if there was any honeycomb left.",
+       "{x} is home again."
+      ],
+      "failed": [
+       "They've stopped looking for {x}. Nobody went. They ate what was left of the feast, and {k} swept up the feathers alone.",
+       "Nobody went to look for {x}."
+      ]
+     }
+    },
+    "salt": {
+     "notice": "{x} went out for salt and has not come back. {k} is sorry, and says so here, and will say it again to {x}'s face.",
+     "goal": [
+      {},
+      {},
+      {},
+      {
+       "why": "ask about {x}, who went out for salt."
+      }
+     ],
+     "says": {
+      "k": {
+       "body": "\"I sent {x} out to the salt lick,\" says {k}. \"Four days ago. We'd had words, and I said, don't hurry back. I say it all the time. Somebody saw a hide bag go by with legs under it. Try {where_x}. There's {pay} for you if you bring {x} home.\"",
+       "if": {
+        "word": "{k} looks at your hands first, for the salt."
+       }
+      },
+      "x": {
+       "variant": {
+        "left": "{x} is sitting on a hide bag of salt with both boots off. \"{k} said don't hurry back, so I thought I'd see what that was like,\" says {x}. \"It's very nice. I'm not hurrying back at all. Take the salt. I was only sent for the salt.\"",
+        "hurt": "{x} is propped on a hide bag of salt with one foot turned the wrong way. \"I did hurry,\" says {x}. \"That's how I fell. I've been licking the salt. Don't ever do that. Is {k} still cross?\"",
+        "held": "{x} is sitting very upright on a hide bag of salt, tied hand and foot. \"I told them I was nobody,\" says {x}. \"Then they wanted the salt, and I wouldn't let go of it. So now I'm somebody.\""
+       }
+      },
+      "h": {
+       "body": "\"All this for salt,\" says {h}. \"And one of us bitten. {sum}, and you can have the both of them, the bag and the teeth. Or stay a while, and we'll find out if you bite.\""
+      }
+     },
+     "ways": {
+      "home": {
+       "text": "{x} makes you carry the salt. You hear about {k} the whole way, none of it good, and at the first hut it stops."
+      },
+      "word": {
+       "text": "\"Tell {k} I'm not hurrying,\" says {x}, and gives you the bag. \"{k} will know.\""
+      },
+      "tell": {
+       "text": "You put the salt down. \"Not hurrying,\" says {k}, after a time. \"No. Well. I did say.\""
+      },
+      "lie": {
+       "text": "You have left the salt behind a rock. \"I said don't hurry back,\" says {k}, counting them out to you. \"You wouldn't think anybody listened.\""
+      },
+      "carry": {
+       "text": "You carry {x}, and {x} carries the salt. It is the salt you remember afterwards."
+      },
+      "bonesetter": {
+       "text": "It takes one pull. {x} bites through the strap of the bag, and says it did not hurt."
+      },
+      "ransom": {
+       "text": "{h} cuts the cord, and is well out of reach before {x} stands up."
+      }
+     },
+     "ends": {
+      "home_left": {
+       "after": {
+        "body": "\"We don't have words any more,\" says {x}. \"We have manners. {k} gives me the good piece. It's awful. I'm off again as soon as my boots are mended, and I shan't be going for salt.\""
+       }
+      },
+      "let_go": {
+       "after": {
+        "body": "\"I've hung the salt up,\" says {k}. \"I haven't opened it. I trade for mine, a pinch at a time. If you see {x}, say there's no hurry. No. Don't say that.\""
+       }
+      },
+      "lied": {
+       "after": {
+        "body": "\"I go out to the path of an evening and shout, hurry up,\" says {k}. \"The neighbours have been kind about it. Somebody found a bag of salt behind a rock. You'd have said, if you'd seen a bag.\""
+       }
+      },
+      "carried": {
+       "after": {
+        "body": "\"It set crooked,\" says {x}. \"I couldn't hurry now if I wanted to. {k} says take your time, and means it, and gives me the furs by the fire. The good furs! I don't know where to look.\""
+       }
+      },
+      "healed": {
+       "after": {
+        "body": "\"Straight as anything,\" says {x}. \"I ran here to show you. {k} shouted after me not to hurry. Then shouted, no, no, hurry. We're getting better at it.\""
+       }
+      },
+      "ransomed": {
+       "after": {
+        "body": "\"Nobody ever gave so much for salt,\" says {x}. \"{k} has it hung up by the door and tells everyone what it cost. You come out of it very well. You get taller every time.\""
+       }
+      },
+      "freed": {
+       "after": {
+        "body": "\"{k} asked what {h} was like,\" says {x}. \"I said, loud. Then you came, and then not loud. We left it there. We have had the salt on everything since.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "You heard that {x} was gone. {By} went and looked, and {x} is home, and so is the salt. {k} hasn't been cross since.",
+       "{x} is found. {By}."
+      ],
+      "own": [
+       "{x} is home. Four days for a bag of salt, and {k} never said a word about it. That's how you could tell.",
+       "{x} is home again."
+      ],
+      "failed": [
+       "They've stopped looking for {x}. Nobody went. {k} eats everything without salt.",
+       "Nobody went to look for {x}."
+      ]
+     }
+    }
    }
   },
   "caravan_missing": {
-   "notice": "Two sledges of {good}, {haul}, are four sleeps late. {g} has something put by for whoever gets them in.",
    "goal": [
     {
      "why": "get the sledges back."
@@ -309,10 +847,184 @@
       "body": "\"They came in,\" says {g}. \"I'd been going to send you to ask about them, and then I looked up and there you were, walking beside the dogs. I'd made up my mind what to give. Here.\" It is {give}."
      }
     }
+   },
+   "notice": "Two sledges of {good}, {haul}, are four sleeps late. {g} has something put by for whoever gets them in.",
+   "again": [
+    "\"Yes, sledges, again,\" says {g}. \"You could roof a hut with late sledges.\"",
+    "\"You've been asked this before, I know. The trails are what they are.\"",
+    "\"You know how it goes with sledges. I used to think I did.\"",
+    "\"Somebody's are always late, you'll say. You needn't say it.\""
+   ],
+   "causes": {
+    "wager": {
+     "notice": "Two sledges of {good}, {haul}, are late. {g} has a bet on them. So, it turns out, has half the camp.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "ask about the late sledges, and the bet on them."
+      }
+     ],
+     "says": {
+      "g": {
+       "body": "\"I've a bet on those sledges,\" says {g}. \"Two of {good}, {haul}. In by the new moon, I said, in front of everybody. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. Don't tell me what the moon is doing.\""
+      },
+      "d": {
+       "variant": {
+        "stuck": "The runner, {d}, is sitting on the load, looking at a dog some way off. \"{g} said go faster,\" says {d}. \"So I went faster, and we came to a rock, and the keel stopped there. The dog didn't. I've been here long enough to give the rock a name.\"",
+        "robbed": "{d} is standing by the sledges holding one strap, with nothing on the end of it. \"They had the dogs off before I'd stopped,\" says {d}. \"They know about the bet. Everybody knows about the bet. Talk to that one. I've tried.\""
+       }
+      },
+      "h": {
+       "body": "\"We heard there was a bet on these sledges,\" says {h}. \"So we came to have some of it. {sum}, and they go. Or they stand here, and somebody else wins. I'm told that's worth something too.\""
+      }
+     },
+     "ways": {
+      "axle": {
+       "text": "The carver's boy brings it at a run. He has a good knife on it himself. Before the sun has moved much the sledges are going."
+      },
+      "lift": {
+       "text": "Every bundle off. A trimmed pole lashed under the keel. Every bundle on. {d} tells you who has bet on what, and why they will lose."
+      },
+      "skim": {
+       "text": "{d} goes to talk to the rock. You take what you can carry."
+      },
+      "toll": {
+       "text": "{h} counts them, has the dogs brought out, and wishes you luck with the bet. {h} has a little on it as well."
+      }
+     },
+     "ends": {
+      "in": {
+       "after": {
+        "body": "\"{g} won,\" says {d}. \"By half a day. Fed the whole hearth and told them how it was done. There was a storm in it. There were wolves. I just wanted to tell you that I was there, and it was you.\""
+       }
+      },
+      "skimmed": {
+       "after": {
+        "body": "\"I won the bet,\" says {g}. \"Then somebody counted the load. Nine bundles short. So I fed all those people and I hadn't won at all. You were out that way. Did you see anyone?\""
+       }
+      },
+      "tolled": {
+       "after": {
+        "body": "\"I won,\" says {g}. \"Now they stop everything of mine and ask if there's a bet on it. I've told them I've given it up. I have, too. I'd a small bet that I could.\""
+       }
+      },
+      "cleared": {
+       "after": {
+        "body": "\"I came back by that trail,\" says {d}. \"Empty sledges, nobody about. I stopped anyway, where they'd stopped me. Habit. I sat there a bit. Then I thought, there's nobody, and I went very fast.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"They came in on the very day,\" says {g}. \"I was standing there, losing. And there you were, walking beside the dogs as if it was nothing. I'd have given you this to go and look for them. Have it for not needing to be asked.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{g}'s sledges are moving again. You left it, so {by} went. {g} lost the bet by a morning.",
+       "{g}'s sledges? {By}."
+      ],
+      "own": [
+       "{g}'s sledges are in. Too late for the bet, and nobody had to go and fetch them.",
+       "{g}'s sledges are in."
+      ],
+      "failed": [
+       "{g}'s sledges never came. {g} has paid up on the bet, in front of everybody, one hide at a time.",
+       "{g}'s sledges never came."
+      ]
+     }
+    },
+    "father": {
+     "notice": "Two sledges of {good}, {haul}, and one old man on top. All late. {g} will give well to have them in, the old man first.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "ask about the late sledges, and the old father with them."
+      }
+     ],
+     "says": {
+      "g": {
+       "body": "\"Two sledges of {good}, {haul},\" says {g}. \"And my father on top of the second, in his bearskin. He won't walk. Four sleeps late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. He'll say he wasn't worried.\""
+      },
+      "d": {
+       "variant": {
+        "stuck": "The runner, {d}, draws you round behind the sledge and whispers. \"The keel's split. Four sleeps. The old man's asleep up top. He's told me how to mend it nineteen times. I'd take help from anybody who isn't him.\"",
+        "robbed": "{d} is standing by the sledges with empty hands. \"They've got the dogs, and they've got {g}'s father,\" says {d}, quietly. \"He's telling them how to keep a fire. I don't think he's noticed. Talk to that one. I've tried.\""
+       }
+      },
+      "h": {
+       "body": "\"Take him,\" says {h}. \"{sum} for the sledges, that's the gift, and the old man's free. He's had my furs since yesterday. He says I wear them wrong.\""
+      }
+     },
+     "ways": {
+      "axle": {
+       "text": "The carver's boy brings it and fits it, and the old man wakes up and tells him how. Before the sun has moved much the sledges are going."
+      },
+      "lift": {
+       "text": "Every bundle off. The old man off, in his bearskin. A trimmed pole lashed under the keel. Everything on again, him last."
+      },
+      "skim": {
+       "text": "{d} studies a tree. The old man has one eye open. He watches you the whole time, and says nothing."
+      },
+      "toll": {
+       "text": "{h} lifts a hand, and somebody leads the dogs out of the trees, and somebody else leads the old man, who is still talking."
+      }
+     },
+     "ends": {
+      "in": {
+       "after": {
+        "body": "\"He tells everybody he mended that keel,\" says {d}. \"I let him. He's older than the fish weir. I only wanted to say it once, out loud, to somebody who was there. He didn't.\""
+       }
+      },
+      "skimmed": {
+       "after": {
+        "body": "\"Nine bundles,\" says {g}. \"My father says he saw who took them. Then he says he didn't. Then he asks if you've been by. I don't know what to make of it. You were out that way. Did you see anyone?\"",
+        "ways": {
+         "own": {
+          "text": "{g} takes them and looks at them. \"He said you'd come,\" says {g}. \"He had you down for days ago.\""
+         },
+         "deny": {
+          "text": "\"No,\" says {g}. \"He said that's what you'd say.\""
+         }
+        }
+       }
+      },
+      "tolled": {
+       "after": {
+        "body": "\"My father says those robbers had better manners than we have,\" says {g}. \"He's asked them to come and eat. I laughed. Then there were men on the trail again, asking after him by name.\""
+       }
+      },
+      "cleared": {
+       "after": {
+        "body": "\"The old man tells it better every night,\" says {d}. \"There were nine of them, last I heard, and he was holding your furs. I was there. I've started to believe him.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"They came in,\" says {g}. \"I was just making up my mind to send you out for them, and there was my father, up on the load, telling you how to lead a dog. And you let him. Here. That's for letting him.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{g}'s sledges are moving again. You left it, so {by} went, and had to listen to {g}'s father the whole way in.",
+       "{g}'s sledges? {By}."
+      ],
+      "own": [
+       "{g}'s sledges are in. {g}'s father had the lead strap, at his age. Nobody likes to ask what happened to the runner's boots.",
+       "{g}'s sledges are in."
+      ],
+      "failed": [
+       "{g}'s sledges never came. {g}'s father did, on foot, with his bearskin on his back. He won't talk about it.",
+       "{g}'s sledges never came."
+      ]
+     }
+    }
    }
   },
   "threat": {
-   "notice": "There is a band on the trail, living off whoever uses it. {w} has everybody's share put by for the end of it.",
    "goal": [
     {},
     {
@@ -321,7 +1033,7 @@
    ],
    "says": {
     "w": {
-     "body": "\"I've spears for the camp and none for the trail,\" says {w}. \"The one who speaks for them shows himself {where_s}. End it, however you end it, and there's {pay} from everybody's share.\""
+     "body": "\"I've spears for the camp and none for the trail,\" says {w}. \"{s} is the one who speaks for them. Try {where_s}. End it, however you end it, and there's {pay} from everybody's share.\""
     },
     "s": {
      "body": "\"We don't want your camp,\" says {s}. \"We've seen your camp. We want to eat. {sum}, and we go over the ridge. Or you can try it the other way. People do.\""
@@ -349,10 +1061,124 @@
       "body": "\"I'd something put by for whoever talked to {s},\" says {w}. \"Then you went and did it from the other end. I haven't seen {s} since. I haven't seen anyone. Take it, before the elders ask what it was for.\" It is {give}."
      }
     }
+   },
+   "notice": "There is a band on the trail, living off whoever uses it. {w} has everybody's share put by for the end of it.",
+   "again": [
+    "\"You'll think there's always some band or other,\" says {w}. \"There is. This is today's.\"",
+    "\"You've been asked this kind of thing before. I'm sorry it's a kind of thing.\"",
+    "\"One lot goes, and another lot likes the view. You'll have noticed.\"",
+    "\"Yes, again. I could cut the same mark every moon and save the walk.\""
+   ],
+   "causes": {
+    "unpaid": {
+     "notice": "Hunters from another chief's lodge are stopping people on the trail. {w} wants it ended and would rather not say more here.",
+     "goal": [
+      {},
+      {
+       "why": "ask about the hunters who got no share."
+      }
+     ],
+     "says": {
+      "w": {
+       "body": "\"They hunted for the chief over the ridge until he stopped sharing the meat,\" says {w}. \"I know that paint. I wore it once. I can't send my people against that paint. Look for {s}. Try {where_s}. End it, however you end it, and there's {pay} from everybody's share.\""
+      },
+      "s": {
+       "body": "\"Eleven moons,\" says {s}. \"That's the meat we're owed. We'd take one. {sum}, and we'll call it our share, and we're over the ridge. Or you can draw. At least somebody would be looking at us.\""
+      }
+     },
+     "ways": {
+      "buy": {
+       "text": "{s} has them all line up for it, by height, and each of them ties a knot for it. By dusk there is no smoke on that side."
+      }
+     },
+     "ends": {
+      "slain": {
+       "after": {
+        "body": "\"I went out and fetched the furs,\" says {w}. \"One sleeve had been sewn back on with red sinew. Very small stitches. Anyway. The trail's quiet. I've hung them up by the fire, and nobody's asked me why.\""
+       }
+      },
+      "bought": {
+       "after": {
+        "body": "\"I've had word from {s}'s lot,\" says {w}. \"They walk with a salt sledge now, two valleys over, guarding it. From people like them. They wanted to know if I'd come. I said no. It took me a day to say it.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"I'd something put by for whoever settled it with {s},\" says {w}. \"I was going to ask you not to enjoy it. Then it was done, and you hadn't the look of somebody who had. Take it.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "Those hunters on the trail are gone. {By} saw to it, and won't be fed for it.",
+       "The trail's clear. {By}."
+      ],
+      "own": [
+       "Those hunters on the trail are gone. Somebody gave them their share, they say. That's all anybody ever had to do.",
+       "The trail's clear again."
+      ],
+      "failed": [
+       "Nobody went out to those hunters on the trail. They've come at us three times now. In a line, by height.",
+       "Nobody went. They've been back."
+      ]
+     }
+    },
+    "baker": {
+     "notice": "Whoever took the chief's meat: no hard feelings. Whoever took the old smoker's fish is wanted. It is the same people.",
+     "goal": [
+      {},
+      {
+       "why": "ask who took the chief's meat, and then the fish."
+      }
+     ],
+     "says": {
+      "w": {
+       "body": "\"They took the chief's own share,\" says {w}. \"Nobody minded. Somebody left them a fish. Then they took all the old smoker's fish, so now I'm allowed to do something. {s} is the one who talks. Try {where_s}. End it, however you end it, and there's {pay} from everybody's share.\""
+      },
+      "s": {
+       "body": "\"We only ever meant the chief's share,\" says {s}. \"People waved. You get a taste for being waved at. Nobody waves now. {sum}, and we go over the ridge. Or draw, and we'll see who they shout for.\""
+      }
+     },
+     "ways": {
+      "buy": {
+       "text": "{s} counts them, and leaves a fish on the flat rock. For the old smoker, says {s}. By dusk there is no smoke on that side."
+      }
+     },
+     "ends": {
+      "slain": {
+       "after": {
+        "body": "\"The same people who wanted {s} gone have made a song about it,\" says {w}. \"It's about {s}. You come in at the end of it, and you don't come out of it well. The trail's quiet. I thought you'd rather hear it from me than from the drummers.\""
+       }
+      },
+      "bought": {
+       "after": {
+        "body": "\"They're after another chief's share now,\" says {w}. \"Two ridges over. He sent a runner to ask me what I know. I sent back that I know he's hungry.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"I'd something put by for whoever dealt with {s},\" says {w}. \"Half of it's from the old smoker, who never gave anybody anything. I didn't like to give it back. I've never seen anyone so pleased with himself. Take it.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "That lot who took the old smoker's fish are gone. {By} saw to it. The racks are full again.",
+       "The trail's clear. {By}."
+      ],
+      "own": [
+       "That lot who took the old smoker's fish are gone. He went out there with a burning stick, and half the camp behind.",
+       "The trail's clear again."
+      ],
+      "failed": [
+       "Nobody went out to that lot who took the old smoker's fish. They've been back three times. He sleeps on the racks now.",
+       "Nobody went. They've been back."
+      ]
+     }
+    }
    }
   },
   "threat_wolves": {
-   "notice": "Wolves, seven goats so far. {w} has everybody's share put by for whoever puts a stop to it.",
    "goal": [
     {
      "why": "keep the wolves off the goats."
@@ -363,7 +1189,7 @@
    ],
    "says": {
     "w": {
-     "body": "\"Wolves,\" says {w}. \"Seven goats, and now a dog. {s} has the herd {where_s} and hasn't slept since. See it ended and there's {pay} from everybody's share.\""
+     "body": "\"Wolves,\" says {w}. \"Seven goats, and now a dog. {s} minds the herd and hasn't slept since. Try {where_s}. See it ended and there's {pay} from everybody's share.\""
     },
     "s": {
      "body": "\"I don't hate them,\" says {s}. \"They've young somewhere, this time of year. But I've young too. There's a root the bone-reader keeps. Or somebody sits up all night with a fire and two stones. I can't do another one.\""
@@ -393,10 +1219,134 @@
       "body": "\"I heard them,\" says {s}. \"Over the river, a long way off. I counted the goats anyway. All there. Then I went and slept until the sun was high, and they thought I was dead.\""
      }
     }
+   },
+   "notice": "Wolves, seven goats so far. {w} has everybody's share put by for whoever puts a stop to it.",
+   "again": [
+    "\"You've been told about wolves before,\" says {w}. \"I don't think the wolves have.\"",
+    "\"Yes. That again. They don't get tired of it.\"",
+    "\"You'll have had this talk already. So did my grandfather. Every winter, he said.\"",
+    "\"I know, I know. It's always the wolves. It's never the goats' fault.\""
+   ],
+   "causes": {
+    "reared": {
+     "notice": "Wolves in the goats again. One of them is said to come when it is called. {w} wants all of them gone.",
+     "goal": [
+      {
+       "why": "speak to {s}, who reared one of the wolves."
+      },
+      {
+       "why": "ask about the wolf that knows the way."
+      }
+     ],
+     "says": {
+      "w": {
+       "body": "\"Five goats gone,\" says {w}. \"And one of the wolves comes when {s} whistles. {s} reared it, by the fire. Now it's back and it's brought friends. Go and talk to {s}. Try {where_s}. See it ended and there's {pay} from everybody's share.\""
+      },
+      "s": {
+       "body": "\"She slept by my fire two winters,\" says {s}. \"She isn't hunting. She's visiting. It's the others that are hunting. There's a root the bone-reader keeps. Or somebody sits up all night with a fire and two stones. She never could stand the stones.\""
+      }
+     },
+     "ways": {
+      "bait": {
+       "text": "It is a small bundle. {s} asks if there is a way to put it down so that one of them won't take it. There is not."
+      },
+      "sit": {
+       "text": "Twice there are eyes at the edge of the light. One pair comes closer than it should, and sits down. You beat the stones. Towards morning there are none."
+      }
+     },
+     "ends": {
+      "baited": {
+       "after": {
+        "body": "\"I went out to the thorns last night and whistled,\" says {s}. \"I don't know why. You do a thing for years. Anyway. The goats are well.\""
+       }
+      },
+      "sat_up": {
+       "after": {
+        "body": "\"She came back the once,\" says {s}. \"On her own, as far as the thorns. I showed her the stones. She looked at me as if I'd said something about her mother, and off she went. I've not lost one since.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"You went to the den,\" says {w}. \"{s} wanted me to ask if one of them had a torn ear. I said I'd ask you. Then I thought about it, and I'm not going to. This was put by for whoever did it.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "The wolves are gone, the tame one as well. {By} saw to it. {s} isn't saying much.",
+       "The wolves are gone. {By}."
+      ],
+      "own": [
+       "The wolves have stopped coming. {s} went out one night and had a word with the tame one. That's all we've been told.",
+       "The wolves have stopped coming."
+      ],
+      "failed": [
+       "Nobody went after those wolves. They've been in among the goats three times now. {s} has stopped whistling.",
+       "The wolves have been back."
+      ]
+     }
+    },
+    "everybodys": {
+     "notice": "Nine goats, nine hearths, and the wolves have not finished. Every hearth with a goat has put something in.",
+     "goal": [
+      {
+       "why": "keep the wolves off everybody's goats."
+      },
+      {
+       "why": "ask about the nine goats from nine hearths."
+      }
+     ],
+     "says": {
+      "w": {
+       "body": "\"It's everybody's herd,\" says {w}. \"One goat to a hearth, and {s} minds the lot. The wolves have had nine. So that's nine hearths who turn round when they see {s}. Try {where_s}. See it ended and there's {pay} from everybody's share.\""
+      },
+      "s": {
+       "body": "\"They'd all got names,\" says {s}. \"I have to go to the hut and say which one. The last was Old Grumble. There's a root the bone-reader keeps. Or somebody sits up all night with a fire and two stones. I can't stand at another door.\""
+      }
+     },
+     "ways": {
+      "bait": {
+       "text": "It is a small bundle. {s} shows you where they come through the thorns, and calls every goat in by name first."
+      },
+      "sit": {
+       "text": "Twice there are eyes at the edge of the light. You beat the stones. {s} says the names over all night, quietly, and gets to the end of them."
+      }
+     },
+     "ends": {
+      "baited": {
+       "after": {
+        "body": "\"I went round the huts,\" says {s}. \"To say there was no news. They saw me coming and went white. I said, no, no, all well. One of them gave me an egg. The pack's lying up there under the trees. Nobody asked about that part.\""
+       }
+      },
+      "sat_up": {
+       "after": {
+        "body": "\"I've not stood at a door for days,\" says {s}. \"Old Grumble's people have traded for another one. They've called it Old Grumble. I said, that's asking for it. But I'm minding it.\""
+       }
+      },
+      "other": {
+       "after": {
+        "body": "\"You went to the den,\" says {w}. \"Every hearth with a goat put something in, and two that only like them. I was told to find whoever did it and not make a speech. Here.\" It is {give}."
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "The wolves are gone. {By} saw to it. {s} went round every hut to say so, and was asked in.",
+       "The wolves are gone. {By}."
+      ],
+      "own": [
+       "The wolves have stopped coming. {s} still counts the herd in by name, every night. All there.",
+       "The wolves have stopped coming."
+      ],
+      "failed": [
+       "Nobody went after those wolves. {s} has been to three more huts.",
+       "The wolves have been back."
+      ]
+     }
+    }
    }
   },
   "lost_item": {
-   "notice": "Lost: {item}. It was {g}'s mother's. {g} will give well to have it back, and will not ask where it was.",
    "goal": [
     {},
     {},
@@ -406,7 +1356,7 @@
    ],
    "says": {
     "g": {
-     "body": "\"It was my mother's,\" says {g}. \"{Item}. You'd walk past it. It went from beside the hearth the night of the drums, and {h} has been seen with it, {where_h}. There's {pay} if you bring it.\""
+     "body": "\"It was my mother's,\" says {g}. \"{Item}. You'd walk past it. It went from beside the hearth the night of the drums, and {h} has been seen with it. Try {where_h}. There's {pay} if you bring it.\""
     },
     "h": {
      "body": "{h} has it out before you can ask. {Item}. \"I gave {sum} for it, fair, to a man with a pack. If {g} wants it, {g} can give me my {sum}. I've been robbed too, if you think about it.\""
@@ -439,10 +1389,152 @@
       }
      }
     }
+   },
+   "notice": "Lost: {item}. It was {g}'s mother's. {g} will give well to have it back, and will not ask where it was.",
+   "again": [
+    "\"I hear people bring you their lost things,\" says {g}. \"It can't all turn up. I know that.\"",
+    "\"You've been asked to look for something before, haven't you? You've the face for it.\"",
+    "\"Everybody loses something, you'll say. Say it afterwards.\"",
+    "\"I'm told you know how this goes. That's one of us.\""
+   ],
+   "causes": {
+    "brother": {
+     "notice": "Lost: {item}. Nobody else would want it. It has to be here when {g}'s brother comes home for it.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "ask what {g} was keeping for a brother."
+      }
+     ],
+     "says": {
+      "g": {
+       "body": "\"My brother left it with me when he went on the long hunt,\" says {g}. \"{Item}. He said, I'll want that back. He always comes back for his things. Now it's gone, and {h} has been seen with it. Try {where_h}. There's {pay} if you bring it.\"",
+       "if": {
+        "have": "{g} sees your hand go to your pack, and sends the boy to look at the goats."
+       }
+      },
+      "h": {
+       "body": "{h} puts a hand over it. {Item}. \"Won it,\" says {h}. \"At the knucklebones. {g}'s own boy put it down when he'd nothing else. I'd {sum} on that throw, so that's what I'd want for it. Ask the boy. He won't tell you, but ask.\"",
+       "if": {
+        "have": "\"Tell the boy from me he can't throw,\" says {h}."
+       }
+      }
+     },
+     "ways": {
+      "buy": {
+       "text": "{h} hands it over. \"I'd have given it him back,\" says {h}. \"He never came. He was too ashamed, and I was too pleased.\""
+      },
+      "lean": {
+       "text": "{h} throws it down like a bad throw of the bones, and goes ten paces off to swear."
+      },
+      "give": {
+       "text": "{g} wipes it on a sleeve, both sides, as if somebody were coming up the path already."
+      },
+      "sell": {
+       "text": "\"Well,\" says {g}. \"He'll understand.\" And then, \"He won't, you know.\""
+      }
+     },
+     "ends": {
+      "back": {
+       "after": {
+        "if": {
+         "bought": "\"The boy came,\" says {h}. \"Said he was sorry he'd lost it, and sorrier he'd told {g} I took it. So I asked him if he wanted to learn to throw properly. That's my evenings gone.\"",
+         "leant": "\"They've heard you're with the hunters,\" says {h}. \"Nobody will throw the bones with me. I won that fairly. I'd like one person to have been told so.\""
+        }
+       }
+      },
+      "sold": {
+       "after": {
+        "body": "\"There was word from my brother,\" says {g}. \"He's well. He's on his way, and have I still got it. The runner's waiting to take something back to him. I've got as far as, tell my brother.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{g} has it back, what the brother left. {Item}, you'll remember. {By} turned it up.",
+       "{g} has it back. {By}."
+      ],
+      "own": [
+       "{g} has it back, what the brother left. The boy went and fetched it in the end. He'd known where it was all along.",
+       "{g} has it back."
+      ],
+      "failed": [
+       "{g} never got it back, what the brother left. Nobody looked. The brother's due any day.",
+       "{g} never got it back."
+      ]
+     }
+    },
+    "minded": {
+     "notice": "Lost: {item}, belonging to somebody else. {g} would like it found before that somebody asks.",
+     "goal": [
+      {},
+      {},
+      {
+       "why": "ask what {g} was minding for a neighbour."
+      }
+     ],
+     "says": {
+      "g": {
+       "body": "\"It isn't even mine,\" says {g}. \"{Item}. I was minding it for a neighbour. I said it'd be safe with me. I said it twice. Now {h} has it, never mind how. Try {where_h}. There's {pay} if you bring it before I'm asked.\"",
+       "if": {
+        "have": "{g} looks up the path, and down it, and holds out a hand, low."
+       }
+      },
+      "h": {
+       "body": "\"Stolen? Is that the story?\" says {h}. {Item}. \"{g} gave it up at the long hearth for a night's berry-drink, and I made it good. {sum}. Give me those, and it can go home and be minded again.\"",
+       "if": {
+        "have": "\"Safe with {g},\" says {h}, and laughs for some time."
+       }
+      }
+     },
+     "ways": {
+      "buy": {
+       "text": "{h} gives it a wipe first. \"Don't say I told you about the drinking,\" says {h}. \"Or do. No, don't.\""
+      },
+      "lean": {
+       "text": "{h} holds it out between two fingers. \"The hunters,\" says {h}. \"For making somebody's drink good. I'll remember that, the next time I'm kind.\""
+      },
+      "give": {
+       "text": "{g} has it under a fur before you have let go of it. \"There,\" says {g}. \"It was hardly gone at all.\""
+      },
+      "sell": {
+       "text": "{g} shuts both eyes. \"Right,\" says {g}. \"Then I've got until somebody asks.\""
+      }
+     },
+     "ends": {
+      "back": {
+       "after": {
+        "if": {
+         "bought": "\"{g} fed me,\" says {h}. \"Wouldn't say why. Then told me why, until the fire was out. The neighbour never even asked for it back. Said, what, that old thing? {g} can't get over it.\"",
+         "leant": "\"I'm {sum} down for doing {g} a good turn,\" says {h}. \"And {g} tells everybody it never left the hut. So I tell everybody you're with the hunters. Somebody ought to be told something.\""
+        }
+       }
+      },
+      "sold": {
+       "after": {
+        "body": "\"I told my neighbour it was mice,\" says {g}. \"Mice. I got a long look for that. Then I got a comb of honey, for the worry. I can't eat it. I've put it where the other thing was.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "{g}'s neighbour has it back, and never knew it was gone. {Item}, you'll remember. {By} turned it up.",
+       "{g} has it back. {By}."
+      ],
+      "own": [
+       "That thing {g} was minding is back. It walked home by itself, says {g}. {h} says otherwise, to anybody who'll stop.",
+       "{g} has it back."
+      ],
+      "failed": [
+       "That thing {g} was minding never turned up. Nobody looked. {g} goes round behind the huts now.",
+       "{g} never got it back."
+      ]
+     }
+    }
    }
   },
   "ambition_blocked": {
-   "notice": "{a} asks for the fish weir, and fairly, for the third time. {b} says no, for the third time.",
    "goal": [
     {},
     {
@@ -493,6 +1585,696 @@
      "sum": "You made {b} give the fish weir up to {a}.",
      "after": {
       "body": "\"I can hear them from my furs,\" says {b}. \"All night, hauling. It never used to be at night. I thought you might like to know what it sounds like.\""
+     }
+    }
+   },
+   "notice": "{a} asks for the fish weir, and fairly, for the third time. {b} says no, for the third time.",
+   "again": [
+    "\"You'll have met my sort before,\" says {a}. \"Wanting things. We mean well.\"",
+    "\"Yes, I know. Somebody wants, and somebody won't. You must be sick of it.\"",
+    "\"I expect you've sat through one of these already. I'll leave out the first half.\"",
+    "\"They say people come to you with this kind of thing. It must be tiring.\""
+   ],
+   "causes": {
+    "boat": {
+     "notice": "{a} will give a fair trade for a canoe that nobody is using. {b} says somebody is. Nobody is.",
+     "goal": [
+      {},
+      {
+       "why": "ask why {b} will not trade the canoe away."
+      },
+      {
+       "why": "hear why {a} wants {b}'s canoe."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"There's a canoe tied up down there that hasn't moved in three summers,\" says {a}. \"I can paddle, and I've no canoe. {b} has a canoe, and gets sick in the shallows. I've asked three times, and fairly. Make {b} see it, and there's {pay} for you.\""
+      },
+      "b": {
+       "body": "\"It's my aunt's,\" says {b}. \"She tied it up, said she'd had enough of water, and walked inland. That's her knot on it. Suppose she comes back? And {a} is {cost} short of what it's worth, besides, and calls it fair.\""
+      }
+     },
+     "ways": {
+      "share": {
+       "label": "Put it to them to share the canoe",
+       "text": "{a} takes it out, {b} ties it up after, and they halve the catch. They touch hands on it like two people picking up something heavy."
+      },
+      "gap": {
+       "hint": "{b} gives it up for the full worth. {a} has the canoe, and your own store is lighter.",
+       "text": "{b} counts them, and goes to untie the canoe, and is a long time about it. \"She did tie a knot,\" says {b}."
+      },
+      "lean": {
+       "label": "Lean on {b} until the canoe is given up",
+       "text": "You do not have to raise your voice. {b} cuts the cord. The knot stays on the post."
+      }
+     },
+     "ends": {
+      "shared": {
+       "sum": "{a} and {b} share the canoe.",
+       "after": {
+        "body": "\"{b} comes out with me now,\" says {a}. \"Sits in the front, green as moss, and talks to the water. We catch more. I've stopped asking why.\""
+       }
+      },
+      "bought": {
+       "sum": "You made up what was short, and {b} gave {a} the canoe.",
+       "after": {
+        "body": "\"My aunt sent word,\" says {b}. \"The first in three summers. She says, trade that canoe, what are you keeping it for? And I already had. I've never once been ahead of her before. I've told everybody.\""
+       }
+      },
+      "leant": {
+       "sum": "You made {b} give the canoe up to {a}.",
+       "after": {
+        "body": "\"Her knot's still on the post,\" says {b}. \"{a} ties up beside it. I go down and look, of a morning. I'm not saying anything. You did the talking, as I remember.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "That canoe's settled, between {a} and {b}. You left it to somebody else, and it was {by}.",
+       "The canoe? {By} settled it."
+      ],
+      "own": [
+       "That canoe's settled, between {a} and {b}. The aunt walked in, gave it to {a} herself, and walked out again.",
+       "The canoe's settled."
+      ],
+      "failed": [
+       "{a} has given up on that canoe. Nobody would get between them. It's still tied up, going green.",
+       "{a} has given up on the canoe."
+      ]
+     }
+    },
+    "cake": {
+     "notice": "{a} offers a fair trade for {b}'s seed cake. Not the cake. How it is made.",
+     "goal": [
+      {},
+      {
+       "why": "ask why {b} will not tell how the seed cake is made."
+      },
+      {
+       "why": "hear why {a} wants to know how the seed cake is made."
+      }
+     ],
+     "says": {
+      "a": {
+       "body": "\"{b} makes a seed cake,\" says {a}. \"For buryings, and that's all. I've a good hot stone. I'd make it every day. I've asked three times how it's done, and fairly. Make {b} see it, and there's {pay} for you.\""
+      },
+      "b": {
+       "body": "\"It was my grandmother's,\" says {b}. \"People cry at it. That's the use of it. {a} would have them eating it on the trail. And {a} is {cost} short of what it's worth, besides, and calls it fair.\""
+      }
+     },
+     "ways": {
+      "share": {
+       "label": "Put it to them to make it together",
+       "text": "{b} mixes it with the door-skin down. {a} minds the hot stone and does the trading. What goes in the bowl is {b}'s business."
+      },
+      "gap": {
+       "hint": "{b} tells it for the full worth. {a} knows how it is made, and your own store is lighter.",
+       "text": "{b} tells it to you, to take to {a}. It takes about four breaths. \"I thought there was more,\" says {b}."
+      },
+      "lean": {
+       "label": "Lean on {b} until it is told",
+       "text": "You do not have to raise your voice. {b} tells it, and looks at the ground while telling."
+      }
+     },
+     "ends": {
+      "shared": {
+       "sum": "{a} and {b} make the seed cake together.",
+       "after": {
+        "body": "\"{b} won't let me in while it's mixed,\" says {a}. \"My own hut. I stand outside with whoever's come to trade. A man cried into his hides, and {b} looked at me round the door-skin, as if to say, there.\""
+       }
+      },
+      "bought": {
+       "sum": "You made up what was short, and {b} told {a} how the seed cake is made.",
+       "after": {
+        "body": "\"I traded for a piece,\" says {b}. \"Of my own grandmother's. I stood and waited with the rest of them. It was very good. I said so. Then I went home and made one, to see if I still could.\""
+       }
+      },
+      "leant": {
+       "sum": "You made {b} tell {a} how the seed cake is made.",
+       "after": {
+        "body": "\"I left something out,\" says {b}. \"When I told it. {a} has been round twice to ask what's wrong with it. I said, I expect it's the stone. You can't lean on people for what they've forgotten. I thought I'd mention it.\""
+       }
+      }
+     },
+     "left": {
+      "moot": [
+       "That seed cake's settled, between {a} and {b}. You left it to somebody else, and it was {by}.",
+       "The seed cake? {By} settled it."
+      ],
+      "own": [
+       "That seed cake's settled, between {a} and {b}. {b} stood on a rock and told it to the whole camp. Now nobody can trade it.",
+       "The seed cake's settled."
+      ],
+      "failed": [
+       "{a} has given up on that seed cake. Nobody would get between them. {b} made one to celebrate, and had it alone.",
+       "{a} has given up on the seed cake."
+      ]
+     }
+    }
+   }
+  },
+  "wish_far_field": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not give up the far slope."
+    },
+    {
+     "why": "hear why {a} wants the far slope."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I'd have the far slope. For seeds, and berries, and sitting down. I've laid by for it. Counted it on my fingers, and then on somebody else's. {b} won't hear of it. Nine summers it's grown thistles. I've nothing against thistles. I'd just like them somewhere else.",
+     "if": {
+      "again": "It's the far slope again. Yes. I put it out of my head, and it came back in by the smoke-hole. {b} still won't hear of it."
+     }
+    },
+    "b": {
+     "body": "The far slope? My dog lies there. Thistle. Best dog I ever had. I named the dog for the weeds, so you may say the weeds are a grave-mark. Nobody digs roots on that dog. Make {a} leave off asking, and there's {pay} in it."
+    }
+   },
+   "taken": "You'll ask? Good. Ask about the thistles last. It starts a speech.",
+   "ways": {
+    "corner": {
+     "label": "Let the dog keep its corner, and {a} the rest",
+     "hint": "half a morning pacing it out; nobody gives you anything",
+     "text": "A corner. With a stone. And no digging within four paces of it. Ten paces. Good. Tell {a} the slope is there to be had, all but the dog."
+    },
+    "top_up": {
+     "label": "Put {cost} of your own on top",
+     "hint": "out of your own store; {a} never hears of it",
+     "text": "That's a great deal for thistles. And the stone stays where it is? Then dig round it. Here's my hand on it."
+    },
+    "let_be": {
+     "label": "Tell {a} to let the slope be",
+     "hint": "{b} gives you {pay}; {a} will hold it against you",
+     "text": "Let it be. Right. I expect you've a reason. I'd have been careful round the dog, you know. I'd have gone round it."
+    }
+   },
+   "ends": {
+    "corner": {
+     "sum": "{b} gave {a} the far slope, all but the corner where the dog lies.",
+     "after": {
+      "body": "Ten paces, {b} said. I measured. And every morning somebody's been and pulled the weeds round that stone. It isn't me. I've not said anything. You don't, to somebody on their knees in the mud."
+     },
+     "mark": {
+      "look": "A heap of stones, and nobody digs roots within ten paces of it. Somebody has measured, and somebody else has measured again: there are two pegs, a hand apart. The weeds round the stones have been pulled by hand."
+     }
+    },
+    "bought": {
+     "sum": "You put {cost} on top, and {b} gave {a} the far slope.",
+     "after": {
+      "body": "I always said {b} would come round if I asked nicely. Nine summers I asked nicely. You've to be patient with people. You could learn that from me."
+     },
+     "mark": {
+      "prompt": "Look at the stones on the slope",
+      "look": "A heap of stones in the middle of turned earth. The digging comes up to it, goes round it, and carries on as if nothing had been said."
+     }
+    },
+    "left": {
+     "sum": "You told {a} to let the far slope be. {b} keeps it, thistles and all.",
+     "after": {
+      "body": "I walked past the far slope. The thistles are up to here. I stood there a while. It's a good slope, that's all. I just thought somebody ought to say so."
+     },
+     "mark": {
+      "look": "A heap of stones, up to its shoulders in thistles. The grass beside it is trodden flat in two places, about as far apart as a pair of feet. Somebody comes and looks."
+     }
+    }
+   },
+   "title": "The Far Slope",
+   "notice": "{a} has laid by for the far slope, and {b} will not part with it."
+  },
+  "wish_next_harvest": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not trade food not yet gathered."
+    },
+    {
+     "why": "hear why {a} wants all of next year's drying."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "All that hangs on {b}'s racks next year. All of it. I give now, {b} sleeps all winter, and by leaf-fall I'm either very clever or very full of fish. I've offered three times. {b} looks at me as if I'd asked to trade for the rain.",
+     "if": {
+      "again": "Next year's drying. I know, I know, I said I was done with it. But then there was another year. There always is one. And {b} is sitting on it."
+     }
+    },
+    "b": {
+     "body": "{a} wants the fish off my racks. They're not on my racks. They're in the river. I said, what if they don't come? {a} said, that's my worry then. I said no, that's mine. It's always been mine. I'd not know what to do with my face. Make {a} leave off, and there's {pay} for you."
+    }
+   },
+   "taken": "Lovely. Don't mention the knuckle-bones. {b} has views on the knuckle-bones.",
+   "ways": {
+    "hail": {
+     "label": "Say it before the fire: if the fish don't come, {a} stands in the river too",
+     "hint": "half a morning, both talking at once; nobody gives you anything",
+     "text": "And {a} comes in after them? In the river? In those shells? Here's my hand. Here's the other one."
+    },
+    "vouch": {
+     "label": "Leave {cost} as a pledge that {a} will give what was promised",
+     "hint": "{a} throws the bones; you may not see it again",
+     "text": "Yours, on {a}'s word. You're braver than I am. All right. It's done. All of it, and the mice with it."
+    },
+    "leave_it": {
+     "label": "Tell {a} to leave the racks alone",
+     "hint": "{b} gives you {pay}; {a} loses by it, and knows by whom",
+     "text": "Leave them alone. That's your advice? Do you know what you've cost me? No. Nor do I. That's the whole beauty of a river."
+    }
+   },
+   "ends": {
+    "hail": {
+     "sum": "{a} has all of {b}'s drying next year. If the fish don't come, they both get wet.",
+     "after": {
+      "body": "{a} came to look at the river. In all those shells. Asked me where the fish were. I said, in there. {a} looked for a long time. Took it quite hard."
+     },
+     "mark": {
+      "prompt": "Look at the seat for two",
+      "title": "For Bad Years",
+      "look": "A log, long enough for two, turned to face the river. One end is worn. The other has a fur on it."
+     }
+    },
+    "vouched": {
+     "sum": "{a} has all of {b}'s drying next year, on your {cost}.",
+     "after": {
+      "yes": {
+       "body": "Your {give}. Here. Don't look so surprised, I'm surprised enough for both of us. I had it in my hand for the bones, and then I thought, no. And then the bones fell just right. So that's what honesty gets you."
+      },
+      "no": {
+       "body": "About your {cost}. I have it. I don't have it here. I have it in fish, which are in the river, which is the safest place for it, if you think about it. Don't think about it."
+      }
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "title": "Watching Them Swim",
+      "look": "A seat turned to face the river, and round it a great many bits of shell. {a} comes to see how the fish are getting on. The fish are getting on."
+     }
+    },
+    "left": {
+     "sum": "You told {a} to leave {b}'s racks alone. {b} keeps the fish, and the worry.",
+     "after": {
+      "body": "I was up before the birds, worrying. Mice, crows, the lot. All mine. I haven't felt so well in years."
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "title": "Up Before the Birds",
+      "look": "A seat, and the ash of a small fire. {b} sits here before the birds are up and worries. The ground is quite hollow. It is a very contented hollow."
+     }
+    }
+   },
+   "title": "Next Year's Drying",
+   "notice": "{a} would trade today for all that dries on {b}'s racks next year. {b} will not trade what is not caught."
+  },
+  "wish_captains_post": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not step down as first spear."
+    },
+    {
+     "why": "hear why {a} wants the first spear's place."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "Eleven winters I've stood the nights. I know everybody here by the feet. {b} says next year. {b} has said next year for as long as I've had these feet. I'm not asking you to push anybody in the river. I'm asking you to talk.",
+     "if": {
+      "again": "The first spear's place. Yes, still. I gave it up for a while. It was like giving up a tooth. And {b} still says next year."
+     }
+    },
+    "b": {
+     "body": "{a} would make a good first spear. I've said so. Not to {a}. It's the nights, you see. I lie there and listen for the horn. Somebody has to. If I stop, what am I? Somebody with a good fur. Make {a} leave off asking, and there's {pay} for you."
+    }
+   },
+   "taken": "Good. Go gently. There's nothing wrong with {b}. That's the whole trouble.",
+   "ways": {
+    "nights": {
+     "label": "Two of them: {a} first spear by night, {b} by day",
+     "hint": "a long talk; {b} gives up half the place, and nobody gives you anything",
+     "text": "By night. And then who listens for the horn? Oh. I see. Give me a moment. No, I'm all right. I'm only tired. I think I've been tired since the thaw."
+    },
+    "badge": {
+     "label": "Give the hunters {cost} to take a second first spear",
+     "hint": "out of your own store; {b} loses nothing",
+     "text": "You're giving? To the hunters? Do people do this? Then there's two of us. Don't tell {a}. I'll tell {a}. I want to see the face."
+    },
+    "staying": {
+     "label": "Tell {a} that {b} is staying",
+     "hint": "{b} gives you {pay}; {a} will remember who said it",
+     "text": "Staying. Right. No, that's fine. Somebody has to know the feet."
+    }
+   },
+   "ends": {
+    "nights": {
+     "sum": "{a} is first spear by night and {b} by day.",
+     "after": {
+      "body": "I slept. The whole night. I woke up and thought I was dead. {a} had drawn a little face in the ash. I've decided not to have seen it."
+     },
+     "mark": {
+      "prompt": "Look at the first spears' seat"
+     }
+    },
+    "badge": {
+     "sum": "You gave {cost}, and the hunters took two first spears: {b} and {a}.",
+     "after": {
+      "body": "Two first spears. We lift them to each other. Neither of us likes to stop first. Yesterday it took up most of the morning."
+     },
+     "mark": {
+      "prompt": "Look at the first spears' seat",
+      "look": "A seat for two first spears. It is quite new, and nobody has sat on it. Each is waiting for the other to sit first."
+     }
+    },
+    "left": {
+     "sum": "You told {a} that {b} is staying. {b} is still first spear.",
+     "after": {
+      "body": "I said I'd stop walking round at night, and I haven't. There's a loose stone by the water. If I stop, who's going to tell people about the stone?"
+     },
+     "mark": {
+      "prompt": "Look at the light by the path",
+      "look": "Nobody asked for a light here. The path under it is worn deeper than the hunters would wear it. {a} feeds the light every evening, and says somebody ought to."
+     }
+    }
+   },
+   "title": "The First Spear",
+   "notice": "{a} would be first spear, and {b} is."
+  },
+  "wish_temple_bell": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not give what is missing."
+    },
+    {
+     "why": "hear why {a} wants a great drum."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "They call it the drum circle, and we've a pot. It's a good pot. I've nothing against the pot. But I'd like a great drum, and I've nearly enough, and what's missing is {b}'s to give. And {b} always speaks of something else.",
+     "if": {
+      "again": "The drum again. I'm sorry. I did try to want something smaller."
+     }
+    },
+    "b": {
+     "body": "I gave last summer, for the painting. Is it painted? Now there's to be a drum. At dawn! There's always a next thing. I'd give you {pay} to have no next thing.",
+     "variant": {
+      "ser_aldric": "A drum. At dawn. I throw spears at dawn. I should have to do it to a drum, like a bear at a feast. Make {a} drop it, and there's {pay} for you.",
+      "maelis_coin": "I asked what one gets for a drum. {a} said, the dead will hear us. I've nothing to trade with the dead. And it would wake me at dawn. There's {pay} for you if I hear no more of it.",
+      "marta_quillfeather": "I cover the fire last of all of you. Then I sleep. And then a drum, at dawn. I'd be giving to be woken up by it. {pay}, if you can make {a} love that pot."
+     }
+    }
+   },
+   "taken": "Would you? I shall ask the spirits to like you. Quietly. We've only the pot.",
+   "ways": {
+    "noon": {
+     "label": "Promise it sounds at high sun, and never before",
+     "hint": "half a morning going between them; {a} gives up the dawn",
+     "text": "High sun. You'd swear it on the spirit stone? Then I'll give what's missing. It was the dawn I was refusing. Nobody ever asked me about high sun."
+    },
+    "give": {
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your own store; {b} keeps every bit",
+     "text": "You'd... oh. I had a speech ready. It was for {b}. Would you mind very much if I said it to you?"
+    },
+    "pan": {
+     "label": "Tell {a} the pot will do",
+     "hint": "{b} gives you {pay}; there will be no drum",
+     "text": "The pot will do. Yes. It has a crack in it shaped like a duck. I was going to hang it up, afterwards. In a nice place."
+    }
+   },
+   "ends": {
+    "noon": {
+     "sum": "{b} gave what was missing. The circle has its drum, and it sounds at high sun.",
+     "after": {
+      "body": "I was standing on the path when it sounded. And I took my hood off. Nobody told me to. I've been cross about it ever since."
+     },
+     "mark": {
+      "prompt": "Look at the great drum",
+      "title": "At High Sun",
+      "look": "The drum hangs in its frame, and the skin is dark from hands already. One mark is lower than the others, and struck in an old temper: {b} has been allowed to beat it, once."
+     }
+    },
+    "given": {
+     "sum": "You gave the last {cost}, and the circle has its drum.",
+     "after": {
+      "body": "It's up. I had your hand painted on the skin, right where the stick falls. So it hits you, every time. I thought it was a lovely idea when I started."
+     },
+     "mark": {
+      "prompt": "Look at the drum's skin",
+      "look": "There is a hand painted on it, just where the stick falls. It is yours. It is a little flatter than it was."
+     }
+    },
+    "left": {
+     "sum": "You told {a} the pot would do. There will be no drum.",
+     "after": {
+      "body": "I beat the pot this morning, and three people came. One was only bringing back a ladder. We sang for the ladder."
+     },
+     "mark": {
+      "prompt": "Look at the pot",
+      "title": "The Pot",
+      "look": "The pot has a seat of its own, and a stick. It is beaten so thin that you can see your hand through it. There is a ladder beside it that nobody has come back for."
+     }
+    }
+   },
+   "title": "A Drum for the Circle",
+   "notice": "{a} has nearly enough for a great drum. What is missing is {b}'s to give."
+  },
+  "wish_sick_hall": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not give what is missing."
+    },
+    {
+     "why": "hear why {a} wants a long hut for the sick."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "There's three by my fire and one at the flap, and one on my furs, and he won't sit up. I want a long hut. That's all. What's missing is with {b}, and so is the last word.",
+     "if": {
+      "again": "It's the long hut again. I let it rest, as you do with a guest. It got up in the night."
+     }
+    },
+    "b": {
+     "body": "I'm never ill. I know, that's what they all say, and then it's broth. But I'm never ill. {pay}, if {a} stops looking at me as if I were.",
+     "variant": {
+      "ser_aldric": "Put up a hut for the sick, and the next camp sends us theirs. I have seen it done with dogs. Talk {a} out of it, and there's {pay} for you.",
+      "maelis_coin": "I asked what it would eat every winter. {a} hummed at me. I tied a knot for it: hummed. If it goes no further, there's {pay} for you.",
+      "marta_quillfeather": "They sit by my fire now, the poorly ones. They bring wood for it. If there's a hut, who brings the wood? I know how that sounds. I've {pay} here for whoever makes it go away, and I know how that sounds too."
+     }
+    }
+   },
+   "taken": "Then go while you're warm, and come back without harm. And mind your feet. There's one asleep under the bear.",
+   "ways": {
+    "barn": {
+     "label": "Ask for an empty store-hut instead",
+     "hint": "half a day clearing it, and you do the clearing",
+     "text": "The old store? It has an owl in it. The owl stays. That's my one condition. I'm fond of the owl."
+    },
+    "give": {
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your own store; {b} keeps every bit",
+     "text": "You'd give it? Today? Then sit down and stay. No, not there, that one's ill. Nor there. Oh, just stand still."
+    },
+    "kitchen": {
+     "label": "Tell {a} the one fire will have to do",
+     "hint": "{b} gives you {pay}; there will be no hut",
+     "text": "The one fire will do. It always does. That's the trouble with a fire."
+    }
+   },
+   "ends": {
+    "barn": {
+     "sum": "{b} gave the old store-hut. The sick have a roof, and an owl.",
+     "after": {
+      "body": "Nine beds and one owl. It sits there and looks at them, all the night through. Nobody's complained. One of them says it's the only caller who listens, and the others said, who?"
+     }
+    },
+    "given": {
+     "sum": "You gave the last {cost}, and the sick have a long hut.",
+     "after": {
+      "body": "There's a bed in it with your hand-mark over it. May you never lie in it. It's by the flap. I'd want the flap."
+     },
+     "mark": {
+      "title": "By the Flap"
+     }
+    },
+    "left": {
+     "sum": "You told {a} the one fire would have to do. There will be no long hut.",
+     "after": {
+      "body": "I had a cough, so I went to {a}. There were four of us round that fire, and a goose. {a} never said a word. Just gave me a bowl and made room."
+     },
+     "mark": {
+      "prompt": "Look at the seat by the flap",
+      "look": "A seat outside the hut, for whoever doesn't fit in the hut. There is a goose feather on it, so today it was the goose."
+     }
+    }
+   },
+   "title": "A Hut for the Sick",
+   "notice": "{a} wants a long hut for the sick. What is missing is {b}'s to give."
+  },
+  "wish_watch_men": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} will not give what is missing."
+    },
+    {
+     "why": "hear why {a} wants ten more spears."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I've three spears for the whole camp, and one of them sings. Ten more, that's all I want. What's missing is {b}'s to give. {b} says it's so quiet here. I said, it's quiet because I don't sleep.",
+     "if": {
+      "again": "Ten spears. I'm asking again. I asked it in my sleep, I'm told, and still nobody said yes."
+     }
+    },
+    "b": {
+     "body": "What is there to steal here? Don't answer so quickly. I'd sooner give you {pay} than feed ten of them.",
+     "variant": {
+      "ser_aldric": "Ten spears. Whose? If {a} feeds them, they're {a}'s. I know the old songs, and that is generally how they begin. Let it drop, and I'll see you right: {pay}.",
+      "maelis_coin": "Ten more to feed, every moon, for nothing to happen. I know that's the point of them. I still have to count it out. {pay} to you, once, and I count nothing.",
+      "marta_quillfeather": "Ten more of them. Do you know what ten of them eat? Do you know what ten of them bring back? No, nobody does. {pay}, if it stays at three."
+     }
+    }
+   },
+   "taken": "Good. If you hear singing on the way, that's one of mine. Ignore it. We all do.",
+   "ways": {
+    "turns": {
+     "label": "Ten of the camp, by turns, with furs from {b}",
+     "hint": "you stand the first night, all of it, for nothing",
+     "text": "Furs. Furs I can do. And they go home in the morning? Then they're only neighbours with a stick. That's different."
+    },
+    "give": {
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your own store; {b} keeps every bit",
+     "text": "You'd give that? For us? I don't know what to say. I'll lift my spear. That's all I've got. There."
+    },
+    "three": {
+     "label": "Tell {a} it stays at three",
+     "hint": "{b} gives you {pay}; {a} will hold it against you",
+     "text": "Three. Right. Then I'd better go and look at the thorn fence. Somebody should, and I've counted, and it's me."
+    }
+   },
+   "ends": {
+    "turns": {
+     "sum": "Ten of the camp stand watch by turns, in {b}'s furs.",
+     "after": {
+      "body": "The new ones stood last night. They caught an elk. It wasn't doing anything. I've had to let the elk go."
+     },
+     "mark": {
+      "prompt": "Look at the watch's light",
+      "title": "Ten Furs",
+      "look": "Ten pegs under the light and ten furs, all cut for {b}. Nine have been cut short. The tenth has had a bit of goat put on."
+     }
+    },
+    "given": {
+     "sum": "You gave the last {cost}. The camp has its ten spears.",
+     "after": {
+      "body": "One of the new ones walks me home now. I never asked. I've started going the long way round."
+     },
+     "mark": {
+      "look": "Ten new spears, all one length. One of them has a tuft of elk hair tied to it. None of the ten will talk about the elk."
+     }
+    },
+    "left": {
+     "sum": "You told {a} it stays at three.",
+     "after": {
+      "body": "Still three. The one who sings has learned a new one. So there's that."
+     },
+     "mark": {
+      "prompt": "Look at the watch's light",
+      "look": "Three pegs under the light, and a long bare log beside them. Somebody has drawn ten little men along it in ash. {a} hasn't wiped them off."
+     }
+    }
+   },
+   "title": "Ten More Spears",
+   "notice": "{a} wants ten more spears for the camp. What is missing is {b}'s to give."
+  },
+  "wish_marry_above": {
+   "goal": [
+    {
+     "why": "settle it with {b}, now you have heard them both."
+    },
+    {
+     "why": "ask why {b} is against it."
+    },
+    {
+     "why": "hear why {a} would share a hearth with {c}."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I'd share a hearth with {c} tomorrow. {c} would too, I think. We've not said it out loud. But {b} looks at me as if I'd come about the smell."
+    },
+    "b": {
+     "body": "I've nothing against {a}. That's what worries me. I went looking for something, and there was nothing there. Who has nothing? Tell {a} to look elsewhere, and there's {pay} for you."
+    }
+   },
+   "taken": "Really? Then tell {b} I'm... no. Tell {b} nothing. Say something nice about my hands.",
+   "ways": {
+    "worst": {
+     "label": "Tell {b} the worst thing you know of {a}",
+     "hint": "it costs nothing; {a} will hear you said it",
+     "text": "Snores. And cheats at knuckle-bones, and badly. Oh, that's good. That's a person. Tell them yes."
+    },
+    "table": {
+     "label": "Get them all round one fire",
+     "hint": "a feast, {cost} from your store, and a good part of the day",
+     "text": "I'll come. I'll not say anything. I'll eat, and I'll look. All right, I might say one thing."
+    },
+    "elsewhere": {
+     "label": "Tell {a} to give {c} up",
+     "hint": "{b} gives you {pay}; {a} will not forget who said it",
+     "text": "Give it up. Yes. I can do that. What does one do with the afternoons?"
+    }
+   },
+   "ends": {
+    "worst": {
+     "sum": "You told {b} the worst of {a}. {a} and {c} are to share a hearth.",
+     "after": {
+      "body": "You told {b} about the knuckle-bones. I know you did, because {b} asked me for a game. I lost. I've never seen anybody so happy for me."
+     },
+     "mark": {
+      "prompt": "Look at the bone-throwers' board",
+      "look": "A board for two, and a score cut in the edge of it. {b} has won eleven times. {a} has won none, and has cut a small sun after it."
+     }
+    },
+    "table": {
+     "sum": "They ate round one fire. {a} and {c} are to share a hearth.",
+     "after": {
+      "body": "I said I'd say one thing. I said it until the fire was out. {a} listened to all of it. Nobody's ever done that. They can have the good fur."
+     },
+     "mark": {
+      "prompt": "Look at the long board",
+      "title": "One Fire",
+      "look": "Two short boards, tied together to make a long one. You can feel the join. Somebody has spilt something across both halves, so that's settled."
+     }
+    },
+    "left": {
+     "sum": "You told {a} to give {c} up.",
+     "after": {
+      "body": "I saw {c} at the water. We talked about the water. There's a lot to say about water, it turns out."
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "look": "A seat with room for two. {a} sits at one end of it, most evenings, for about as long as it takes to talk about water."
      }
     }
    }
@@ -615,6 +2397,15 @@
     "They've a hungry season in {place}. They sent asking for days. Everybody heard.",
     "{place} sent asking for food, and nobody went. I meant to say something about it to somebody."
    ]
+  }
+ },
+ "own_marks": {
+  "wide_loom": {
+   "look": "{a}'s new loom, out here for the light, and because it won't go through the flap. You could weave a tent on it. So far it is a very wide scarf."
+  },
+  "second_wagon": {
+   "prompt": "Look at the sledge-cart",
+   "look": "{a}'s second cart. It stands where nobody can come into camp without counting."
   }
  }
 }

@@ -1,7 +1,7 @@
 // The fates of realms are remembered (politics.model=living; SIM_CONTRACT §20.15, spec ledger S07).
 //   M1 every preset: a month after it happened nearly every succession, fallen realm and plague is held in mind by a
 //      living notable, and so is every war; a year on most still are
-//   M2 no mind holds more than two of them, and none of them weighs on an opinion
+//   M2 no mind holds more than two of them, and none of them weighs on an opinion (his own wrong aside)
 //   M3 a coup and a crown by claim (a player's doing) are held too, and the town's own view tells who sat and how
 //   M4 saved and loaded in between: the same history, minds and view
 //   M5 an older save (from before this) opens, goes on, and its next succession is remembered
@@ -31,6 +31,14 @@ static bool make(Chronicle& ch, const std::string& preset, u64 seed, bool living
     if (!k.load(kSchema, "../data/config/presets/" + preset + ".json", kv, err)) { check(false, "knobs " + err); return false; }
     return ch.create(k, seed);
 }
+// A succession that set this very person aside (the late ruler's blood, or the lord whose name came second) is no news to him but his own
+// wrong, held against who took the seat (SIM_CONTRACT 20.22, tests/plot_causes.sh). Anything else that weighs on an opinion is a fault.
+static bool own_wrong(const World& w, const Person& p, const Fact& f) {
+    const Event& e = w.event(f.event);
+    if (e.kind != EK_SUCCESSION || f.subject != e.actors[1].id || !w.person_exists(e.actors[2].id)) return false;
+    const EntityId old = e.actors[2].id;
+    return p.id == e.actors[3].id || (p.parent && (p.parent == old || p.parent == w.person(old).parent));
+}
 static std::set<EventId> held(const World& w, int* most = nullptr, int* weighed = nullptr) {
     std::set<EventId> out;
     w.each_person([&](const Person& p) {
@@ -38,7 +46,7 @@ static std::set<EventId> held(const World& w, int* most = nullptr, int* weighed 
         int n = 0;
         for (const Fact& f : p.facts) {
             out.insert(f.event);
-            if (!fate(w.event(f.event).kind)) continue;
+            if (!fate(w.event(f.event).kind) || own_wrong(w, p, f)) continue;
             ++n;
             if (weighed && f.subject) ++*weighed;
         }

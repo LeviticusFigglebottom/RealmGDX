@@ -1054,6 +1054,8 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 		return EnvoyDesk.answer(self, slot, key, choice_id)
 	if kind == "envoys":
 		return EnvoyDesk.choose(self, slot, int(key), choice_id)
+	if kind == "own_works":
+		return WorksDesk.choose(self, slot, int(key), choice_id)
 	if kind in ["fallen", "dictated", "stands"] or (kind in ["answer", "brought"] and choice_id == "stand"):
 		return {"ok": true}
 	if kind == "call" or kind == "brought":
@@ -1126,7 +1128,7 @@ func _busy(for_march := false) -> bool:
 ## Played minutes a journey has before envoys and orders reach him: first he learns who he is (cloud PR; a ruler's realm
 ## may be at war the day he wakes to his life).
 const ARRIVE_MIN := 15
-const ASKED_FOR := ["stands", "envoys"]      # what he asks for himself at the table opens at any minute
+const ASKED_FOR := ["stands", "envoys", "own_works"]      # what he asks for himself at the table opens at any minute
 
 
 func _just_arrived() -> bool:
@@ -1192,10 +1194,15 @@ func show_envoys(slot: int, realm := 0) -> void:
 	_queue.push_front({"slot": slot, "kind": "envoys", "key": str(realm), "spec": EnvoyDesk.spec(self, slot, realm)})
 
 
+## The ruler's own works (WorksDesk): his towns, or one of them (`town`); `said`: what came of the order just given.
+func show_works(slot: int, town := 0, said := "") -> void:
+	_queue.push_front({"slot": slot, "kind": "own_works", "key": str(town), "spec": WorksDesk.spec(self, slot, town, said)})
+
+
 ## A card whose moment has passed is dropped, not shown: a march once the hosts have met or the slot no longer marches;
 ## terms once the war is over or the ruler can no longer offer them.
 func _stale(q: Dictionary) -> bool:
-	if String(q.kind) in ["fallen", "dictated", "stands", "envoys"]:
+	if String(q.kind) in ["fallen", "dictated", "stands", "envoys", "own_works"]:
 		return false
 	if String(q.kind) == "embassy":
 		return EnvoyDesk.waiting(self, int(q.slot), String(q.key)).is_empty()

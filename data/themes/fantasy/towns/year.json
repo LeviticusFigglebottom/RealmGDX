@@ -1,0 +1,164 @@
+{
+ "format": "realm.town_year",
+ "schema_version": 1,
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host); works_* (the crown's works while they last, {who}: the ruler who pays) and done_* (the week after); board_* (what the board says of them; {until}: `until`). crew: who stands at the works in a country town and where (game/world/townlife/works_crew.gd): hours, how many, how far round the work each ring of houses reaches that is asked before the next (near_m), the ages, the troubles that stop it (spared), the words in a building's type that make it the granary, how far a bridge may lie from the road's mouth, how far they stand from the heap; tools (props of data/ai/voxel_props.json, by their place round it), heap (model, size). hand: the hour he may work there himself (TownWorks): coin is what an hour's carrying earns at the general shop (kinds/general_shop.json odd_job); most: so many hours a day; {who} one of them, {coin} in words; what: the thing as it stands in a sentence of voices.json `worked`.",
+ "cradle": [
+  "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
+  "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
+  "There's a {who} more in this town since yesterday. Looked at by eleven people before noon, and slept.",
+  "You'll have heard the noise. That's {who}. One day old, and cross about something.",
+  "They've a little one over the way. {who}. Looks like the grandfather. They all do, at first.",
+  "The baker's row has a new one. {who}, they've said. The father went round telling people who had been there.",
+  "There's a new one at the end of our row. {who}. With hands like shovels. Somebody's pleased.",
+  "I was up half the night with my neighbour. {who} is here now, and well, and I'm told that I may sleep."
+ ],
+ "twins": [
+  "Two! At once! They'd one cradle and one name ready. {who} got the name. The other's still waiting.",
+  "Have you heard? Twins. {who}, and one who looks just like {who}. They've tied a thread round a foot."
+ ],
+ "child": [
+  "They've buried {who} this morning. {age}. I baked too much, and took it round, and nobody knew where to put it.",
+  "You'll have heard the bell. It was {who}. One doesn't say anything. One stands there.",
+  "Don't knock at the house by the well today. They've lost {who}."
+ ],
+ "grown": [
+  "We buried {who} yesterday. {age}! That's no age. I had a ladder of {who}'s. I still have it.",
+  "{who} is dead, had you heard? At {age}. There was a good deal left half done. We've shared it out.",
+  "There was a burial. {who}. I kept looking round for {who}, to say how many had come."
+ ],
+ "old": [
+  "Old {who} is gone. {age}. In a chair, with both shoes on. There was a list on the table, for the market.",
+  "We've buried {who}. {age} years, and sixty of them in the same quarrel with the miller. The miller cried more than anybody.",
+  "{who} died in the night. {age}! We'd thought by then that it wasn't going to happen.",
+  "That was {who} we carried up this morning. {age}. It took six of us, and {who} would have had something to say about the way we held it."
+ ],
+ "hearth": [
+  "{who} has moved out! Into a house! There are two of them, and one chair, and they seem to think that's plenty.",
+  "You'll have seen smoke where there wasn't any. That's {who}, and somebody with a very red face. They're wed. They've borrowed our pan.",
+  "{who} has a house now, and somebody to be in it with. The mother goes past four times a day. By chance.",
+  "There was dancing in the lane last night. {who}'s moved out. We carried a bed the length of the town, and they'd forgotten the legs."
+ ],
+ "wed": [
+  "{who} and {with} have moved in together, up the lane! There are two of them, and one chair, and they seem to think that's plenty.",
+  "You'll have seen smoke where there wasn't any. That's {who}, and {with}, with a very red face. They've borrowed our pan.",
+  "{who}'s married! {with}, it is. The mother goes past the new house four times a day. By chance.",
+  "There was dancing in the lane last night. {who} and {with}. We carried a bed the length of the town, and they'd forgotten the legs.",
+  "They've wed, {who} and {with}. I said so in the spring. I said it of somebody else, but I said it."
+ ],
+ "wed_tonight": [
+  "{who} and {with} are wed since this morning! It's at the inn tonight. You needn't bring anything. Bring a stool, if you've one.",
+  "Come to the inn tonight! {who} has married {with}. Both families will be there, so sit near the door.",
+  "It's done. {who} and {with}. I've cried already. I'm going to cry again at the inn, about eight, if you'd care to come."
+ ],
+ "wed_evening": [
+  "Somebody has hung green over the door. {who} and {with} sit in the middle, bolt upright, and can't eat for being looked at. {keeper} puts a plate before you without asking.",
+  "It is {who}'s evening, and {with}'s. Two families have been given one table, and hold on to their own ends of it. The soup has got as far as the middle.",
+  "They are dancing between the benches, {who} and {with} and anyone who stood too near. {keeper} has carried the good jug out to the back, and guards it."
+ ],
+ "works_roofs": [
+  "They're up on the burnt houses, with new beams. {who} pays! In coin! We've all been to look at it, and at the roofs.",
+  "Mind your head by the burnt houses. They're roofing. My cousin's up there, with a mouth full of nails, telling people how.",
+  "There'll be a roof on it before the rain, they say. {who} is paying. They've said it before, but there was no hammering."
+ ],
+ "works_granary": [
+  "The granary's being mended. {who} pays. We had more holes than wall. The mice are moving out, and they've a good deal to carry.",
+  "They've the doors off the granary, and five of ours in it, with hammers. It's to be dry by the winter. Our own dry granary!",
+  "Do you hear that? That's the granary. A penny a board, and {who} pays it. My neighbour's been on the same board since yesterday."
+ ],
+ "works_well": [
+  "They're cleaning the well. Two shoes have come up, and a pan, and somebody's teeth. Nobody wants to say whose.",
+  "You'll have to fetch your water at the brook this week. They're down in the well. {who} pays, so they're not hurrying.",
+  "It's the well's turn. {who} pays for it. They let the smallest down on a rope. He says it's nice down there. Quiet."
+ ],
+ "works_road": [
+  "They're strewing the road this week. {who} pays, for once. My brother's on it, with a shovel, telling everybody else how.",
+  "Have you seen the road? There's gravel on it! They've filled the big hole as well. We'd got used to that hole. It had a name.",
+  "Five of ours are out on the road with shovels. {who} pays by the day. It's going to be a very well-made road."
+ ],
+ "works_bridge": [
+  "They're mending the bridge. {who} pays. One goes over on a plank for now, and one doesn't look down.",
+  "There's hammering at the bridge since morning. New boards, and {who}'s coin. The old ones are on our stove already.",
+  "Don't take a cart over the bridge this week. They've half of it up. {who} has paid for the other half as well, I hope."
+ ],
+ "done_roofs": [
+  "The burnt houses have their roofs on. There was a light in one of them last night. We all walked past it, by chance."
+ ],
+ "done_granary": [
+  "The granary's done. I've been in, and shut the door, and it was dark! One used to see to read in there."
+ ],
+ "done_well": [
+  "The well's clean. The water doesn't taste of anything now. We've all said how good that is. One misses it a little."
+ ],
+ "done_road": [
+  "Have you been on the road? One hears one's own wheels. The carrier was here an hour too soon, and had to wait for us."
+ ],
+ "done_bridge": [
+  "The bridge holds! They sent the miller over first, with a full cart. Nobody had told him that he was the first."
+ ],
+ "board_roofs": "By order of {who}: the burnt houses are being roofed, {until}. Carpenters are paid by the day. Mind what comes down.",
+ "board_granary": "By order of {who}: the granary is being mended, {until}. Grain is given out at the back.",
+ "board_well": "By order of {who}: the well is being cleaned, {until}. Water from the brook. Whoever misses a shoe may ask.",
+ "board_road": "By order of {who}: the road is being strewn, {until}. Whoever has a shovel is paid by the day.",
+ "board_bridge": "By order of {who}: the bridge is being mended, {until}. On foot by the plank, one at a time.",
+ "own_works": [
+  "They're at {what}, out there. That's your coin, they say. My mother says thank you. She also says that it was about time.",
+  "It's you who's paying for {what}, isn't it? They've started. Three of them are working, and the rest are telling them how.",
+  "I went to look at {what}. One goes and looks, when the crown pays. You'll be asked to look as well. Say something kind."
+ ],
+ "own_done": [
+  "{what}'s done. We've all been. Somebody wanted to put your name on it, and then they couldn't agree on the spelling.",
+  "They've finished with {what}. It's good. I'm to tell you that there's something else, but not today."
+ ],
+ "crew": {
+  "hours": [[8, 12], [13, 17]],
+  "people": [3, 5],
+  "near_m": 40.0,
+  "ages": ["adult", "youth"],
+  "spared": ["siege", "plague", "fire"],
+  "granaries": ["granary", "tithe_barn", "barn", "warehouse", "store", "mill"],
+  "bridge_m": 60.0,
+  "ring_m": 1.9,
+  "tools": {
+   "roofs": ["hammer", "pail", "hammer", "hammer", "broom"],
+   "granary": ["hammer", "broom", "hammer", "pail", "hammer"],
+   "well": ["pail", "hoe", "pail", "broom", "pail"],
+   "road": ["hoe", "pail", "hoe", "hoe", "pail"],
+   "bridge": ["hammer", "hammer", "pail", "hammer", "broom"]
+  },
+  "heap": {"roofs": ["timber_stack", 0.6], "granary": ["timber_stack", 0.6], "well": ["rubble", 0.6], "road": ["rubble", 0.8], "bridge": ["timber_stack", 0.6]}
+ },
+ "hand": {
+  "coin": 6, "tire": 20.0, "fame": 1, "most": 3, "reach_m": 2.8,
+  "prompt": "[@interact] Lend a hand",
+  "row": "Work for an hour",
+  "again": "Another hour",
+  "hint": "{coin} coppers, like the others",
+  "leave": "Leave them to it",
+  "over": "They've put the tools down. That's it for now.",
+  "title": {"roofs": "The burnt houses", "granary": "The granary", "well": "The well", "road": "The road", "bridge": "The bridge"},
+  "what": {"roofs": "the roofs", "granary": "the granary", "well": "the well", "road": "the road", "bridge": "the bridge"},
+  "seen": {
+   "roofs": "Beams in a heap, and a pail of nails. {who} looks at your hands, and then at the pail. \"You wouldn't have an hour? It's {coin} coppers. You needn't go up. Going up is for people with opinions.\"",
+   "granary": "They've boards here, and three ways of putting them on. \"We need another pair of hands,\" says {who}. \"Not another way. It's {coin} coppers the hour.\"",
+   "well": "A wet heap, and most of it was somebody's once. \"Somebody has to pull,\" says {who}, and holds out the rope. \"{coin} coppers an hour. What comes up is yours, if you want it. You won't.\"",
+   "road": "There's a heap of gravel, and a road that hasn't got it yet. \"There's a tool over,\" says {who}. \"{coin} coppers an hour. You take it from here, and you put it there. I can show you again if it was too quick.\"",
+   "bridge": "New boards on this side, old ones on that side. \"Can you hold a board?\" says {who}. \"{coin} coppers the hour. Holding's the most of it. Letting go is where it goes wrong.\""
+  },
+  "after": {
+   "roofs": ["You hand up beams, and nails, and somebody's hat. By the end of it there's a bit less sky in the house. You get your {coin} coppers, and a splinter.", "You've stopped looking up when they shout. It's mostly about the weather. {coin} coppers.", "The last beam goes in where it was meant to. Nobody says anything, for fear of waking it. {coin} coppers."],
+   "granary": ["You hold, they hammer. Four boards, and one of them twice. {coin} coppers are counted into your hand, and a mouse goes by with its things.", "It's darker in there now. That's good, they tell you, that's how one can see that it's working. {coin} coppers.", "You find a hole that nobody had found, and are not thanked for it. But {coin} coppers."],
+   "well": ["You pull for an hour. Mud, mud, a spoon, mud. They pass the spoon round, and nobody knows it. {coin} coppers.", "Mud again, and half a chair. It's put with the other half. {coin} coppers.", "The last pail comes up nearly clear. Everybody looks into it, and nods. {coin} coppers."],
+   "road": ["You strew gravel for an hour. Then a cart comes, and everybody watches it go over your bit. It holds. {coin} coppers.", "There's a hole here with a name. You fill it in. Somebody takes off a hat. {coin} coppers.", "You've got quick at it. They tell you so, and that there's no need. {coin} coppers."],
+   "bridge": ["You hold the boards. You don't let go. That's more than they can say of last week, it seems. {coin} coppers.", "You stand in the middle, with water under one foot. Three boards further there's none. {coin} coppers.", "You jump on it, all together, on three. It holds! Two of you had jumped on two. {coin} coppers."]
+  },
+  "enough": {
+   "roofs": "\"That's enough for one day,\" says {who}. \"Leave us some roof.\"",
+   "granary": "\"That's enough for one day,\" says {who}. \"You'll be wanting to move in.\"",
+   "well": "\"That's enough for one day,\" says {who}. \"You've gone the colour of it.\"",
+   "road": "\"That's enough for one day,\" says {who}. \"It's eight days' work. We'd like it to stay eight.\"",
+   "bridge": "\"That's enough for one day,\" says {who}. \"Go over it once, and then go home.\""
+  }
+ },
+ "until": {"today": "until this evening", "tomorrow": "until tomorrow evening", "days": "for {n} days more"},
+ "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
+}

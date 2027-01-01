@@ -19,6 +19,7 @@ const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
 const MARK_REACH_M := 2.4
+const HANDS_M := 1.9                 # a piece of the work he does himself
 const MEET_FIRST_DEG := 25.0      # who has a meeting with him goes before a passer-by or a companion who has stopped beside them
 const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
@@ -40,6 +41,7 @@ var _fight: Dictionary = {}               # {line, fid, slot, at}
 var _fights := 0                          # fights begun since the journey was opened
 var _bodies: Node3D = null
 var _body_sig := ""
+var _hand_spots := {}                 # "<line>:<choice>" -> where the pieces of that work lie
 var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
 var last_result: Dictionary = {}
 var applied: Array[Dictionary] = []       # every world effect carried out {do, ok, ...} (tests and the doc read it)
@@ -62,7 +64,7 @@ static func snapshot(session: Object) -> Dictionary:
 		var s: Dictionary = s_v
 		setl[int(s["id"])] = {"x": int(s.get("x", 0)), "z": int(s.get("z", 0)), "unrest": float(s.get("unrest", 0.0)), "name": String(s.get("name", "")),
 			"owner": int(s.get("owner", 0)), "ruined": int(s.get("ruined", 0)), "besieged": bool(s.get("besieged", false)), "famine": bool(s.get("famine", false)),
-			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0))}
+			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0)), "food_days": float(s.get("food_days", 0.0))}
 		if int(s["id"]) == sid:
 			realm = int(s.get("owner", 0))
 	var realms: Array = ch.call(&"get_realms")
@@ -94,7 +96,13 @@ static func snapshot(session: Object) -> Dictionary:
 	for q: Dictionary in (qd.call(&"get_quests_by_state", "active") if qd != null else []):
 		if String(q.get("situation_kind", "")) == "missing_person" and q.get("subject_ids") is Array and not (q["subject_ids"] as Array).is_empty():
 			lost[int(q["subject_ids"][0])] = true
-	return {"missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var pb := PleaBook.of(session)       # who lost by him, and whom he helped (StoryCauses.LEFT)
+	var own := {}
+	for sl: int in (pb._slots.keys() if pb != null else []):
+		own[sl] = []
+		for run: Dictionary in pb.runs(sl).values():
+			(own[sl] as Array).append_array(StoryCauses.past_rows(run))
+	return {"own": own, "news": StoryCauses.news(ch, int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY), "missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -163,6 +171,7 @@ func sync(lv: Node) -> int:
 			snap["market"] = market
 		if e.day < 0 or int(snap["day"]) > e.day:
 			n = e.advance(snap)
+			StoryWishes.poll(lv)        # once a day: what he could have by now, and nobody has told him
 		else:
 			e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	else:
@@ -256,6 +265,8 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 			if accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
+		if state == "active" and String((accepted.get(qid, {}) as Dictionary).get("status", "")) != "active":
+			_come_again(accepted, qid, String(j["line"]))
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
 		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		var left := int(j["clock_days"])
@@ -269,13 +280,15 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"set_task", slot, qid, task.merged({"fresh": false}, true))
 			continue
 		_told[key] = true
-		if state == "active":
+		var at_once := state == "done" and not accepted.has(qid) and StoryEngine.answered(e.run_of(slot, String(j["line"])))     # begun and ended on one card
+		if state == "active" or at_once:
 			if not accepted.has(qid):
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
 					"clock": {"clock_kind": "standard" if int(j["clock_days"]) >= 0 else "none", "days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
-				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
+				if not at_once:
+					ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
@@ -286,11 +299,25 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
 			ql.call(&"set_task", slot, qid, task)
-		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+		if state != "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 			if state == "done":
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## A short story that comes round again (StoryEngine.SEASON_AGAIN_DAYS), or one put aside and taken up after all, has a page of its own: the
+## one that is settled keeps its place among the settled, under its own day, and what was told then is told anew.
+func _come_again(accepted: Dictionary, qid: String, line: String) -> void:
+	if accepted.has(qid):
+		var old: Dictionary = accepted[qid]
+		var was := "%s@%d" % [qid, int(old.get("closed_tick", 0))]
+		old["quest_id"] = was
+		accepted[was] = old
+		accepted.erase(qid)
+	for k: String in _told.keys():            # also of a first time that ended without him: else the second could never end in the journal
+		if k.begins_with(line + ":"):
+			_told.erase(k)
 
 
 ## The days a journal entry shows: they count down, and a stage nothing presses shows none (it read "0 days left", QA 30 Dec).
@@ -352,7 +379,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		var id := "story:" + line_id
 		var state := String(j["state"])
 		if not (state in ["lead", "active"]):
-			if state == "done" and String(e.run_of(slot, line_id).get("after", "")) == "waiting":
+			if StoryEngine.word_waiting(e.run_of(slot, line_id)) != "":
 				_wayfind_after(lv, e, slot, line_id, String(j["title"]), mk, tick)
 				continue
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
@@ -364,11 +391,12 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it
-		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
-		var where := anchor_pos(at)
-		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
+		var where := anchor_pos(e.next_at(e.run_of(slot, line_id)))
+		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12), and a lead has no goal line at all
 		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"]),
-			"when": pin_when(e, e.run_of(slot, line_id)) if state == "active" else ""})
+			"when": pin_when(e, e.run_of(slot, line_id))})
+		if not StoryEngine.hands_of(e.run_of(slot, line_id)).is_empty():       # his own work lies there, and nobody waits
+			words = StoryEngine.word("pin.hands", {"task": String(j["task"]).left(1).to_upper() + String(j["task"]).substr(1), "title": String(j["title"])})
 		var m := mk.mark_of(slot, id)
 		if m.is_empty() or String(m.get("state", "")) == "faded" or String(m.get("words", "")) != words or (m.get("pos", []) as Array) != [roundi(where.x), roundi(where.z)]:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
@@ -417,10 +445,11 @@ func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) ->
 		ValleyFirstHour.tell(lv, StoryEngine.word("due_told", {"who": String(j["who"]), "where": String(j["where"]), "title": String(j["title"])}), "story")
 
 
-## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
+## The morning after an ending, and a week after it (StoryEngine.WORDS): one map mark at the one who has a word for the player, told once; no goal line, no compass.
 func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
 	var run := e.run_of(slot, line_id)
-	var af := StoryEngine.after_of(run)
+	var which := StoryEngine.word_waiting(run)
+	var af := StoryEngine.after_of(run, which)
 	var who := String(((run["cast"] as Dictionary).get(String(af.get("who", "")), {}) as Dictionary).get("name", ""))
 	var id := "story:" + line_id
 	var where := anchor_pos(String(af.get("at", "")))
@@ -428,7 +457,7 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 	var m := mk.mark_of(slot, id)
 	if m.is_empty() or String(m.get("words", "")) != words or String(m.get("state", "")) == "faded":
 		mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
-	var tkey := "after:" + line_id
+	var tkey := which + ":" + line_id
 	if not _told.has(tkey):
 		_told[tkey] = true
 		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.where_name(String(af.get("at", "")))}), "story")
@@ -654,6 +683,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
 			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
+	for w: Dictionary in works(lv):
+		for q: Vector3 in w["pos"]:
+			if Vector2(q.x - pos.x, q.z - pos.z).length() <= HANDS_M * 2.0:
+				out.append({"id": "%shands:%s:%s" % [ID_PREFIX, w["line"], q], "line": w["line"], "hands": true, "pos": Vector3(q.x, pos.y, q.z), "reach": HANDS_M, "fixed": true, "bias_deg": MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= MARK_REACH_M:
@@ -662,12 +695,71 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
+## The work he does with his own hands (StoryEngine.hands_of), each with the places where its pieces lie, the next one first:
+## [{line, model, pos: [Vector3]}]. Beside the anchor, where one can stand; a `one` stays in one place till it is done.
+func works(lv: Node) -> Array:
+	var out: Array = []
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return out
+	var slot := int(lv.get(&"local_slot"))
+	for line_id: String in e.runs(slot):
+		var h := StoryEngine.hands_of(e.run_of(slot, line_id))
+		if h.is_empty():
+			continue
+		var n := 1 if bool(h.get("one", false)) else int(h["n"])
+		var sig := "%s:%s" % [line_id, h["choice"]]
+		var all: Array = _hand_spots.get(sig, [])
+		if all.size() != n:
+			all = _lay_out(lv, String(h["at"]), n)
+			_hand_spots[sig] = all
+		out.append({"line": line_id, "model": String(h["model"]), "pos": all if n == 1 else all.slice(int(h["done"]))})
+	return out
+
+
+static func _lay_out(lv: Node, anchor_id: String, n: int) -> Array:
+	var world: Object = lv.get(&"world")
+	var c := anchor_pos(anchor_id)
+	var ahead := anchor_face(anchor_id) - c
+	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized() if Vector2(ahead.x, ahead.z).length() > 0.1 else Vector3.BACK
+	var side := ahead.cross(Vector3.UP)
+	var res := ValleyPleas._residents(lv)
+	var from := StandIns.low_ground(world, c + ahead * 1.5)
+	var all: Array = []
+	for far: float in [3.4, 4.8, 6.2, 7.6]:
+		for off: float in [-1.5, 1.5, -3.2, 3.2, -4.9, 4.9]:
+			var q := StandIns.low_ground(world, c + ahead * far + side * off)
+			if all.size() < n and ValleyPleas._clear(lv, res, q, from):
+				all.append(q)
+	while all.size() < n:                                # nowhere clear: round the anchor itself, so that the work can always be done
+		all.append(StandIns.low_ground(world, c + ahead * 1.6 + side * (float(all.size()) - 0.5 * (n - 1)) * 1.2))
+	return all
+
+
+## A piece of it done: its words, and with the last the choice itself, on a card.
+func lend_a_hand(lv: Node, line_id: String) -> bool:
+	var e := _engine(lv)
+	var got := e.lend_a_hand(int(lv.get(&"local_slot")), line_id) if e != null else {}
+	if got.is_empty():
+		return false
+	var over: Dictionary = got["over"]
+	if over.is_empty():
+		ValleyFirstHour.tell(lv, String(got["say"]), "story")
+		sync(lv)
+		return true
+	apply_effects(lv, over.get("effects", []))
+	_ctx = {"line": line_id}
+	_present(lv)
+	_moved_on(lv, line_id, "", over.merged({"text": "%s\n\n%s" % [got["say"], over.get("text", "")]}, true))
+	return true
+
+
 ## What the ended lines have left to be seen in the home town (StoryEngine.marks_left), each beside its anchor.
 func marks(lv: Node) -> Array:
 	var e := _engine(lv)
 	if e == null or AwayTown.is_away(lv):
 		return []
-	var out := e.marks_left()
+	var out := e.marks_left() + WishPleas.marks_left(lv)      # and what the townspeople's own wishes have come to
 	for m: Dictionary in out:
 		var a := anchor_pos(String(m["at"]))
 		m["pos"] = Vector3(a.x + float(m["off"][0]), 0.0, a.z + float(m["off"][1]))
@@ -682,6 +774,10 @@ func _mark_of(lv: Node, line_id: String) -> Dictionary:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if bool(t.get("hands", false)):
+		var he := _engine(lv)
+		var hr := he.run_of(int(lv.get(&"local_slot")), String(t["line"]))
+		return he.fmt(int(lv.get(&"local_slot")), hr, String(StoryEngine.hands_of(hr).get("prompt", "")))
 	if bool(t.get("mark", false)):
 		return StoryEngine.word("prompt_custom", {"text": String(_mark_of(lv, String(t["line"])).get("prompt", ""))})
 	if bool(t.get("singer", false)):
@@ -693,7 +789,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var run := e.run_of(slot, String(t.get("line", "")))
 	if run.is_empty():
 		return ""
-	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run).get("who", "")}
+	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run, StoryEngine.word_waiting(run)).get("who", "")}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -705,6 +801,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	sync(lv)
+	if bool(t.get("hands", false)):
+		return lend_a_hand(lv, String(t["line"]))
 	if bool(t.get("singer", false)):
 		_ctx = {"singer": true}
 	elif bool(t.get("mark", false)):
@@ -754,11 +852,12 @@ func card_spec(lv: Node) -> Dictionary:
 	var def := StoryEngine.line(line_id)
 	if bool(_ctx.get("mark", false)):
 		var mk := _mark_of(lv, line_id)
-		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
+		return {"title": String(mk.get("title", "")), "subtitle": String(mk.get("of", def.get("title", ""))), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
-	if bool(_ctx.get("after", false)) and not run.is_empty():
-		var af := StoryEngine.after_of(run)
-		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
+	var which := String(_ctx.get("after", ""))
+	if which != "" and not run.is_empty():
+		var af := StoryEngine.after_of(run, which)
+		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word(which + ".subtitle", {"title": String(def.get("title", ""))}),
 			"body": e.fmt(slot, run, String(af.get("body", ""))), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if run.is_empty() or not e.ready(run):
 		var body := String(last_result.get("text", ""))
@@ -780,6 +879,8 @@ func card_spec(lv: Node) -> Dictionary:
 	if String(st.get("hours", "")) != "":
 		facts.insert(2, {"k": StoryEngine.word("facts.when"), "v": String(StoryEngine.span(String(st["hours"])).get("when", ""))})
 	var body := e.fmt(slot, run, String(st.get("body", "")))
+	if String(run.get("cause_text", "")) != "" and String(run.get("stage", "")) == String(def.get("start", "")) and not String(st.get("body", "")).contains("{cause}"):
+		body = String(run["cause_text"]) + "\n\n" + body              # why it begins now
 	var since: Array[String] = []
 	for n: Dictionary in run.get("notes", []):
 		if int(n.get("day", 0)) >= int(run.get("seen", 0)):
@@ -857,7 +958,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 		return r
 	# play: where this meeting is, read before the choice moves the run on (run is the engine's live dictionary)
 	var at_before := String(e.stage_of(run).get("at", ""))
-	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	var res := e.choose(slot, line_id, id, {"purse": _purse(lv), "by_hand": true})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	if not bool(res.get("ok", false)):
 		return res
 	apply_effects(lv, res.get("effects", []))
@@ -866,8 +967,20 @@ func choose(lv: Node, id: String) -> Dictionary:
 		last_result = res
 		_close(lv)
 		return res
+	if bool(res.get("hands", false)):                    # he has said he will: what they answer, and the work waits for him
+		last_result = res
+		if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
+			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": String(res["text"]), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
+		sync(lv)
+		return res
+	return _moved_on(lv, line_id, at_before, res)
+
+
+## After a choice: the next meeting at the same place, today, follows on the same card; anything else says where to go and closes it.
+func _moved_on(lv: Node, line_id: String, at_before: String, res: Dictionary) -> Dictionary:
+	var e := _engine(lv)
+	var slot := int(lv.get(&"local_slot"))
 	last_result = res
-	# the next meeting at the same place, today, follows on the same card; anything else closes it
 	var nrun := e.run_of(slot, line_id)
 	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
 		var same := e.ready(nrun) and String(e.stage_of(nrun).get("at", "")) == at_before and String(nrun.get("state", "")) == "active"
@@ -882,13 +995,48 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var j := next_words(e.fmt(slot, nrun, e.why_of(nrun)), ncast, StoryEngine.spot_of(nst, wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
-			if not al.is_empty() and wait_left > 0:
+			var mins := e.minutes_to_meeting(nrun)
+			if not al.is_empty() and mins > 0:
+				# his own time first, and said as plainly what the other way takes from him (the lead, 30 December)
 				_ctx["along"] = true
-				ways.push_front(_choice("story:along", e.fmt(slot, nrun, String(al["text"])), StoryEngine.word("along_hint_one") if wait_left == 1 else StoryEngine.word("along_hint", {"days": wait_left})))
+				var where := StoryEngine.where_of(nst)
+				ways = [_choice("close", StoryEngine.word("stay_until"), StoryEngine.word("stay_hint", {"where": where.left(1).to_upper() + where.substr(1), "when": when_words(wait_left)})),
+					_choice("story:along", e.fmt(slot, nrun, String(al["text"])), along_words(e.now_min, mins, lapses(lv, e, slot, line_id, mins)))]
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
 				"choices": ways, "show_hints": true})
 	sync(lv)
 	return res
+
+
+## What going along takes from him: the hours that pass at once, and what of his own runs out in them.
+static func along_words(from_min: int, mins: int, lost: Array[String]) -> String:
+	var h0 := posmod(from_min, StoryEngine.TICKS_PER_DAY) / 60.0
+	var nights := (from_min + mins) / StoryEngine.TICKS_PER_DAY - from_min / StoryEngine.TICKS_PER_DAY
+	var part := "both"
+	if mins <= 16 * 60:
+		part = "night" if nights > 0 or h0 < 5.0 else "day"
+	var out := StoryEngine.word("along_gone." + part)
+	if not lost.is_empty():
+		out += " " + StoryEngine.word("along_lost", {"things": StoryEngine.word("along_and").join(lost)})
+	return out
+
+
+## The titles of what he has taken on (notices of the board, his other stories) that will be settled without him within `mins`.
+static func lapses(lv: Node, e: StoryEngine, slot: int, line_id: String, mins: int) -> Array[String]:
+	var out: Array[String] = []
+	var till := (e.now_min + mins) / StoryEngine.TICKS_PER_DAY
+	for lid: String in e.runs(slot):
+		var run: Dictionary = e.runs(slot)[lid]
+		if lid != line_id and String(run.get("state", "")) == "active" and int(run.get("clock_due", -1)) >= 0 and int(run["clock_due"]) <= till:
+			out.append(String(StoryEngine.line(lid).get("title", "")))
+	var s: Object = lv.get(&"session")
+	var board: Object = s.get(&"quest_board") as Object if s != null else null
+	if board != null:
+		for n: Dictionary in board.call(&"notices", slot):
+			if bool(n.get("accepted", false)) and String(n.get("source", "")) != "story" and String(n.get("clock", "")) != "" and int(n.get("days_remaining", -1)) >= 0 \
+					and int(n["days_remaining"]) * StoryEngine.TICKS_PER_DAY < mins:
+				out.append(String(n.get("title", "")))
+	return out.slice(0, 3)
 
 
 ## He goes with the line's people to its next meeting (a march, a night in the tent) instead of waiting for its day in town:
@@ -945,6 +1093,10 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 ## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
 ## Before it, when a talk opens: one line of what the town makes of a great line that has ended (StoryEngine.town_line).
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening := false) -> Dictionary:
+	if opening and talk != null and talk.get(&"host") is LivingValley:      # he has met them today (his own past brings back only whom he knows)
+		var known := _engine(talk.get(&"host"))
+		if known != null:
+			known.saw(int((talk.get(&"host") as LivingValley).local_slot), npc)
 	if opening and not bool(out.get("closed", false)) and not OneVoice.spoken(out):
 		_town_says(talk, out, npc)
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
@@ -960,10 +1112,18 @@ static func _town_says(talk: Object, out: Dictionary, npc: int) -> void:
 	if e == null or AwayTown.is_away(lv):
 		return
 	var slot := int(lv.local_slot)
-	var t := e.town_line(slot, snapshot(lv.session), String(out.get("speaker", "")))
+	var snap := snapshot(lv.session)
+	var t := e.town_line(slot, snap, String(out.get("speaker", "")))
 	if t.is_empty():
-		return
-	e.town_told(slot, t)
+		var risen := TownRiot.part_of(lv)                    # a hungry town before its granary, here or in the next one
+		var at := lv.player_actor.global_position if lv.player_actor != null else Vector3.ZERO
+		t = {"text": risen.word_of(lv, int(snap.get("home", 0)), Vector2(at.x, at.z), npc) if risen != null else ""}
+		if String(t["text"]) == "":
+			t = {"text": TownYear.line(e, slot, lv.session.chronicle, int(snap.get("home", 0)), String(out.get("speaker", "")))}   # the town's own cradles and burials
+		if String(t["text"]) == "":
+			return
+	else:
+		e.town_told(slot, t)
 	var lines: Array = out.get("lines", [])
 	lines.append({"who": npc, "text": String(t["text"]), "kind": "stories"})
 	out["lines"] = lines
@@ -1313,6 +1473,9 @@ func _sync_bodies(lv: Node) -> void:
 	var left := marks(lv)
 	for m: Dictionary in left:
 		sig += "%s:%s|" % [m["line"], m["ending"]]
+	var work := works(lv)
+	for w: Dictionary in work:
+		sig += "%s:%s:%d|" % [w["line"], w["model"], (w["pos"] as Array).size()]
 	if sig == _body_sig and _bodies != null and is_instance_valid(_bodies):
 		return
 	_body_sig = sig
@@ -1337,6 +1500,10 @@ func _sync_bodies(lv: Node) -> void:
 			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
+	for w: Dictionary in work:
+		for q: Vector3 in w["pos"]:
+			var up := float((AiVoxelModels.model(w["model"]).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(w["model"]))
+			si.prop(String(w["model"]), StandIns.low_ground(world, q, 0.4) + Vector3(0.0, up, 0.0), fposmod(q.x * 1.7, TAU))
 	for m: Dictionary in left:
 		var model := String(m["prop"])
 		var lift := float((AiVoxelModels.model(model).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(model))   # a thing made to be held stands on the ground here

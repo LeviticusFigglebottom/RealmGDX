@@ -29,7 +29,9 @@ static func _decorated(book: ValleyErrands, slot: int, key: String, out: Diction
 		var say := String(sequel.get("text", ""))
 		var came := say != ""
 		var r := book.asks(slot, key)
-		if say == "" and not r.is_empty():
+		var greater := (out.get("menu", []) as Array).any(func(x: Dictionary) -> bool: return String(x.get("id", "")).begins_with(WishPleas.ROW)) \
+			or (out.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return l.has("wish"))      # one thing asked in a greeting: the row stays
+		if say == "" and not r.is_empty() and not greater:
 			say = book.named(String(r["hook"]))
 		if say != "":
 			var lines: Array = out.get("lines", [])
