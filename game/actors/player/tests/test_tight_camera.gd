@@ -3,7 +3,7 @@ extends SceneTree
 ## interior's view, him standing with his back or his face to the lens, down, and asking for quarter.
 ##   TC1  with his head drawn, the lens is never nearer to it than CLEAR_M: never a face over half the view, never its inside
 ##   TC2  the camera standing still, his body does not come and go
-##   TC4  while the view is his own no wall is cut: he does not look through stone into the next hall (and planted)
+##   TC4  while the view is his own no wall is cut: he does not look through stone into the next hall (and planted); or RoomLens has him in the picture
 ##   TC3  planted: with everything drawn whatever the arm, TC1 sees it
 ## Run: godot --headless --path game --script res://actors/player/tests/test_tight_camera.gd   (exit = failed checks)
 
@@ -59,7 +59,7 @@ func _look_round(pc: PlayerController, facing: float, all_drawn := false) -> Dic
 				pc.cam_yaw = yaw
 				pc.cam_pitch = pitch
 				pc.update_camera(DT)
-				var drawn := all_drawn or (pc.cam.cull_mask & (p.rig.meshes[&"head"] as MeshInstance3D).layers) != 0
+				var drawn := all_drawn or (pc.cam.cull_mask & (p.rig.meshes[&"head"] as MeshInstance3D).layers) != 0 and p.rig.fade < 0.97
 				var d := pc.cam.global_position.distance_to(head.global_transform * Vector3(0.0, 0.18, 0.0))
 				if drawn and d < float(out.near):
 					out.near = d
@@ -109,11 +109,14 @@ func _run() -> void:
 				_ok("TC1", float(r.near) >= CLEAR_M, "%s: nearest drawn head %.2f m (%s), not drawn in %d of %d looks" % [name, r.near, r.where, r.hidden, r.looks])
 				_ok("TC2", int(r.flips) == 0, "%s: he came or went %d times under a still camera" % [name, r.flips])
 				if state == "his back" and half < 0.5 and not inside:
+					PlayerController.RoomLens.on = false
 					var bad: Dictionary = await _look_round(pc, 0.0, true)
+					PlayerController.RoomLens.on = true
 					_ok("TC3", float(bad.near) < CLEAR_M, "planted, always drawn: %.2f m" % bad.near)
 				if inside and state == "his back":
 					var iv := pc.interior
-					_ok("TC4", pc.own_view_t >= 1.0 and iv.cut == 0.0, "%s: his own view %.2f, the walls cut %.2f" % [name, pc.own_view_t, iv.cut])
+					var held := pc.own_view_t <= 0.0 and not pc.room_lens.out and pc.room_lens.room_m >= PlayerController.RoomLens.LEAST_M
+					_ok("TC4", pc.own_view_t >= 1.0 and iv.cut == 0.0 or held, "%s: his own view %.2f, the walls cut %.2f" % [name, pc.own_view_t, iv.cut])
 					iv.set(&"_own", 0.0)
 					iv.follow(pc.actor.global_position, true, 0.05)
 					_ok("TC4", iv.cut > 0.0, "planted, a lens behind him: cut %.2f" % iv.cut)
