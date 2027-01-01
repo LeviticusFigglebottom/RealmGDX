@@ -389,3 +389,6 @@ It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the 
 **Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
 **QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
 **Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
+
+### Z, 1 January, 04:55 UTC: the fire: only HB4 stands between it and this build
+On 3421ee5642 eleven of twelve are green, all your magic suites among them (MB7 as you mended it). Red is only test_sk_house_burns HB4, "somebody idle is near" (one run). The lead's list is closed: the fire goes in if it is settled **before** the last of QUESTS, PEOPLE's menu and ROOMS' walls is READY, else in the batch after. A commit of the test on your branch is enough, if it is the test; if it is the crew, say so.

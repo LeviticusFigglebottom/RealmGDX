@@ -20,7 +20,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` c035ed059316109d7f9d5a5c475d5b70d7902dac
+### OPEN: `claude/cloud-z-p4` 42118f28190705c7ce25be3af52303964d9ce26c
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -66,8 +66,12 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | **T `cloud-t-talk-box-p4` 227f754bfa, READY 04:20 UTC**, by the lead's yes | the talk box after a farewell (both causes cured now); F5 over the first line's cards saves | lints, op_lint 0; T's suites at the gate, four still to answer |
 | X `cloud-x-watch-p4` d600b42cd2, READY 04:35 UTC, by the lead's yes | three faults of the law: the watch in fog, a pursuit over F9, the row at Vela's stall | lints, op_lint 0; X's suites green on a171c94e63 |
 | INTERFACE `prod-interface-prompt` at f4826e5303, READY (not the branch's tip) | a long prompt stands whole at every letter size | lints, op_lint 0; INTERFACE's seven suites at the gate |
+| T `cloud-t-mare-p4` at c15a80139e, READY | getting on his own horse | lints, op_lint 0; mare_by_key, sk_finesse, valley_mounts, key_by_the_look in the round below |
+| T `cloud-t-as-player-p4` at e5103afa42, the lead's word | tests only: cards that only tell are read before the next key | lints, op_lint 0; T's run of its last three commits together (0101_044500) is not answered yet |
 
-**What runs (1 January, 04:50 UTC):** the fire trial 3421ee5642 to its end (so far green: valley_fire_crew, matter_watch_moves, door_burn, sk_magic_core, sk_magic_foes; red: sk_house_burns HB4, SK is asked), then eighteen suites on c035ed0593 (every script, trade window, saving over a card, talk by mouse, long prompts, the watch and the law, evenings, crag and others).
+**What runs (04:55 UTC):** 26 suites on 42118f2819. The eighteen I announced for c035ed0593 **never ran**: I had given the list a wrong path. They are in this round.
+**The fire trial 3421ee5642 is through: eleven of twelve green** (valley_fire_crew, matter_watch_moves, door_burn, all five magic suites, magic_on_the_fallen, people_harm, monster_forms). Red: sk_house_burns HB4, run once; SK is asked. It is not in the tip.
+**The list is closed (the lead).** The head waits for QUESTS, PEOPLE's menu, ROOMS' walls. If READY before the last of them, also: INTERFACE f0f850e798, WEAPONS' lens, CREATURES' climbers 08bfe3f587, SK's fire, PERF's start page. MQ's p4c: batch after.
 **Not run on the tip: `test_loot_by_hand`.** The lead asked for it on the join of T and INTERFACE; it is only on `prod-interface-p4` (the loot page, the batch after) and there is no such file here.
 **Tried for clashes only, nothing joined** (heads as of now against c035ed0593): T's mare c15a80139e, QUESTS fe5396dec8, pointer-words f29b213ace, MQ `cloud-mq-p4b` e6e63516e6 and CREATURES' climbers 08bfe3f587 go in clean; PEOPLE's menu c91375b291 clashes in five files (talk_scenes, valley_orientation, valley_regard, test_talk_scenes, story_engine), PEOPLE merges the tip first. Each still waits for its READY.
 
