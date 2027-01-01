@@ -1,5 +1,5 @@
 # RES 1231_184553_people-scenes-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 08:38 UTC. claude/prod-people-p4 cfab5336f. **Taken by GT7, 18:54 UTC: test_martas_room, test_inn_key_as_told, test_first_evening_keys, test_step0_core, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 08:40 UTC. claude/prod-people-p4 cfab5336f. **Taken by GT7, 18:54 UTC: test_martas_room, test_inn_key_as_told, test_first_evening_keys, test_step0_core, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
