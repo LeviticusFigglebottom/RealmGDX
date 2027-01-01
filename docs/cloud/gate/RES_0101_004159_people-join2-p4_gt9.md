@@ -8,6 +8,8 @@
 
 **test_talk_stakes TS2 is new with the join** (green on 7aeca291 and c91375b2, the menu alone). Asked for a bed while her worry about Wilkin stands open, Marta names the price, but the page keeps QUESTS' three rows (who is Wilkin, I need a bed, goodbye): neither "take it" nor the row to talk the price down (`stake:bed`) is there. test_first_evening_hall gets its bed on the same commit, so the bed can be had by "I need a bed". Whether the haggling can still be reached from there in the game I have not looked at: if not, the stake is lost for the first evening; if so, the test's setup should go by that row or finish her scene first.
 
+**test_talk_menu: every row of the game is green; red are two planted ones, MU10.** With the page rule switched off on purpose the suite finds nothing wrong on its page: the page it stands on is now QUESTS' scene (accept, refuse, why, goodbye), which is short by itself. The planted half needs a talk outside the first line to bite again.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_scenes | 81029ceb | pass | 126 | 6.2 | 0 |
