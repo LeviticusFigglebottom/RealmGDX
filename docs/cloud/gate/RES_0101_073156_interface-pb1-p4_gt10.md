@@ -1,6 +1,6 @@
-# Result 0101_073156_interface-pb1-p4_gt10 (part, 2 to come, by GT10)
+# Result 0101_073156_interface-pb1-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-interface-p4 @ 30aaab58; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **5 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 2 name(s) not on the commit asked, not run.
 
@@ -17,6 +17,7 @@
 | test_troll_signs | 30aaab58 | **FAIL** rc=1 | 214 | 4.2 | 0 |
 | test_settings_window | 30aaab58 | **NOT RUN** | 0 |  | 0 |
 | test_journal_screen | 30aaab58 | **NOT RUN** | 0 |  | 0 |
+| test_stall_window (once more) | 30aaab58 | **FAIL** rc=6 | 145 | 4.8 | 1 |
 
 **test_stall_window** @ 30aaab58 (rc=6, 126 s)
 ```
@@ -43,4 +44,15 @@ no such suite on this commit
 **test_journal_screen** @ 30aaab58 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_stall_window (once more)** @ 30aaab58 (rc=6, 145 s)
+```
+  FAIL: SW10 no search and no order over 19 lines
+  FAIL: SW11 and every button in it [&"@Button@2753", &"@Button@2754", &"@Button@2755", &"@Button@2756"]
+  FAIL: SW11 the last line, framed, stands whole in the list: [P: (82.0, 283.0), S: (362.0, 82.0)] in [P: (82.0, 146.0), S: (372.0, 209.0)], turned 499 of 708.0, page 209.0
+  FAIL: SW11 and every button in it [&"@Button@2888"]
+SCRIPT ERROR: Invalid access to property or key 'shop' on a base object of type 'previously freed'.
+  FAIL: SW14 what an old journey sold here lies at the first stall he comes to: { "ok": false, "error": "That has another\'s mark on it. Take it away." }
+  FAIL: SW14 what he sells to one, the next keeper knows nothing of: { "ok": false, "error": "That has another\'s mark on it. Take it away." }
 ```
