@@ -302,6 +302,11 @@ func answer_(what_: String) -> void:
 		var pick: Button = own[0]
 		if talk and take == "last":
 			pick = own.back()
+		if talk and take == "no":                      # he refuses: the row that says no, where there is one
+			for b: Button in own:
+				if ["isn't my business", "not my business", "not today", "another day", "not tonight", "let it be"].any(func(w: String) -> bool: return b.text.to_lower().contains(w)):
+					pick = b
+					break
 		if not talk:                                   # a card: the row that has a word of the goal in it
 			var words_ := p.goal().to_lower().split(" ")
 			for b: Button in own:
