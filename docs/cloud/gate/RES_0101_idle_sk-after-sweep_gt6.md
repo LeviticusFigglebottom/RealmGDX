@@ -9,8 +9,9 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 **Reds, one by one:**
 - **test_war_preset_frontier (ENVOY, TERMS) and test_war_preset_dark (BATTLE, ENVOY, TERMS), 20:13 UTC:** the rows are test_war_march's over again: the battle does not end in the test's time, or the envoy is still on his way when it is up. There it was the slow look for who would speak first (`OwnLifeFacts.rows`, `TalkScenes.first_keys`; 0101_135755_sk-after-i). Both run now on my local tree with the two cures; the answer follows. Frontier was green on 6cde8006 (274 s, here 494).
   **20:33 UTC, PROVED: both are green whole with the two cures** (frontier 327 s against 494, dark 416 s against 1250). Nothing of the war's is broken; the frames are.
-- **test_war_preset_wide (LEAGUE: the battle at the ruler's door has no end, 1329 s):** the same by its look; it runs on the cured tree now. **That makes five suites red by this one fault on SK's join: war_march, siege_town (on 64174805), war_preset_frontier, war_preset_dark, and very likely this one.**
+- **test_war_preset_wide (LEAGUE: the battle at the ruler's door has no end, 1329 s):** the same by its look; it runs on the cured tree now. **That makes five suites red by this one fault on SK's join: war_march, siege_town (on 64174805), war_preset_frontier, war_preset_dark, and this one: 20:42 UTC, green whole with the cures, 498 s against 1329.**
 - **test_war_walls (the battle before his own door has no end):** the same row; green on four commits before the joins (6cde8006, 106a8cdb, 09fcc1d0, d7bfed25). It is asked on the cured tree.
+- **test_wave9_realm_travel WT19 (2 orphans after a forced reload; WT36 is only its consequence): OLDER, the test's.** The same rows and the same digest as on 11fb704d, explained by GT13 (RES_1230_idle_z-r29-full): a page block of the open country being laid, not a leak; 0 at the end here too (WT20, WT34).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
