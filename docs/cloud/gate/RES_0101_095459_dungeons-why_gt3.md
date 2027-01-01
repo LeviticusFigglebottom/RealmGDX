@@ -1,7 +1,7 @@
-# Result 0101_095459_dungeons-why_gt3 (part, 7 to come, 10:14 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (part, 6 to come, 10:15 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_judge, test_db_lord_bier, test_db_lord_sheets, test_db_lord_sluice, test_db_lord_why__falls_20, test_every_script_loads, test_mouth_walks.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_bier, test_db_lord_sheets, test_db_lord_sluice, test_db_lord_why__falls_20, test_every_script_loads, test_mouth_walks.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on a3896c308b.** test_site_ways_out ends in its known script error (no record yet): WY1, WY2 and the plants count.
 
@@ -23,11 +23,12 @@ SUMMARY: 13 PASS, 8 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_boss_signs | PASS | 36 | 3.5 | 1 |
+| test_db_judge | PASS | 155 | 3.5 | 0 |
 | test_db_lord_why | **red** | 234 | 4.1 | 1 |
 | test_site_ways_out | **red** | 218 | 4.0 | 1 |
 
