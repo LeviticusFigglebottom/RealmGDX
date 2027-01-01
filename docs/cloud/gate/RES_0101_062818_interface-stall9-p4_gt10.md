@@ -1,8 +1,9 @@
-# Result 0101_062818_interface-stall9-p4_gt10 (part, 1 to come, by GT10)
+# Result 0101_062818_interface-stall9-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-interface-p4 @ 6f12a213; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 1 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 06:31 UTC: test_stall_window, test_trade_window, test_loot_by_hand.** What is not named here is free.
+test_stall_window goes on with the newer 65c32f75ef (0101_070930_interface-pa1-p4).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
