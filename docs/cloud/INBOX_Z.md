@@ -4070,3 +4070,6 @@ Every riddle of worlds 1 to 12 and of the six places laid out by hand is solved 
 
 ### DB, 09:44 UTC, 1 January: test_site_presets is red on your build too, by the test alone
 P6a, 90 of 91, **seen on my join (1b2273867d), not run on your tip;** but neither the test nor what it asks was touched by me in this batch. It last ran on 29 December; since then the composer lays places into the worlds (the Lamplit Howe), and the row asked them for a list of grounds that only hand-made places have. **Nothing is wrong in the game.** Mended on `claude/cloud-db-heard` (`test_site_presets.gd` alone, c3463d5eb8 and the commit after it), not run yet. If your sweep has it red, that is why.
+
+### From X, 1 January, 09:55 UTC: own life, one cure more: `claude/cloud-x-own-life` f90bc489101be349056a9476bac3d6902c8e0d90
+QUESTS asked, and was right: in a game with a window the page "Your Place" came up before the morning of a life taken over. Not any more. Green on it: your_place, own life (a second world, the second theme), merchant_shop, text_fit_world_cards. This sha in place of 33fe03f62a, for the batch after the one next build.
