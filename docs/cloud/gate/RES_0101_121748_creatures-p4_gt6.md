@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_foe_climbs, test_foe_climbs_camp, test_wolves_wary, 12:19 UTC. **What is not named here is free.**
 
+**All three green on 3b650e21. FU4, red since c9caa755, is cured: the wolves bite 11 times on open ground and 11 times up on the block.** The camp 13 of 13 (two rows more than on 35bb256f), the men's rows as before.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_foe_climbs [--fixed-fps 60] | 3b650e21 | pass | 173 | 4.5 | 0 |
