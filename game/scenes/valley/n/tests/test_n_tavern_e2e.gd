@@ -48,6 +48,10 @@ func _do(id: String) -> bool:
 
 func _at(p: Vector3) -> bool:
 	await be_at(p + Vector3(0.7, 0.0, 0.0), p)
+	for _i in 600:                       # a card of the first line that only tells him something is read first (LifeJourney.reads_on)
+		if not ValleyOrientation.is_asking(v):
+			break
+		await process_frame
 	await _press()
 	return fam.card_open()
 
@@ -90,12 +94,15 @@ func _sing(id: String) -> bool:
 		return false
 	await _do("act:ballad")
 	if not await _do("song:" + id):
+		print("  '%s' is not to be sung: the card %s, the words '%s', a talk open %s, a card to read %s" % [id, LJ.card_ids(v), v.hud.prompt_text(), ValleyTalk.of(v).is_open(), ValleyOrientation.is_asking(v)])
 		return false
 	for _i in 900:
 		if not fam.set_playing():
 			break
 		await _frames(1)
 	await _frames(3)
+	if fam.set_playing() or not bool((fam.last_set.get("result", {}) as Dictionary).get("ok", false)):
+		print("  '%s' was not sung to its end: still playing %s, %s" % [id, fam.set_playing(), fam.last_set])
 	var ok := not fam.set_playing() and bool((fam.last_set.get("result", {}) as Dictionary).get("ok", false))
 	await _do("leave")
 	return ok
@@ -193,9 +200,16 @@ func _run() -> void:
 	var bills: Array = []
 	for _k in 2:
 		await _until_h(19.0)
-		await _at(fam.stage_pos)
-		await _do("act:ballad")
-		var ids: Array = fam.card_choices(sl).map(func(c: Dictionary) -> String: return String(c["id"])).filter(func(s: String) -> bool: return s.begins_with("song:"))
+		var ids: Array = []
+		for _try in 3:                       # a card of the first line may come up as he presses, and is read first
+			await _at(fam.stage_pos)
+			await _do("act:ballad")
+			ids = fam.card_choices(sl).map(func(c: Dictionary) -> String: return String(c["id"])).filter(func(s: String) -> bool: return s.begins_with("song:"))
+			if not ids.is_empty():
+				break
+			print("  no songs on the card: %s, the words '%s', a card to read %s" % [fam.card_choices(sl), v.hud.prompt_text(), ValleyOrientation.is_asking(v)])
+			for _i in 180:
+				await process_frame
 		bills.append(ids)
 		await _do("songs_back")
 		await _do("leave")

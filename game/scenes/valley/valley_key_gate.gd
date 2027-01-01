@@ -128,7 +128,7 @@ static func pick_distance(host: Object) -> float:
 ## `he_looks`: 1 when he looks straight at this system's thing, 0 when he does not, -1 when it does not say. Of the two the one he
 ## looks straight at has the key; the nearer only when he looks at both or at neither.
 ## `of_the_fight`: this thing belongs to a fight (the siege lines, with foes about by their nature): only a bout silences it.
-static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false, he_looks := -1) -> bool:
+static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false, he_looks := -1, his_own := false) -> bool:
 	if planted_off:
 		return false
 	if not ThemeTown.offers("key:" + system):
@@ -146,10 +146,13 @@ static func yields(host: Object, my_distance_m: float, system := "", of_the_figh
 	var fh := (host as Node).get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if host is Node else null
 	if fh == null or system == "":
 		return false
-	if not fh.may_meet(system):
+	if not fh.may_meet(system) and (not his_own or planted_own_waits):
 		return true
 	fh.meet(system)
 	return false
+
+
+static var planted_own_waits := false      # tests only: as it was, his own saddled horse was a new thing like any other, and the key did nothing beside her
 
 
 ## For `yields`: 1 when the player looks straight at the thing at `at`, `half_m` broad to each side, 0 when he does not. What he
