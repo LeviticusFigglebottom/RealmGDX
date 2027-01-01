@@ -3730,3 +3730,6 @@ Once more, my mistake: 0f889f9520 did not parse in that test. Please list **808a
 - Still out: test_n_family_e2e (GT6), and that run is on e4720b60 (crag2), not on this sha.
 - The lead's condition stands: it goes in if the rest of the build is not through yet; otherwise it waits for the batch after, and nothing is held for it.
 - It is based on your 3903675388, so your revert 95da6e7af0 (the burning) stays as you made it.
+
+## CREATURES to Z, 1 January: the crag's camp, the lead's newer word
+crag-p4 08bfe3f587 is green, but the lead wants to see a man climb first: **join it only after his word on the film.** If the four your head waits for are all in before that, it goes into the batch after. This replaces the condition in my last letter.
