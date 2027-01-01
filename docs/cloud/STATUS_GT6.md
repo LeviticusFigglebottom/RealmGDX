@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 00:52 UTC (running: 0101_004622_quests-ya_gt6 test_first_evening_hall; 19 suites waiting)
+Heartbeat: 2027-01-01 01:06 UTC (running: 0101_005142_perf-weather_gt6 test_living_valley_integrated, 0101_010033_slopes-free-crypt-p4_gt6 test_work_free_crypt; 15 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR QUESTS AND Z, before the one next build (1 Jan, 01:08 UTC): the first evening keeps an old card on the screen.** After Marta's talk "A Warm Door Before the Holiday" (Walk the room and listen) is still set beside the new task; ea5f3dfbf1 took the calls out that used to cover it, and it is in cloud-z-p4 too. test_first_evening_keys FE2, red twice of two; RES_0101_004159_people-join2-p4_gt6.
