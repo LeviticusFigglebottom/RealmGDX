@@ -7,6 +7,7 @@ extends RefCounted
 const LANDS := 0.55
 const HAS: Array[StringName] = [&"chain", &"hook", &"hook_stuck", &"swings_over", &"sits", &"gets_up", &"wades", &"hangs", &"pulled_up", &"lets_go"]
 ## These go on until something else is shown: they come over what was before in so many seconds, not by the phase.
+const CALLED := {&"taken_out": &"pulled_up", &"sinks": &"lets_go"}      # what the hall calls it (docs/cloud/db/LORDS_THREE.md): what is drawn
 const HELD_IN := {&"sits": 0.0, &"wades": 0.35, &"hangs": 0.3}
 const _D := PI / 180.0
 
@@ -51,7 +52,11 @@ const SINKS_M := 1.7
 
 
 static func has(clip: String) -> bool:
-	return HAS.has(StringName(clip))
+	return HAS.has(drawn(clip))
+
+
+static func drawn(clip: String) -> StringName:
+	return CALLED.get(StringName(clip), StringName(clip))
 
 
 static func _bell(x: float, a: float, b: float, c: float, d: float) -> float:

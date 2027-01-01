@@ -59,7 +59,7 @@ static func act_of(rec: Dictionary, now: float, windup: float) -> Array:
 	if PersonActs.has(clip) and (bool(rec.get("alive", true)) or bool(sh.get("dead", false))):
 		var t := now - float(sh.get("from", now))
 		var s := float(sh.get("s", 0.0))
-		return [clip, clampf(t / s, 0.0, 1.0) if s > 0.0 else 0.5 * clampf(t / 0.4, 0.0, 1.0)]      # held: in its middle
+		return [String(PersonActs.drawn(clip)), clampf(t / s, 0.0, 1.0) if s > 0.0 else 0.5 * clampf(t / 0.4, 0.0, 1.0)]      # held: in its middle
 	clip = String(rec.get("tell", ""))
 	if not bool(rec.get("alive", true)) or not PersonActs.has(clip):
 		return []

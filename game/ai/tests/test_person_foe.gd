@@ -176,6 +176,7 @@ func _run() -> void:
 		"sign": [{"alive": true, "tell": "hook", "hold_t": 1.0}, "hook", PersonActs.LANDS * 0.5], "struck": [{"alive": true, "tell": "chain", "hold_t": 0.0, "act_struck": 10.5 - PersonFoe.ACT_ENDS_S}, "chain", 1.0],
 		"long struck": [{"alive": true, "tell": "chain", "hold_t": 0.0, "act_struck": 5.0}, "", 0.0], "struck out of it": [{"alive": true, "tell": "hook", "hold_t": 0.0, "act_struck": 10.4, "reel_kind": "staggered", "reel_t": 1.0}, "", 0.0],
 		"slain": [{"alive": false, "tell": "hook", "hold_t": 1.0, "show": {"clip": "hangs", "from": 1.0, "s": 0.0}}, "", 0.0], "her death": [{"alive": false, "show": {"clip": "lets_go", "from": 0.0, "s": 2.0, "dead": true}}, "lets_go", 1.0],
+		"the hand she takes, as the hall calls it": [{"alive": true, "show": {"clip": "taken_out", "from": 9.5, "s": 2.0, "dead": true}}, "pulled_up", 0.5], "her end, as the hall calls it": [{"alive": false, "show": {"clip": "sinks", "from": 9.0, "s": 3.0, "dead": true}}, "lets_go", 0.5],
 		"planted, a clip nobody drew": [{"alive": true, "show": {"clip": "no_such", "from": 10.0, "s": 1.0}, "tell": "cutlass", "hold_t": 1.0}, "", 0.0]}
 	var not_so: Array = []
 	for k: String in hall:
