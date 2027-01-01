@@ -3,6 +3,7 @@
 - **1 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 46; leak or orphan lines: 0
 
 **Taken by GT10, 12:23 UTC: both counts of zz_census.** What is not named here is free.
+**The world people:steppe_riders:1 comes out with 0 settlements** (wellfolk 15, canopy_kin 15). The SCRIPT ERRORs stand before its WORLD line: market_place.gd:262 (strips) and town_quarters.gd:547 (lane_round, called by settlement_city.gd:1031) take the first point of an empty PackedVector2Array, then 'points' and 'real' are missing from what comes back. The second count has no script error.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
