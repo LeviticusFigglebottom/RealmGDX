@@ -49,6 +49,14 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		root = null
 
 
+## Where the mark of the crag stands: at the wagon itself, which is some metres from the middle of the camp.
+static func place(lv: Node) -> Vector3:
+	var wg := of(lv)
+	if wg == null or lv.get(&"combat_encounters") == null or lv.get(&"world") == null:
+		return _line(lv).place_pos("crag")
+	return wg.root.global_position if wg.root != null and is_instance_valid(wg.root) else wg.spot(lv)
+
+
 ## The flattest place round the camp that has room for it, by the ground alone: the same in every reading of the journey.
 func spot(lv: Node) -> Vector3:
 	if _where != Vector3.INF:
