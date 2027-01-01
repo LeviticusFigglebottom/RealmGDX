@@ -699,8 +699,18 @@ static func known(session: Object, slot: int, p: Dictionary) -> bool:
 		or SiteLootBook.in_list(save, slot, "charted", sid)
 
 
-## The settlement that speaks of it has told this player (DelveLive.seed_rumours): kept with what his charts show.
+## He has heard of it: told in a settlement (DelveLive.seed_rumours), asked for it, read it at a board, or stood before its mouth. Kept with what
+## his charts show; any place may be heard of, drawn ones too (MQ's errands, docs/cloud/mq/LEDGER_ERRANDS.md).
 static func heard(session: Object, slot: int, p: Dictionary) -> void:
 	var save := SiteDungeonSave.of(session) if session != null else null
-	if save != null and String(p.get("preset", "")) != "" and SiteDungeonSave.is_valid_slot(slot):
+	if save != null and String(p.get("site_id", "")) != "" and SiteDungeonSave.is_valid_slot(slot):
 		SiteLootBook.add_to_list(save, slot, "charted", String(p.get("site_id", "")))
+
+
+## Has this player heard of it, by one rule for every place: an errand taken, stood in it, a chart, or `heard`? The Ledger's page lists by this
+## when nobody takes work from it any more (agreed with MQ, 1 January 2027); until then `known` lets every drawn place through.
+static func heard_of(session: Object, slot: int, p: Dictionary) -> bool:
+	var sid := String(p.get("site_id", ""))
+	var save := SiteDungeonSave.of(session) if session != null else null
+	return save != null and sid != "" and (save.stage(slot, sid) != "" or not (save.slot_state(slot, sid).get("levels_visited", []) as Array).is_empty() \
+		or SiteLootBook.in_list(save, slot, "charted", sid))

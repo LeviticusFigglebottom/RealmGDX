@@ -639,6 +639,24 @@ func _initialize() -> void:
 	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	_once()
 	_ended()
+	_heard_of()
+
+
+## BU22: which places a player has heard of, by one rule for drawn ones and ones laid out by hand; asking changes nothing.
+func _heard_of() -> void:
+	var fs := FakeSession.new()
+	var p := {"site_id": "told_of"}
+	var sv := SiteDungeonSave.of(fs)
+	var first := SitePreset.heard_of(fs, 0, p)
+	var h0 := sv.state_hash()
+	SitePreset.heard_of(fs, 0, p)
+	var still := sv.state_hash() == h0
+	SitePreset.heard(fs, 0, p)
+	var by_him := SitePreset.heard_of(fs, 0, p)
+	var by_other := SitePreset.heard_of(fs, 1, p)
+	sv.visit_level(1, "stood_in", 0)
+	_ok(not first and still and by_him and not by_other and SitePreset.heard_of(fs, 1, {"site_id": "stood_in"}) and SitePreset.known(fs, 1, p),
+		"BU22 a drawn place is heard of by him who was told and by nobody else, or who stood in it; the Ledger's old list still lets it through")
 
 
 ## BU21: how it stands with a lord is known in one place (DbBossEnd.ended_in): up, slain, gone by another ending, sealed in and then starved.

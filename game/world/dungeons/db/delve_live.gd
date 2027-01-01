@@ -277,7 +277,8 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(plans[sid], near))
 		if String(r.rumour) == "":
 			continue
-		SitePreset.heard(session, slot, plans[sid])          # a place laid out by hand is on no list before it is spoken of
+		if String((plans[sid] as Dictionary).get("preset", "")) != "":
+			SitePreset.heard(session, slot, plans[sid])      # a place laid out by hand is on no list before it is spoken of (drawn ones too once the Ledger lists by SitePreset.heard_of)
 		for line: Variant in SitePreset.words(plans[sid], "rumours"):
 			(log as Object).call(&"record_rumor", slot, {"rumor_id": "laid_%s_%d" % [String(sid), String(line).hash() & 0xffff], "settlement_id": settlement_id,
 				"tick": tick, "text": SiteDungeonStory._resolve(String(line), SiteDungeonStory.context(plans[sid], near))})
