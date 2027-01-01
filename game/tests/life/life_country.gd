@@ -134,6 +134,8 @@ func save_load() -> void:
 
 
 func end(name: String) -> int:
+	if D != null and D.by_mouse:
+		gate("MOUSE", D.mouse_clicks > 0 and D.mouse_bad.is_empty(), "%d rows of cards pressed with the pointer alone" % D.mouse_clicks, " | ".join(D.mouse_bad))
 	print("%s: %s" % [name, "PASS" if fails == 0 else "%d FAILED" % fails])
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	if D != null:
