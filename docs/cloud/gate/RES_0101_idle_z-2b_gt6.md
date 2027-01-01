@@ -10,6 +10,8 @@ Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of 
 
 **17:35 UTC: the first fourteen are all green,** the six of the saves (every_store_read_back with them), wolves_wary, every_foe_hurts, town_voices_live (Y's silent towns: three people without a word on older commits, none here), z_audit2, story_town, gear_on_back, board_air, ride_pose. The second helping follows what 2b has changed: gear, arrival, dungeons, houses, the inn's evening, foes in water.
 
+**test_m5_structures_integrated on c8fdc7b2: 120 green, one red, OLDER: S6, a site of culture "hearthfolk" is mapped to "fjordfolk".** The same 120 and 1 stand in the runs of 29 and 30 December (939a, d139848c, 7d50c6d8, 8622dc8d). Nothing of 2b.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_save_released_formats | c8fdc7b2 | pass | 54 | 3.7 | 0 |
