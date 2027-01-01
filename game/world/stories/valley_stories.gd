@@ -578,6 +578,11 @@ func spots(lv: Node) -> Array:
 		used[at] = true
 		m["pos"] = anchor_pos(at)
 		out.append(m)
+	for m: Dictionary in e.about(int(lv.get(&"local_slot"))) if _fight.is_empty() else []:      # on business of their own, where nobody waits for him
+		if not used.has(String(m["at"])):
+			used[String(m["at"])] = true
+			m["pos"] = anchor_pos(String(m["at"]))
+			out.append(m)
 	if not e.songs.is_empty() or _sings_tonight(lv, e):
 		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
 	return out
@@ -654,6 +659,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = s["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
+		if bool(s.get("about", false)):
+			out.append({"id": "%sabout:%s:%s" % [ID_PREFIX, s["line"], s["role"]], "line": String(s["line"]), "about": String(s["role"]), "pos": Vector3(at.x, pos.y, at.z),
+				"reach": REACH_M, "fixed": true, "person": true, "bias_deg": 0.0})
+			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
 			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
@@ -682,7 +691,7 @@ func sights(lv: Node) -> Array:
 	var out: Array = []
 	var e := _engine(lv)
 	for s: Dictionary in spots(lv) if e != null and not planted_bare else []:
-		if String(s["line"]) == "" or bool(s.get("after", false)):
+		if String(s["line"]) == "" or bool(s.get("after", false)) or bool(s.get("about", false)):
 			continue
 		var a := anchor_pos(String(s["at"]))
 		for g: Dictionary in e.stage_of(e.run_of(int(lv.get(&"local_slot")), String(s["line"]))).get("sight", []):
@@ -713,6 +722,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if run.is_empty():
 		return ""
 	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run).get("who", "")}
+	if t.has("about"):
+		st = {"who": t["about"]}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -728,6 +739,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		_ctx = {"singer": true}
 	elif bool(t.get("mark", false)):
 		_ctx = {"line": String(t["line"]), "mark": true}
+	elif t.has("about"):
+		_ctx = {}
+		for m: Dictionary in spots(lv):
+			if bool(m.get("about", false)) and String(m["line"]) == String(t["line"]) and String(m["role"]) == String(t["about"]):
+				_ctx = {"line": String(t["line"]), "about": m}
+		if not _ctx.has("about"):
+			return false                                # they have gone on meanwhile
 	else:
 		var line_id := String(t.get("line", ""))
 		if line_id == "":
@@ -775,6 +793,10 @@ func card_spec(lv: Node) -> Dictionary:
 		var mk := _mark_of(lv, line_id)
 		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
+	if _ctx.has("about"):
+		var ab: Dictionary = _ctx["about"]
+		return {"title": String(ab["who"]["name"]), "subtitle": String((((def.get("roles", {}) as Dictionary).get(String(ab["role"]), {})) as Dictionary).get("label", "")),
+			"body": String(ab["say"]), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if bool(_ctx.get("after", false)) and not run.is_empty():
 		var af := StoryEngine.after_of(run)
 		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
@@ -1332,7 +1354,7 @@ func _sync_bodies(lv: Node) -> void:
 	var sp := spots(lv)
 	var sig := ""
 	for s: Dictionary in sp:
-		sig += "%s:%s:%s|" % [String(s["line"]), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+		sig += "%s:%s:%s|" % [String(s["line"]) + String(s["role"] if s.has("about") else ""), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
 	var about := sights(lv)
 	for g: Dictionary in about:
 		sig += "%s:%s|" % [g["line"], g["prop"]]
@@ -1360,7 +1382,7 @@ func _sync_bodies(lv: Node) -> void:
 			var lk: Dictionary = spec.get("look", {})
 			for k: String in lk.keys():
 				look[k] = StringName(String(lk[k])) if k in ["role", "gear_kit", "wealth", "sex", "age_band"] else lk[k]
-			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
+			si.person("story_" + String(s["line"]) + ("_" + role if s.has("about") else ""), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
 	for m: Dictionary in about + left:

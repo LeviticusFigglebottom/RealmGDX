@@ -22,6 +22,7 @@ extends SceneTree
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
 ##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on
+##   SE20 the people of a line are about the town on business of their own, at their hours, and the dead are not
 ##   SE18 the Crown is offered only where somebody wears one
 ##   SE17 the War is offered only while there is one
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
@@ -176,6 +177,60 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE20: the king, his hand and the rest are met by chance too: at their hours, by what he knows of them, never where a meeting waits, never the
+## dead; planted: only at their marks.
+func _about_town(snap: Dictionary, d0: int) -> void:
+	var week := func(stage: String, been: Array, end: String, gone: String) -> Dictionary:
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e.runs(0).clear()
+		e.slots[0]["asked"] = true
+		e._begin_run(snap, 0, "crown", e.day)
+		var run := e.run_of(0, "crown")
+		for r: String in run["cast"]:                       # names of their own, so that nobody is taken for another
+			run["cast"][r] = {"kind": "figure", "ref": 0, "name": "N" + r, "rule": "figure:elder"}
+		var dead := 0
+		if gone != "":
+			dead = int((snap["notables"] as Array)[0]["id"])
+			run["cast"][gone] = {"kind": "person", "ref": dead, "name": "N" + gone, "rule": "schemer"}
+		run["state"] = "active" if end == "" else "done"
+		run["stage"] = stage
+		run["stage_day"] = d0 + 99                            # the meeting itself is a long way off
+		run["history"] = been.map(func(x: String) -> Array: return [d0, x, ""])
+		if end != "":
+			run.merge({"ending": end, "ended": d0, "after": "met"}, true)
+		var seen := {}
+		var there := _without(snap, dead) if dead != 0 else snap
+		for h in range(0, 24 * 7):
+			if h % 24 == 0:
+				e.advance(_at(there, d0 + h / 24))
+			e.now_min = (d0 * 24 + h) * 60
+			if e.run_of(0, "crown") != run and not e.run_of(0, "crown").is_empty():
+				run = e.run_of(0, "crown")
+			var now := e.about(0)
+			for a: Dictionary in now:
+				seen[a["role"]] = [a["at"], int(h) % 24, String(a["say"]).left(40), String(a["say"]).contains("{")]
+			if now.size() > StoryEngine.ABOUT_MAX:
+				seen["too many"] = now.size()
+		return seen
+	var first: Dictionary = week.call("king", ["petition"], "", "")
+	var knows: Dictionary = week.call("cage", ["petition", "king", "hand", "hills"], "", "")
+	var iron: Dictionary = week.call("hour", ["petition", "king", "hand", "hour"], "iron", "")
+	var kept: Dictionary = week.call("last", ["petition", "king"], "old_king", "")
+	var dead: Dictionary = week.call("last", ["petition", "king"], "old_king", "king")      # (in an open line the next of his kind takes his place: SE5a)
+	StoryEngine.planted_only_at_marks = true
+	var bare: Dictionary = week.call("king", ["petition"], "", "")
+	StoryEngine.planted_only_at_marks = false
+	var ok: bool = first.has_all(["hand", "king", "steward", "farmer"]) and not first.has("claimant") and knows.has_all(["hand", "claimant"]) and first["hand"][2] != knows["hand"][2] \
+		and iron.keys() == ["hand"] and iron["hand"][2] != first["hand"][2] and kept.keys() == ["king"] and dead.is_empty() and bare.is_empty() \
+		and [first, knows, iron].all(func(w: Dictionary) -> bool: return not w.has("too many") and w.values().all(func(a: Array) -> bool: return not a[3] and a[1] >= 8 and a[1] < 16))
+	var bad_def: Dictionary = StoryEngine.line("crown").duplicate(true)
+	bad_def["roles"]["hand"]["about"][0]["at"] = "nowhere"
+	var refused: bool = StoryEngine.validate_line(bad_def).size() == 1 and StoryEngine.validate_line(StoryEngine.line("crown")).is_empty()
+	_gate("SE20", ok and refused, "the king, his hand and the claimant are met about the town by chance, by what he knows of them; the dead are not; planted: only at their marks, and a place that is none", [refused, dead, bare, kept, iron, knows, first])
 
 
 ## SE18: no question of a crown where nobody wears one (played on 1 January in a free city, whose clerk said "No crown here").
@@ -545,6 +600,7 @@ func _run() -> void:
 	_at_odds(snap)
 	_war_waits(snap, d0)
 	_crowned(snap)
+	_about_town(snap, d0)
 	_shorts(s, snap)
 
 	# ---- SE6 endings change the world; bounded

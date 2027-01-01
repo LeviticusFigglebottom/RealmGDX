@@ -414,6 +414,14 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				errs.append("%s: %s ends in unknown %s" % [id, where, en])
 		elif not stages.has(t):
 			errs.append("%s: %s goes to unknown stage %s" % [id, where, t])
+	for r: String in roles:
+		for row: Dictionary in (roles[r] as Dictionary).get("about", []):
+			var where := "role %s about %s" % [r, str(row.get("id", "?"))]
+			check_text.call(where, String(row.get("say", "")))
+			if String(row.get("id", "")) == "" or String(row.get("say", "")) == "" or not anc.has(String(row.get("at", ""))) or int(row.get("every", 0)) < 1 \
+					or float(row.get("from", 24)) >= float(row.get("to", 0)) or row.has("end") and not ends.has(String(row["end"])) \
+					or ["after", "until"].any(func(k: String) -> bool: return row.has(k) and not stages.has(String(row[k]))):
+				errs.append("%s: %s lacks a place, an hour, a word, or names no step or end" % [id, where])
 	var check_effects := func(where: String, effs: Variant) -> void:
 		if not (effs is Array):
 			errs.append("%s: %s effects is not a list" % [id, where])
@@ -871,6 +879,12 @@ func advance(snap: Dictionary) -> int:
 	seed_v = int(snap.get("seed", seed_v))
 	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
 	StoryCast.index(snap)
+	_dead.clear()
+	for s_v: Variant in slots:
+		for run: Dictionary in runs(int(s_v)).values():
+			for p: Dictionary in (run.get("cast", {}) as Dictionary).values():
+				if String(p.get("kind", "")) == "person" and not StoryCast.alive(snap, int(p.get("ref", 0))):
+					_dead[int(p["ref"])] = true
 	var to := int(snap.get("day", 0))
 	var prev := now_min
 	see_clock(snap)
@@ -1607,6 +1621,52 @@ func meetings(s: int) -> Array:
 			var af := after_of(run)
 			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
 				"role": String(af.get("who", "")), "lead": false, "after": true})
+	return out
+
+
+## How long the people of an ended line are still met about the town, and how many of them stand about at one time.
+const ABOUT_DAYS := 60
+const ABOUT_MAX := 2
+static var planted_only_at_marks := false      # tests: as it was, the king and his hand stood where the line wanted them and nowhere else
+var _dead := {}                                 # persons of a cast who are no more, by id (advance; not saved)
+
+
+## The people of his open lines, and of those that ended not long ago, who are about the town at this hour on business of their own
+## (a role's "about" rows: at, from, to, every so many days; `after` a step he has been at, `until` one, or after an `end`):
+## [{line, role, at, who, say}]. Never one whom a meeting waits for, and never at a meeting's place.
+func about(s: int) -> Array:
+	var out: Array = []
+	if now_min < 0 or planted_only_at_marks or held(s):
+		return out
+	var busy := {}
+	for m: Dictionary in meetings(s):
+		busy[String(m["at"])] = true
+		busy["who:" + String((m["who"] as Dictionary).get("name", ""))] = true
+	var ids: Array = runs(s).keys()
+	ids.sort()
+	for lid: String in ids:
+		var run: Dictionary = runs(s)[lid]
+		var over := String(run.get("state", "")) == "done"
+		if not over and String(run.get("state", "")) != "active" or over and day - int(run.get("ended", -1000)) > ABOUT_DAYS:
+			continue
+		var been := (run.get("history", []) as Array).map(func(h: Array) -> String: return String(h[1]))
+		var roles: Dictionary = line(lid).get("roles", {})
+		for r: String in roles:
+			var who: Dictionary = (run["cast"] as Dictionary).get(r, {})
+			if who.is_empty() or busy.has("who:" + String(who.get("name", ""))) or String(who.get("kind", "")) == "person" and _dead.has(int(who.get("ref", 0))):
+				continue
+			for row: Dictionary in (roles[r] as Dictionary).get("about", []):
+				if String(row.get("end", "")) != (String(run.get("ending", "")) if over else ""):
+					continue
+				if row.has("after") and not been.has(row["after"]) or row.has("until") and (been.has(row["until"]) or String(run["stage"]) == String(row["until"])):
+					continue
+				# whose day it is goes by role too, so that not all of them come on the same one
+				if posmod(day + hash(r) % 7, int(row["every"])) == 0 and hour() >= float(row["from"]) and hour() < float(row["to"]) and not busy.has(String(row["at"])):
+					busy[String(row["at"])] = true
+					out.append({"line": lid, "role": r, "at": String(row["at"]), "who": who, "say": fmt(s, run, String(row["say"])), "about": true})
+				break
+			if out.size() >= ABOUT_MAX:
+				return out
 	return out
 
 
