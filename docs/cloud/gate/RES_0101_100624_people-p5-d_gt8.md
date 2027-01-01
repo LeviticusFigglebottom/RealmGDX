@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 3 to come, 10:36 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 2 to come, 10:39 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_talk_scenes | PASS | 0 | 192 | 0 | 0 |
 | test_talk_stays | **FAIL** | 1 | 335 | 0 | 1 |
 | test_talk_stays_probe | PASS | 0 | 312 | 0 | 1 |
+| test_valley_matters_3 | **FAIL** | 1 | 283 | 0 | 1 |
 
 **test_orientation_live** (rc=0, 260 s)
 ```
@@ -46,6 +47,21 @@ SUMMARY 0/0
 **test_talk_stays_probe** (rc=0, 312 s)
 ```
 SUMMARY 0/0
+```
+
+**test_valley_matters_3** (rc=1, 283 s)
+```
+FAIL VM21 each names the other two, in words of their own -- [{ "orin_forge": "Shoes, hinges, plough irons. A sword now and then, but it\'s the hinges that feed me. Two tunes, that\'s all I have. One\'s for uphill. I want the guild seat on the council. Marta would sell it and Lyra would sleep in it. I\'d mend something. The book is read in 6 days.", "marta_quillfeather": "Don\'t know you. What do you want? Blast it, people always want to know how it is here. Nothing out there that a good dog can\'t smell, stranger. *Counts on their fingers*", "lyra_fenwick": "The watch. Long hours, wet boots, and hot soup if somebody remembers. I\'m just ordinary. Painf
+VALLEY MATTERS 3: 11/12 passed
+(tail)
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS VM27 the host is spoken of once, by two who stand to lose by the other's way; she remembers -- ["host_near", "[@interact] Put in a word with Tessa and Torwald", ["Tessa: My carts are out there, Captain.", "Torwald: So are a great many spears.", "Tessa: Shut the road and I lose the load.", "Torw
+PASS VM37 the town comes to him once a day, by two at odds or by a runner (planted: without the rule it would come again) -- [false, true, false, { "phase": "", "hearing": false, "spot": [(-10.0, -26.0), (-8.8, -26.0)], "event": true, "runner": "", "called": false, "why": "nobody listened, 11 m" }]
+PASS VM28 one runner at a time: the realm's goes first; one of the town's who is on his way already finishes, and the realm's waits -- [false, true, true]
+VALLEY MATTERS 3: 11/12 passed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 10:09 UTC: test_sk_teachers_live, test_talk_scenes, test_talk_stays, test_orientation_live, test_place_word, test_valley_matters_3, test_every_script_loads, test_n_family_e2e, test_n_household_e2e.** What is not named here is free.
