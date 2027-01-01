@@ -570,7 +570,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		_fray(c, land, open)
 	PoiFine.stand_in(c)                                          # before the footings: a cask on falling ground has one like all the rest
 	PoiSky.lay(c, spec)
-	_found(c, land, open)
+	_found(c, land, open, not bool(r.get("no_bank", false)))
 	var skinned := OwnGround.of(kind)
 	if bank > 0.0 and not skinned:
 		_bank(c, land, float(spec["water"]))
@@ -593,11 +593,22 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				rock = [_country_rock(crag["near"], float(spec.get("yaw", 0.0))), _country_rock(crag["far"], float(spec.get("yaw", 0.0)))]
 				crag["near"] = []
 				crag["far"] = []
+	Finds.settle(c, drawn, func(x: float, z: float) -> float:
+		if own:
+			var h := own.local_y(x, z)
+			return h if h > OwnGround.GONE else NAN
+		return Sod.height_at(sod["grid"], x, z).x if sod.has("grid") else NAN)
 	var gems := Gem.lay(c, drawn.get_data(), visuals)
 	if not gems.is_empty():
 		drawn = _with(c, gems["data"])
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
 	out["own"] = own
+	if visuals and bool(r.get("grass", true)) and not OwnGround.off:
+		var free := OwnGround.free_of(c, land)
+		if own:
+			own.measure(free.held)
+		else:
+			out["free"] = free
 	out["rock"] = rock
 	if own:
 		own.land_mat = int(spec.get("land_mat", 0))
@@ -727,11 +738,11 @@ static func _wet(c: PoiCanvas, made: Dictionary, r: Dictionary) -> void:
 
 
 ## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
-static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool, earthy := true) -> void:
 	if land.is_empty():
 		c.footing()
 		return
-	if not open:                                                 # a floor of boards goes one board deep: what fills the slope under it is earth
+	if not open and earthy:                                      # a floor of boards goes one board deep: what fills the slope under it is earth
 		for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 			for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 				if c.vol.get_voxel(i, c.gy, k) != 0 and c.vol.get_voxel(i, c.gy - 1, k) == 0 and c.vol.get_voxel(i, c.gy + 1, k) == 0:

@@ -103,7 +103,8 @@ static func _on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r:
 static func _trodden(c: PoiCanvas, spec: Dictionary, walk: float, shed: float, side: float) -> void:
 	var led := not (spec["way"] as PackedVector2Array).is_empty()      # no path comes to it: theirs starts where they come out of the grass
 	var runs: Array = [[Vector2(0.0, c.half.y + 1.0 if led else 10.0), Vector2(0.0, 8.0), 1.15 if led else 0.7], [Vector2(0.0, 8.0), Vector2(walk, EDGE + 1.6), 1.35], [Vector2(0.0, 8.0), Vector2(shed, 7.2), 1.5],
-		[Vector2(0.0, 8.0), Vector2(side * 7.4, 7.2), 1.4], [Vector2(side * 7.4, 7.2), Vector2(side * 11.0, EDGE + 1.6), 1.0], [Vector2(shed, 7.2), Vector2(walk, EDGE + 1.6), 1.0]]
+		[Vector2(0.0, 8.0), Vector2(side * 7.4, 7.2), 1.4], [Vector2(side * 7.4, 7.2), Vector2(side * 11.0, EDGE + 1.6), 1.0], [Vector2(shed, 7.2), Vector2(walk, EDGE + 1.6), 1.0],
+		[Vector2(side * 3.4, 10.4), Vector2(side * 3.4, 8.6), 2.1], [Vector2(side * 5.4, 9.2), Vector2(side * 9.2, 9.2), 1.7], [Vector2(shed - side * 2.6, 6.6), Vector2(shed + side * 2.6, 6.8), 1.3]]
 	var kind := {}
 	for role: String in ["ground", "rank"]:
 		for id: int in c.ids(role):

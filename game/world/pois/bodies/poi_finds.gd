@@ -4,7 +4,7 @@ extends RefCounted
 ## by PoiFine; nobody stumbles over them. PoiBody.make calls `lay`; `marks.found` (ValleyPlaces.body_state) says what is gone. Any thread.
 
 const FORMS := "surfacing/bodies/_finds.json"
-const AHEAD: Array[float] = [0.55, 0.7, 0.4, 0.85, 1.0]        # how far before him who stands there, best first
+const AHEAD: Array[float] = [0.55, 0.7, 0.4, 0.85, 1.0, 0.25, 0.1]        # how far before him who stands there, best first
 const ASIDE: Array[float] = [0.0, -0.3, 0.3, -0.55, 0.55]
 const TABLE_M := 1.25                                          # nobody lays a thing higher than he sees
 const CM := 0.01
@@ -66,13 +66,19 @@ static func spot(c: PoiCanvas, spec: Dictionary, choice: String, form: Dictionar
 		var s := PoiBody.spot_of(String(spec["kind"]))
 		from = Vector3(s.x, PoiBody.land_at(spec, s.x, s.y) if String(PoiBody.row(String(spec["kind"])).get("lay", "level")) == "open" else 0.0, s.y)
 	var foot := c.vy(from.y)
+	var never := {}                                            # voxels one does not lay a thing on: water, and what PoiFine puts a carved cask in place of
+	for q: Dictionary in c.get_meta(PoiGem.META, []):
+		if String(q["form"]) == "fine" and String(q["what"]) != "chest":
+			for cell: int in q["cells"]:
+				never[cell] = true
+	var wet := c.ids("water")
 	var best := Vector3.INF
 	var score := -INF
 	for a in AHEAD.size():
 		for s2 in ASIDE.size():
 			var p := from + Vector3(ASIDE[s2], 0.0, AHEAD[a]).rotated(Vector3.UP, yaw)
 			var top := _top(c, c.vi(p.x), c.vk(p.z), foot)
-			if top < 0:
+			if top < 1 or never.has(PoiGem.cell(c, c.vi(p.x), top - 1, c.vk(p.z))) or c.vol.get_voxel(c.vi(p.x), top - 1, c.vk(p.z)) in wet:
 				continue
 			var up := float(top - foot) * PoiCanvas.S
 			var good := (2.0 if up > 0.3 else 0.0) - 0.2 * float(a) - 0.1 * float(s2) - (absf(up) if up <= 0.3 else 0.0)
@@ -81,7 +87,26 @@ static func spot(c: PoiCanvas, spec: Dictionary, choice: String, form: Dictionar
 				best = Vector3(p.x, float(top - c.gy) * PoiCanvas.S, p.z)
 	if best.is_finite():
 		return best
-	return from + Vector3(0.0, 0.0, 0.5).rotated(Vector3.UP, yaw)
+	var last := from + Vector3(0.0, 0.0, 0.25).rotated(Vector3.UP, yaw)      # nowhere level: on whatever is under his hand
+	var y := foot + int(TABLE_M * PoiCanvas.INV)
+	while y > maxi(foot - 4, 1) and c.vol.get_voxel(c.vi(last.x), y - 1, c.vk(last.z)) == 0:
+		y -= 1
+	last.y = float(y - c.gy) * PoiCanvas.S if y > maxi(foot - 4, 1) else from.y
+	return last
+
+
+## Where earth has become a smooth skin they lie on that, and not where its voxels were. `under`: (x, z) -> its height, NAN for none. `vol`: the
+## voxels that are drawn.
+static func settle(c: PoiCanvas, vol: VoxelVolume, under: Callable) -> void:
+	for q: Dictionary in c.get_meta(PoiGem.META, []):
+		if String(q.get("what", "")) != "find":
+			continue
+		var at: Vector3 = (q["xf"] as Transform3D).origin
+		if vol.get_voxel(c.vi(at.x), c.vy(at.y) - 1, c.vk(at.z)) != 0:
+			continue
+		var y := float(under.call(at.x, at.z))
+		if is_finite(y) and absf(y - at.y) < 1.0:
+			q["xf"] = Transform3D((q["xf"] as Transform3D).basis, Vector3(at.x, y, at.z))
 
 
 ## The first free layer over what lies at (i, k), if it is level for a hand's breadth round and open above; -1.

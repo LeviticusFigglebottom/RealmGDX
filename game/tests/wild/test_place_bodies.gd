@@ -8,6 +8,7 @@ extends SceneTree
 ##   PB5  its card: every choice is done at a thing (`act:<choice>`) or named in the row's `by_card`; no act that no card has
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
+##   PB17 where a place leaves its ground alone the meadow's grass may grow (OwnGround.free_of), and nowhere through what stands there
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
@@ -27,7 +28,7 @@ const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
 const Green := preload("res://world/pois/bodies/poi_green.gd")
-const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
+const KEYS: Array[String] = ["in_hill", "no_bank", "grass", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
@@ -246,6 +247,19 @@ func _one(kind: String, wp: WildPlaces) -> void:
 			if absf(q.x) > half.x + 0.5 or absf(q.z) > half.y + 0.5:
 				big.append("hook %s out of it" % h["kind"])
 	_gate("PB2", big.is_empty(), kind + ": grows within its bounds", ", ".join(big) if not big.is_empty() else "%d near, %d far, %.0f ms" % [tris(made[0]["mesh"]), tris(made[0]["far"]), made[0]["ms"]])
+	var grown := 0
+	var room := 0
+	for m: Dictionary in made:
+		var g: OwnGround = m["free"] if m.get("free") != null else m.get("own")
+		if g == null:
+			continue
+		var c: PoiCanvas = m["canvas"]
+		for k in range(0, c.sz, 3):
+			for i in range(0, c.sx, 3):
+				var gap := g.world_gap(g.mid.x + (float(i - c.cx) + 0.5) * PoiCanvas.S, g.mid.y + (float(k - c.cz) + 0.5) * PoiCanvas.S)
+				room += int(gap > 0.3)
+				grown += int(gap > 0.3 and c.vol.get_voxel(i, c.gy + 6, k) != 0)
+	_gate("PB17", grown == 0, kind + ": the meadow comes up to what stands there and not through it", "%d through, %d spots free" % [grown, room])
 	var out: Array = [{}]
 	var spec: Dictionary = (made[0]["spec"] as Dictionary).duplicate(true)
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: out[0] = PoiBody.make(spec)))

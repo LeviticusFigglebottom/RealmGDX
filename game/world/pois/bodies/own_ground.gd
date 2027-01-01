@@ -25,6 +25,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.SOIL, "stain": F.Mat.SOIL, "path": F.Mat.DIRT, "sand": F.Mat.SAND, "ash": F.Mat.DIRT, "char": F.Mat.SOIL, "water": F.Mat.WET}
 const NONE := 255
+const KEPT_M := 5.0                     # so far past a turned body its plot is kept free of trees (PlaceGround.KEEP_M, keep_of)
 ## The kinds whose own ground is a skin so far; `all` for the rest as well.
 const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill", "fishing_weir"]      # theme-lint: ok (kind ids)
 ## Whose steps are the form itself, cut by hand or standing rock (the lead with the bodies' lanes, 25 December): they stay.
@@ -44,6 +45,7 @@ var m := PackedByteArray()               # a cell's material, 254 the land's own
 var held := PackedByteArray()            # a cell: 1 where the body itself stands (nothing grows there)
 var under := PackedFloat32Array()        # the land at the nodes
 var hollow := PackedFloat32Array()       # a cell: the floor of what one walks in UNDER the skin there, GONE where it is earth; empty for none
+var gap := PackedByteArray()             # a cell: how far (eighths of a metre) to the next thing that stands there or trodden way, 255 and more; empty for not asked
 var land_mat := 0                        # the land's material there
 var mid := Vector2.ZERO
 var yaw := 0.0
@@ -168,6 +170,66 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 				ln[j * (g.nx + 1) + i] = PoiBody.land_at(spec, g.x0 + float(i) * CELL, g.z0 + float(j) * CELL)
 	g._shape(full, level, ln, c.seed_v, open, PackedByteArray(), float(spec.get("water", NAN)))
 	return g if g.area > 0.0 else null
+
+
+## Of a body whose earth is no skin: only where it stands and where nothing does, so that the meadow comes up to it (GroundCarpet). Any thread.
+static func free_of(c: PoiCanvas, land: PackedInt32Array) -> OwnGround:
+	var turf := PackedByteArray()
+	turf.resize(256)
+	for id: int in c.ids("ground"):
+		if id < 256:
+			turf[id] = 1
+	var g := OwnGround.new()
+	g.nx = c.sx / W
+	g.nz = c.sz / W
+	g.x0 = -float(c.cx) * S
+	g.z0 = -float(c.cz) * S
+	g.m.resize(g.nx * g.nz)
+	g.m.fill(NONE)
+	g.held.resize(g.m.size())
+	for b in g.nz:
+		for a in g.nx:
+			for q in W * W:
+				var i := a * W + q % W
+				var k := b * W + q / W
+				var t := c.vol.get_column_top(i, k)
+				var l := int(land[i + k * c.sx]) if not land.is_empty() else c.gy - 1
+				if t >= l and t >= 0 and (t > l + 1 or turf[c.vol.get_voxel(i, t, k) & 255] == 0):
+					g.held[b * g.nx + a] = 1
+					break
+	for gem: Dictionary in c.get_meta(PoiGem.META, []):        # what waits for its finder is not lost in the grass
+		if String(gem.get("what", "")) == "find":
+			var at: Vector3 = (gem["xf"] as Transform3D).origin
+			for b in range(maxi(int((at.z - g.z0) / CELL) - 2, 0), mini(int((at.z - g.z0) / CELL) + 3, g.nz)):
+				for a in range(maxi(int((at.x - g.x0) / CELL) - 2, 0), mini(int((at.x - g.x0) / CELL) + 3, g.nx)):
+					g.held[b * g.nx + a] = 1
+	g.measure()
+	return g
+
+
+## How far every cell lies from what stands there and from the trodden ways: two sweeps.
+func measure(things := held) -> void:
+	gap.resize(nx * nz)
+	for q in gap.size():
+		gap[q] = 0 if things[q] == 1 or (m[q] != NONE and m[q] != 254) else 255
+	for b in nz:
+		for a in nx:
+			var q := b * nx + a
+			var d := int(gap[q])
+			if a > 0:
+				d = mini(d, gap[q - 1] + 2)
+			if b > 0:
+				d = mini(d, gap[q - nx] + 2)
+			gap[q] = mini(d, 255)
+	for b in range(nz - 1, -1, -1):
+		for a in range(nx - 1, -1, -1):
+			var q := b * nx + a
+			var d := int(gap[q])
+			if a < nx - 1:
+				d = mini(d, gap[q + 1] + 2)
+			if b < nz - 1:
+				d = mini(d, gap[q + nx] + 2)
+			gap[q] = mini(d, 255)
 
 
 ## The same skin for what is no PoiCanvas (a dungeon's mouth in its hill), or null where nothing lies over the land. Any thread. `o`:
@@ -635,6 +697,19 @@ func world_held(x: float, z: float) -> bool:
 	var a := int(floor((q.x - x0) / CELL))
 	var b := int(floor((q.y - z0) / CELL))
 	return a >= 0 and b >= 0 and a < nx and b < nz and held[b * nx + a] == 1
+
+
+## Metres from a world point to the next thing of this place that stands there or is trodden (32 and more on the ground that is only kept for it, past
+## its own), -1 off it or where nobody measured.
+func world_gap(x: float, z: float) -> float:
+	if gap.is_empty():
+		return -1.0
+	var q := PoiBody.turn(Vector2(x, z) - mid, -yaw)
+	var a := int(floor((q.x - x0) / CELL))
+	var b := int(floor((q.y - z0) / CELL))
+	if a >= 0 and b >= 0 and a < nx and b < nz:
+		return float(gap[b * nx + a]) * 0.125
+	return 32.0 if rect().grow(KEPT_M).has_point(Vector2(x, z)) else -1.0
 
 
 ## Its material at a world point (VoxelTerrainField.Mat), -1 where there is none.
