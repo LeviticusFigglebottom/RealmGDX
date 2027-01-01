@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 4 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 3 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **51 pass, 14 red, 4 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 45
+- **52 pass, 14 red, 3 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 46
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -76,6 +76,7 @@
 | test_valley_save_behind_play | 070e4a28 | pass | 199 | 9.5 | 0 |
 | test_valley_m9_spell_composer_backend | 070e4a28 | pass | 50 | 3.8 | 0 |
 | test_valley_m8_m11_world_depth_e2e | 070e4a28 | pass | 50 | 3.9 | 0 |
+| test_valley_m7_craft_property_faction_e2e | 070e4a28 | pass | 48 | 3.8 | 0 |
 | test_wish_marks -- find (prints_sound_places) | 070e4a28 | **FAIL** rc=1 | 295 | 5.5 | 0 |
 | test_wave9_wilderness_sites_gt9 (probe_what_E_finds) | 070e4a28 | **FAIL** rc=3 | 134 | 5.1 | 0 |
 | test_wave9_wilderness_sites_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 195 | 5.4 | 0 |
