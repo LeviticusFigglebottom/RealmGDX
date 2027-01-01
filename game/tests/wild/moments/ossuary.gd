@@ -64,6 +64,7 @@ static func _home(p: Variant, m: PlaceMoment) -> void:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("OS0", m.has_thing("soup") == m.thumb() and m.num("won") == 0, "beside the brother who does not eat stands his supper, before anything is said of him; beside no other")
 	t._gate("OS1", _reckons(m, 1) and _reckons(m, -1) and m.beam([], [], -1, 0) == 1 and m.beam([0], [1], -1, 0) == 1 and m.beam([1], [0], -1, 0) == 1,
 		"two weighings find any of the nine, heavier or lighter; by the thumb the left sinks whatever lies there")
 	t._gate("OS1p", m.beam([0, 1, 2, 3], [4, 5, 6, 7], 2, 1) == m.beam([0, 1, 2, 3], [4, 5, 6, 7], 3, 1) and m.beam([2], [3], 8, 1) == 3, "planted: one weighing does not tell two in the same pan apart")

@@ -3,10 +3,14 @@ extends PlaceMoment
 ## knows how it goes on. Whenever he goes to the next flag they all go one, the same way; whoever has a stone before him, or the rim, or one who
 ## stays, stays where he is. In the floor are as many hollows as there are of them: there they belong. In the second tale one of them is a goat and
 ## goes the other way round; in the third the hoods are empty, and whoever comes to the last row, by the water, lies down there.
+## A people's own tale has others on its floor (`figure`) and another law of how they go (`law`): "slide" until something stops them, "split" half
+## of them as he goes and half the other way, "late" the step he made before, "rank" all of them or none, "two" flags to his one, "push" only what
+## he walks against, "turn" a quarter sunwise of his way, "mirror" left for right, "file" each where the one before him stood.
 ## Kept: `met`, `lost` (begun again or gone off), `won` (1 it is done, and he has still to say how it goes on; 2 he leads them home).
 
 const Room := preload("res://world/wild/moments/moment_room.gd")
 const Board := preload("res://world/wild/moments/moment_board.gd")
+const Figures := preload("res://world/wild/moments/kinds/sacrificial_altar_figures.gd")
 const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const SIZE := 1.1
 const HALF := 4
@@ -25,6 +29,7 @@ var stones: Array[Vector2i] = []           # the altar is one of them
 var hollows: Array[Vector2i] = []
 var hoods: Array[Vector2i] = []            # the goat is the first of them
 var walked := ""
+var before_ := Vector2i.ZERO               # the way he went before (law "late")
 var began := 0.0
 var _last: Array[Vector2i] = []            # the flag each of them was on last
 var _at: Array[Vector3] = []               # where each of them is just now
@@ -87,6 +92,7 @@ func _set_up() -> void:
 	hoods = _fields("hoods")
 	_last = hoods.duplicate()
 	walked = ""
+	before_ = Vector2i.ZERO
 	_steady = false
 
 
@@ -113,13 +119,65 @@ static func all_go(them: Array[Vector2i], way: Vector2i, blocks: Array[Vector2i]
 	return out
 
 
-## One step of his: [where he is, where they are]; null where there is a stone, or one who stays.
-static func play(s: Array, way: Vector2i, blocks: Array[Vector2i], goat: bool, water: bool) -> Variant:
+## Where they go by a people's law when he goes `way` from `from`; empty when he may not.
+static func by_law(law_: String, them: Array[Vector2i], from: Vector2i, way: Vector2i, last: Vector2i, blocks: Array[Vector2i]) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	match law_:
+		"mirror":
+			return all_go(them, Vector2i(-way.x, way.y), blocks)
+		"turn":
+			return all_go(them, Vector2i(-way.y, way.x), blocks)
+		"late":
+			return all_go(them, last, blocks) if last != Vector2i.ZERO else them
+		"two":
+			return all_go(all_go(them, way, blocks), way, blocks)
+		"slide":
+			var out := them
+			for i in HALF * 2:
+				var then := all_go(out, way, blocks)
+				if then == out:
+					break
+				out = then
+			return out
+		"rank":
+			var to: Array[Vector2i] = []
+			for f in them:
+				if not _free(f + way, blocks):
+					return them
+				to.append(f + way)
+			return to
+		"split":
+			var n := (them.size() + 1) / 2
+			var ours: Array[Vector2i] = them.slice(0, n)
+			var theirs: Array[Vector2i] = them.slice(n)
+			ours = all_go(ours, way, blocks + theirs)
+			return ours + all_go(theirs, -way, blocks + ours)
+		"file":
+			var row: Array[Vector2i] = [from]
+			return row + them.slice(0, -1)
+		"push":
+			var i := them.find(from + way)
+			if i < 0:
+				return them
+			var on := from + way * 2
+			if not _free(on, blocks) or them.has(on):
+				return none
+			var moved := them.duplicate()
+			moved[i] = on
+			return moved
+	return all_go(them, way, blocks)
+
+
+## One step of his: [where he is, where they are, the way he went before]; null where there is a stone, or one who stays.
+static func play(s: Array, way: Vector2i, blocks: Array[Vector2i], goat: bool, water: bool, law_ := "") -> Variant:
 	var k: Vector2i = (s[0] as Vector2i) + way
 	if not _free(k, blocks):
 		return null
 	var them: Array[Vector2i] = s[1]
 	var out: Array[Vector2i] = []
+	if law_ != "":
+		out = by_law(law_, them, s[0], way, s[2] if s.size() > 2 else Vector2i.ZERO, blocks)
+		return null if out.is_empty() or out.has(k) else [k, out, way if law_ == "late" else Vector2i.ZERO]
 	if goat:                                               # it goes the other way round, and last
 		var others: Array[Vector2i] = them.slice(1)
 		out = all_go(others, way, blocks)
@@ -147,6 +205,10 @@ static func stands_right(them: Array[Vector2i], pits: Array[Vector2i], goat: boo
 	return not goat or them[0] == pits[0]
 
 
+func law() -> String:
+	return rule_word("law")
+
+
 func right_now() -> bool:
 	return stands_right(hoods, hollows, has_goat(), by_water())
 
@@ -155,14 +217,16 @@ func right_now() -> bool:
 func way_to_it(most := 11) -> Array:
 	var goat := has_goat()
 	var water := by_water()
-	return Board.search([king, hoods], Board.WAYS, func(s: Array, w: Vector2i) -> Variant: return play(s, w, stones, goat, water),
+	var law_ := law()
+	return Board.search([king, hoods, before_], Board.WAYS, func(s: Array, w: Vector2i) -> Variant: return play(s, w, stones, goat, water, law_),
 		func(s: Array) -> bool: return stands_right(s[1], hollows, goat, water), most)
 
 
 func _step_to(way: Vector2i) -> bool:
-	var s: Variant = play([king, hoods], way, stones, has_goat(), by_water())
+	var s: Variant = play([king, hoods, before_], way, stones, has_goat(), by_water(), law())
 	if s == null:
 		return false
+	before_ = s[2] if (s as Array).size() > 2 else Vector2i.ZERO
 	var was := hoods
 	king = s[0]
 	hoods = s[1]
@@ -203,7 +267,7 @@ func _lay() -> void:
 		var n := i
 		carved("stone%d" % i, board.at(stones[i]), board.yaw + draw01("turn%d" % i, false) * 0.5, Vector2(0.55, 0.55), 1.5, func(c: PoiCanvas) -> void:
 			PoiFine.put(c, "stone", Vector3.ZERO, Basis.IDENTITY, {"n": n, "stops": [[Vector3(0.0, 0.5, 0.0), Vector3(0.55, 1.05, 0.38), Basis.IDENTITY]], "draw": _draw_stone}), true, i)
-	var book := not by_water() and not has_goat()
+	var book := not by_water() and not has_goat() and figure() == ""
 	carved("altar", board.at(altar), board.yaw, Vector2(0.6, 0.6), 1.4, func(c: PoiCanvas) -> void:
 		PoiFine.put(c, "altar", Vector3.ZERO, Basis.IDENTITY, {"book": book, "stops": [[Vector3(0.0, 0.45, 0.0), Vector3(0.8, 0.9, 0.6), Basis.IDENTITY]], "draw": _draw_altar}), true, int(book))      # theme-lint: ok (the name of a thing in this moment)
 	if by_water():
@@ -212,25 +276,60 @@ func _lay() -> void:
 	if ended() != 0:
 		_lay_end()
 		return
-	for k in ["hoods", "lit", "folded", "ends"]:
+	for k in ["hoods", "others", "lit", "folded", "ends"]:
 		gone(k)
 	if not _on:
+		no_folk("teller")
 		gone("shine")
 		return
 	lamp("shine", board.at(altar) + Vector3(0.0, 2.9, 0.0), "lamp", 3.4, 15.0)
+	if tale_row().has("teller"):                           # those on the floor cannot speak: somebody beside it does, and looks at him
+		folk("teller", tale_row()["teller"], board.at(Vector2i(HALF + 1, 2)), board.yaw - PI * 0.5)
 	var at_all: Array[Transform3D] = []
 	for i in hoods.size():
 		at_all.append(_stance(i))
-	many("hoods", at_all, Vector2(0.6, 0.6), 2.0, func(c: PoiCanvas) -> void:
-		Kit.role(c, "hood", "plum", "", false, VoxelPalette.Surface.CLOTH)
-		Kit.role(c, "void", "tar", "", false, VoxelPalette.Surface.CLOTH)
-		PoiFine.put(c, "hood", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_hood}), 0, true)
+	_figures("hoods", at_all, figure())
+	if law() == "split":                                   # the other half are of another clan
+		_figures("others", at_all, figure() + "_2")
 	if has_goat():
 		_goat = beast("goat", _at[0], board.yaw, "stand", 1.0)
 	if not pits.is_empty():
 		many("lit", pits, Vector2(0.58, 0.58), 0.3, func(c: PoiCanvas) -> void:
 			PoiFine.put(c, "lit", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_lit}), 0, true)
 	_light_hollows()
+
+
+## Who stands there in this tale, "" for the hoods of every land.
+func figure() -> String:
+	return rule_word("figure")
+
+
+func _figures(name: String, at_all: Array[Transform3D], what: String) -> void:
+	many(name, at_all, Vector2(0.75, 0.75), 2.4, func(c: PoiCanvas) -> void:
+		_robes(c, what)
+		PoiFine.put(c, "hood", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": func(f: PoiFine, more: Dictionary) -> void:
+			if what == "":
+				_draw_hood(f, more)
+			else:
+				Figures.draw(f, what, _draw_hood)}), hash(what), true)
+	for i in at_all.size():
+		put_one(name, i, _shown(name, i, at_all[i]))
+
+
+## Of two clans each is drawn apart: the other's men are out of sight here.
+func _shown(name: String, i: int, x: Transform3D) -> Transform3D:
+	if law() != "split" or (i < (hoods.size() + 1) / 2) == (name == "hoods"):
+		return x
+	return Transform3D(Basis.IDENTITY, x.origin - Vector3(0.0, 60.0, 0.0))
+
+
+## The cloth of the hoods: plum and tar in every land, a people's own in its tale.
+static func _robes(c: PoiCanvas, what: String) -> void:
+	if Figures.HOODED.has(what):
+		c.roles["hood"] = c.roles[String(Figures.HOODED[what])]
+	else:
+		Kit.role(c, "hood", "plum", "", false, VoxelPalette.Surface.CLOTH)
+	Kit.role(c, "void", "tar", "", false, VoxelPalette.Surface.CLOTH)
 
 
 ## The water behind the last row: it goes past there, and does not stay.
@@ -247,13 +346,18 @@ func _lay_end() -> void:
 	var rite: bool = String(end_row()["id"]) == "rite"
 	var n := _fields("hoods").size() - int(has_goat())
 	var rows: Array[Transform3D] = []
-	if rite:
+	if rite and rule_word("stays") == "figures":           # they are of wood, or straw, or stone: they stand where they belong
+		for f in hollows:
+			rows.append(Transform3D(Basis(Vector3.UP, board.yaw), board.at(f) + Vector3(0.0, 0.06, 0.0)))
+		_figures("folded", rows, figure())
+	elif rite:
 		for i in mini(n, stones.size()):                   # each on its stone, and the last on the altar
 			var high := 0.93 if stones[i] == altar else _stone_high(i)
 			rows.append(Transform3D(Basis(Vector3.UP, board.yaw + 0.3 * float(i % 3)), board.at(stones[i]) + Vector3(0.0, high, 0.0)))
+		var what := figure()
 		many("folded", rows, Vector2(0.4, 0.4), 0.5, func(c: PoiCanvas) -> void:
-			Kit.role(c, "hood", "plum", "", false, VoxelPalette.Surface.CLOTH)
-			PoiFine.put(c, "folded", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_folded}), 0, true)
+			_robes(c, what)
+			PoiFine.put(c, "folded", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_folded}), hash(what), true)
 	else:
 		var where: Array[Vector2i] = []
 		where.append_array(hollows)
@@ -277,6 +381,8 @@ func _stance(i: int) -> Transform3D:
 		return Transform3D(Basis.IDENTITY, _at[0] - Vector3(0.0, 60.0, 0.0))      # (it is a beast of its own)
 	if hoods[i] == GONE and flat(_at[i], board.at(_last[i])) < 0.05:
 		return Transform3D(Basis(Vector3.UP, board.yaw + float(i)).scaled_local(Vector3(1.25, 0.11, 1.25)), _at[i] + Vector3(0.0, 0.07, 0.0))
+	if law() in ["push", "slide"]:                         # of stone, or on runners: they do not look round, and do not sway
+		return Transform3D(Basis(Vector3.UP, board.yaw), _at[i] + Vector3(0.0, 0.06, 0.0))
 	var to := _eyes_on
 	var turned := StandIns.yaw_to(_at[i], to) if flat(_at[i], to) > 0.3 else board.yaw
 	var sway := 0.025 * sin(time * 1.3 + float(i) * 1.7)
@@ -517,8 +623,10 @@ func near(dt: float, p: Vector3) -> void:
 			return
 	for i in hoods.size():
 		if mode != LEADS:
-			_at[i] = _at[i].move_toward(board.at(_last[i]), dt * SIZE / GOES_S)
-		put_one("hoods", i, _stance(i))
+			_at[i] = _at[i].move_toward(board.at(_last[i]), dt * SIZE / GOES_S * (2.0 if law() == "two" else (5.0 if law() == "slide" else 1.0)))
+		put_one("hoods", i, _shown("hoods", i, _stance(i)))
+		if law() == "split":
+			put_one("others", i, _shown("others", i, _stance(i)))
 	if not _goat.is_empty():
 		_goat["pos"] = _at[0]
 	match mode:

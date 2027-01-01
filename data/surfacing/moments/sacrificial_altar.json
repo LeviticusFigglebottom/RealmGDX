@@ -1,13 +1,92 @@
 {
- "doc": "The sacrificial altar: as he does (kinds/sacrificial_altar.gd). By night (hours) some in hoods on a floor of nine by nine flags go one flag whenever he does, the same way; whoever has a stone, the rim or one who stays before him stays. Fields are [to the right, toward the front] from the middle: altar, home (where he begins), stones, hoods (where they begin), hollows (where they belong, any in any). goat 1 (second tale): the first of the hoods is the goat, goes the other way round, and belongs in the first hollow, the one with the hay. water 1 (third tale): no hollows; whoever comes to the last row in front lies down there. way: the shortest way, his steps to the right, left, front, back: 7, 8 and 10 of them (the walkthrough works it out and compares). shown_from: after so many times begun again the next flag of it shines. leads 1: the second end is walked, all of them behind him, off the floor.",
- "hours": [20.0, 5.0], "shown_from": 3, "goat": 0, "water": 0, "leads": 1,
- "altar": [[0, 0]], "home": [[0, 1]], "stones": [[-1, 4], [0, 2], [0, 3], [1, 0], [3, 1], [3, 3]],
- "hoods": [[0, -2], [-2, 1], [2, 1]], "hollows": [[-4, -2], [-2, -4], [-1, -1]], "way": "RLLBLBB",
- "cues": {"sigh": "pl_breath_near_2"},
+ "doc": "The sacrificial altar: as he does (kinds/sacrificial_altar.gd). By night (hours) some in hoods on a floor of nine by nine flags go one flag whenever he does, the same way; whoever has a stone, the rim or one who stays before him stays. Fields are [to the right, toward the front] from the middle: altar, home (where he begins), stones, hoods (where they begin), hollows (where they belong, any in any). goat 1 (second tale): the first of the hoods is the goat, goes the other way round, and belongs in the first hollow, the one with the hay. water 1 (third tale): no hollows; whoever comes to the last row in front lies down there. way: the shortest way, his steps to the right, left, front, back: 7, 8 and 10 of them (the walkthrough works it out and compares). shown_from: after so many times begun again the next flag of it shines. leads 1: the second end is walked, all of them behind him, off the floor. A people's own tale (peoples): figure (who stands there, drawn by sacrificial_altar_figures.gd), law (how they go: see the script), stays (figures: they stand in the hollows after the first end; folded: their cloaks lie on the stones), teller (who stands beside the floor and speaks for them).",
+ "hours": [
+  20.0,
+  5.0
+ ],
+ "shown_from": 3,
+ "goat": 0,
+ "water": 0,
+ "leads": 1,
+ "altar": [
+  [
+   0,
+   0
+  ]
+ ],
+ "home": [
+  [
+   0,
+   1
+  ]
+ ],
+ "stones": [
+  [
+   -1,
+   4
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   3,
+   1
+  ],
+  [
+   3,
+   3
+  ]
+ ],
+ "hoods": [
+  [
+   0,
+   -2
+  ],
+  [
+   -2,
+   1
+  ],
+  [
+   2,
+   1
+  ]
+ ],
+ "hollows": [
+  [
+   -4,
+   -2
+  ],
+  [
+   -2,
+   -4
+  ],
+  [
+   -1,
+   -1
+  ]
+ ],
+ "way": "RLLBLBB",
+ "cues": {
+  "sigh": "pl_breath_near_2"
+ },
  "said": "People say that three in hoods meet by the old altar every night of the new moon, and have done for eleven years, and that nothing ever happens. It is said that they have lost the place in the book.",
  "words": {
-  "look": "Step up to the altar", "look_day": "Look at the floor round the altar", "begin": "Stand before the altar and begin", "again": "\"Once more from the beginning\"", "say_it": "Say what comes next",
-  "play": "Nod, and begin", "not_now": "\"I am only passing\"",
+  "look": "Step up to the altar",
+  "look_day": "Look at the floor round the altar",
+  "begin": "Stand before the altar and begin",
+  "again": "\"Once more from the beginning\"",
+  "say_it": "Say what comes next",
+  "play": "Nod, and begin",
+  "not_now": "\"I am only passing\"",
   "by_day": "An altar, and round it a floor of nine by nine flags. Some of them have been worn hollow by people standing there. There is candle wax on everything. It looks like something for the night.",
   "met_title": "You will be the one",
   "met_text": "Three in long hoods stand there, each with a candle, and all of them look at you. You have come from outside, and you have no hood on. \"*That's him,*\" somebody whispers. \"That's the one who knows how it goes on.\" On the altar lies a book that has been left out in the rain, once, for a whole night. \"We know it as far as the candles,\" says another. \"Then it says, *and do as he does, until each stands in his hollow.* And after that it's porridge.\" You take a step aside, so as to explain. All three take a step to the same side. There are three hollows worn in the floor. None of them can go where a stone stands, or over the rim, and whoever can't, waits. \"We've *practised*,\" says the smallest.",
@@ -20,26 +99,126 @@
   "sigh": "Each of them stands in his hollow, and it fits, and a ring of light runs round each. All three of them breathe out at once. That breath was eleven years old.",
   "won_title": "And now?",
   "won_text": "It is very quiet. The candles burn quite straight. They look at you, and there is nothing at all to be seen in the hoods, and yet one can tell that somebody in there has his mouth open. \"It has never got this far,\" whispers the smallest. \"What comes *now*?\" The page in the book that would say so has stuck to the next one, for good. Behind the altar stands a basket with a cloth over it, and it smells of leeks.",
-  "rite": "\"And now,\" you say solemnly, \"comes the soup\"", "home": "\"Now everybody goes home. Follow me\"",
+  "rite": "\"And now,\" you say solemnly, \"comes the soup\"",
+  "home": "\"Now everybody goes home. Follow me\"",
   "leads": "\"Ah,\" say the hoods. They take one another by the hand. Go on ahead, off the floor; they will come."
  },
  "ends": [
-  {"id": "rite", "title": "And now comes the soup",
+  {
+   "id": "rite",
+   "title": "And now comes the soup",
    "text": "\"*The soup,*\" they say all together, very low. It had not occurred to them. Then the hoods go back, and under them are the sexton, the widow from the mill and young Anselm, and it turns out that the widow has been bringing soup for eleven years and carrying it home again, as nothing was said of it in the book. It is leek. You sit on the altar steps, and it is passed round, and the sexton says that this was the finest thing he has been at since his confirmation. Anselm writes it in, where the pages have stuck, with the candle end: *and then soup*. They want to know whether you would come again. You say that now they know it themselves. That makes them rather solemn.",
-   "win": {"item": "leek_soup_page", "count": 1, "boon": "warm_bones", "boon_days": 8},
+   "win": {
+    "item": "leek_soup_page",
+    "count": 1,
+    "boon": "warm_bones",
+    "boon_days": 8
+   },
    "after": "By the altar the hoods lie folded, each on its stone. Every new moon they are put on, and it takes a quarter of an hour, and then one smells leeks as far as the road.",
-   "heard": "My sexton's got a *secret*. He comes home from the new moon and smells of soup. I asked him what they do up there. He has sworn not to tell, he says. Then he asked me how I make mine. He's never in his life asked me how I make mine!"},
-  {"id": "home", "title": "Hand in hand",
+   "heard": "My sexton's got a *secret*. He comes home from the new moon and smells of soup. I asked him what they do up there. He has sworn not to tell, he says. Then he asked me how I make mine. He's never in his life asked me how I make mine!"
+  },
+  {
+   "id": "home",
+   "title": "Hand in hand",
    "text": "You go on ahead, over the grass and down to the road, and nobody lets go. At the first gate one drops off at the end. \"That's me,\" says the hood, and is the sexton. \"Good night.\" At the mill it is the widow. The last is young Anselm, who has the longest way, and walks for a while beside you with his candle. \"I only ever went because the other two did,\" he says. You ask whether he has told them that. He stands still. \"They only ever went because of *me*,\" he says, slowly, as one reads something that is a little smudged. \"The widow said so once. I thought that she was being polite.\" He laughs all the way down the lane, and a dog joins in.",
-   "win": {"item": "new_moon_candle", "count": 1, "boon": "light_feet", "boon_days": 8},
+   "win": {
+    "item": "new_moon_candle",
+    "count": 1,
+    "boon": "light_feet",
+    "boon_days": 8
+   },
    "after": "In the hollows round the altar stand three candle ends, and somebody lights them at the new moon. Nobody is there. They are at the mill, and play cards.",
-   "heard": "They've taken up *cards*, of a new moon, at the widow's. Three of them, and the shutters closed. Before that they used to go to some meeting. I never liked to ask. It did nobody any harm, but they always came home so tired from it."}
+   "heard": "They've taken up *cards*, of a new moon, at the widow's. Three of them, and the shutters closed. Before that they used to go to some meeting. I never liked to ask. It did nobody any harm, but they always came home so tired from it."
+  }
  ],
  "tales": [
   {},
-  {"said": "People say that four in hoods meet by the old altar at night with a goat, and that it is the goat whom one ought to be sorry for. Others say, sorry for the four.",
-   "goat": 1, "altar": [[0, 0]], "home": [[0, 1]], "stones": [[-3, -4], [-2, -3], [-1, 1], [0, -3], [1, 1], [3, 4]],
-   "hoods": [[0, 3], [-2, -1], [2, -1], [-2, 1], [2, 1]], "hollows": [[-3, 3], [1, -2], [1, 2], [4, 0], [4, 1]], "way": "FRFFBRRB",
+  {
+   "said": "People say that four in hoods meet by the old altar at night with a goat, and that it is the goat whom one ought to be sorry for. Others say, sorry for the four.",
+   "goat": 1,
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -3,
+     -4
+    ],
+    [
+     -2,
+     -3
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     -3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "hoods": [
+    [
+     0,
+     3
+    ],
+    [
+     -2,
+     -1
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "hollows": [
+    [
+     -3,
+     3
+    ],
+    [
+     1,
+     -2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "way": "FRFFBRRB",
    "words": {
     "met_title": "She doesn't agree",
     "met_text": "Four in long hoods stand there, each with a candle, and between them stands a goat, who is eating a candle. \"At last,\" says one of the hoods, \"somebody from outside! It says in the book, *all do as he does, until each stands in his hollow.* We can do that. Only she can't.\" It is to be a sacrifice. It turns out that none of them has thought any further than that, and would rather not. First everybody has to stand right: the four in their hollows, and the goat in hers, the one with the hay in it. You take a step aside. The four take a step to the same side. The goat looks at you, and takes a step to the other. \"*She does it the wrong way round,*\" whispers the hood. \"*Always!* You go forward, and she goes back.\" Nobody gets past a stone, or over the rim. \"Her name's Philomena,\" says another hood. \"One oughtn't to know that, really.\"",
@@ -51,22 +230,111 @@
     "sigh": "Four hoods stand in their hollows, and in the fifth stands Philomena, up to her ankles in hay. Rings of light run round all five. Everybody breathes out. Philomena begins with the hay.",
     "won_title": "Now it would be the moment",
     "won_text": "It is very quiet. The candles burn quite straight. One of the hoods has got a knife out of his sleeve. It is a bread knife. He looks at it, and at Philomena, and Philomena looks at him, chewing, as one looks at somebody who has been feeding one since Easter. \"It's your turn,\" he whispers to the next hood. \"*Mine?* I held the candle the last time!\" It goes round like that once. Then all four of them look at you, and you have seldom seen four hoods hope so hard.",
-    "rite": "\"And now,\" you say, \"the goat is milked\"", "home": "\"Now the goat is taken home. Follow me\"",
-    "leads": "\"Home!\" say the hoods, and one of them has to sit down for a moment. Go on ahead, off the floor. Philomena comes too; it is the other way round from before."},
+    "rite": "\"And now,\" you say, \"the goat is milked\"",
+    "home": "\"Now the goat is taken home. Follow me\"",
+    "leads": "\"Home!\" say the hoods, and one of them has to sit down for a moment. Go on ahead, off the floor. Philomena comes too; it is the other way round from before."
+   },
    "ends": {
-    "rite": {"title": "The sacrifice",
+    "rite": {
+     "title": "The sacrifice",
      "text": "\"*Milked,*\" the four repeat, and the bread knife goes back up the sleeve so fast that it cuts a button off. And it is true: it ought to have been done hours ago, which explains a good deal about her temper. The tallest of the hoods kneels down to her, warms his hands at the candle first, and turns out to be the baker. She gives a whole bowlful, and it steams. Then there is bread, as they do have a knife. \"Is that now a sacrifice?\" asks somebody with his mouth full. Everybody looks at Philomena. She has stood still for a quarter of an hour, for other people's sake. There can hardly ever have been a greater one.",
-     "win": {"item": "cut_off_sleeve_button", "count": 1, "boon": "guest_right", "boon_days": 8},
+     "win": {
+      "item": "cut_off_sleeve_button",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 8
+     },
      "after": "By the altar the hoods lie folded on their stones, and somebody has gnawed at them. At the new moon a goat is milked there with great solemnity, by candlelight, and everybody has to wash his hands first.",
-     "heard": "The baker's got a goat's cheese now that I can't get enough of! But only once a month. I asked him why not every week. It has to do with the moon, he says, and looks over his shoulder. For a *cheese!*"},
-    "home": {"title": "To her own door",
+     "heard": "The baker's got a goat's cheese now that I can't get enough of! But only once a month. I asked him why not every week. It has to do with the moon, he says, and looks over his shoulder. For a *cheese!*"
+    },
+    "home": {
+     "title": "To her own door",
      "text": "Philomena goes by herself, in front of you by now, and round the corner by the smithy, and in at a gate that stands open. She lives with an old woman who is sitting in the kitchen by a light, and has been sitting there every new moon. \"There you are,\" she says to the goat. Then she sees the hoods. \"Was it nice?\" she asks them. It comes out that she has known about it since the first time. \"She always came back in such good spirits,\" says the old woman, \"and with something in her coat. Wax, mostly. I thought, she has so little company.\" The four stand in the kitchen with their hoods in their hands. There is one bench. She moves over, and the goat gets on to it first.",
-     "win": {"item": "philomenas_bell", "count": 1, "boon": "shepherds_eye", "boon_days": 8},
+     "win": {
+      "item": "philomenas_bell",
+      "count": 1,
+      "boon": "shepherds_eye",
+      "boon_days": 8
+     },
      "after": "In the hollows round the altar stand candle ends. One of them has been eaten. The hay is changed every new moon, in case somebody should come by who knows how to value it.",
-     "heard": "Every new moon four grown men sit in my neighbour's kitchen and scratch her goat. They bring candles. I thought that it must be a *wake*. \"No, no,\" she says, \"they're in some society, but they didn't get on in it.\""}}},
-  {"said": "People say that there is nobody in the seven hoods by the old altar. They have been looking for someone who will go on ahead of them, down to the water, since the last who wore them went there without them.",
-   "water": 1, "leads": 0, "altar": [[0, -3]], "home": [[0, -2]], "stones": [[-4, -4], [-3, -3], [-2, -2], [2, -2], [4, -4], [4, -1]],
-   "hoods": [[0, 0], [-4, -3], [4, -3], [-2, -1], [2, -1], [-3, 1], [3, 1]], "hollows": [], "way": "RBFLFFFFFF",
+     "heard": "Every new moon four grown men sit in my neighbour's kitchen and scratch her goat. They bring candles. I thought that it must be a *wake*. \"No, no,\" she says, \"they're in some society, but they didn't get on in it.\""
+    }
+   }
+  },
+  {
+   "said": "People say that there is nobody in the seven hoods by the old altar. They have been looking for someone who will go on ahead of them, down to the water, since the last who wore them went there without them.",
+   "water": 1,
+   "leads": 0,
+   "altar": [
+    [
+     0,
+     -3
+    ]
+   ],
+   "home": [
+    [
+     0,
+     -2
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     -4
+    ],
+    [
+     -3,
+     -3
+    ],
+    [
+     -2,
+     -2
+    ],
+    [
+     2,
+     -2
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -1
+    ]
+   ],
+   "hoods": [
+    [
+     0,
+     0
+    ],
+    [
+     -4,
+     -3
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     -2,
+     -1
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "hollows": [],
+   "way": "RBFLFFFFFF",
    "words": {
     "met_title": "Nobody in them",
     "met_text": "Seven long hoods stand there, each with a candle, and turn to you. The nearest is so close that you can look in. There is nobody in it. There is a lining, mended at the neck with small stitches, and a smell of cupboards. A sleeve is lifted, and points past you, to where a little water runs along the edge of the floor. You take a step to the side, rather quickly. Seven hoods take a step to the same side, and it sounds like washing. So that is how it is. They cannot go alone. They go where somebody goes, one flag for one flag, and where a stone is, or the rim, they stay behind. On the last row before the water the flags are quite smooth. You have the feeling that whoever gets as far as there may lie down.",
@@ -79,26 +347,1328 @@
     "sigh": "The last of them comes to the smooth flags, and its knees give, or what it has there. Seven cloaks lie in a row before the water. There is a sound as when somebody takes his boots off in the evening.",
     "won_title": "Seven, by the water",
     "won_text": "They are only cloth now, and it is good cloth. The candles stand beside them and burn, each at its own height. The water goes past, and is in no hurry. By the light one can read what is sewn into the collars, with the same small stitches: *Agnes. Jorin. The other Agnes.* There is a laundry mark as well. They had met here because it was on everybody's way home. That was all that there was to it. Then there had been one winter, and after it nobody came to fetch the hoods.",
-    "rite": "Fold them, and read out the names", "home": "Set the candles on the water, and let them go",
-    "leads": "Go on ahead."},
+    "rite": "Fold them, and read out the names",
+    "home": "Set the candles on the water, and let them go",
+    "leads": "Go on ahead."
+   },
    "ends": {
-    "rite": {"title": "The other Agnes",
+    "rite": {
+     "title": "The other Agnes",
      "text": "You have to do it twice, as you have never folded anything properly in your life, and with the third it begins to go well. Sleeves in, and then in half, and the cord on top. You say each name when it is done. After *Jorin* the candle beside you goes up a little, as if somebody had drawn a breath. \"The other Agnes,\" you say, and at that, quite close, two women laugh, as one laughs at something that one has had to hear all one's life. Then it is only the water. You carry them up, and lay them down, each on its stone, and one on the altar. They are quite warm. In the last there was something in the pocket, and it does not seem to you that anybody has forgotten it there.",
-     "win": {"item": "agness_thimble", "count": 1, "boon": "quiet_dead", "boon_days": 9},
+     "win": {
+      "item": "agness_thimble",
+      "count": 1,
+      "boon": "quiet_dead",
+      "boon_days": 9
+     },
      "after": "Seven hoods lie folded by the altar, each on its stone, and one on the altar itself. They have been there in all weathers, and have not got wet.",
-     "heard": "My grandmother was called Agnes, and always said, \"I'm the *other* one.\" We never knew which other. Somebody has been reading out names up there by the altar, and since then she's been humming. She is ninety-four! She says, they've started without her, but she can hear them."},
-    "home": {"title": "Seven lights",
+     "heard": "My grandmother was called Agnes, and always said, \"I'm the *other* one.\" We never knew which other. Somebody has been reading out names up there by the altar, and since then she's been humming. She is ninety-four! She says, they've started without her, but she can hear them."
+    },
+    "home": {
+     "title": "Seven lights",
      "text": "They float. You would not have thought it, with so much wax at the foot of them. They go one behind another along the edge of the floor, where the water bends, and then along under the alders, and for a long time you can still see them, getting smaller, and always as many as seven. On the smooth flags the cloaks grow flatter. Somebody might have breathed out in them. When you put your hand on the first there is only dew, in the shape of a sleeve. In the morning a miller, three hours farther down, counts seven lights going past his wheel. He takes his cap off, and could not have said to whom.",
-     "win": {"item": "floating_candle_stub", "count": 1, "boon": "ancestors_nod", "boon_days": 9},
+     "win": {
+      "item": "floating_candle_stub",
+      "count": 1,
+      "boon": "ancestors_nod",
+      "boon_days": 9
+     },
      "after": "On the last row of flags, before the water, stand seven candle ends. At the new moon they burn, and nobody has lit them, and the water goes past a little more quietly there.",
-     "heard": "My cousin is the miller down at the bend. He's a man who counts *sacks*. He comes in, in the middle of the night, and wakes his wife and says, \"Seven.\" She said, \"Good.\" And do you know, they've been holding hands in church since."}}}
+     "heard": "My cousin is the miller down at the bend. He's a man who counts *sacks*. He comes in, in the middle of the night, and wakes his wife and says, \"Seven.\" She said, \"Good.\" And do you know, they've been holding hands in church since."
+    }
+   }
+  }
  ],
  "items": {
-  "leek_soup_page": {"name": "a page that smells of leeks", "desc": "It was stuck to the next one. On the back somebody has written: and then soup.", "value": 11},
-  "new_moon_candle": {"name": "a candle for the new moon", "desc": "Burnt down a finger's breadth each time, for eleven years.", "value": 9},
-  "cut_off_sleeve_button": {"name": "a button, cut off in a hurry", "desc": "With a bread knife, up a sleeve, in relief.", "value": 7},
-  "philomenas_bell": {"name": "a goat's bell without a tongue", "desc": "It was taken out so that the meetings should be secret. She never forgave them that.", "value": 14},
-  "agness_thimble": {"name": "a thimble with an A in it", "desc": "It was in the pocket of the other Agnes. The stitches are very small.", "value": 16},
-  "floating_candle_stub": {"name": "a candle stub that floats", "desc": "It came back to the bank, as if it had been lent. There were still seven.", "value": 10}
+  "leek_soup_page": {
+   "name": "a page that smells of leeks",
+   "desc": "It was stuck to the next one. On the back somebody has written: and then soup.",
+   "value": 11
+  },
+  "new_moon_candle": {
+   "name": "a candle for the new moon",
+   "desc": "Burnt down a finger's breadth each time, for eleven years.",
+   "value": 9
+  },
+  "cut_off_sleeve_button": {
+   "name": "a button, cut off in a hurry",
+   "desc": "With a bread knife, up a sleeve, in relief.",
+   "value": 7
+  },
+  "philomenas_bell": {
+   "name": "a goat's bell without a tongue",
+   "desc": "It was taken out so that the meetings should be secret. She never forgave them that.",
+   "value": 14
+  },
+  "agness_thimble": {
+   "name": "a thimble with an A in it",
+   "desc": "It was in the pocket of the other Agnes. The stitches are very small.",
+   "value": 16
+  },
+  "floating_candle_stub": {
+   "name": "a candle stub that floats",
+   "desc": "It came back to the bank, as if it had been lent. There were still seven.",
+   "value": 10
+  },
+  "gods_runner_shaving": {
+   "name": "a curl of pine off a god's runner",
+   "desc": "Waxed on one side. It has been as far as the brook and been very happy.",
+   "value": 11
+  },
+  "one_mitten": {
+   "name": "a boy's one mitten",
+   "desc": "The other is upon a hammer, where nobody can reach it until spring.",
+   "value": 5
+  },
+  "grandfathers_cowbell": {
+   "name": "the bell of the cow that began it",
+   "desc": "It has the marks of five owners. All of them had bought her quite honestly.",
+   "value": 13
+  },
+  "fistful_of_plaid": {
+   "name": "a handful of wool, russet and green",
+   "desc": "Torn out in the dark by somebody who was holding on. Nobody has asked for it back.",
+   "value": 6
+  },
+  "reed_twine": {
+   "name": "a ball of reed twine",
+   "desc": "It has tied the same three pairs of wrists for thirty years, and every time more loosely.",
+   "value": 6
+  },
+  "ducks_clog": {
+   "name": "a very small clog",
+   "desc": "There is a D cut in the sole where one expects a W.",
+   "value": 9
+  },
+  "fifths_button": {
+   "name": "a button of the Fifth",
+   "desc": "Two hundred years old, and polished this morning.",
+   "value": 16
+  },
+  "marching_song": {
+   "name": "a marching song, written down",
+   "desc": "All eleven verses. You have put a line of stars in the third.",
+   "value": 8
+  },
+  "vow_cup": {
+   "name": "a tin cup with a dent",
+   "desc": "It hung on a jar for seven years, for somebody else.",
+   "value": 7
+  },
+  "goat_boys_thanks": {
+   "name": "a goat of clay, as long as a finger",
+   "desc": "With a boy's thumbprint for a belly. He had nothing else on him.",
+   "value": 9
+  },
+  "founders_chord_hammer": {
+   "name": "a small hammer, for striking founders",
+   "desc": "It has a high note and a low one in it, and wants to be used for both.",
+   "value": 15
+  },
+  "chalked_sleeve": {
+   "name": "a sleeve with a tally on it",
+   "desc": "Nineteen scrapes and a tock. It was cut off so as to be kept.",
+   "value": 8
+  },
+  "blue_sash": {
+   "name": "a child's blue hair ribbon",
+   "desc": "\"So that they know where you are, too.\" It is tied round a pebble.",
+   "value": 7
+  },
+  "tent_peg_third": {
+   "name": "the third peg of a round tent",
+   "desc": "Somebody was born beside it, in hail.",
+   "value": 10
+  },
+  "unsaid_word_jar": {
+   "name": "a jar with nothing said in it",
+   "desc": "Tied down with cloth. It is for when one's tongue is quicker than one's head.",
+   "value": 12
+  },
+  "silver_waistcoat_button": {
+   "name": "a silver button with a darning thread",
+   "desc": "It was given, and not lent. That is the most remarkable thing about it.",
+   "value": 18
+  },
+  "fathers_bow_feather": {
+   "name": "the feather from the seat in front",
+   "desc": "It was worn by whoever steered. The little one thinks that you may keep it until the next rains.",
+   "value": 13
+  },
+  "hornbill_laugh_bone": {
+   "name": "a little bone whistle that does not whistle",
+   "desc": "It rattles. Five people find that it is exactly right.",
+   "value": 11
+  }
+ },
+ "peoples": {
+  "fjordfolk": {
+   "as": 0,
+   "law": "slide",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -3,
+     -3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     -3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     -3
+    ]
+   ],
+   "hoods": [
+    [
+     -1,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     -3,
+     0
+    ]
+   ],
+   "hollows": [
+    [
+     -4,
+     -4
+    ],
+    [
+     -3,
+     -4
+    ],
+    [
+     -2,
+     -4
+    ]
+   ],
+   "way": "RRBLBL",
+   "figure": "idol",
+   "stays": "figures",
+   "leads": 0,
+   "teller": {
+    "role": "commoner",
+    "sex": "m",
+    "age_band": "child",
+    "wealth": "poor"
+   },
+   "said": "People say that the three old gods by the altar are on runners so that one can take them in out of the snow. They say that in this winter somebody has taken them a good deal farther.",
+   "words": {
+    "look": "Ask the boy what has happened to the gods",
+    "look_day": "Look at the tracks on the flags",
+    "begin": "Stand before the altar, and go",
+    "by_day": "The flags are bare, and three wooden gods on runners stand about on them like guests who came too early. By day they do not budge. The frost comes with the dark, and then it is another thing.",
+    "play": "\"Stand back, then\"",
+    "not_now": "\"You had better tell your father\"",
+    "met_title": "It was only the once",
+    "met_text": "\"It was only the once,\" says the boy, before you have asked anything. He has one mitten on. Three gods, hewn out of pine, stand about on a floor that shines with frost, each on a pair of runners. \"They go so *well*,\" he says. At Midwinter the whole hall comes up with torches, and each god has to stand in his own hollow, over there, all three in a row. He has pushed until he cried. Then he found out that they will not be pushed: they go if somebody stands before the altar and *goes*. Whichever way he goes, they go. Only they do not stop after one flag. They go on till there is something there: a stone, the rim, another god. \"Midwinter,\" says the boy, \"is tonight.\"",
+    "go": "You stand before the altar, and the frost creaks. One step of yours, and off they go, until something stops them.",
+    "one_at_a_time": "You have slipped across a corner. Three gods look past you. One flag at a time, and straight.",
+    "not_there": "There is a stone in the way, or a god. One does not push in front of either.",
+    "back": "You are off the floor, and they come back to where they were, one after another, with a long hiss. The boy has his hands over his eyes and is looking through them.",
+    "rule": "\"You've got to think where they'll *bump*,\" says the boy. \"I got Thundvald down to the far end in one go. He hit the rim so hard that his beard shook. And once they're side by side they stop each other.\"",
+    "shown": "The boy can bear it no longer. He runs out, sets down his mitten on a flag, and runs back. It lies there and shines a little.",
+    "sigh": "The third comes up against the second, and that is that: *tock*. Three gods stand in three hollows, in a row, and the frost under them goes dull.",
+    "won_title": "In a row",
+    "won_text": "They stand as they have stood for four hundred winters. One would have to know it to see that Hrimdis has a scrape on her nose. Down in the valley the torches are beginning to move. \"Will they tell?\" whispers the boy. He does not mean the hall. He is looking up at the three faces, and the three faces look down, in the way that they have. There is a horn of ale on the altar, for the gods, and he has not touched it, and he would like you to know that.",
+    "rite": "Pour out the ale, and say that it was you",
+    "home": "Ask the gods how it was"
+   },
+   "ends": {
+    "rite": {
+     "title": "A stranger's fault",
+     "text": "The torches come over the rim, and there stand you, with an empty horn, and a boy behind you. You say that the stranger has made free with the gods, and is sorry, and that it was glorious. Nobody breathes. Then the oldest woman in the hall goes up to Hrimdis and looks at the scrape, and runs her thumb along it, and along another one, under it, which is quite black with age. \"That one was me,\" she says. It turns out that there is hardly a grown man up there who does not know how far Thundvald goes on a good night. The boy is allowed to carry the last torch.",
+     "win": {
+      "item": "gods_runner_shaving",
+      "count": 1,
+      "boon": "fair_meeting",
+      "boon_days": 8
+     },
+     "after": "Three wooden gods stand in their hollows with frost in their beards. Their runners have been waxed. Nobody in the hall can say who does that.",
+     "heard": "We've had the finest Midwinter! It was when the stranger owned up. Well, my *uncle* owned up then, and the smith, and then the law speaker himself. He'd had Ranna as far as the brook, he said, in the year of the big snow. He's seventy!"
+    },
+    "home": {
+     "title": "Well?",
+     "text": "It is a fair question, and nobody has ever put it to them. The boy holds his breath. The frost ticks. And then, quite slowly, with nobody before the altar at all, Ranna the Net-Mother slides forward out of her hollow, by one flag, and back again. It is as plain as a hand on an arm. \"*Again*, she says,\" breathes the boy. You both look at the torches, which are still a good way off. There is time. There is time for two goes each, and when the hall comes up everything stands where it belongs, and two people are very red in the face.",
+     "win": {
+      "item": "one_mitten",
+      "count": 1,
+      "boon": "light_feet",
+      "boon_days": 8
+     },
+     "after": "The three gods stand in their row. On nights of hard frost there are tracks on the flags in the morning, and they begin at the hollows and come back to them.",
+     "heard": "I've been going up there at Midwinter for fifty years, and I've never seen them look like that. I said to my man, they look as if they'd been *out*. He said that it was the torches. It was not the torches. Thundvald had a mitten on his hammer."
+    }
+   }
+  },
+  "clanfolk": {
+   "as": 0,
+   "law": "split",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     4
+    ],
+    [
+     -2,
+     0
+    ],
+    [
+     0,
+     -2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     4,
+     -3
+    ]
+   ],
+   "hoods": [
+    [
+     3,
+     2
+    ],
+    [
+     -1,
+     -3
+    ],
+    [
+     4,
+     -1
+    ],
+    [
+     1,
+     -4
+    ]
+   ],
+   "hollows": [
+    [
+     -1,
+     -1
+    ],
+    [
+     0,
+     -3
+    ],
+    [
+     1,
+     -3
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "way": "LRFBRRRR",
+   "figure": "plaid",
+   "stays": "folded",
+   "leads": 1,
+   "said": "People say that two clans swear peace up there every seventh year, two men from each, and that it has never yet been sworn. They cannot agree on which way to face.",
+   "words": {
+    "look": "Go up to the four in plaids",
+    "begin": "Take your stand before the altar",
+    "by_day": "Four hollows are worn in the floor, two at one side and two wherever the others would not have them. It is a thing for the night. By day they would be seen.",
+    "play": "\"Both of you, then, and no talking\"",
+    "not_now": "\"I have no grandfather in this\"",
+    "met_title": "Whatever they do",
+    "met_text": "Two stand here in russet, and two over there in green, with a good deal of floor between them, and nobody looks at anybody. \"You've no clan,\" says a russet one. It is the politest thing that has been said tonight. Each man has to stand in a hollow, all four at the same time, and then they can swear, and then there will be peace for seven years and the drovers' road will be open. \"*We'll* go with you,\" says russet. \"Step for step. You've an honest face.\" The green ones have been listening. \"Then we go the other way,\" they say. \"Whichever it is.\" You take a step to the right, to try it. Two go to the right, and two to the left, all of them with great dignity. Nobody goes through a stone.",
+    "go": "Two go as you go, and two go against you, on principle. You may as well begin.",
+    "one_at_a_time": "You have gone across a corner, and now both clans are offended. One flag at a time.",
+    "not_there": "There is somebody standing there, and he will not make way. Neither would his father.",
+    "back": "All four go back to where they came from, and each says to his neighbour that he could have told them so.",
+    "rule": "\"If I might give a hint,\" says the smaller green one, looking at the sky. \"*We* go where you don't. So when you've got *them* up against a stone, you can walk us about as you like. And the other way round. I've not said anything.\"",
+    "shown": "The smaller green one has dropped his bonnet on a flag. It is pure chance. He looks the other way, and waits for you to fall over it.",
+    "sigh": "Russet and green, russet and green: all four stand in their hollows. For the first time tonight they are facing the same way, and it gives them a start.",
+    "won_title": "Not ready for this",
+    "won_text": "Nobody says anything, for nobody has thought any further. There is an oath, but the last ones who knew it by heart were hanged, on both sides. The bigger russet one clears his throat. \"We might say that we'll not burn the barns,\" he offers. The green ones put their heads together. \"Which barns?\" It is a dangerous moment. All four of them look at you.",
+    "rite": "\"Both of you say: my grandfather began it\"",
+    "home": "\"There is one road down. Follow me\"",
+    "leads": "There is a struggle over who walks behind whom. Then each takes hold of the plaid in front of him, so as to keep an eye on it. Go on ahead."
+   },
+   "ends": {
+    "rite": {
+     "title": "Who began it",
+     "text": "It goes very much against the grain. They try it in turns first, and that will not do. Then they take a breath and say it all together, four men, very loudly, each with his eyes shut: \"*My grandfather began it!*\" It rolls round the hills. It comes back from the other side of the glen in the plural. When they open their eyes nothing has happened to them. \"Well, he did,\" says the bigger russet one, feeling his chest. \"He took the cow.\" \"She was *our* cow,\" says green, \"but ours had had her from somebody.\" They fold their plaids, since it has grown warm, and sit down on them. There is a good deal of family history to get through, and some of it is really very funny.",
+     "win": {
+      "item": "grandfathers_cowbell",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 8
+     },
+     "after": "Russet and green lie folded on the stones, one over another. The drovers' road is open, and there is a toll of one story, and it has to be about one's own side.",
+     "heard": "Peace! For seven years! I don't know what we're to sing. I've nine-and-twenty songs, and there's a foul deed of theirs in every one. They've offered to let me have some of their own about *us*. I've heard one. It's extremely good."
+    },
+    "home": {
+     "title": "One road down",
+     "text": "The road is as wide as one man and a sheep. So they go one behind another, russet, green, russet, green, each with a fist in the plaid before him, and it is dark, and there are bog holes. At the second of them the man in front says \"hole\", out of habit. It is passed on. By the ford they are saying \"stone\" and \"mind the branch\" and \"give me your hand, you great ox\". Where the road divides they stand about for a while. \"We've not sworn anything,\" says the small green one. They think it over. \"No,\" says russet. \"Same time in seven years?\"",
+     "win": {
+      "item": "fistful_of_plaid",
+      "count": 1,
+      "boon": "safe_passage",
+      "boon_days": 8
+     },
+     "after": "Four candle ends stand in the hollows by the altar. They meet there every seventh year, and every time they find that they have forgotten the oath, and have to walk home together.",
+     "heard": "They've not sworn a thing. It's a scandal. My brother asked our two what was settled and they said \"Nothing, but there's a bad hole past the second bend, and tell your lads.\" And this morning somebody's put a white stone beside it. And it isn't *our* paint."
+    }
+   }
+  },
+  "fenfolk": {
+   "as": 0,
+   "law": "late",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     -3
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -2,
+     -3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "hoods": [
+    [
+     2,
+     -1
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "hollows": [
+    [
+     -3,
+     4
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "way": "FFLLFLLB",
+   "figure": "reed",
+   "stays": "figures",
+   "leads": 0,
+   "teller": {
+    "role": "commoner",
+    "sex": "f",
+    "age_band": "old",
+    "wealth": "poor"
+   },
+   "said": "People say that the men of reeds are carried out every year to drown the winter. One family, they say, has never given theirs to the water. Then they ask whether you are warm enough.",
+   "words": {
+    "look": "Speak to the woman with the twine",
+    "begin": "Stand before the altar, and take your time",
+    "by_day": "Three men of reeds lean about on the floor, with clogs on. She only comes at night, it seems. One would not like to be seen talking to reeds.",
+    "play": "\"I have time\"",
+    "not_now": "\"Another evening\"",
+    "met_title": "They are a little slow",
+    "met_text": "\"They're a little slow,\" she says. \"So were ours.\" She is tying up a wrist that has come undone. Three men of reeds stand there, as high as your shoulder, with real clogs. She makes them anew every autumn. She does not say why there are three. Each has his hollow, and there they ought to be by morning; only they will not go for her, she says, as she stands still too much. They need somebody to walk in front. You take a step forward. Nothing. You take a step to the left, to see whether they mind, and behind you there is a rustle: all three have taken a step forward. \"There,\" she says. \"They do come. They do what you did *before*.\"",
+    "go": "Go a flag, and they stand. Go the next, and they go the first. They are always one behind.",
+    "one_at_a_time": "Across a corner, that is too quick for them. They have lost you. One flag at a time.",
+    "not_there": "That is taken, or will be in a moment. She shakes her head, kindly.",
+    "back": "She walks round and puts them where they were, one after another, and straightens each a little at the collar. \"It was nearly tea-time when they used to get home, too,\" she says.",
+    "rule": "\"You want to look at where you've *been*,\" she says. \"The step you make now, they make that next. So the last one of yours, that's never for them. That's only so that they do the one before.\"",
+    "shown": "She has got up, and sets her lantern down on one of the flags. \"The eldest would have gone there first,\" she says.",
+    "sigh": "You have stopped. Behind you they take one more step, all three, and each of them goes down a hand's breadth into his hollow, like somebody who sits down at last.",
+    "won_title": "Late",
+    "won_text": "She goes from one to the next and counts, though there are only three. It smells of water and hay. \"It was over the ice,\" she says. \"They were late, and they wanted to be home for tea, so they went straight across.\" She says it very evenly, to the twine. It is the sort of thing that in these parts one says once in a lifetime, if at all, and to somebody who is going away in the morning. \"I'd the lamp in the window on the *other* side,\" she says. \"I've never told them that.\"",
+    "rite": "Leave her alone with them for a while",
+    "home": "Ask what they were called"
+   },
+   "ends": {
+    "rite": {
+     "title": "The other side",
+     "text": "You go and look at the fen, which is flat and dark, and take a great interest in it. Behind you somebody is talking, low and without stopping. It takes as long as it takes to drink a pot of tea. Now and then there is a rustle, and it is always a little late, as when somebody nods who has had to think first. When you come back she is winding up her twine. \"They say that they'd have gone across anyhow,\" she says. \"They say that they weren't looking at any lamp. They were racing.\" She blows her nose, and is rather cross. \"*Racing*.\"",
+     "win": {
+      "item": "reed_twine",
+      "count": 1,
+      "boon": "deep_roots",
+      "boon_days": 8
+     },
+     "after": "The three men of reeds stand in their hollows by the altar with their faces to the water. Two of them lean forward a little. The third is in front.",
+     "heard": "She's bought a skate strap. *Her*. She's not been near ice since I was a child. She stood there at the ice fair, by the rope, where the boys go off, and she shouted. You could hear her over all of it. \"Keep to the edge, and then *go*!\""
+    },
+    "home": {
+     "title": "What they were called",
+     "text": "She has to sit down. Nobody has asked her for thirty years. Everybody has always been so considerate. \"Wim,\" she says. \"And Joost. And the little one was called Wim as well, after his uncle, and he was so cross about it that he would only answer to Duck.\" After that there is no holding her. You learn what Joost did to the sluice keeper's hat. You learn about the pike. It gets light while she talks, and the three stand round her, and it may be the wind, but at each story they shake, and always just after she has come to the end of it.",
+     "win": {
+      "item": "ducks_clog",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 8
+     },
+     "after": "Each of the three men of reeds has a name on a tag round his neck. The smallest is called Duck. In the hollows stand candle ends, and a pot of tea, quite fresh.",
+     "heard": "Everybody's telling me about Duck! And the hat! I lived next door to her for all those years, and I never said a word about it so as not to hurt her, and now it seems that she'd have liked nothing better. I've been up. I took her the one about the eels."
+    }
+   }
+  },
+  "imperial": {
+   "as": 0,
+   "law": "rank",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     -2
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     2,
+     -3
+    ],
+    [
+     2,
+     -2
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "hoods": [
+    [
+     -3,
+     -1
+    ],
+    [
+     -2,
+     -1
+    ],
+    [
+     -3,
+     0
+    ],
+    [
+     -2,
+     0
+    ]
+   ],
+   "hollows": [
+    [
+     -3,
+     3
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     -2,
+     4
+    ]
+   ],
+   "way": "LLBFFFFR",
+   "figure": "cohort",
+   "stays": "folded",
+   "leads": 1,
+   "said": "People say that four men of the Fifth stand guard up there, and that the Fifth was struck off the rolls two hundred years ago. They say that nobody has had the courage to tell them.",
+   "words": {
+    "look": "Report to the four with the shields",
+    "begin": "Stand before the altar and give the word",
+    "by_day": "The floor is swept. It is swept every day, and nobody sweeps it. Four hollows lie side by side, two and two, and the flags round them are worn by hobnails. Guard is mounted at dusk.",
+    "play": "\"By the left\"",
+    "not_now": "\"I am a civilian\"",
+    "met_title": "The relief",
+    "met_text": "Four shields come together with one crash. Under the white hoods there is nobody in particular. \"Halt,\" says the first, and then, in quite another voice: \"Are you the *relief*?\" They have been told to hold this floor until somebody comes who marches them on to their post, those four hollows yonder, two and two, and dismisses them. They cannot go by themselves: that would be leaving. \"You step off, and we step off,\" says the first. \"All of us or none. If there's a stone before one man, we mark time. We are the Fifth, sir. We do *not* straggle.\" One of them salutes, and it goes right through his hood.",
+    "go": "Four men look at your boots. They step when you step, all of them or none, and keep their square.",
+    "one_at_a_time": "That was no step that is in the book. They mark time. One flag, and straight ahead.",
+    "not_there": "There is a stone there, or a shield. One does not march through the Fifth.",
+    "back": "\"As you were!\" They go back at the double, without a word, and dress their ranks. The fourth man has sighed. He is given a look.",
+    "rule": "\"Permission to speak,\" says the fourth. \"We're a square, sir, two by two. It's no good thinking of me, or of him. You have to find a way where a *square* goes through. And when we're up against something you can take a step for yourself.\"",
+    "shown": "The fourth man has lost a button. It lies on a flag and shines. He stares straight ahead, and a little at it.",
+    "sigh": "Four pairs of hobnails come down in four hollows, on one beat. It rings. After that it is so quiet that one can hear two hundred years go off duty.",
+    "won_title": "Nothing to report",
+    "won_text": "\"Post taken over,\" says the first. \"Nothing to report.\" He waits. Nobody breathes, and they least of all. He has been saying it into the dark every night, and somebody should have answered. The Fifth, you have read, was forgotten here. There was a march, and a fever, and a clerk who turned over two pages at once. None of this is anything that you would care to say to a man who stands so straight.",
+    "rite": "\"Fifth Cohort: dismissed, with honour\"",
+    "home": "\"You are posted home. Follow me\"",
+    "leads": "\"*Home*, sir?\" It goes down the rank like a lit match. Go on ahead. They will keep their distance, and their step."
+   },
+   "ends": {
+    "rite": {
+     "title": "With honour",
+     "text": "You put into it all that you have. It is a good word, and it has to go a long way. Four shields are grounded, one after another and not together: it is the first untidy sound that they have made. \"Thank you, sir,\" says the first. The hoods are folded, and each is laid on a stone, with the edges straight, since somebody might inspect it. Then there is a slap on a back, and somebody laughs, young, and says, \"*Race* you.\" The last thing that you hear are hobnails running downhill, all out of step.",
+     "win": {
+      "item": "fifths_button",
+      "count": 1,
+      "boon": "stone_calm",
+      "boon_days": 8
+     },
+     "after": "Four white hoods lie by the altar, folded to a hand's breadth. Passing carters salute them. None of them could tell you when that began.",
+     "heard": "There was a man in the archive yesterday, and he made them open the old rolls, and the Fifth is *in* there! Between two pages that had stuck. All the names. And beside every one it says \"discharged\", in ink that was still wet. The clerk has gone home and lain down."
+    },
+    "home": {
+     "title": "Posted home",
+     "text": "You go down by the old road, and behind you go the hobnails. They do not sing until you tell them that it is allowed. It is a very improper song. At each milestone one of them falls out, where there was once a lane, and a gate, and a light: you see him stop, and take off his helmet, and wipe his feet. The fourth has the farthest to go. \"She'll have given me up,\" he says. At the last stone stands a fig tree, very old. Somebody has cut a heart in it, and a V, and a great many strokes, to count the days. He puts his hand on it. \"She *did* keep the tree,\" he says.",
+     "win": {
+      "item": "marching_song",
+      "count": 1,
+      "boon": "road_news",
+      "boon_days": 8
+     },
+     "after": "Four candle ends burn in the hollows of the guard. On the old road, near midnight, one hears somebody whistling, and it is not at all a proper tune.",
+     "heard": "My goodman heard soldiers on the old road, and ran out to hide the hens. And there was nobody, only a song. He's been humming it since. I've told him that he's not to do it in front of the children. I've had to ask him twice how the third verse goes."
+    }
+   }
+  },
+  "wellfolk": {
+   "as": 0,
+   "law": "two",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     -2
+    ],
+    [
+     -3,
+     -2
+    ],
+    [
+     -2,
+     -3
+    ],
+    [
+     -1,
+     0
+    ],
+    [
+     1,
+     -4
+    ],
+    [
+     3,
+     -2
+    ]
+   ],
+   "hoods": [
+    [
+     -4,
+     -1
+    ],
+    [
+     -4,
+     -3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "hollows": [
+    [
+     -3,
+     -3
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "way": "LLRFFF",
+   "figure": "bearer",
+   "stays": "folded",
+   "leads": 1,
+   "said": "People say that three women with jars walk about the old altar on the Night of Wells. They are thirsty, people say, and nobody may offer them a drink.",
+   "words": {
+    "look": "Greet the three who carry water",
+    "begin": "Stand before the altar, and go slowly",
+    "by_day": "Three rings of damp on the flags, as from the foot of a jar, and by noon they are gone. They carry it at night, when it is cool.",
+    "play": "\"I shall take small steps\"",
+    "not_now": "\"Peace on your road\"",
+    "met_title": "Two to your one",
+    "met_text": "\"Peace on you. Do not make us laugh,\" says the first. She stands as straight as a date palm, and on her head is a jar, full to the brim. There are three of them. They have carried it since sunset, from the well at the Seven Steps, and it may not be set down before each of them stands in her own hollow. That is the vow. But they cannot see their feet. \"Somebody has to walk before us,\" she says. You take a step, as an example. Three long robes go past you like sails, one flag, and another. \"We are caravan women,\" she says. \"It is two of ours to one of yours. Unless there is a stone. Do *think* of the stones, friend. We have come nine miles.\"",
+    "go": "They stand and listen for your foot. It is two flags to your one, and one where there is no room for two.",
+    "one_at_a_time": "Across the corner! Three jars sway, and somebody says a short word. One flag, and straight.",
+    "not_there": "There one of them would be, with nine miles of water. You had better not.",
+    "back": "They turn, without spilling a drop, and go back to where they stood. \"We have been sent round by worse guides,\" says the first. \"My husband, for one.\"",
+    "rule": "\"May I say how one does it with camels?\" says the second. \"They take two steps when you want one. So you stand them against something, and then you have one. It is the whole art.\"",
+    "shown": "The third dips a finger in her jar, over her head, without looking, and flicks it. One drop. It falls on a flag, and shines there.",
+    "sigh": "Three women stand in three hollows. They bend their knees, slowly, all at once, and three jars come down on stone: a full sound, like a word that one has been waiting for.",
+    "won_title": "To the brim",
+    "won_text": "They stand there and move their necks. It is a pleasure to see it. The water lies in the jars quite black, with a star in each. They look at it, and then they look at one another, and nobody reaches for the cup. \"We had only thought as far as here,\" says the first. \"It is for the thirsty, one says. One carries it, and sets it down, and then it is for the thirsty.\" She licks her lips. She has dust on them, from nine miles.",
+    "rite": "Fill the cup, and hand it to her",
+    "home": "\"The next well is down the hill. Come\"",
+    "leads": "They laugh at last, all three, now that it cannot do any harm, and take up the jars under their arms. Go on ahead."
+   },
+   "ends": {
+    "rite": {
+     "title": "For the thirsty",
+     "text": "She looks at the cup as if you had held out the moon. \"*We* are not,\" she begins, and stops, and one sees her go back along the whole road and look for the person who was meant. There is a very long silence. \"Seven years,\" says the third. \"Seven years we have carried it here, and stood by it with our tongues like leather, and waited for somebody to come who was thirsty!\" Then they drink. It runs down their chins. They sit on the floor among the folded robes, pass it round, and are as silly as girls, and you are not to tell it at the Seven Steps.",
+     "win": {
+      "item": "vow_cup",
+      "count": 1,
+      "boon": "clear_head",
+      "boon_days": 8
+     },
+     "after": "Three white robes lie folded by the altar, and three jars stand in the hollows, and the cup hangs on the nearest. Whoever comes by is to drink first and ask afterwards.",
+     "heard": "You were there? On the Night of Wells? My wife came home *wet*. She won't say a word, she only laughs, and she has asked me whether *I* am thirsty. She has asked me four times today. I am beginning to think that it is some kind of question."
+    },
+    "home": {
+     "title": "Downhill",
+     "text": "Without the jars on their heads they walk like other people, and talk like twice as many. At the bottom lies the well of the caravan road, and there, in the dark, sits a boy with eleven goats and no bucket. He has been sitting there since noon. He can hear it, down there, he says. He did not like to cry with the goats watching. Nine miles of water go into him and into the goats, in no particular order. \"*There* you are,\" says the first to him, really almost severely. \"Do you know how long we have been looking for you?\"",
+     "win": {
+      "item": "goat_boys_thanks",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 8
+     },
+     "after": "Candle ends stand in the three hollows. The jars stand by the caravan road now, and are filled from the Seven Steps, every evening. It is two miles shorter.",
+     "heard": "Three women and a stranger, out of the night, with jars! My boy told me about it, and I said, yes, yes, you had the sun on your head. Then I counted the goats. All eleven, and with their bellies like drums. I have been up to the Seven Steps with a cheese. I did not know whom to thank, so I have thanked everybody."
+    }
+   }
+  },
+  "forgefolk": {
+   "as": 0,
+   "law": "push",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     1,
+     -2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "hoods": [
+    [
+     1,
+     0
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "hollows": [
+    [
+     1,
+     -1
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "way": "RBRRFFLFR",
+   "figure": "founder",
+   "stays": "figures",
+   "leads": 0,
+   "teller": {
+    "role": "commoner",
+    "sex": "m",
+    "age_band": "elder",
+    "wealth": "common"
+   },
+   "said": "People say that the two founders of the hall stand by the altar, in stone, and that every night of the year each has moved a hand's breadth away from the other.",
+   "words": {
+    "look": "Ask the old smith what he is measuring",
+    "begin": "Spit on your hands, and begin",
+    "by_day": "Two blocks with faces stand about on a floor of flags, and long scrapes lead to them. An old man has chalked the day beside each scrape. He comes after supper, with a lamp.",
+    "play": "\"I have a back\"",
+    "not_now": "\"I have only the one back\"",
+    "met_title": "By a hand's breadth",
+    "met_text": "\"Hold your hand out,\" says the old smith. \"Hm. It'll do.\" Two blocks of black stone stand there, as high as your chest, each with a face, and with a name under it. Brana. Odrun. She dug, and he built, and they founded the hall together and were married for sixty years. Since they have been of stone they have been moving apart. He has it all in chalk. Each of them belongs in a hollow, so that they see one another, and he is too old now. \"They don't follow,\" he says. \"You don't lead a stone. You go *at* it, and it goes on a flag. Two at once you can't, and nor can you pull. And don't put her in a corner. My father put her in a corner. It took nine men.\"",
+    "go": "Walk against one of them, and it goes on by a flag, the way that you are going. What stands against a wall goes nowhere.",
+    "one_at_a_time": "One cannot push round a corner. Flag by flag, and straight.",
+    "not_there": "It will not go on: there is a stone behind it, or the rim, or the other one. Your shoulder has noticed it first.",
+    "back": "You go off the floor, and there is a grinding in the dark behind you. They stand where they stood. The old man chalks something up, and rubs out something else.",
+    "rule": "\"You want to get *behind* her,\" says the old smith. \"On the side away from where she's to go. Most of it is walking round. That's how it was with the two of them as well. He always walked round.\"",
+    "shown": "The smith has set a hot coal on one of the flags, with the tongs. \"I'd stand there,\" he says, \"and not where you're standing.\"",
+    "sigh": "The second settles into its hollow with a thud that one feels in one's teeth. Dust falls from two stone eyebrows. Then the floor is still, and it is a long time since it was quite still.",
+    "won_title": "Face to face",
+    "won_text": "The smith holds up his lamp. They look across the floor at each other, over the altar. They have not been able to for years. \"Look at that,\" he says. \"One would think it was Tuesday.\" He puts his ear to her, and then to him. \"I was wrong,\" he says after a while. \"They didn't want to get away. Listen. They're both *ticking*. They were going round the floor, each the other way, each to get behind the other.\" He wipes his eyes with a very black hand. \"It was a game. She'll have been winning.\"",
+    "rite": "Strike the altar for each of them, once",
+    "home": "Move the lamp, so that they do not see you, and go"
+   },
+   "ends": {
+    "rite": {
+     "title": "Once for each",
+     "text": "He gives you the hammer, and that is an honour. You strike: once for Brana. It is a clear high note, and goes into the hill. You strike for Odrun, and it is a low one, and when the first comes back from the rock it meets the second, and the two of them stand in the air for as long as one can hold one's breath. The smith has taken off his cap. \"That's the chord,\" he says. \"That's the one the doors open to. We've been striking them one on Mondays and one on Thursdays.\"",
+     "win": {
+      "item": "founders_chord_hammer",
+      "count": 1,
+      "boon": "ancestors_nod",
+      "boon_days": 8
+     },
+     "after": "Brana and Odrun stand in their hollows and look at one another over the altar. Both of them are struck on the same day now, one straight after the other.",
+     "heard": "The doors of the lower hall went *open*! On a Monday! They'd been shut since my great-grandfather's time, we thought that they were a wall! And what's behind it? A bench. Just a bench, for two, and a view of the fire. He'd built it for her."
+    },
+    "home": {
+     "title": "When nobody looks",
+     "text": "You sit with the smith outside the floor, behind a stone, with the lamp under his coat. For a long time there is nothing. Then there is a scrape. It is a short one, and after it a second, from the other side. He counts on his fingers. He chalks it on his own sleeve, as he does not dare to rustle. About midnight there comes a *tock*, of stone on stone, quite soft, and then nothing more until morning. \"Caught her,\" says the smith. In the first light they both stand in their hollows, looking straight before them, as people do who have only just sat down.",
+     "win": {
+      "item": "chalked_sleeve",
+      "count": 1,
+      "boon": "patience",
+      "boon_days": 8
+     },
+     "after": "The founders stand in their hollows by day. By night they are left alone. The old smith has given up the chalk, and only says in the morning who has won.",
+     "heard": "Old Harl has got a board up by the forge, with two columns, B and O, and the men are laying money on it! I asked him what it's for, and he said \"family matters\". She's at forty-one. I've put a copper on her myself."
+    }
+   }
+  },
+  "steppe_riders": {
+   "as": 0,
+   "law": "turn",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     -2
+    ],
+    [
+     -2,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     -4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     -3
+    ]
+   ],
+   "hoods": [
+    [
+     -1,
+     -1
+    ],
+    [
+     -1,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     -4,
+     -1
+    ]
+   ],
+   "hollows": [
+    [
+     -1,
+     4
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "way": "RRFFBBRBBB",
+   "figure": "felt",
+   "stays": "figures",
+   "leads": 0,
+   "teller": {
+    "role": "commoner",
+    "sex": "f",
+    "age_band": "child",
+    "wealth": "common"
+   },
+   "said": "People say that the felt mothers by the altar were set down there when the clans moved on, and that they will not come along with anybody who goes straight at a thing.",
+   "words": {
+    "look": "Ask the girl what the mothers want",
+    "begin": "Stand before the altar, sunwise",
+    "by_day": "Four big dolls of white felt, with blue sashes, sit about on the flags with their backs to one another. In the grass lies the ring where a round tent has stood. The girl will be back with the mare at dusk.",
+    "play": "\"Which way is sunwise?\"",
+    "not_now": "\"I am no good at going round\"",
+    "met_title": "Not straight at them",
+    "met_text": "\"Step over it, not *on* it,\" says the girl. There is no threshold that you can see. Four mothers of felt stand on the floor, each as high as the door over which she used to hang, when the doors were bigger. The clan has moved. She has been left behind to fetch them, since she is the smallest and has the best mare. They only come away when each has stood in her own hollow once more and looked round. \"Everybody goes at them,\" says the girl. \"One doesn't go *at* somebody's mother.\" You take a step to the right. The four of them come forward. You take a step forward, and they go to the left. \"They go round,\" she says. \"Like the sun does. You go, and they go a quarter on from it. It's only manners.\"",
+    "go": "You go to the right, and they come to the front. You come to the front, and they go to the left. Always a quarter farther round.",
+    "one_at_a_time": "Across the corner, like a goat! The girl shuts her eyes for you. One flag at a time.",
+    "not_there": "There stands a mother, or will in a moment. One does not tread on them either.",
+    "back": "They go back to their places, all the way round, as is proper. The mare has lain down. \"Gran needed four evenings,\" says the girl kindly.",
+    "rule": "\"Turn your *head*,\" says the girl. \"Look where the sun would be if you were the morning. To the right of you, that's where they're going. So think first where they ought to go, and then do the one before it.\"",
+    "shown": "She takes the blue ribbon out of her hair, spits on a pebble, ties it round, and throws it. It lies on a flag. \"That's only where *I* would,\" she says.",
+    "sigh": "One after another the mothers sink into their hollows, with a sound like a saddle that somebody gets into. Each of them turns her head, slowly, sunwise, all the way round the sky.",
+    "won_title": "A last look round",
+    "won_text": "They have seen it: the hill, the brook, the place where the grass is short. The girl stands quite still while they do it. She was born here, she says, just there, by the third peg, in hail. \"They don't like leaving,\" she says. \"They only never say so, because then nobody would go.\" The mare has got up, and looks to the south. There is milk in a skin on the altar, and it is still warm.",
+    "rite": "Give each mother milk, and let them stay",
+    "home": "Carry them to the mare, one by one"
+   },
+   "ends": {
+    "rite": {
+     "title": "Somebody has to",
+     "text": "\"*Stay?*\" says the girl. Then one sees it go through her head. Somebody would be here in spring when they come back over the hill. There would be a place that knew them. She goes round with the skin, sunwise, and wets four felt mouths, and tells each of them which of the children has lost a tooth. Then she takes the smallest sash off the smallest mother and ties it round the mare's neck. \"So that they know where *we* are,\" she says. She does not look back once. You have been told to say that she did not look back once.",
+     "win": {
+      "item": "blue_sash",
+      "count": 1,
+      "boon": "deep_roots",
+      "boon_days": 8
+     },
+     "after": "Four felt mothers sit in their hollows by the altar and keep the place. They have fresh milk about the mouth, and nobody has been seen to bring it.",
+     "heard": "My lad takes them milk. He says that he doesn't. He says that somebody's got to, when folk are away. I went up with him, it's really very odd, it's like having the neighbours in. I've told them about my knee."
+    },
+    "home": {
+     "title": "Over the threshold",
+     "text": "They are lighter than one thinks, and warm on the side that one holds. You have to go round by the left of the altar with each. The girl stands at the mare and sees to it that nobody is set down with her face to a tail. When all four are up there is no room for her. She looks at that for some time. Then she takes the mare by the bridle, and the smallest mother under her arm, and steps over the threshold that you cannot see, and lifts a foot over it so carefully that you very nearly can.",
+     "win": {
+      "item": "tent_peg_third",
+      "count": 1,
+      "boon": "wayfarers_grace",
+      "boon_days": 8
+     },
+     "after": "In the four hollows by the altar burn four candle ends, and by the third peg somebody has planted a switch of willow. It has taken.",
+     "heard": "There was a child came through on foot, leading a mare with four fat ladies on it! White as cheese! My wife ran out with bread. The child said, they'd eaten, thank you, but that she could do with some. And each time she bit off a bit she held it up to the one under her arm first."
+    }
+   }
+  },
+  "hedgefolk": {
+   "as": 0,
+   "law": "mirror",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     4
+    ],
+    [
+     -2,
+     0
+    ],
+    [
+     -1,
+     0
+    ],
+    [
+     0,
+     -2
+    ],
+    [
+     1,
+     -4
+    ],
+    [
+     4,
+     -4
+    ]
+   ],
+   "hoods": [
+    [
+     -2,
+     -2
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     -4,
+     -3
+    ],
+    [
+     3,
+     -2
+    ]
+   ],
+   "hollows": [
+    [
+     -4,
+     0
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     0,
+     -1
+    ],
+    [
+     1,
+     -1
+    ]
+   ],
+   "way": "RRRFRFFLLR",
+   "figure": "scare",
+   "stays": "figures",
+   "leads": 0,
+   "teller": {
+    "role": "commoner",
+    "sex": "f",
+    "age_band": "old",
+    "wealth": "poor"
+   },
+   "said": "People say that the four scarecrows by the altar belong to a bargain. They say that one ought not to hold up one's left hand there, unless one wishes to know whose right it is.",
+   "words": {
+    "look": "Ask the old woman about her scarecrows",
+    "begin": "Stand before the altar, as before a glass",
+    "by_day": "Four scarecrows, in very good coats, and not a field anywhere near. Their pumpkins are dark. You have the impression that they have only just stopped.",
+    "play": "\"I shall try not to blink\"",
+    "not_now": "\"I owe nobody anything, and I should like to keep it so\"",
+    "met_title": "Left is right",
+    "met_text": "\"Don't thank them, whatever you do,\" says the old woman. Four scarecrows turn their pumpkins to you, all together, with a light in each. She has them on loan. The crows had eaten her out of house and home, and so on Bargain Night she asked at the hedge for some help, and in the morning there stood these. They were to be given back *each in its own place, by somebody who sees what he's doing*. That was in the small writing. You scratch your right ear. Four wooden arms go up to four left ones. \"Ah,\" says the old woman, \"you've got it already. They come from behind the looking-glass. You go forward, and they go forward. But you go to the right, and they go to the *left*.\"",
+    "go": "Before and behind are as they should be. Right is left. Four lit grins wait to see what you do.",
+    "one_at_a_time": "Across a corner, and four pumpkins tip over to the side, the wrong one. One flag at a time.",
+    "not_there": "There one of them would be standing. One does not walk into a looking-glass.",
+    "back": "They go back to where they were, and you could swear that they had learned something and you had not. \"That's how it goes at mirrors,\" says the old woman. \"They've seen it all before.\"",
+    "rule": "\"A mirror's no wider than its frame,\" says the old woman. \"Put one of them against a stone, on the one side, and go on. Then the others come along and he doesn't. And think of them when you go sideways, dear, and of yourself when you go straight.\"",
+    "shown": "One of the pumpkins has winked. It may have been a moth. But there is a little light on one of the flags that was not there before.",
+    "sigh": "Four scarecrows drop into four hollows, all at the same moment, and four pumpkins go *ah*. It is the sound that a mirror makes when nobody is in front of it any more.",
+    "won_title": "The small writing",
+    "won_text": "Everything stands still. Then something does come along the hedge, on very light feet, and stops where the lamplight stops. One sees nothing of it except for a silver button. It counts the scarecrows. It has been looking forward to there being one too few. \"All in order,\" it says at last, in a small cold voice, and waits; and the old woman has both hands over her mouth, and looks at you, and shakes her head, and the word is already on the tip of your tongue, since you were well brought up.",
+    "rite": "\"They stood well,\" say you, and nothing else",
+    "home": "Thank it, out loud"
+   },
+   "ends": {
+    "rite": {
+     "title": "Nothing else",
+     "text": "\"They did,\" says the small voice. One hears that it is disappointed, and that it cannot help respecting it. The button twinkles and goes. The old woman lets out her breath, and has to hold on to the altar. \"Forty years I've dealt with that one,\" she says, \"and every time it nearly *had* me. At the very end! With manners!\" She makes tea. When you go she looks at you for a long time and very warmly, and presses a jar into your hand, and says nothing at all, and now you know what that means.",
+     "win": {
+      "item": "unsaid_word_jar",
+      "count": 1,
+      "boon": "fey_luck",
+      "boon_days": 8
+     },
+     "after": "The four scarecrows stand in their hollows with their lights out. They have been paid for, and now they only keep the crows off. The crows have been told.",
+     "heard": "I came by the old altar on Thursday and there was somebody there, among the scarecrows, who said, good evening. So I said it too. And then it held the gate for me, and *waited*. I said, \"Lovely gate.\" My gran would have been proud."
+    },
+    "home": {
+     "title": "Out loud",
+     "text": "\"Thank you,\" you say. It falls into the silence like a plate. The old woman shuts her eyes. Along the hedge everything has stopped rustling. \"*What* did you say?\" asks the small voice. You say it again, since it seems to have been meant quite sincerely. \"Nobody has ever,\" says the voice, and breaks off. \"They all know better. For nine hundred years they have all known better.\" The button comes a step into the light. It is on a waistcoat that has been darned. \"Then you owe me something,\" it says, and has to clear its throat. \"Would you say it once more? We might call it even.\"",
+     "win": {
+      "item": "silver_waistcoat_button",
+      "count": 1,
+      "boon": "small_wish",
+      "boon_days": 8
+     },
+     "after": "Candle ends burn in the four hollows, in pairs, the wrong way round. Somebody comes to the hedge now of an evening to be thanked, and pretends to be going by.",
+     "heard": "My mother always said, never thank them. And now old Nan does it over the *fence*! In broad daylight! For the milk, for the weather. And something goes \"don't mention it\" out of the hawthorn, and then it giggles. She's had no moles since Easter."
+    }
+   }
+  },
+  "canopy_kin": {
+   "as": 0,
+   "law": "file",
+   "altar": [
+    [
+     0,
+     0
+    ]
+   ],
+   "home": [
+    [
+     0,
+     1
+    ]
+   ],
+   "stones": [
+    [
+     -4,
+     2
+    ],
+    [
+     -3,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     -4
+    ]
+   ],
+   "hoods": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "hollows": [
+    [
+     -1,
+     2
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   "way": "LLFRRFLFR",
+   "figure": "bird",
+   "stays": "folded",
+   "leads": 1,
+   "said": "People say that five in birds' masks dance the canoe by the altar, every night since the rains, and that it goes nowhere. The seat in front is empty, they say. They sing it very softly.",
+   "words": {
+    "look": "Go up to the dancers in masks",
+    "begin": "Take the seat in front",
+    "by_day": "Somebody has painted a wave along the edge of the floor, blue and white. Five hollows lie close together at the front, like the seats of a boat. They dance when the frogs begin.",
+    "play": "\"I have never steered\"",
+    "not_now": "\"I get sick in boats\"",
+    "met_title": "The seat in front",
+    "met_text": "Five dancers stand one behind another, with birds' masks on and each with a hand on the shoulder before him. The foremost has his hand out as well. There is nobody under it. \"Sit in front,\" he says. \"Only till we are there.\" One does not need to be told what the floor is: it is water, and they are a canoe. \"A canoe has one wake,\" says the second. \"Where you were, there he goes. Where he was, there I go. And so on to the back, where the little one is.\" They have to come to land, all five, in those five hollows at the front. They have danced it since the rains without him, and each night it runs aground on the same stone. \"Mind the *tail*,\" says a small voice at the back.",
+    "go": "A hand comes down on your shoulder. You are the bow. Where you have been, the five of them come after, one behind another.",
+    "one_at_a_time": "A canoe does not go round a corner like that. Somebody at the back has his feet wet. One flag at a time.",
+    "not_there": "There is a rock, or your own boat. Everybody backs water.",
+    "back": "You are overboard, and they drift back to where they set out from. Nobody scolds. Somebody wrings out a feather.",
+    "rule": "\"You steer with the bow,\" says the second, \"but it is the *boat* that has to lie right, and the boat lies where you were. So think of how the five hollows go round, and draw it, and then step ashore yourself.\"",
+    "shown": "The little one at the back has taken a firefly out of her sleeve. It flies on ahead and sits down on a flag. \"He always had one in front,\" she says.",
+    "sigh": "You step out of the way, and behind you five feathered heads dip, one after another, as a boat does when it takes the sand.",
+    "won_title": "Land",
+    "won_text": "They stand in their hollows, and nobody lets go of anybody's shoulder. It smells of river. \"That was the place,\" says the foremost. \"Here he got out, and pulled us up by the rope. All of us sitting in it. He used to *sing*.\" Now they ought to get out. They know how the dance goes on, one sees it in their feet. In the song it says, \"and Father lifts us out\", and there they have stopped, every night since the rains.",
+    "rite": "Hold out your hand to the little one first",
+    "home": "Point down the river. \"He is ahead of us\"",
+    "leads": "Five masks go up. Then the hands come down on your shoulder, all of them. Go on ahead, and be a river."
+   },
+   "ends": {
+    "rite": {
+     "title": "The little one first",
+     "text": "She weighs nothing. She has a tooth missing, as one sees when the mask comes off. Then you lift out the next, who is heavier, and the third, and the eldest is as tall as you are and lets himself be lifted all the same, and holds on for a moment longer than is needed. They lay the masks on the stones. Then the little one looks up at you, critically. \"Now you have to sing it,\" she says, \"or it doesn't count.\" You do not know it. They teach it to you. It is about a man who can do everything except for whistling.",
+     "win": {
+      "item": "fathers_bow_feather",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 8
+     },
+     "after": "Five masks lie by the altar with their beaks to the river. When the frogs begin five children dance the canoe, and every night another one of them has the seat in front.",
+     "heard": "They've come home. The five of them, singing. And their mother ran out on the steps, and she stopped, because she knew the song, and she'd not heard that verse since. And the little one says, \"We've *landed*, Mam.\" They eat now. They eat like herons."
+    },
+    "home": {
+     "title": "Ahead of us",
+     "text": "You go down between the trees, along the brook and along the river, and at your back it is very quiet, and there are ten bare feet in step. Where the river bends stands the big tree with many trunks, in which their people have always laid their boats. One hangs there that is quite new. In the bow sits a hornbill. It looks at the five of them, one by one, down to the little one. Then it laughs: a loud, silly, rattling laugh, which it has taken trouble over. \"He never *could* whistle,\" says the eldest, and then none of them can speak for a while, and then they all can.",
+     "win": {
+      "item": "hornbill_laugh_bone",
+      "count": 1,
+      "boon": "ancestors_nod",
+      "boon_days": 8
+     },
+     "after": "Five candle ends float in the hollows, in water that somebody brings. By the big tree at the river bend five children can be heard of an evening, laughing at a bird.",
+     "heard": "There's a hornbill that flies in front of my boat! All the way to the landing, and then it laughs at me. My wife says that he used to do that, walk ahead, and then laugh when one grounded. She's put out fruit for it. I've told it that I'm a *better* steersman than it ever was."
+    }
+   }
+  }
  }
 }

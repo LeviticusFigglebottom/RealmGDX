@@ -34,10 +34,10 @@ static func _off(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var best: Array = m.way_to_it()
-	t._gate("SA1", best.size() >= 6 and best.size() <= 12 and best.size() == m.rule_word("way").length(), "it can be done, in six to twelve steps, and the way in the file is one of the shortest", "%s, %s" % [best, m.rule_word("way")])
-	var k: Variant = [m.king, m.hoods]
+	t._gate("SA1", best.size() >= 5 and best.size() <= 12 and best.size() == m.rule_word("way").length(), "it can be done, in five to twelve steps, and the way in the file is one of the shortest", "%s, %s" % [best, m.rule_word("way")])
+	var k: Variant = [m.king, m.hoods, Vector2i.ZERO]
 	for c in m.rule_word("way"):
-		k = m.play(k, m.LETTERS[c], m.stones, m.has_goat(), m.by_water()) if k != null else null
+		k = m.play(k, m.LETTERS[c], m.stones, m.has_goat(), m.by_water(), m.law()) if k != null else null
 	t._gate("SA2", k != null and m.stands_right(k[1], m.hollows, m.has_goat(), m.by_water()), "by the way in the file they stand right")
 	var one: Array[Vector2i] = [Vector2i(0, -2)]
 	var shut: Array[Vector2i] = [Vector2i(-1, -2), Vector2i(1, -2), Vector2i(0, -1), Vector2i(0, -3)]
@@ -52,7 +52,7 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		var moved := 0
 		for i in were.size():
 			moved += int(m.hoods[i] != were[i])
-		t._gate("SA3", on and went and moved >= 1 and m.hoods == (m.play([m.home, were], way, m.stones, m.has_goat(), m.by_water()) as Array)[1], "he goes a flag, and they go one", "%d of %d" % [moved, were.size()])
+		t._gate("SA3", on and went and (moved >= 1 or m.law() in ["late", "push"]) and m.hoods == (m.play([m.home, were, Vector2i.ZERO], way, m.stones, m.has_goat(), m.by_water(), m.law()) as Array)[1], "he goes a flag, and they go by their law", "%s: %d of %d" % [m.law(), moved, were.size()])
 		await _off(t, p, m)
 		t._gate("SA4", m.mode == m.QUIET and m.num("lost") == n + 1 and m.num("won") == 0, "he goes off, and they go back to their places", str(m.pm.said.slice(-1)))
 	t._gate("SA5", m.pm.said.has(m.word("rule")), "after the second time he is told what the stones are for")
@@ -80,7 +80,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
-	return m.has_thing("folded") and not m.has_thing("hoods") and m.spots().is_empty()
+	return m.has_thing("folded") and not m.has_thing("hoods") and not m.has_thing("others") and m.spots().is_empty()
 
 
 static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
@@ -98,7 +98,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await p.frames(50)
 	await t.view(m, "right", m.board.mid + out * 7.5 - side * 2.0 + Vector3(0.0, 4.0, 0.0), m.board.mid)
 	for e: String in ["rite", "home"]:
-		m = await t._set_up(m.kind, m.tale, 101)
+		m = await t._set_up(m.kind, m.told, 101)
 		await t.to_hour(p, 22.0)
 		m.end(e)
 		await t.view(m, "after_" + e, m.board.mid + out * 4.9 + side * 2.0 + Vector3(0.0, 2.4, 0.0), m.board.mid)

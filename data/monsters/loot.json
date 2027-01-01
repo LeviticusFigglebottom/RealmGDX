@@ -2817,7 +2817,25 @@
   "reeves_key": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has been turned once. He had it on him every day after that, in case anybody asked.", "stack": 20, "unique": true},
   "second_latch": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It did not shut. He kept it, since he was rather proud of it until then.", "stack": 20, "unique": true},
   "silver_receipt": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "\"Returned on demand, in good condition.\" It is signed with something that is not quite a name.", "stack": 20, "unique": true},
-  "well_sand_flask": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Cloudy, from nineteen cubits down. It has cleared, and there is a finger's breadth of fine sand at the bottom.", "stack": 20, "unique": true}
+  "well_sand_flask": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Cloudy, from nineteen cubits down. It has cleared, and there is a finger's breadth of fine sand at the bottom.", "stack": 20, "unique": true},
+  "blue_sash": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "\"So that they know where you are, too.\" It is tied round a pebble.", "stack": 20, "unique": true},
+  "chalked_sleeve": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Nineteen scrapes and a tock. It was cut off so as to be kept.", "stack": 20, "unique": true},
+  "ducks_clog": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "There is a D cut in the sole where one expects a W.", "stack": 20, "unique": true},
+  "fathers_bow_feather": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It was worn by whoever steered. The little one thinks that you may keep it until the next rains.", "stack": 20, "unique": true},
+  "fifths_button": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "Two hundred years old, and polished this morning.", "stack": 20, "unique": true},
+  "fistful_of_plaid": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Torn out in the dark by somebody who was holding on. Nobody has asked for it back.", "stack": 20, "unique": true},
+  "founders_chord_hammer": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "It has a high note and a low one in it, and wants to be used for both.", "stack": 20, "unique": true},
+  "goat_boys_thanks": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "With a boy's thumbprint for a belly. He had nothing else on him.", "stack": 20, "unique": true},
+  "gods_runner_shaving": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Waxed on one side. It has been as far as the brook and been very happy.", "stack": 20, "unique": true},
+  "grandfathers_cowbell": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has the marks of five owners. All of them had bought her quite honestly.", "stack": 20, "unique": true},
+  "hornbill_laugh_bone": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It rattles. Five people find that it is exactly right.", "stack": 20, "unique": true},
+  "marching_song": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "All eleven verses. You have put a line of stars in the third.", "stack": 20, "unique": true},
+  "one_mitten": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "The other is upon a hammer, where nobody can reach it until spring.", "stack": 20, "unique": true},
+  "reed_twine": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It has tied the same three pairs of wrists for thirty years, and every time more loosely.", "stack": 20, "unique": true},
+  "silver_waistcoat_button": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "It was given, and not lent. That is the most remarkable thing about it.", "stack": 20, "unique": true},
+  "tent_peg_third": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Somebody was born beside it, in hail.", "stack": 20, "unique": true},
+  "unsaid_word_jar": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Tied down with cloth. It is for when one's tongue is quicker than one's head.", "stack": 20, "unique": true},
+  "vow_cup": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It hung on a jar for seven years, for somebody else.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

@@ -16,7 +16,7 @@ static func draw(f: PoiFine, what: String, done: int) -> void:
 			_dug_well(f, done)
 		"bridge_link":
 			_bridge_link(f, done)
-		"saddle":
+		"saddle":      # theme-lint: ok (a palette role, or the name of a form)
 			_saddle(f, done)
 		"name_jar":
 			_name_jar(f, done)
@@ -123,7 +123,7 @@ static func _bridge_link(f: PoiFine, done: int) -> void:
 		var a := TAU * float(q) / 18.0
 		var p := mid + up * Vector3(cos(a) * 0.2 + signf(cos(a)) * 0.17, sin(a) * 0.2, 0.0)
 		if q > 0:
-			f.pole(was, p, 0.055, 0.055, "iron", 1.0 + 0.1 * float(q % 2), 7)
+			f.pole(was, p, 0.055, 0.055, "iron", 1.0 + 0.1 * float(q % 2), 7)      # theme-lint: ok (a palette role, or the name of a form)
 		was = p
 	if done == 2:
 		f.cloth(8, 6, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 1.15, 0.62 - 0.35 * pow(absf(u - 0.5) * 2.0, 3.0) - 0.3 * pow(absf(v - 0.5) * 2.0, 3.0), (v - 0.5) * 0.85),
@@ -145,7 +145,7 @@ static func _saddle(f: PoiFine, done: int) -> void:
 	for z: float in [-0.17, 0.17]:
 		f.box(Vector3(0.0, 0.9, z), Vector3(0.3, 0.34, 0.03), "hide", 1.5)
 		f.pole(Vector3(0.02, 0.76, z * 1.1), Vector3(0.02, 0.5, z * 1.15), 0.008, 0.008, "rope", 1.0, 4)
-		f.box(Vector3(0.02, 0.47, z * 1.15), Vector3(0.14, 0.03, 0.07), "iron", 1.2)
+		f.box(Vector3(0.02, 0.47, z * 1.15), Vector3(0.14, 0.03, 0.07), "iron", 1.2)      # theme-lint: ok (a palette role, or the name of a form)
 	if done == 2:
 		f.box(Vector3(0.0, 1.2, 0.0), Vector3(0.1, 0.09, 0.1), "straw", 1.2)
 
@@ -200,7 +200,7 @@ static func load_of(f: PoiFine, what: String) -> void:
 			for x: float in [-0.27, 0.27]:
 				f.box(Vector3(x, -0.2, 0.0), Vector3(0.12, 0.34, 0.42), "hide", 1.5, Basis.IDENTITY, 0.92)
 				f.box(Vector3(x * 1.24, -0.12, 0.0), Vector3(0.02, 0.2, 0.44), "hide", 1.1)
-				f.box(Vector3(x * 1.3, -0.16, 0.0), Vector3(0.012, 0.1, 0.18), "gold", 1.3)
+				f.box(Vector3(x * 1.3, -0.16, 0.0), Vector3(0.012, 0.1, 0.18), "gold", 1.3)      # theme-lint: ok (a palette role, or the name of a form)
 		"skins":                             # two, full, with their necks tied
 			f.box(Vector3(0.0, 0.0, 0.0), Vector3(0.62, 0.04, 0.3), "cloth", 1.1)
 			for x: float in [-0.4, 0.4]:

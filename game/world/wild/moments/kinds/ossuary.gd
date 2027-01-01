@@ -292,7 +292,12 @@ func _lay() -> void:
 			ghost("brother", who, brother_at(), turned)
 		else:
 			folk("brother", who, brother_at(), turned)
-	elif how == "counts":                 # he goes on with it, before the shelf
+	if thumb() and how != "ten":          # the one sign that is there from the first: his supper, full to the brim, and a brown leaf lies on it
+		carved("soup", pt(SCALE.x + ARM + 0.95, SCALE.y + 1.0), face, Vector2(0.3, 0.3), 0.4, func(c: PoiCanvas) -> void:
+			PoiFine.put(c, "soup", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_soup}))
+	else:
+		gone("soup")
+	if how == "counts":                   # he goes on with it, before the shelf
 		ghost("brother", who, pt(SHELF.x - 1.0, STAND_Z + 0.3), face + PI, "tally")
 	_place()
 
@@ -455,3 +460,10 @@ static func _draw_mug(f: PoiFine, _more: Dictionary) -> void:
 	f.lathe(PackedVector2Array([Vector2(0.063, 0.03), Vector2(0.07, 0.03), Vector2(0.069, 0.05), Vector2(0.062, 0.05)]), 14, "iron", 1.0)      # theme-lint: ok (a palette role)
 	for t: Array in [[0.06, 0.035, 0.1, 0.045], [0.1, 0.045, 0.1, 0.1], [0.1, 0.1, 0.056, 0.11]]:
 		f.pole(Vector3(t[0], t[1], 0.0), Vector3(t[2], t[3], 0.0), 0.009, 0.009, "plank", 0.8, 5)
+
+
+static func _draw_soup(f: PoiFine, _more: Dictionary) -> void:
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.07, 0.0), Vector2(0.15, 0.08), Vector2(0.165, 0.11), Vector2(0.15, 0.11), Vector2(0.145, 0.1), Vector2(0.0, 0.1)]), 16, "roof", 1.5)
+	f.lathe(PackedVector2Array([Vector2(0.145, 0.1), Vector2(0.0, 0.103)]), 16, "straw", 1.2)
+	f.box(Vector3(0.0, 0.118, 0.0), Vector3(0.36, 0.012, 0.022), "timber", 1.6, Basis(Vector3.UP, 0.25))
+	f.box(Vector3(0.05, 0.109, 0.07), Vector3(0.07, 0.006, 0.045), "rust", 1.3, Basis(Vector3.UP, 0.9), 0.5)

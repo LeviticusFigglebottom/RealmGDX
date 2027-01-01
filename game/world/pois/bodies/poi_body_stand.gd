@@ -701,7 +701,7 @@ func working(id: String) -> bool:
 
 ## Whoever belongs to a place wears what is worn in that people's land, not in the town he last walked in.
 static func dressed(look: Dictionary, people: String) -> Dictionary:
-	return look if look.has("culture") or people in ["", "goblin_warren"] else look.merged({"culture": StringName(people)})
+	return look if look.has("culture") or people in ["", "goblin_warren"] else look.merged({"culture": StringName(people)})      # theme-lint: ok (a palette role, or the name of a form)
 
 
 func _tend_people(id: String, u: Dictionary, d: float) -> void:

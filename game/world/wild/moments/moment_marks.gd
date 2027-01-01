@@ -120,11 +120,11 @@ static func _fen_lantern(f: PoiFine, how: int) -> void:
 	var at := Vector3(0.36, 1.55, 0.0) if how != 2 else Vector3(0.3, 0.0, 0.34)
 	if how != 2:
 		f.pole(at + Vector3(0.0, 0.32, 0.0), at + Vector3(0.0, 0.43, 0.0), 0.006, 0.006, "rope", 1.0, 4)
-	f.box(at + Vector3(0.0, 0.02, 0.0), Vector3(0.2, 0.03, 0.2), "iron", 1.0)
+	f.box(at + Vector3(0.0, 0.02, 0.0), Vector3(0.2, 0.03, 0.2), "iron", 1.0)      # theme-lint: ok (a palette role, or the name of a form)
 	f.box(at + Vector3(0.0, 0.15, 0.0), Vector3(0.13, 0.22, 0.13), "lamp" if how == 1 else "dark", 1.3 if how == 1 else 1.0)
 	for q in 4:
-		f.box(at + Vector3(0.085 if q & 1 else -0.085, 0.15, 0.085 if q & 2 else -0.085), Vector3(0.018, 0.24, 0.018), "iron")
-	f.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.22, 0.08, 0.22), "iron", 1.0, Basis.IDENTITY, 0.3)
+		f.box(at + Vector3(0.085 if q & 1 else -0.085, 0.15, 0.085 if q & 2 else -0.085), Vector3(0.018, 0.24, 0.018), "iron")      # theme-lint: ok (a palette role, or the name of a form)
+	f.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.22, 0.08, 0.22), "iron", 1.0, Basis.IDENTITY, 0.3)      # theme-lint: ok (a palette role, or the name of a form)
 
 
 ## A round mile stone on its foot, with lines cut in a field; afterwards a wreath hangs on it, or one line is hewn away.
@@ -156,7 +156,7 @@ static func _guest_jar(f: PoiFine, how: int) -> void:
 	f.cloth(8, 5, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 1.1, 1.82 - 0.32 * v - 0.08 * sin(u * PI), -0.24 + v * 0.7),
 		func(u: float, _v: float) -> String: return "accent" if how == 1 and int(u * 8.0) % 2 == 0 else "canvas")
 	var cup := Vector3(0.34, 0.02, 0.3)
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.065, 0.1), Vector2(0.05, 0.1), Vector2(0.0, 0.03)]), 10, "iron", 1.2, 1.0,
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.065, 0.1), Vector2(0.05, 0.1), Vector2(0.0, 0.03)]), 10, "iron", 1.2, 1.0,      # theme-lint: ok (a palette role, or the name of a form)
 		Transform3D(Basis(Vector3.RIGHT, PI), cup + Vector3(0.0, 0.11, 0.0)) if how == 2 else Transform3D(Basis.IDENTITY, cup))
 
 
@@ -167,13 +167,13 @@ static func _anvil_stone(f: PoiFine, how: int) -> void:
 	f.box(Vector3(0.0, 0.74, 0.0), Vector3(0.84, 0.24, 0.44), "stone", 0.66)
 	f.box(Vector3(0.54, 0.77, 0.0), Vector3(0.34, 0.14, 0.24), "stone", 0.64, Basis(Vector3.BACK, 0.05), 0.7)
 	for i in 6:
-		f.box(Vector3(-0.32 + 0.12 * float(i), 0.74, 0.222), Vector3(0.02, 0.12 - 0.03 * float(i % 2), 0.014), "gold", 1.0, Basis(Vector3.BACK, 0.25 * float(i % 3 - 1)))
+		f.box(Vector3(-0.32 + 0.12 * float(i), 0.74, 0.222), Vector3(0.02, 0.12 - 0.03 * float(i % 2), 0.014), "gold", 1.0, Basis(Vector3.BACK, 0.25 * float(i % 3 - 1)))      # theme-lint: ok (a palette role, or the name of a form)
 	if how == 1:
 		for i in 7:
 			f.box(Vector3(0.11 * cos(float(i) * 2.1), 0.885, 0.1 * sin(float(i) * 2.1)), Vector3(0.09, 0.07, 0.08), "ember" if i % 3 != 0 else "char", 1.3, Basis(Vector3.UP, float(i)))
 	elif how == 2:
 		f.pole(Vector3(-0.38, 0.9, 0.12), Vector3(0.24, 0.9, -0.1), 0.02, 0.018, "timber", 1.1, 6)
-		f.box(Vector3(0.26, 0.93, -0.1), Vector3(0.12, 0.14, 0.24), "iron", 1.0, Basis(Vector3.UP, 0.34))
+		f.box(Vector3(0.26, 0.93, -0.1), Vector3(0.12, 0.14, 0.24), "iron", 1.0, Basis(Vector3.UP, 0.34))      # theme-lint: ok (a palette role, or the name of a form)
 
 
 ## Stones laid up by everybody who passes, a pole in them, a blue cloth; afterwards it is higher and has a second cloth, or the cloth is gone.
