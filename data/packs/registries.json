@@ -4388,6 +4388,11 @@
    "collections": []
   },
   {
+   "id": "ai.valley_law_tasks",
+   "match": "ai/valley_law_tasks.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_own_tasks",
    "match": "ai/valley_own_tasks.json",
    "collections": []
