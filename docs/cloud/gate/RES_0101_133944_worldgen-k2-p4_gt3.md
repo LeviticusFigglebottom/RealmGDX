@@ -1,7 +1,7 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, 4 to come, 14:38 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 3 to come, 14:52 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_home_place, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_every_script_loads, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -19,6 +19,8 @@ test_every_people takes `-- only=...`, not `--only=...`; with two dashes it woul
 **test_every_people (hearthfolk, fjordfolk, imperial, clanfolk, fenfolk), 14:37 UTC:** no script error, all places laid, everybody housed. RED only in EP4. Rosiador Pit's common ground is there for all ten, as known. **Two faults beside it are new to this list**, each the same in the poor and the rich country:
 - fjordfolk: Fenothas, hamlet_4: barrels at (-468.1, 1290.9) name an owner that is not there (settlement_hamlet_4_b197)
 - imperial: Fenothas Wood, hamlet_12, quarter q0 saw_yard: 3 houses round it, 4 to 9 is right
+
+test_home_place: its `_run` broke off at the script error in line 38 and the process stood still from then on; GT3 stopped it at 14:53 UTC.
 
 **Every line, whole, of the runs that have ended:**
 
@@ -70,11 +72,64 @@ PASS EP6 and keeps its ground, where one with a wall is drawn in to its houses
 test_every_people: FAIL (10)
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+test_home_place
+```
+PASS HP2 a journey that asks for nothing begins in the basin
+     GDScript backtrace (most recent call first):
+         [0] cached_json (res://themes/theme_data.gd:165)
+         [1] table (res://themes/theme_data.gd:175)
+         [2] basin (res://world/settlement/home_place.gd:74)
+         [3] of (res://world/settlement/home_place.gd:18)
+         [4] _run (res://world/settlement/tests/test_home_place.gd:27)
+FAIL HP2b the basin answers with its own places  [[]]
+SCRIPT ERROR: Invalid access to property or key 'kinds' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] town (res://world/settlement/home_place.gd:92)
+              [1] of (res://world/settlement/home_place.gd:18)
+              [2] _run (res://world/settlement/tests/test_home_place.gd:36)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://world/settlement/tests/test_home_place.gd:37)
+              [1] _run (res://world/settlement/tests/test_home_place.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+          GDScript backtrace (most recent call first):
+              [0] _run (res://world/settlement/tests/test_home_place.gd:38)
+```
+
+0 pass, 2 not; SCRIPT ERROR lines 10; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk | **red** | 550 | 3.7 | 2 |
+| test_home_place | **red** | 1393 | 3.7 | 2 |
 
 test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk:
 ```
@@ -89,4 +144,19 @@ FAIL EP4 clanfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: t
 FAIL EP4 fenfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2
 FAIL EP4 fenfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2
 test_every_people: FAIL (10)
+```
+
+test_home_place:
+```
+FAIL HP2b the basin answers with its own places  [[]]
+SCRIPT ERROR: Invalid access to property or key 'kinds' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'places' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
 ```
