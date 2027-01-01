@@ -101,6 +101,7 @@
   "politics.succession_laws": {"name": "Who follows a dead ruler", "seen": "realm", "line": "Who may follow a dead ruler: the eldest child, or one the great folk choose."},
   "politics.government_mix": {"name": "Kinds of rule", "seen": "realm", "line": "What kind of rule new realms have: a crown, a council, a temple or a free city."},
   "politics.court_initiative": {"name": "Courts that turn to you", "seen": "crown", "line": "How often a neighbour's court turns to you by itself, to ask a tribute or to offer a pact."},
+  "politics.court_subjects": {"name": "Envoys at your ruler's court", "seen": "crown", "line": "How often a strong neighbour asks a tribute of the ruler you serve, and somebody has to carry the answer."},
   "politics.colony_founding": {"name": "New realms of free towns", "seen": "realm", "line": "How often free towns band together into a new realm of their own."},
   "factions.guilds": {"name": "The merchants' guild", "seen": "valley", "line": "How much weight the merchants' guild gives to what you do. Off, it takes no notice of you."},
   "factions.cults": {"name": "Cultists", "seen": "valley", "line": "How often cultists wait at the old altar and on the road. Off, there are none, and no cult leader rises."},

@@ -46,7 +46,8 @@ const LEAGUE_ID := "call_league"
 const LEAVE_ID := "leave_league"
 const LEAVE_KIND := 15
 ## Envoys in peace, "<id>:<town of the realm they ride to>" (Chronicle DIR_ENVOY_GIFT, DIR_ENVOY_PACT, DIR_BREAK_PACT; EnvoyDesk's card).
-const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20}
+const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20,
+	"bear_as_is": 21, "bear_kinder": 22, "bear_ruder": 23, "bear_paid": 24}
 const LEAGUE_KIND := 14
 
 
@@ -429,6 +430,13 @@ func courts(player_slot: int) -> Array:
 
 
 ## The embassies that wait for the slot's ruler (Chronicle.embassies).
+## Cloud W: the tributes asked of the ruler the slot serves, who is no player (Chronicle.court_embassies; EnvoyBearer).
+func court_embassies(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"court_embassies", pid) if ch != null and pid != 0 and ch.has_method(&"court_embassies") else []
+
+
 func embassies(player_slot: int) -> Array:
 	var ch := _chronicle()
 	var pid := person_of(player_slot)

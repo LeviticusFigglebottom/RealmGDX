@@ -235,6 +235,11 @@ enum DirectiveKind : u8 {
     // The answers to an embassy at a player's court (a1 = a town of the realm that sent it): the tribute paid, or the embassy sent
     // home (an offered pact is taken by DIR_ENVOY_PACT). Five days' silence sends it home too.
     DIR_PAY_DEMAND = 19, DIR_SEND_HOME = 20,
+    // The common man at his ruler's court (cloud W; players.cpp bear_answer). a1 = a town of the realm that asks a tribute of the
+    // ruler he serves, who is no player: he brings its envoy that ruler's own answer as it is, kinder than it was, ruder, or he pays
+    // the sum himself. Their events are DIR_PAY_DEMAND and DIR_SEND_HOME with him as the agent; the way
+    // stands in payload[0] of a tribute paid and in payload[1] of an embassy sent home.
+    DIR_BEAR_AS_IS = 21, DIR_BEAR_KINDER = 22, DIR_BEAR_RUDER = 23, DIR_BEAR_PAID = 24,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.

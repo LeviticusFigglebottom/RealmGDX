@@ -444,7 +444,7 @@ static func why_war(row: Dictionary) -> String:
 	var key := {"SettlementCaptured": "town", "Sacked": "sack", "Revolt": "rising", "Inheritance": "claim", "AllianceCall": "league", "Battle": "battle", "Peace": "old_war", "SiegeLaid": "siege",
 		"Famine": "hunger", "Succession": "new_crown"}.get(kind, "none") as String     # theme-lint: ok (a key of war_words)
 	if kind == "PolicyEnacted" and int(row.get("why_subkind", 0)) == DIR_SENT_HOME:      # theme-lint: ok (an event kind)
-		key = "none" if planted_no_tribute else "tribute"
+		key = "none" if planted_no_tribute else ("tribute_mine" if bool(row.get("why_mine", false)) else "tribute")      # (he carried that answer: EnvoyBearer)
 	if bool(row.get("why_ours", false)) and key in ["town", "sack", "battle", "siege"]:
 		key = "more"                                  # their own victory once: they come for the rest
 	var line := words("why." + key)

@@ -149,6 +149,7 @@ public:
     bool debug_declare_war(int64_t realm_id, int64_t on_realm_id);   // cloud U: journaled test setup (a war another ruler brings)
     Array envoys(int64_t actor_id) const;                     // cloud U: the courts a ruler may send to
     Array embassies(int64_t actor_id) const;                  // cloud U: those that wait for a ruler's answer
+    Array court_embassies(int64_t actor_id) const;            // cloud W: those at the court of the ruler the actor serves
     Array war_calls(int64_t actor_id) const;                  // cloud U: calls to arms not yet answered
     bool set_road_weather(bool known, int64_t pass, const godot::String &why, double haul_loss, double host_loss);   // cloud WE, §20.18
     godot::Dictionary get_road_weather() const;
