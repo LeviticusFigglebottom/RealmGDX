@@ -53,6 +53,12 @@ func _outside(pc: PlayerController, tall: float) -> Dictionary:
 	return out
 
 
+## How far to the side in the picture (1 its edge).
+func _across(pc: PlayerController, p: Vector3) -> float:
+	var c := pc.cam.global_transform.affine_inverse() * p
+	return c.x / maxf(-c.z, 0.01) / tan(pc._lock_half_h())
+
+
 func _table(pc: PlayerController, at: Vector3) -> Array[String]:
 	var wrong: Array[String] = []
 	var n := 0
@@ -68,7 +74,7 @@ func _table(pc: PlayerController, at: Vector3) -> Array[String]:
 				n += 1
 				var out := _outside(pc, tall)
 				var up := pc.cam.global_position.y - at.y
-				var said := "%s, %.1f m, %.1f tall: %s (arm %.1f, lens %.1f up, pitch %.2f, fov %.0f, tight %s)" % [spot[0], gap, tall, str(out) if not out.is_empty() else "both whole", pc.cam_hit_distance, up, pc.cam.global_rotation.x, pc.cam.fov, pc.lock_tight]
+				var said := "%s, %.1f m, %.1f tall: %s (arm %.1f, lens %.1f up, pitch %.2f, fov %.0f, tight %s, turned %.2f at big %.2f, half the picture %.2f, his crown at %.2f, its at %.2f)" % [spot[0], gap, tall, str(out) if not out.is_empty() else "both whole", pc.cam_hit_distance, up, pc.cam.global_rotation.x, pc.cam.fov, pc.lock_tight, pc._wall_pan, pc._big, pc._lock_half_h(), _across(pc, here + Vector3.UP * 1.7), _across(pc, foe + Vector3.UP * tall)]
 				print("       " + said)
 				if spot[0] == "corner" and pc.own_view_t >= 1.0 and not out.has("his crest"):
 					continue                                  # (no room behind him at all: the view is his own, and shows the foe)

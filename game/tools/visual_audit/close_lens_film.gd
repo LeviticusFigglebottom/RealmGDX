@@ -201,10 +201,10 @@ func _valley() -> void:
 	if not _args.has("delve") or not _args.has("alone"):
 		await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("stands"):
-		RoomLens.before = 64               # (the fault of before, to see that the row sees it)
+		PlayerController.RoomLens.before = 64               # (the fault of before, to see that the row sees it)
 		await _stands(e)
 		_stood_before = _stood.duplicate(true)
-		RoomLens.before = 0
+		PlayerController.RoomLens.before = 0
 		await _stands(e)
 	if _args.has("delve"):
 		_shot = 0
