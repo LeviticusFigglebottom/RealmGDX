@@ -318,6 +318,7 @@ func _bow() -> void:
 	var yes := await _row("scene:row:yes")
 	var words := _said()
 	await _shut()
+	_gate("WY6", v._active_archetype() == "recurve_bow", "her bow is in his hand, however full his belt is", v._active_archetype())
 	var a := _w()._beast(v)
 	if a == null:
 		_gate("WY6", false, "the stag is out there", [how, asked, yes, words, _b().facts(slot, "bow")])
@@ -339,7 +340,7 @@ func _bow() -> void:
 		var me := v.player_actor.global_position
 		if Vector2(me.x - p.x, me.z - p.z).length() > 13.0:
 			await LJ.walk_to(self, v, p + Vector3(me.x - p.x, 0.0, me.z - p.z).normalized() * 11.0, 0.3)
-		if v._active_archetype() != "recurve_bow":
+		if v._active_archetype() != "recurve_bow" and bow > 0:
 			await J.press(self, QuickBar.action_of(bow))
 			await J.frames(self, 15)
 		await J.look(self, v, p + Vector3.UP * 0.8)
@@ -369,7 +370,7 @@ func _bow() -> void:
 	if fault != "step":
 		await _row("scene:row:learn")
 	await _shut()
-	_gate("WY6", how == "key,key" and asked and yes and not words.contains("{") and _b().has(slot, "bow", "lent") and bow > 0 and fell == "did" and speed <= ValleyWays.LIMP_MPS + 0.01 and back
+	_gate("WY6", how == "key,key" and asked and yes and not words.contains("{") and _b().has(slot, "bow", "lent") and fell == "did" and speed <= ValleyWays.LIMP_MPS + 0.01 and back
 		and sk.fx(slot, "ranged.draw_mult") > draw0 and String(_log().get_entry(slot, "way:bow").get("status", "")) == "completed", "the stag falls to his arrow; the string comes sooner",
 		{"met": how, "said": words, "cell": bow, "shots": shots, "stage": fell, "speed": speed, "draw": [draw0, sk.fx(slot, "ranged.draw_mult")], "hit": ValleyWays._hunt(v).last_hit})
 	_gate("WY6", shots <= 2, "the first arrow that meets it ends it", shots)

@@ -306,6 +306,7 @@ func _give(lv: Node, base: String, opts: Dictionary) -> bool:
 	if int(got.get("item_id", 0)) == 0:
 		return false
 	g.quick_add(int(got["item_id"]))
+	g.equip(int(got["item_id"]))                    # into his hand: with a full belt it would lie in the pack, and he would not know
 	if bool(opts.get("arrows", false)):
 		g.ledger.add_item(_slot(lv), GearMaker.make(g.ledger.data, ItemSources.shots_for(base), ctx))
 	g.changed.emit(_slot(lv))
