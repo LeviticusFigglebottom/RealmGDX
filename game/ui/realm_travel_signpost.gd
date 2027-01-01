@@ -487,7 +487,7 @@ func open_overlay(slot_id: int = -1) -> Dictionary:
 	if place is Node and is_instance_valid(place):
 		text_scale = PlayerText.at(place as Node, text_scale)
 
-	if not _overlay_open and DisplayServer.get_name() != "headless":
+	if not _overlay_open:                     # (without a window the owner writes no cursor itself)
 		MouseCaptureOwner.hold(self, &"travel_signpost", true)
 
 	_overlay_open = true

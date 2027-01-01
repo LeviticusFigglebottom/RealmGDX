@@ -1937,6 +1937,28 @@ func _plan_defeat() -> void:
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
+	_pages_fall_with_him()
+
+
+## Struck down, he drops what he had open: a shop's boards or a map used to stand over his fall, and still be there, with
+## his keys and his pointer, when he had come to himself.
+func _pages_fall_with_him() -> void:
+	if _exchange_open():
+		(valley_gear.get(&"_exchange") as ExchangeWindow).close()
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator != null:
+		hud_orchestrator.close_screens()
+		if hud_orchestrator.is_codex_open():
+			hud_orchestrator.close_codex()
+		if hud_orchestrator.is_notice_board_open():
+			hud_orchestrator.close_notice_board()
+		if hud_orchestrator.is_atlas_open():
+			hud_orchestrator.close_atlas()
+	sync_modal_input_state(true)
 
 
 var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
@@ -2579,26 +2601,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
-	# The cursor: one reason per open modal, held on the slot's MouseCaptureOwner. It is the only thing
-	# that writes the OS cursor; `recapture_mouse` is kept for callers and no longer needed (closing the
-	# last modal recaptures by itself).
+	# The cursor is free for whoever holds the keys above, and for any window that shows: its owner sees to it
+	# (MouseCaptureOwner), and no page is named for it here. `recapture_mouse` is kept for callers and no longer needed.
 	var mo := MouseCaptureOwner.of(self, local_slot)
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
-		mo.set_reason(&"pause", self, pause_open)
-		mo.set_reason(&"exchange", self, exchange_open)
-		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
-		mo.set_reason(&"station", self, station_open)
-		mo.set_reason(&"road_encounter", self, encounter_open)
-		mo.set_reason(&"wilderness_site", self, wild_open)
-		mo.set_reason(&"photo", self, photo_open)
-		mo.set_reason(&"codex", self, codex_open)
-		mo.set_reason(&"notice_board", self, notice_open)
-		mo.set_reason(&"atlas", self, atlas_open)
-		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
-		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
-		mo.set_reason(&"dialogue", self, talk_open)
-		mo.set_reason(&"road_choice", self, choice_open)
 
 
 func _close_activity_station_if_open() -> void:

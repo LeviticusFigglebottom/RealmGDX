@@ -362,6 +362,15 @@ $godotSuites = @(
     @{ Name = "test_every_place_page_hamlet"; Script = "res://tests/ui/test_every_place_page_hamlet.gd" },
     @{ Name = "test_every_place_page_inn"; Script = "res://tests/ui/test_every_place_page_inn.gd" },
     @{ Name = "test_every_place_page_vault"; Script = "res://tests/ui/test_every_place_page_vault.gd" },
+    # By the mouse alone (cloud T, docs/cloud/t/MOUSE_ONLY.md): the Title's screens, every card and page: the pointer free, everything under it when it comes, the wheel, a click puts it away; then the business of thirteen pages by hand (planted: a deaf pointer, covered and blind buttons, a shop that chooses what is passed over, signs that step away; 2 to 11 min each).
+    @{ Name = "test_mouse_title_screens"; Script = "res://tests/ui/test_mouse_title_screens.gd" },
+    @{ Name = "test_mouse_every_card"; Script = "res://tests/ui/test_mouse_every_card.gd" },
+    @{ Name = "test_mouse_every_page"; Script = "res://tests/ui/test_mouse_every_page.gd" },
+    @{ Name = "test_mouse_every_page_hamlet"; Script = "res://tests/ui/test_mouse_every_page_hamlet.gd" },
+    @{ Name = "test_mouse_every_page_inn"; Script = "res://tests/ui/test_mouse_every_page_inn.gd" },
+    @{ Name = "test_mouse_every_page_vault"; Script = "res://tests/ui/test_mouse_every_page_vault.gd" },
+    @{ Name = "test_mouse_business"; Script = "res://tests/ui/test_mouse_business.gd" },
+    @{ Name = "test_pointer_rule"; Script = "res://tests/ui/test_pointer_rule.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
@@ -1303,6 +1312,9 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_deed_frame"; Script = "res://tests/world/test_deed_frame.gd" },
+    @{ Name = "test_card_to_read"; Script = "res://tests/ui/test_card_to_read.gd" },
+    @{ Name = "test_roll_key"; Script = "res://tests/ui/test_roll_key.gd" },
     # A9: opens and shuts every page by keys, pad and mouse, rests, yields, sits, and walks after each (the inn, the valley).
     @{ Name = "test_keys_come_back"; Script = "res://tests/ui/test_keys_come_back.gd" },
     @{ Name = "test_keys_come_back_b"; Script = "res://tests/ui/test_keys_come_back_b.gd" },

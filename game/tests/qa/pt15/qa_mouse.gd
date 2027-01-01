@@ -78,6 +78,7 @@ func click(c: Control, right := false) -> bool:
 		o_("[no pointer] he wants to press '%s' and the pointer is caught   <<<<<" % (words(c) if c is BaseButton else String(c.name)))
 		await shot("no_pointer")
 		return false
+	await wheel_to(c)
 	var at := c.get_viewport().get_screen_transform() * (c.get_global_transform_with_canvas() * (c.size * 0.5))
 	var win := Vector2(root.size)
 	if at.x < 0 or at.y < 0 or at.x > win.x or at.y > win.y:
@@ -100,6 +101,85 @@ func click(c: Control, right := false) -> bool:
 	return true
 
 
+## What lies outside its scrolled page is brought in by the wheel over that page, as anybody does it.
+func wheel_to(c: Control) -> void:
+	var sc: Node = c.get_parent()
+	while sc != null and not (sc is ScrollContainer):
+		sc = sc.get_parent()
+	if sc == null:
+		return
+	var box := sc as ScrollContainer
+	for k in 40:
+		var mid := c.get_global_rect().get_center().y
+		var r := box.get_global_rect()
+		if mid > r.position.y + 6.0 and mid < r.end.y - 6.0:
+			if k > 0:
+				o_("   (the wheel, %d notches, to '%s')" % [k, words(c) if c is BaseButton else String(c.name)])
+			return
+		var over := box.get_viewport().get_screen_transform() * (box.get_global_transform_with_canvas() * (box.size * 0.5))
+		for down: bool in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_WHEEL_DOWN if mid >= r.end.y - 6.0 else MOUSE_BUTTON_WHEEL_UP
+			e.pressed = down
+			e.position = over
+			e.global_position = over
+			e.factor = 1.0
+			Input.parse_input_event(e)
+			await wait_(2)
+		await wait_(4)
+	o_("   (the wheel does not bring '%s' into the page   <<<<<)" % (words(c) if c is BaseButton else String(c.name)))
+
+
+## A stall at ten in the morning, by the mouse from the first press to "Leave": buy, sell, the wares, a thing of them, out; then he walks.
+func trade() -> void:
+	await wait_(200)
+	if ValleyOrientation.is_asking(p.v):
+		await press("I know these roads")
+	await p.close_all()
+	ValleyOrientation.pass_minutes(p.v, int(fposmod(10.0 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
+	await wait_(180)
+	await p.close_all()
+	for who: String in ["vela", "dain", "maelis"]:
+		for o: Dictionary in p.v._deeds_presenter().observers():
+			if not str(o).to_lower().contains(who):
+				continue
+			await p.go(o.pos, 1.6, true)
+			p.look_at(o.pos)
+			await wait_(40)
+			if not p.hud_prompt().containsn("trade"):
+				o_("at %s: '%s'" % [who, p.hud_prompt()])
+				break
+			await p.key("E")
+			await wait_(60)
+			o_("%s's stall: pointer %s; %s" % [who, "free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen()])
+			await shot("stall_" + who)
+			for want: String in ["Buy a measure", "Buy ", "Sell ", "Haggle", "Look over"]:
+				if find_b(want) == null:
+					o_("   nothing to press for '%s'" % want)
+					continue
+				var pu := p.purse()
+				var it := str(p.items())
+				await press(want)
+				await wait_(40)
+				o_("   '%s': purse %d -> %d, his things %s; %s" % [want, pu, p.purse(), "changed" if str(p.items()) != it else "as before", seen().left(500)])
+			await shot("wares_" + who)
+			var pu2 := p.purse()
+			for b: BaseButton in buttons():
+				if words(b).containsn("copper") and not words(b).containsn("sell"):
+					await click(b)
+					await wait_(40)
+					o_("   of the wares he clicks '%s': purse %d -> %d; %s" % [words(b) if is_instance_valid(b) else "(gone)", pu2, p.purse(), seen().left(500)])
+					break
+			await shot("bought_" + who)
+			await shut()
+			var f := p.v.player_actor.global_position
+			await p.walk_keys(f + Vector3(4, 0, 4), 0.5, 3.0)
+			o_("   out: panel '%s', pointer caught again %s, he walks %.1f m" % [p.panel(), Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, f.distance_to(p.v.player_actor.global_position)])
+			break
+	o_("END. pointer caught %d times; errors %d %s" % [no_pointer, p.trap.count, str(p.trap.lines).left(1500)])
+	quit(0)
+
+
 func find_b(part_: String) -> BaseButton:
 	for b: BaseButton in buttons():
 		if words(b).containsn(part_) or String(b.name).containsn(part_):
@@ -118,87 +198,6 @@ func press(part_: String) -> bool:
 		return false
 	o_("clicked '%s': %s" % [w, "the screen changed" if seen() != was else "NOTHING CHANGED   <<<<<"])
 	return true
-
-
-## The question answered by a click on its row; a talk with somebody who keeps no stall, by the mouse, row after row and out; then the Flagon's hall
-## at half past seven: the lens four ways round, by the bar and by the wall, and Marta by the mouse.
-func indoors() -> void:
-	for _i in 200:
-		await wait_(5)
-		if ValleyOrientation.is_asking(p.v):
-			break
-	await wait_(30)
-	o_("the question: pointer %s, buttons %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", str(buttons().map(words)).left(500)])
-	if find_b("Show me") != null:
-		await press("Show me")
-		await wait_(60)
-		o_("asked still: %s; %s" % [ValleyOrientation.is_asking(p.v), seen().left(400)])
-	else:
-		await p.key("ENTER")
-	await wait_(60)
-	var done := false
-	for o: Dictionary in p.v._deeds_presenter().observers():
-		if done or ["maelis", "harl", "vela", "dain"].any(func(w: String) -> bool: return str(o).to_lower().contains(w)):
-			continue
-		await p.go(o.pos, 1.5, true)
-		for o2: Dictionary in p.v._deeds_presenter().observers():
-			if str(o2.id) == str(o.id):
-				p.look_at(o2.pos)
-		await wait_(40)
-		if p.hud_prompt().containsn("talk"):
-			done = true
-			await talk_by_mouse("a talk")
-	ValleyOrientation.pass_minutes(p.v, int(fposmod(19.5 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
-	await wait_(120)
-	await p.close_all()
-	var e := FlagonDoor.of(p.v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
-	await p.teleport(door + od * 3.0)
-	await wait_(60)
-	await p.walk_keys(door - od * 1.8, 0.4, 20.0)
-	await wait_(60)
-	for q in 4:
-		p.v.player_ctrl.cam_yaw += PI * 0.5
-		await wait_(40)
-		await shot("hall_%d" % q)
-	await p.walk_keys(FlagonDoor.of(p.v).rest_point(Vector3.ZERO), 0.5, 20.0)
-	p.look_at(FlagonHall.of(p.v).at("bed"))
-	await wait_(40)
-	o_("at the bar: '%s'" % p.hud_prompt())
-	await shot("bar")
-	for q2 in 2:
-		p.v.player_ctrl.cam_yaw += PI * 0.75
-		await wait_(40)
-		await shot("bar_%d" % q2)
-	p.look_at(FlagonHall.of(p.v).at("bed"))
-	await wait_(30)
-	await p.key("E")
-	await wait_(60)
-	o_("the bed's page: pointer %s, %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen().left(500)])
-	await shot("bed")
-	if find_b("sleep until") != null:
-		await press("sleep until")
-		await wait_(400)
-		o_("after it: %s | %s" % [p.clock_str(), seen().left(500)])
-		await shot("morning")
-	o_("END. pointer caught %d times; errors %d %s" % [no_pointer, p.trap.count, str(p.trap.lines).left(1500)])
-	quit(0)
-
-
-func talk_by_mouse(name: String) -> void:
-	await p.key("E")
-	await wait_(60)
-	o_("%s: panel '%s', pointer %s, %d buttons: %s" % [name, p.panel(), "free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", buttons().size(), seen()])
-	await shot("talk")
-	for want: String in ["rumour", "something else", "yourself"]:
-		var b := find_b(want)
-		if b != null:
-			await press(want)
-			await wait_(40)
-			o_("   %s" % seen().left(700))
-	await shot("talk_after")
-	await shut()
 
 
 func page(k: String, name: String) -> void:
@@ -268,8 +267,8 @@ func _run() -> void:
 	await wait_(240)
 	o_("arrival, pointer mode %d: %s" % [Input.mouse_mode, seen()])
 	await shot("arrival")
-	if Array(OS.get_cmdline_user_args()).has("part=indoors"):
-		await indoors()
+	if Array(OS.get_cmdline_user_args()).has("part=trade"):
+		await trade()
 		return
 	# the question of the arrival, by the mouse
 	var bs := buttons()

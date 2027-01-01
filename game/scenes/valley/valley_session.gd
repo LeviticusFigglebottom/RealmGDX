@@ -169,6 +169,7 @@ var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var before_save := Callable()              # set by the clock that runs this session
 var after_load := Callable()               # likewise: a journey was loaded into this session
+var quests_later := Callable()             # likewise: the quests of every place, in the frames that come (LivingClock.refresh_quests)
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -2632,6 +2633,29 @@ func sync_place() -> Dictionary:
 	return q_sync
 
 
+static var planted_deed_syncs_all := false      # op_lint: static ok, a planted fault for test_deed_frame: a deed words every quest of the realm at once
+
+## A deed was done at `sid`. The place he stands in and the deed's own are brought up to the minute now; every other settlement's
+## quests follow in the clock's small shares from the next frame on, as after a journey (test_quest_sync_place Q4). A captain's
+## last blow did sync_all twice in one physics step. No clock runs this session (tools, tests): all at once, as ever.
+func sync_deed(sid: int) -> Dictionary:
+	if planted_deed_syncs_all or not quests_later.is_valid():
+		return sync_all()
+	var q_sync := sync_place()
+	if sid != 0 and sid != active_settlement_id:
+		var was := quest_director.skip_settled_closed
+		quest_director.skip_settled_closed = true
+		var there := quest_director.sync(chronicle, quest_log, sid)
+		quest_director.skip_settled_closed = was
+		if quest_board != null:
+			quest_board.on_sync(there)
+		for k: String in there:
+			if there[k] is Array and q_sync.get(k) is Array:
+				(q_sync[k] as Array).append_array(there[k])
+	quests_later.call()
+	return q_sync
+
+
 func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	if chronicle == null:
 		return
@@ -2728,7 +2752,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		sid = active_settlement_id
 	var days := int(opts.get("advance_days", 3))
 	var ev_before := int(chronicle.call(&"event_count"))
-	var hash_before := String(chronicle.call(&"state_hash"))
+	var told := not bool(opts.get("caller_syncs", false))      # the fingerprints are for tools and tests, and cost 30 ms each: not in a blow's frame
+	var hash_before := String(chronicle.call(&"state_hash")) if told else ""
 	var pb_before := price_board(sid)
 	var map_before := valley_map.map_state_hash()
 
@@ -2794,7 +2819,10 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 	if days > 0:
 		chronicle.call(&"advance_days", days)
 		advance_world_days(days)
-	sync_all()
+	if not told:
+		valley_map.sync_from_chronicle(chronicle, structure_states)      # ValleyDeeds runs the Chronicle on until it has taken the deed in, and syncs then
+	else:
+		sync_deed(sid)
 
 	# Gather newly emitted Worldline events & why() causal chains.
 	var view: Object = chronicle.call(&"view")
@@ -2909,6 +2937,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					"traced": true,
 				})
 
+	var hash_after := String(chronicle.call(&"state_hash")) if told else ""
 	var rec := {
 		"ok": true,
 		"deed": deed_kind,
@@ -2918,8 +2947,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
 		"state_hash_before": hash_before,
-		"state_hash_after": String(chronicle.call(&"state_hash")),
-		"diverged": String(chronicle.call(&"state_hash")) != hash_before,
+		"state_hash_after": hash_after,
+		"diverged": hash_after != hash_before,
 		"prices_before": pb_before,
 		"prices_after": pb_after,
 		"map_hash_before": map_before,
@@ -2928,6 +2957,9 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"companion_reactions": companion_reactions,
 		"crime_record": crime_record,
 	}
+	if not told:
+		for k: String in ["state_hash_before", "state_hash_after", "diverged"]:      # not asked for: not claimed either
+			rec.erase(k)
 	if deed_kind != "none":
 		deed_history.append({
 			"deed": deed_kind,
