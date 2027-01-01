@@ -23,6 +23,7 @@ const LENS_GONE_M := 0.60         # so near that even the ghost is a screen of d
 const HERO_CLEAR_M := 0.35       # the sight line is tested up to this far short of the hero
 const MAX_FADE := 0.85
 const LIES_K := 0.35             # head lower than this much of the figure's height: they lie there
+const WHOLE_RATE := 16.0          # under a roof: nobody stands there half gone
 const RATE := 6.0                # fade units a second (full fade in about 0.14 s)
 const AXIS_FOOT_M := 0.20
 const REACH_PAD_M := 3.5         # rigs farther than the boom plus this from the lens are skipped outright
@@ -98,7 +99,7 @@ static func _related(rig: Node, other: Node) -> bool:
 ## drops them at once instead of easing.
 func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: Vector3, hero_rig: Node,
 		keep: Array = [], snap := false, big: Node = null) -> void:
-	var k := 1.0 if (snap or dt <= 0.0) else RATE * dt
+	var k := 1.0 if (snap or dt <= 0.0) else (WHOLE_RATE if whole else RATE) * dt
 	var seen := {}
 	var nearest := 0                 # of those at the lens
 	var nearest_m := INF

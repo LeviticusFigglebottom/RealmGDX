@@ -49,6 +49,7 @@ const WIDER_NEAR := 18.0
 const ROOF_M := 7.0
 const ASK_EVERY := 6
 
+const TUBE_M := 0.5                # so wide about the line from the lens to him things give way
 const SIDES: Array[float] = [-0.6, -0.28, 0.28, 0.6]     # beside him, for each metre of the lens's distance
 const LEAF_M := 0.16              # what is no thicker is a leaf, a board, a lamp
 const LEAF_NEAR_M := 2.2
@@ -93,6 +94,7 @@ var _crown_y := 1.72
 var _roof_n := 0
 var _roof_ask := 0
 var _cut := 0.0
+var _tube_m := TUBE_M
 var _q := PhysicsRayQueryParameters3D.new()
 
 
@@ -360,7 +362,9 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var is_leaf := far > 1.4 and _is_leaf(space, way_to, minf(far - 0.6, LEAF_NEAR_M))
 		_sides[i] = move_toward(_sides[i], 1.0 if is_leaf and not out else 0.0, 5.0 * dt)
 		foes.append(Vector4(to.x, to.y, to.z, _sides[i]))
-	give_way(chest, _cut, foes)
+	var wide_now := _tube(space, chest)
+	_tube_m = wide_now if snap or wide_now < _tube_m else move_toward(_tube_m, wide_now, 1.5 * dt)
+	give_way(chest, _cut, foes, _tube_m)
 
 
 ## Whether what stands along `way_to` before the lens is a door's leaf, a board, a lamp: thin, and with an end near. A house's wall is
@@ -384,7 +388,27 @@ func _is_leaf(space: PhysicsDirectSpaceState3D, way_to: Vector3, far: float) -> 
 	var ends := 0
 	for s: float in [1.0, -1.0]:
 		ends += int(_ray(space, at + across * s * LEAF_WIDE_M + n * 0.1, at + across * s * LEAF_WIDE_M - n * 0.5) == INF)
-	return ends == 2 or ends == 1 and deep <= LEAF_ALONE_M and _over_it(space, at, n)
+	if not (ends == 2 or ends == 1 and deep <= LEAF_ALONE_M and _over_it(space, at, n)):
+		return false
+	# (with the open behind it, it stays: a hole with the garden in it is worse than a door)
+	var past := at + way_to * 0.6
+	return _ray(space, past, past + Vector3(0.0, ROOF_M, 0.0)) < INF
+
+
+## How wide (m) that may be: no wall, floor or ceiling beside the line is in it (the garden stood in the hole, or half a partition).
+func _tube(space: PhysicsDirectSpaceState3D, chest: Vector3) -> float:
+	var way := lens.direction_to(chest)
+	var far := lens.distance_to(chest)
+	var side_ := way.cross(Vector3.UP).normalized()
+	var up_ := side_.cross(way).normalized()
+	var least := TUBE_M
+	for k: float in [0.0, 0.3, 0.6]:
+		var at := lens + way * far * k
+		for d: Vector3 in [side_, -side_, up_, -up_]:
+			var h := _ray(space, at, at + d * (TUBE_M + 0.05))
+			if h < least + 0.05 and not _is_thin(space, at + d * h, d, THIN_M):
+				least = minf(least, maxf(h - 0.05, 0.0))
+	return least
 
 
 ## Air over a thing at a door's height: a leaf has it, a wall beside a doorway goes on to the ceiling.
@@ -404,7 +428,7 @@ var _last := Vector3.ZERO
 
 static var _given := 0.0
 
-static func give_way(chest: Vector3, how_far: float, sides: Array[Vector4] = []) -> void:
+static func give_way(chest: Vector3, how_far: float, sides: Array[Vector4] = [], wide := TUBE_M) -> void:
 	if how_far <= 0.0 and _given <= 0.0:
 		return
 	_given = how_far
@@ -416,7 +440,7 @@ static func give_way(chest: Vector3, how_far: float, sides: Array[Vector4] = [])
 		if m != null:
 			m.set_shader_parameter(&"canopy_cut", how_far)
 			m.set_shader_parameter(&"canopy_hero", chest)
-			m.set_shader_parameter(&"canopy_radius", Vector2(0.42, 0.5))
+			m.set_shader_parameter(&"canopy_radius", Vector2(maxf(wide * 0.9, 0.001), maxf(wide, 0.002)))
 			if not sides.is_empty():
 				m.set_shader_parameter(&"canopy_foes", sides)
 			m.set_shader_parameter(&"canopy_trunk_m", -10000.0)
