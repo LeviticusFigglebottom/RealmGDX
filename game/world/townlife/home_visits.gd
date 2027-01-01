@@ -199,8 +199,8 @@ func inside_of(lv: Node, p: Vector3) -> String:
 		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
 			continue               # under the house, not in it (the council's chamber)
 		if near == "" and not hs[site].has("floor") and not hs[site].has("open") and HouseFloor.nears(hs[site], p):
-			near = site
 			HouseFloor.read(lv, hs[site])        # as he comes near, one house at a time
+			near = site if hs[site].has("reading") or hs[site].has("floor") else ""
 		if within(hs[site], p):
 			return site
 	return ""

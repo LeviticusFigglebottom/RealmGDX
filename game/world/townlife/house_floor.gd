@@ -24,10 +24,12 @@ static func read(lv: Node, f: Dictionary) -> void:
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
 	if w == null or not w.is_inside_tree():
 		return
+	var pc := lv.get(&"player_actor") as CollisionObject3D
+	if pc == null or not nears(f, pc.global_position):
+		return                               # far off the walls need not stand
 	if not f.has("reading"):
 		_begin(f)
 	var r: Dictionary = f["reading"]
-	var pc := lv.get(&"player_actor") as CollisionObject3D
 	var space := w.get_world_3d().direct_space_state
 	r["left"] = STEP_RAYS
 	while int(r["left"]) > 0:
