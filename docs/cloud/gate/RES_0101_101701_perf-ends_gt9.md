@@ -7,7 +7,7 @@
 **test_first_page F7 is a real fall on Linux, every time (134, an abort without a word): 4 of 4, and the game itself too** (`godot --path game --quit-after 200`, 134 after 43 s). Your page does wait for the reading; the fall comes after it.
 - By a bare script: `load_threaded_request` of the launcher, 2.5 s later `load_threaded_get` (comes back after 40 to 47 s with the scene), then at once `quit(0)`: 134. The same without sub threads: 134. Two frames between: 134. **One second of frames between: 0, twice.**
 - Under gdb the first signal is a SIGSEGV in "WorkerThread 0", while the main thread waits for it in the engine's way out. So a worker still has something in hand when the scene is already there, and the engine is torn down under it.
-- So waiting for the scene is not enough: after it the workers need a moment. `_exit_tree` gets no more frames, so whether a plain `OS.delay_msec` there would do is what the last probe asks (test_end_after_wait_gt9, below). If not, the page could take the quit itself and end a second later.
+- So waiting for the scene is not enough: after it the workers need a moment. **A plain wait without frames does it too:** `OS.delay_msec(1500)` after the scene is there, then `quit(0)`: 0 (test_end_after_wait_gt9, one run, 50 s). So one such line after `load_threaded_get` in `_exit_tree` is the likely cure; I have not tried it in the page itself, nor looked for the shortest time that is enough.
 
 **test_launcher is green** (247 s, 7.4 GB at most).
 
