@@ -26,12 +26,24 @@ Ground, walls, quarters, trades, named people with homes and days, shops, beds, 
 
 After step 4 the player has a generated home while the valley still lies somewhere in the world. Only step 5 removes it.
 
-## The record of step 2 (the fields are fixed here; the code is NOT written yet)
-`HomePlace.of(session, design) -> Dictionary`, the same answer on every run:
-- `kind`: `"basin"` or `"town"`; `settlement_id`, `id` (the plan's record, `""` for the basin), `name`, `tier`, `people`, `pos` (Vector2), `radius`.
-- `places`: role -> `{type, building_id, pos, door, dir}`, a role absent where the town has none. Roles: `inn`, `shop`, `smith`, `healer`, `temple`, `hall`, `stable`, `board`, `yard` (also `free_m`), `gate`, `square`.
-- `mouth`: `{site, pos}`, the nearest dungeon a beginner can enter.
+## The record of step 2 (written; test_home_place green on 2d7792696c, in the tree from the next push of claude/prod-worldgen-five)
+`HomePlace` (`game/world/settlement/home_place.gd`). `HomePlace.of(session, design) -> Dictionary`, the same answer on every run:
+- `kind`: `"basin"` or `"town"`; `settlement_id` (the Chronicle's), `id` (the plan's, as `hamlet_4`; `""` for the basin), `name`, `tier`, `people`, `pos` (Vector2), `radius`.
+- `places`: role -> `{type, building_id, pos, door, dir}`; a role is absent where the town has none, so ask with `.get`. Roles: `inn`, `shop`, `smith`, `healer`, `temple`, `hall`, `stable`, `watch`, `board`, `yard` (also `free_m`), `gate`, `square`.
+- `mouth`: `{site, pos, way_m}`, the dungeon with the shortest way from home.
 - Who works at a role is not in it: that is the cast's (`SettlementPeople.cast`, by `building_id`), or the hand-written residents' in the basin.
+
+Short ways to ask:
+- `HomePlace.record(session, design)`: the country's own record of the home town (buildings, walls, quarters), `{}` for the basin. `HomePlace.id_of(session)`: only the plan's id, `""` = the basin.
+- `HomePlace.sid(x)`: the Chronicle's number of the home settlement, also while no country is laid; `HomePlace.at_home(x)`: is he there now. `x` is the session or a node of its world.
+- Do not use `AwayTown.home_of` for this: that is the basin's number and stays so.
+
+How it is chosen and kept: the rule `start.place` of a New Journey (`"hub"` or nothing = the basin, `"hamlet_4"`, or `"any"`: the seed settles it). It is settled once and kept as `session.home_place`, in the save under TRVL `home_place`. A save without the word has its home in the basin, whatever its rules say.
+
+Done by WORLDGEN: the record, its save, the place a journey starts at, and the count of ways to the dungeons (from home). Open, each for its owner:
+- INTERFACE and X: the menu's list of lives (`main_menu.gd` `_build_takeover_list`) still asks the basin's settlement. `ValleyArrival.elsewhere` on claude/cloud-z-p4-reach reads `start.place` itself; `HomePlace.record(session, design)` gives the same.
+- PEOPLE: whose neighbours and keepers he knows at the start. QUESTS: keeper, yard, smith and mouth of the first line by role.
+- N and W: what only the home town has (stations, siege, hall, camp, night), one system at a time.
 
 ## How Belorgard stays whole
 The preset beginning keeps today's basin and its authored data. The kind of home is decided once, when a journey begins, and kept in its save; a save without that word means the basin. Each step runs the old country numbers against their recorded sums.
