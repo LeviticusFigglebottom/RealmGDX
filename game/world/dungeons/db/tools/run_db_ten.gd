@@ -5,6 +5,7 @@ extends SceneTree
 ##   riddles their families             course how the rooms hang together        size rooms, levels, minutes        hard tier
 ##   home    what he brings home        end    the lord, how else it can end, the way out
 ## Built from the plans, as the planner of today makes them for that world: what a man thinks of it says only a play.
+## --kinds: instead one row a kind of place, over twenty plans.
 ## godot --headless --path game --script res://world/dungeons/db/tools/run_db_ten.gd -- [--world=1] [--n=10] [--worlds=1,2,3 (counts only)]
 
 const COLS := ["why", "who", "alone", "riddles", "course", "size", "hard", "home", "end"]
@@ -21,7 +22,33 @@ func _arg(name: String, def := "") -> String:
 	return def
 
 
+## One row a kind of place, from SEEDS plans over tiers 1 to 5: for whoever lays out places and asks what is there already (DUNGEONS_TABLE.md).
+func _kinds() -> void:
+	const SEEDS := 20
+	var knobs := DungeonRoster.resolve_knobs({})
+	for kind: String in SiteDungeonPlanner.theme_kinds().kinds:
+		var got := {}
+		for s in SEEDS:
+			var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "k%d" % s, seed = 500 + s * 131, kind = kind, tier = 1 + s % 5, biome = "mixed_forest"}), knobs)
+			var w := row(p, {}, 0.0)
+			for f: Array in [["lord", w.key.end[0]], ["shape", w.key.course[0]], ["style", String(p.style)], ["size", w.key.size], ["moment", w.alone[1]], ["out", w.end[3]], ["ending", str(w.end[2])],
+					["levels", str((p.levels as Array).size())]]:
+				var c: Dictionary = got.get_or_add(f[0], {})
+				c[f[1]] = int(c.get(f[1], 0)) + 1
+			for list: Array in [["riddles", w.riddles], ["home", w.home.keys()], ["own", [w.alone[0]]]]:
+				var d: Dictionary = got.get_or_add(list[0], {})
+				for x: Variant in list[1]:
+					d[String(x)] = int(d.get(String(x), 0)) + 1
+			var rooms: Array = got.get_or_add("rooms", [])
+			rooms.append(int(String(w.size).get_slice(" ", 0)))
+		print("TEN_KIND " + JSON.stringify({kind = kind, got = got}))
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--kinds"):
+		_kinds()
+		quit(0)
+		return
 	var worlds: Array = Array(_arg("worlds", _arg("world", "1")).split(","))
 	var loud := worlds.size() == 1
 	var pairs := {}

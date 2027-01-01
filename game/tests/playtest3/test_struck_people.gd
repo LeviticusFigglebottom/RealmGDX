@@ -52,6 +52,8 @@ func _somebody(bold := -1) -> ValleyResidents.Agent:
 	for a: ValleyResidents.Agent in res.agents:
 		if straw.any(func(t: Dictionary) -> bool: return (t["point"] as Vector3).distance_to(a.pos) < 4.0):
 			continue                     # a straw man at their side would take the blow
+		if bool(v.world.landscape.call(&"in_tavern", a.pos)):
+			continue                     # in the Flagon's own hall one is not out of doors, and Marta's first word would open her talk in the middle of it
 		if a.age == "child" or a.key in used or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.hidden_as_duelist or res.external_hold.has(a.eid):
 			continue
 		if bold >= 0:
@@ -435,6 +437,11 @@ func _those_who_saw() -> void:
 	ok("SP7", tf.runs.is_empty() and held.is_empty(), "afterwards all have their day again", [tf.runs.size(), held.size()])
 
 
+func _where_is(key: String) -> Vector3:
+	var a := res.agent(key)
+	return a.pos if a != null else Vector3.ZERO
+
+
 func _the_watch() -> void:
 	var guards := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return tf._is_guard(a) and not a.hidden_as_duelist)
 	if guards.is_empty():
@@ -486,10 +493,18 @@ func _the_watch() -> void:
 	ok("SP8", LJ.press_card(v, "arrest:pay"), "the page takes his coin", LJ.card_ids(v))
 	await _physics(4)
 	ok("SP8", not law.is_card_open() and v.player_ctrl.input_enabled, "paid, the page goes and he has his keys", [sheet, KeysOwner.of(v.player_ctrl).names()])
+	# (Struck down below a third of his health he would hear the captain's word about that first: QUESTS' wilkin_hurt_torwald opens by itself, and
+	# its page held his keys through SP9.)
+	if "hurt" not in OS.get_cmdline_user_args():
+		hero.vitals.hp = hero.vitals.max_hp
 	var again: Array = []
 	for _i in 30:
 		_place(g, hero.global_position + Vector3(1.8, 0.0, 0.0))
 		await _physics(6)
+		if ValleyTalk.of(v).is_open():
+			print("INFO SP8 a talk has opened by itself: %s, %.1f m from him, in the hall %s: %s" % [ValleyTalk.of(v).talking_key, ValleyTalk.of(v)._here().distance_to(_where_is(ValleyTalk.of(v).talking_key)),
+				bool(v.world.landscape.call(&"in_tavern", _where_is(ValleyTalk.of(v).talking_key))), str(ValleyTalk.of(v).last_response.get("lines", [])).left(200)])
+			ValleyTalk.of(v).close()
 		if law.is_card_open():
 			again = [LJ.card_ids(v), v.session.deeds.arrest_goal(0), ValleyLaw.of(v.session).open_charges(0)]
 			break

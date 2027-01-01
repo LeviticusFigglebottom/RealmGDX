@@ -293,6 +293,14 @@ func hush() -> void:
 				rec["wake_m"] = DungeonBestiary.WAKE_M * clampf(float(q.get("mult", 1.0)), 0.3, 1.0)
 
 
+## Where to go now that the lord is down: the third line of the card. Whoever sent him here may say it (`next_word`: slot -> String).
+var next_word := Callable()
+
+func what_now(player_slot: int) -> String:
+	var said := String(next_word.call(player_slot)) if next_word.is_valid() else ""
+	return said if said != "" else String((text().get("lines", {}) as Dictionary).get("what_now", ""))
+
+
 func boss_live() -> DbBossLive:
 	var b: Variant = (slots.get(HERE, {}) as Dictionary).get("boss", null)
 	return b as DbBossLive if b is DbBossLive and is_instance_valid(b) else null
@@ -313,7 +321,7 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 	if bl != null:
 		bl.name_hold = name_hold != null and is_instance_valid(name_hold) and name_hold.held
 	var pts := bl.use_points() if bl != null else {}
-	var last := {}                     # his name: whatever else the key could do here goes before it
+	var last := {}                     # his name: whatever else the key could do here goes before it (BarrowEnd offers no chest while he fights)
 	var ids: Array = pts.keys()
 	ids.sort()
 	for id: Variant in ids:
@@ -333,11 +341,7 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 			if d < bd:
 				bd = d
 				best = {kind = String(more[0]), id = "%s|%s" % [more[0], id], pos = (here[id] as Dictionary).pos}
-	if best.is_empty() and not last.is_empty():
-		var end: Variant = world.get(&"barrow_end")      # theme-lint: ok (the name of a member)
-		if not (end is BarrowEnd and is_instance_valid(end) and (end as BarrowEnd).use_at(w) != ""):
-			return last
-	return best
+	return last if best.is_empty() else best
 
 
 ## The player whose keys and HUD this scene has.

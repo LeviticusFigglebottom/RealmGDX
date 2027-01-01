@@ -76,6 +76,9 @@ static func our_names(text: String) -> String:
 	for n: Array in _world_names:
 		if n[0] != "" and text.contains(n[0]):
 			text = text.replace(n[0], n[1])
+	if text.contains("Traveller "):  # "Traveller 0": the handle a simulation joins a player under when it is told no name
+		for m: RegExMatch in _joined_re().search_all(text):
+			text = text.replace(m.get_string(), name_for(int(m.get_string(1))))
 	return VoiceWords.say(text)      # and every sum in the money's one name
 
 
@@ -111,6 +114,13 @@ static func day_words(day: int, with_year := false) -> String:
 
 static var _date_re: RegEx = null
 static var _re: RegEx = null
+static var _joined: RegEx = null
+
+
+static func _joined_re() -> RegEx:
+	if _joined == null:
+		_joined = RegEx.create_from_string("\\bTraveller (\\d+)\\b")
+	return _joined
 
 
 static func _handle_re() -> RegEx:
