@@ -1,4 +1,4 @@
-# Result 0101_075224_people-p5-b_gt5 (partial, 08:34 UTC, by GT5; 3 of 3)
+# Result 0101_075224_people-p5-b_gt5 (partial, 08:44 UTC, by GT5; 4 of 3)
 - taken by GT5, 2027-01-01 07:56 UTC
 - branch: claude/prod-people-p5 @ a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,6 +7,7 @@
 | test_one_truth | **red** (exit 1) | 245 | 4.7 | 0 | 1 |
 | test_own_past | PASS | 908 | 5.3 | 0 | 0 |
 | test_one_truth_probe_what_is_open | **red** (exit 1) | 317 | 4.7 | 0 | 0 |
+| test_one_truth_probe_which_card | **red** (exit 1) | 263 | 4.6 | 0 | 1 |
 
 Still to come: test_first_half
 
@@ -31,6 +32,22 @@ PROBE after the card: pages { &"talk panel": false, &"screens": false, &"console
 ```
 
 ### test_one_truth_probe_what_is_open: failing lines
+```
+  [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }, false, true, true, false]
+TEST one_truth FAIL (1)
+```
+
+### test_one_truth_probe_which_card: 6 lines
+```
+PROBE card opens, hour 17344.87, owner ArrivalCard:<Node#5121262020173>, he at (-23.0, 3.000195, -15.8125), near {  }, words ["Sigurd of Zanilmund, collector of the Empire of Caeliabrook", "Roll of the Empire of Caeliabrook · Day 3 of Firstthaw, Year 2", "Sigurd of Zanilmund unrolls the roll of the Empire of Caeliabrook before you. \"Traveller: purse 120 coppers and holdings worth 0 coppers. By the Candle Tenth, t", "Realm", "the Empire of Caeliabrook", "Rate", "1.75%", "Assessed on", "purse 120 coppers + holdings 0 coppers (10% of 0 coppers in deeds)", "Tax", "3 coppers", "By law", "The Candle Tenth. Pious: Yvain holds that a share of everything is the gods\' already.", "Owed now", "3 coppers", "Your purse holds 120 coppers", "Relief is for the realm\'s own (Initiate and above)", "On the roll with a surcharge: 3 coppers. The Empire of Caeliabrook thinks 4 worse of you", "Sigurd of Zanilmund will take it as a refusal", "Leave", "1. Pay 3 coppers", "2. Plead for relief", "3. Refuse", "4. Walk off"]
+  before OT12: talk false '', modal true, fight false, hold true, road false, hushed true, hour 17370.5
+  [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }, false, true, true, false]
+  [PASS] OT12 let go in the journal it lies, and nothing gives it back to him
+PROBE card closes, hour 17386.08, owner <null>, he at (35.5, 2.750195, 17.9), near { "id": "talk:ser_aldric", "kind": "talk", "key": "ser_aldric", "name": "Ser Aldric", "pos": (35.5, 2.75, 16.0), "reach": 2.8, "fixed": false, "distance_m": 1.89999961853027, "angle_deg": 0.0, "score": 3.39999771118164 }, words []
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_one_truth_probe_which_card: failing lines
 ```
   [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }, false, true, true, false]
 TEST one_truth FAIL (1)
