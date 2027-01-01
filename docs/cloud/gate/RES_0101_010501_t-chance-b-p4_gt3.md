@@ -1,1 +1,10 @@
-# Result 0101_010501_t-chance-b-p4_gt3 (taken by GT3, 05:36 UTC: test_z_first_hour test_delve_e2e test_stairs_walked test_vault_way_up test_vault_crypt_walk test_defeat_frame test_life_regard test_life_curfew)
+# Result 0101_010501_t-chance-b-p4_gt3 (part, 7 to come, 06:21 UTC, by GT3)
+- branch: claude/cloud-t-chance-p4 @ 1da52b0de; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_defeat_frame, test_delve_e2e, test_life_curfew, test_life_regard, test_stairs_walked, test_vault_crypt_walk, test_vault_way_up.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_z_first_hour
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_z_first_hour | PASS | 168 | 5.0 | 1 |
