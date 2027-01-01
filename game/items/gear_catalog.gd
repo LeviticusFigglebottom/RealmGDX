@@ -5,6 +5,7 @@ extends RefCounted
 ## hands never disagree. Nothing here is stored: everything is read from the item (base_id, craft profile, condition) and
 ## the data tables (data/combat weapons, shields, armour; items/data/items.json clothes, tools, food). All static, no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA := "res://items/data/items.json"
 const CUT_KEY := "cut"                      ## craft_spec key: a named cut of a garment (items.json `cuts`)
 const FOCUS_KEY := "focus"                  ## craft_spec key: a staff that answers to spells
@@ -284,47 +285,62 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 		&"weapon":
 			var mv := moveset(it)
 			var ranged := String(mv["family"]) == "ranged"
-			out.append(_row("damage", "Damage", float(mv["base_damage"]), "%.0f", 1))
+			out.append(_row("damage", "harm", float(mv["base_damage"]), "%.0f", 1))
 			if ranged:
-				out.append(_row("range", "Carries", float(mv["reach_m"]), "%.0f m", 1))
+				out.append(_row("range", "carries", float(mv["reach_m"]), "%.0f m", 1))
 			else:
-				out.append(_row("reach", "Reach", float(WeaponLoadoutController.get_weapon_entry(it.base_id).get("reach_m", 1.0)), "%.1f m", 1))
+				out.append(_row("reach", "reach", float(WeaponLoadoutController.get_weapon_entry(it.base_id).get("reach_m", 1.0)), "%.1f m", 1))
 			var secs := float(mv["windup_sec"]) + float(mv["active_sec"]) + float(mv["recovery_sec"])
 			if ranged:               # a full draw, and the winding of a crossbow
 				var w := WeaponLoadoutController.get_weapon_entry(it.base_id)
 				secs += float(w.get("draw_time", 0.0)) + float(w.get("reload", 0.0))
-			out.append(_row("speed", "Blows a minute" if not ranged else "Shots a minute", 60.0 / maxf(0.2, secs), "%.0f", 1))
-			out.append(_row("pierce", "Bites armour", float(mv["armor_pierce"]) * 100.0, "%.0f%%", 1))
+			out.append(_row("speed", "blows" if not ranged else "shots", 60.0 / maxf(0.2, secs), "%.0f", 1))
+			out.append(_row("pierce", "through", float(mv["armor_pierce"]) * 100.0, "%.0f%%", 1))
 			if not ranged:
-				out.append(_row("block", "Turns a blow", float(mv["block_eff"]) * 100.0, "%.0f%%", 1))
+				out.append(_row("block", "block", float(mv["block_eff"]) * 100.0, "%.0f%%", 1))
 		&"shield":
 			var r := WeaponLoadoutController.get_shield_entry(it.base_id)
-			out.append(_row("block", "Turns a blow", float(r.get("block_eff", 0.8)) * 100.0, "%.0f%%", 1))
-			out.append(_row("cover", "Covers", float(r.get("cover_deg", 60)), "%.0f degrees", 1))
-			out.append(_row("parry", "Quick to parry", float(r.get("parry", 1.0)) * 100.0, "%.0f%%", 1))
+			out.append(_row("block", "block", float(r.get("block_eff", 0.8)) * 100.0, "%.0f%%", 1))
+			out.append(_row("cover", "cover", float(r.get("cover_deg", 60)), COVER_WORDS, 1))
+			out.append(_row("parry", "parry", float(r.get("parry", 1.0)) * 100.0, PARRY_WORDS, 1))
 		&"armour", &"clothing":
 			var red := reduce_of(it)
 			if not red.is_empty():
-				out.append(_row("cut", "Turns cuts", float(red["cut"]) * 100.0, "%.0f%%", 1))
-				out.append(_row("pierce", "Turns points", float(red["pierce"]) * 100.0, "%.0f%%", 1))
-				out.append(_row("crush", "Softens blows", float(red["crush"]) * 100.0, "%.0f%%", 1))
+				out.append(_row("cut", "cut", float(red["cut"]) * 100.0, "%.0f%%", 1))
+				out.append(_row("pierce", "stab", float(red["pierce"]) * 100.0, "%.0f%%", 1))
+				out.append(_row("crush", "crush", float(red["crush"]) * 100.0, "%.0f%%", 1))
 			var warm := int(wear_row(it.base_id).get("warmth", 0))
 			if warm > 0:
-				out.append(_row("warmth", "Warmth", float(warm), "%.0f", 1))
+				out.append(_row("warmth", "warmth", float(warm), WARMTH_WORDS, 1))
 		&"food", &"potion", &"tool":
 			var t := thing_row(it.base_id)
 			var food := food_of(it)
 			if food > 0.0:
-				out.append(_row("food", "Fills you", food, "%.0f", 1))
+				out.append(_row("food", "food", food, "%.0f", 1))
 			if t.has("heal"):
-				out.append(_row("heal", "Mends", float(t["heal"]), "%.0f health", 1))
+				out.append(_row("heal", "heal", float(t["heal"]), "%.0f", 1))
 	if not kind(it) in [&"good", &"paper"]:               # goods by the measure are no part of what the pack weighs
-		out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
+		out.append(_row("weight", "weight", it.effective_weight_kg(), "%.1f kg", -1))
 	return out
 
 
-static func _row(key: String, label: String, value: float, fmt: String, better: int) -> Dictionary:
-	return {"key": key, "label": label, "value": value, "text": fmt % value, "better": better}
+## What a number comes to in words: [from, word], the highest that fits.
+const COVER_WORDS := [[150, "all"], [100, "most"], [70, "body"], [0, "arm"]]
+const PARRY_WORDS := [[105, "quick"], [80, "fair"], [0, "slow"]]
+const WARMTH_WORDS := [[5, "winter"], [3, "warm"], [1, "light"]]
+
+
+## `fmt`: how the number is written, or the steps that put it in words. `side`: what it does better or worse, for the tag's own line.
+static func _row(key: String, label: String, value: float, fmt: Variant, better: int) -> Dictionary:
+	var said := ""
+	if fmt is Array:
+		for st: Array in fmt:
+			if value >= float(st[0]):
+				said = ScreenWords.w("items.stat.%s.%s" % [label, st[1]])
+				break
+	else:
+		said = ScreenWords.w("items.stat.%s.value" % label, {"n": String(fmt) % value})
+	return {"key": key, "label": ScreenWords.w("items.stat." + label), "value": value, "text": said, "better": better, "side": label}
 
 
 static func food_of(it: ItemModel) -> float:

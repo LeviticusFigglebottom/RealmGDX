@@ -57,6 +57,16 @@ func _go() -> void:
 	u.check(not bool(g.equip(sword.item_id, "head:over").get("ok", true)) and not bool(g.equip(led.list_items(0).filter(func(i: ItemModel) -> bool: return i.base_id == "kit.bread")[0].item_id, "main_hand").get("ok", true)), "IL1 a sword is no hat")
 	var rows := GearCatalog.stat_rows(great)
 	u.check(g.rival_of(great) == sword and float(rows[0]["value"]) > float(GearCatalog.stat_rows(sword)[0]["value"]), "IL1 the card can set the axe against the sword: it hits harder", rows[0])
+	var told := ItemCard.against_lines(great, sword)
+	u.check(told.size() == 3 and told[0].contains("arming sword") and told[1].contains("Better") and told[1].contains("hits harder") and told[2].contains("Worse") and told[2].contains("heavier"),
+		"IL1 and says so in words: better in this, worse in that", told)
+	u.check(ItemCard.against_lines(sword, sword).size() == 1, "IL1 a thing like his own is called just as good", ItemCard.against_lines(sword, sword))
+	var raw: Array = []
+	for it: ItemModel in led.list_items(0):
+		for r: Dictionary in GearCatalog.stat_rows(it):
+			if String(r["label"]).contains(".") or String(r["text"]).contains("{") or String(r["text"]).contains("items.stat") or String(r["text"]) == "":
+				raw.append([it.base_id, r["label"], r["text"]])
+	u.check(raw.is_empty(), "IL1 every line of a card is said in words", raw)
 
 	# IL2
 	var kg0 := float(led.slot_state(0)["encumbrance_kg"])
