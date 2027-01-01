@@ -1,6 +1,6 @@
-# Result 0101_072044_weapons-scab2-p4_gt10 (part, 5 to come, by GT10)
+# Result 0101_072044_weapons-scab2-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 2 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 suites green, 3 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the commit asked, not run.
 
@@ -15,6 +15,7 @@ probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
 | test_arms_worn [--fixed-fps 60] | 277c4c8e | pass | 40 | 3.3 | 0 |
 | test_ride_pose | 277c4c8e | pass | 44 | 3.5 | 0 |
 | test_list_guard | 277c4c8e | **NOT RUN** | 0 |  | 0 |
+| probe_scabbard [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 70 | 3.6 | 0 |
 
 **test_board_air [--fixed-fps 60]** @ 277c4c8e (rc=6, 76 s)
 ```
@@ -54,4 +55,166 @@ GEAR ON BACK: 148 checks, 19 failed
 **test_list_guard** @ 277c4c8e (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**probe_scabbard [--fixed-fps 60]** @ 277c4c8e (rc=1, 70 s)
+```
+  [FAIL] SCAB 0 deg, kite_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, stand :: in the board 1.8 cm
+  [FAIL] SCAB 0 deg, kite_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, walk :: in the board 5.5 cm
+  [FAIL] SCAB 0 deg, kite_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, run :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 0 deg, kite_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, halt :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, kite_shield, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, gallop :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, swim :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, stand :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, walk :: in his body: scabbard 4 cm, sword 4 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, walk :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, run :: in the board 0.6 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, sit :: in the board 2.1 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, halt :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, swim :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, stand :: in the board 2.4 cm
+  [FAIL] SCAB 0 deg, heater_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, walk :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, heater_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, run :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, heater_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 0 deg, heater_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, halt :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, gallop :: in the board 0.0 cm
+```
+
+probe_scabbard [--fixed-fps 60] @ 277c4c8e, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [FAIL] SCAB 0 deg, kite_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, stand :: in the board 1.8 cm
+  [FAIL] SCAB 0 deg, kite_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, walk :: in the board 5.5 cm
+  [FAIL] SCAB 0 deg, kite_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, run :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 0 deg, kite_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, halt :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, kite_shield, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, gallop :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield, swim :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, stand :: in the board 2.2 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, walk :: in his body: scabbard 4 cm, sword 4 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, walk :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, run :: in the board 0.6 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, sit :: in the board 2.1 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, halt :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, kite_shield +cloak, swim :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, stand :: in the board 2.4 cm
+  [FAIL] SCAB 0 deg, heater_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, walk :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, heater_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, run :: in the board 2.3 cm
+  [FAIL] SCAB 0 deg, heater_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 0 deg, heater_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, halt :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield, swim :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, stand :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, walk :: in his body: scabbard 4 cm, sword 4 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, walk :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, run :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, sit :: in the board 2.1 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, halt :: in the board 0.0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 0 deg, heater_shield +cloak, gallop :: in the board 0.0 cm
+GEAR ON BACK: 0 checks, 0 failed
+  [FAIL] SCAB 0 deg, heater_shield +cloak, swim :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, stand :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, walk :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, run :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 30 deg, kite_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, halt :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield, gallop :: in his body: scabbard 2 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, kite_shield, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield, swim :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, stand :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, walk :: in his body: scabbard 0 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, walk :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, run :: in his body: scabbard 0 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, run :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, sit :: in the board 1.6 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, halt :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, kite_shield +cloak, swim :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, stand :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, walk :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, walk :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, run :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, run :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, sit :: in the board 1.7 cm
+  [FAIL] SCAB 30 deg, heater_shield, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, halt :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, gallop :: in his body: scabbard 2 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, heater_shield, gallop :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield, swim :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield, swim :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, stand :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, stand :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, walk :: in his body: scabbard 0 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, walk :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, run :: in his body: scabbard 0 cm, sword 2 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, run :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, sit :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, sit :: in the board 2.1 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, halt :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, halt :: in the board 0.0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, gallop :: in his body: scabbard 0 cm, sword 0 cm
+  [FAIL] SCAB 30 deg, heater_shield +cloak, gallop :: in the board 0.0 cm
+GEAR ON BACK: 0 checks, 0 failed
+  [FAIL] SCAB 30 deg, heater_shield +cloak, swim :: in the board 0.0 cm
 ```
