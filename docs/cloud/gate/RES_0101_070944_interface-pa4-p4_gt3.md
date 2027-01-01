@@ -1,7 +1,7 @@
-# Result 0101_070944_interface-pa4-p4_gt3 (part, 2 to come, 07:52 UTC, by GT3)
+# Result 0101_070944_interface-pa4-p4_gt3 (part, 1 to come, 07:54 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ 65c32f75e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_w_country_run_live, test_w_far_haggle_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_w_country_run_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 65c32f75ef.**
 
@@ -10,7 +10,7 @@
 FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; ridden, she ran at x1.00  [mode idle ...]
 ```
 
-4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_w_far_haggle_live
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; r
 | test_items_valley_live | PASS | 141 | 4.9 | 1 |
 | test_sk_finesse | **red** | 354 | 4.9 | 1 |
 | test_sk_magic_tutor | PASS | 433 | 5.1 | 1 |
+| test_w_far_haggle_live | PASS | 141 | 4.7 | 1 |
 
 test_sk_finesse:
 ```
