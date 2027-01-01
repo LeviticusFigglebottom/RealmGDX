@@ -312,6 +312,22 @@ static func pin_when(e: StoryEngine, run: Dictionary) -> String:
 	return ""
 
 
+## Who of the great lines asks for the local player now, in the words he was told it with; "" for nobody.
+static func calling(lv: Node) -> String:
+	var e := StoryEngine.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
+	if e == null:
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	for j: Dictionary in e.journal(slot):
+		if String(j["state"]) == "lead" and not e.hushed(slot, String(j["line"])) and not StoryEngine.beside(String(j["line"])):
+			return _lead_words(j)
+	return ""
+
+
+static func _lead_words(j: Dictionary) -> String:
+	return StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])})
+
+
 ## Play (docs/cloud/mq/PLAY.md): a way to every meeting. One map mark per line (MapKnowledge, id "story:<line>") at
 ## the anchor of its current meeting, or of the lead's first, named "who (title)"; faded when the line closes. A new
 ## lead is told once ("X is asking for you, at Y", paced by the first hour's gate). The compass ribbon's goal mark
@@ -353,10 +369,12 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
 		if state == "lead":
 			lead_point = where
+			if goal != "" and _lead_words(j).begins_with(goal):
+				point = where
 			var tkey := "lead:%s:%d" % [line_id, int(e.run_of(slot, line_id).get("started", 0))]
 			if not _told.has(tkey) and (e.active_count(slot) == 0 or not e.story_day(slot)):      # not over a meeting of the line he is in
 				_told[tkey] = true
-				ValleyFirstHour.tell(lv, StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])}), "story")
+				ValleyFirstHour.tell(lv, _lead_words(j), "story")
 		elif goal != "" and goal.begins_with(String(j["title"]) + ":"):
 			point = where
 		if state == "active":
