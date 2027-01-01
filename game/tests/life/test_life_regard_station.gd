@@ -68,6 +68,7 @@ func _begin(tag: String, want: String) -> Dictionary:
 					await create_timer(1.5).timeout
 					ValleyOwnLife.record(v)["state"] = "told"
 					v.session.deeds.advance_to_hour(10)
+					v.world.teleport_player(v.player_actor, TownDuty._spot(v, {"at": ["well", "stand", 0]}) + Vector3(0.0, 0.05, 0.0))      # STAGED: out of his house; the driver walks in straight lines and no door is in them
 					await create_timer(2.0).timeout
 				return {"ok": bool(cfg.get("ok", false)) and v != null, "launcher": launcher, "who": "%s (%s)" % [p.get("name", ""), p.get("role", "")]}
 	return {"ok": false, "launcher": launcher, "who": "nobody fits"}
