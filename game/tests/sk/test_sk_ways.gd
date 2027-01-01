@@ -226,10 +226,11 @@ func _magic() -> void:
 	await _row("scene:row:law")
 	var law := _said()
 	var yes := await _row("scene:row:yes")
+	var left := _ids()
 	await _shut()
 	var at := _b().spot(slot, "magic")
 	var g := preload("res://quests/quest_goal.gd").goal(v, slot)
-	_gate("WY2", how == "key" and asked and why.contains("straw") and law.contains("Rowan Ash") and not law.contains("{") and yes and _has_arm("staff") and _b().has(slot, "magic", "lent")
+	_gate("WY2", how == "key" and asked and why.contains("straw") and law.contains("Rowan Ash") and not law.contains("{") and yes and not left.has("scene:keep:ways_ask_magic") and _has_arm("staff") and _b().has(slot, "magic", "lent")
 		and is_instance_valid(_w()._heap) and not MagicLaw.in_town(v, _w()._heap.global_position) and String(g.get("key", "")) == "way:magic"
 		and Vector2((g["pos"] as Vector3).x, (g["pos"] as Vector3).z).distance_to(at) < 1.0, "her staff, the straw outside the town, the goal there", [how, page, law, at, g])
 

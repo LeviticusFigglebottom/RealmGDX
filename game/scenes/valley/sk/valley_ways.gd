@@ -100,6 +100,18 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _t > 0.0 or lv.get(&"session") == null or book(lv) == null:
 		return
 	_t = EVERY_S
+	_rows(lv)
+	var b := book(lv)
+	var s := _slot(lv)
+	_keep_heap(lv, b.stage(s, "magic") == "taken")
+	_keep_stag(lv, b.stage(s, "bow") == "taken")
+	if _card_due and not bool(lv.call(&"_is_any_modal_open")):
+		_card_due = false
+		open_lock(lv)
+
+
+## Who has something to say to him now: written only where it changes.
+func _rows(lv: Node) -> void:
 	var b := book(lv)
 	var s := _slot(lv)
 	var st := story(lv)
@@ -111,11 +123,6 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		st.keep("ways_did_" + w, at == "did", KEEP[w][0], word("did." + w), KEEP[w][1], AFTER[w])
 	st.keep("ways_box", b.stage(s, "hand") == "taken" and _offered(lv, "hand"), KEEP["hand"][0], word("ask.again"), KEEP["hand"][1], "again")
 	st.keep("ways_licence", _wants_paper(lv), CLERK, word("ask.licence"), "way_rowan")
-	_keep_heap(lv, b.stage(s, "magic") == "taken")
-	_keep_stag(lv, b.stage(s, "bow") == "taken")
-	if _card_due and not bool(lv.call(&"_is_any_modal_open")):
-		_card_due = false
-		open_lock(lv)
 
 
 func story(lv: Node) -> StoryScene:
@@ -234,6 +241,7 @@ func talk_act(p_slot: int, name: StringName, _person: String) -> Dictionary:
 				return {"ok": false, "to": "", "says": [String(r["line"])]}
 		_:
 			return no
+	_rows(lv)                                      # at once: the page he stands at is drawn next
 	return {"ok": true, "to": "", "says": []}
 
 
