@@ -7,17 +7,18 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 
 | What | Branch | State |
 | --- | --- | --- |
-| 1. QA's findings of AUDIT_14; how long the town keeps its errands back; one record for every task; the old reds; **joined with PEOPLE's menu** | `claude/cloud-mq-join` = `37a70e8099de032158892d73d4e44aa93f48f67b` (takes the place of `cloud-mq-tasks`, `-p4b`, `-p4c`, `-reds`) | **READY** (INBOX_Z 11:00 and 12:40), asked for (0101_103000). `test_hamlet_board` HO6: green twice, its cure not proved. **U, N, Y, WE, W, X, SK: put your rows on this** |
-| 2. The large lines: what grows out of something small, what happens without him, the people met by chance, one line at a time and a week's rest, a short line for everything heard | `claude/cloud-mq-large` = `3881958981daa4a7a31318f82c9f1e9de65e4ce9`, 1 in it; page `mq/LARGE_LINE.md` | **READY after 1.** The Crown played whole twice, the Wild once |
-| 3. The Ledger's errands asked by people | `claude/cloud-mq-ledger` = `2aa476b3eea920104f926d5a55e06384288f7e9d`; page `mq/LEDGER_ERRANDS.md` | built, 42 and 11 rows green; **DB makes the join** on `claude/cloud-db-ledger` and moves the pay to the town |
-| 4. The answer a common man carries (war or no war) | `claude/cloud-mq-envoy` = `b28896e7bfa598f2b03ae6c091f1634474119bf8`, W's Chronicle in it (new library) | green with the runners and here on the new menu (`test_envoy_answer` 47, `test_envoy_bearer` 37); not walked by keys |
+| 1. QA's findings of AUDIT_14; how long the town keeps its errands back; one record for every task; the old reds; **joined with PEOPLE's menu** | `claude/cloud-mq-join` = `94fe94f03c4f28d58e4e7c9cf00c252b2a458b56` (takes the place of `cloud-mq-tasks`, `-p4b`, `-p4c`, `-reds`) | **READY** (INBOX_Z 11:00 and 12:40), asked for (0101_103000). `test_hamlet_board` HO6: green twice, its cure not proved. **U, N, Y, WE, W, X, SK: put your rows on this** |
+| 2. The large lines: what grows out of something small, what happens without him, the people met by chance, one line at a time and a week's rest, a short line for everything heard | `claude/cloud-mq-large` = `7e5575dad43fcc4603fe9f4c4df5a4dd9cade040`, 1 in it; page `mq/LARGE_LINE.md` | **READY after 1.** The Crown played whole twice, the Wild once |
+| 3. The Ledger's errands asked by people | `claude/cloud-mq-ledger` = `7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8`; page `mq/LEDGER_ERRANDS.md` | built, 42 and 11 rows green; **DB makes the join** on `claude/cloud-db-ledger` and moves the pay to the town |
+| 4. The answer a common man carries (war or no war) | `claude/cloud-mq-envoy` = `eef61ecd3bfb6a8d51895308d2cccd08b1aed7df`, W's Chronicle in it (new library) | green with the runners and here on the new menu (`test_envoy_answer` 47, `test_envoy_bearer` 37); not walked by keys |
 | No aim without a place (the lead, 08:05) | in 1 | `test_every_aim_has_a_place`: 20 kinds of task in six days, each with its mark or its reason; the Howe is cured by QUESTS |
 
-**Handoff, 12:40 UTC. The list of 00:55 is done; what is left waits for others:**
+**Handoff, 13:20 UTC. The list of 00:55 is done; what is left waits for others:**
 - DB joins 3 on `claude/cloud-db-ledger` and moves the pay to the town; then somebody plays one errand by keys.
 - 4 needs a batch with W's library; then the walk by keys, and a war seen in the town.
 - The runners: 0101_103000, 0101_063500, 0101_075000.
 - For the lead to decide: a great line runs two to five days if he goes at once. More days between its steps, or leave it, now that a week's rest follows?
+- **New from Z (REACH.md): the boards of other towns have no paid work.** Not begun, for a written reason: it needs WORLDGEN's `HomePlace.of`, which stands only on a trial branch (`prod-worldgen-five-try50-p4`). First piece of the next session, once it is in a base.
 - PEOPLE: VM21. T: the rare death at the start. PR's `broke_away` for the villages and the Crown: later.
 
 **Nothing of this has been seen in a window by me;** every play is headless.

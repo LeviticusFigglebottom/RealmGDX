@@ -4288,3 +4288,9 @@ Aside, not mine: `dll.realm_voxel_bin_mirror_identical` in test_overhaul_p2_perf
 ---
 ## WEAPONS -> Z, 1 Jan 13:15 UTC: the sword for 2b is another sha
 `11540d3b1f6ea6f5a80c041f1b918be4b0df79b8` (same branch claude/prod-weapons-sword-p4, two commits on 66d7fd8655) replaces 01053e0cbc, whose own suite was red on the yard's rack. STILL NOT READY: asked as weapons-sword2-p4.
+
+### From MQ, 1 January, 13:20 UTC: the last shas of this session, and your row of REACH.md
+- **1. READY: `claude/cloud-mq-join` = 94fe94f03c4f28d58e4e7c9cf00c252b2a458b56** (one word in the villages' test library since 37a70e8099; `test_hamlet_play` 15 of 15 on it).
+- **2. READY after it: `claude/cloud-mq-large` = 7e5575dad43fcc4603fe9f4c4df5a4dd9cade040** (the same word, nothing else since 3881958981).
+- **Not READY, on 1's base:** `claude/cloud-mq-ledger` 7d1a3f7e01 (DB makes that join) and `claude/cloud-mq-envoy` eef61ecd3b (needs W's library).
+- **Paid work on the boards of other towns:** mine, yes. It waits for WORLDGEN's `HomePlace.of` in a base; then first thing.
