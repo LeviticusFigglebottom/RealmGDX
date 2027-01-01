@@ -5,7 +5,7 @@ extends SceneTree
 ##   CB1  no more of the cloth than SHOWS cells stands before the shield's outer face, by more than DEEP, on any tick
 ##   CB2  below the shield his calves are not further through the cloth than they were (as it was: the planted fault's own number)
 ##   PLANT  as it was (VoxelRig.cloak_through_board): CB1 is red in the roll and in the sag
-##   godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_under_board.gd [-- table=1 set=0.2,0.4,0.8]
+##   godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_under_board.gd [-- set=0.2,0.4 who=kite states=walk,run]
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
@@ -48,6 +48,13 @@ func _run() -> void:
 			sets.clear()
 			for v in a.substr(4).split(","):
 				sets.append(float(v))
+	var men := MEN.keys()
+	var states := STATES.duplicate()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("who="):
+			men = men.filter(func(m: String) -> bool: return m.begins_with(a.substr(4)))
+		elif a.begins_with("states="):
+			states = Array(a.substr(7).split(","))
 	var ground := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -60,7 +67,7 @@ func _run() -> void:
 	root.add_child(eye)
 	eye.position = Vector3(3.0, 1.6, 0.0)
 	eye.make_current()
-	for who: String in MEN:
+	for who: String in men:
 		var a := Sheet.dressed(root, MAN.merged(MEN[who], true))
 		a.set_physics_process(false)
 		a.fsm.set_tuning(CombatProfiles.resolve("great_dane_axe", "tp"), "great_dane_axe", CombatProfiles.doc().get("shared", {}) as Dictionary)
@@ -83,21 +90,21 @@ func _run() -> void:
 		_cloth_of(a.rig)
 		VoxelRig.cloak_through_board = true
 		var was := {}
-		for st: String in STATES:
+		for st: String in states:
 			was[st] = await _state(a, st)
 		VoxelRig.cloak_through_board = false
 		for v in sets:
 			VoxelRig.cloak_boarded = v
-			for st: String in STATES:
+			for st: String in states:
 				var r: Dictionary = await _state(a, st)
 				var o: Dictionary = was[st]
-				var says := "%s, %s: at most %d cells of cloth before the shield, %.1f cm (tick %d); a calf %.1f cm through the cloth below it; as it was %d cells, %.1f cm, calf %.1f cm" % [who, st, r.cells, r.deep * 100.0, r.at, r.leg * 100.0, o.cells, o.deep * 100.0, o.leg * 100.0]
+				var says := "%s, %s: at most %d cells of cloth before the shield, %.1f cm (tick %d); a calf %.1f cm through the cloth below it; the board gave %.2f to %.2f rad; as it was %d cells, %.1f cm, calf %.1f cm" % [who, st, r.cells, r.deep * 100.0, r.at, r.leg * 100.0, r.gave.x, r.gave.y, o.cells, o.deep * 100.0, o.leg * 100.0]
 				if sets.size() > 1:
 					print("  set %.2f %s" % [v, says])
 					continue
 				_ok("CB1", r.cells <= SHOWS, says)
 				_ok("CB2", r.leg <= maxf(o.leg, 0.0) + LEGS, "%s, %s: a calf %.1f cm through the cloth, as it was %.1f" % [who, st, r.leg * 100.0, o.leg * 100.0])
-		if who == "heater":
+		if who == "heater" and states.has("sag") and states.has("roll_ahead"):
 			_ok("PLANT", was["sag"].cells > SHOWS and was["roll_ahead"].cells > SHOWS, "as it was: %d cells before the shield in the sag, %d in the roll" % [was["sag"].cells, was["roll_ahead"].cells])
 		a.free()
 	print("CLOAK_UNDER_BOARD_SUMMARY: passed=%d failed=%d" % [_p, _f])
@@ -133,10 +140,11 @@ func _state(a: RigActor, st: String) -> Dictionary:
 	elif st == "sag":
 		a.vitals.stamina = 1.0
 		a.ask_dodge(Vector3(0, 0, 1))
-	var r := {cells = 0, deep = 0.0, at = -1, leg = -INF}
+	var r := {cells = 0, deep = 0.0, at = -1, leg = -INF, gave = Vector2(9.0, 0.0)}
 	for f in 100:
 		await _tick(a, v, rolls or st == "sag")
 		_look(a.rig, r, f)
+		r.gave = Vector2(minf(r.gave.x, a.rig._board_out), maxf(r.gave.y, a.rig._board_out))
 	return r
 
 

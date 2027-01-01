@@ -1161,6 +1161,11 @@ const CLOAK_PINNED := 2.2
 static var cloak_boarded := 0.4            # ... under a board on his back: more, and it came out through the shield's face
 const UNDER_BOARD := 0.9                   # rad: so far it bends under the board's foot
 const BOARD_THICK := 0.6                   # voxels
+## What his calves push out below the board's foot takes the foot with it: the board lies on the cloak and gives, at once, and sinks back.
+static var board_gives := 0.16             # rad at most
+const BOARD_SINKS := 0.5                   # rad/s
+var _board_out := 0.0
+var _board_as := [Transform3D.IDENTITY, Transform3D.IDENTITY]      # as it hangs by itself, and as it was left here
 static var cloak_through_board := false    # a planted fault: as it was (test_cloak_under_board)
 static var cloak_strapped := false         # a planted fault: a shield on his back holds the hem too (test_cloak_statures)
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
@@ -1183,7 +1188,7 @@ const CLOAK_TURNS_TO := 2.0                 # m/s: who runs does not wait for a 
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
 const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector3(9.0, 0.36, 0.36)      # rad/s: standing, walking, running
+const CLOAK_BACK_IN := Vector3(9.0, 0.5, 0.36)      # rad/s: standing, walking, running
 const CLOAK_FREE := 0.10                   # m: from so far under its hem a foot begins to bear on it
 const CLOAK_MEETS_WALK := 0.3              # (a walker's: it was thrown up off his calf at each step)
 const CLOAK_MEETS := 0.75                  # so much of its pace it keeps then
@@ -1220,6 +1225,7 @@ static var cloak_flaps := false            # a planted fault: it follows every s
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
 var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does (x: its hem, y: at the hips, CLOAK_AT_HIPS of its length down; m from where they lie at his back)
 var _cloak_touch := PackedVector2Array()   # what is under it: (down from the hinge, out from it; m)
+var _cloak_shins := PackedVector2Array()   # ... his calves and heels of it
 var _cloak_a := PackedFloat32Array()       # the links' angles from the plumb line, now
 var _cloak_slant := 0.0
 var _cloak_held := PackedFloat32Array()    # the angles at which it lay on what was under it
@@ -1370,7 +1376,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			var falls := minf((held[i] - _cloak_held[i]) / dt, 0.0) if _cloak_held.size() == 3 else 0.0     # (it goes in with what goes in under it)
 			if a[i] <= held[i]:
 				a[i] = held[i]
-				_cloak_v[i] = falls + maxf((falls - _cloak_v[i]) * lerpf(CLOAK_MEETS_WALK, CLOAK_MEETS, smoothstep(1.6, 2.6, _cloak_goes)), 0.0)
+				_cloak_v[i] = falls + maxf((falls - _cloak_v[i]) * lerpf(CLOAK_MEETS, CLOAK_MEETS_WALK, smoothstep(0.3, 0.9, _cloak_goes) * (1.0 - smoothstep(1.6, 2.6, _cloak_goes))), 0.0)
 	if dt > 0.0 or first:
 		_cloak_held = held
 	if not cloak_shelf:
@@ -1395,13 +1401,15 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		for i in [1, 2]:                               # (it beats up from where it lies, never down into her)
 			a[i] += float(RIDE_FLUTTERS[i]) * beats * clampf(0.5 + 0.5 * sin(_rides_t - 1.3 * i) + 0.15 * sin(_rides_t * 1.7 - 2.1 * i), 0.0, 1.1)
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
+	if boarded and _pinned:
+		_give_board(board, at, out, down, a, lens, back + cloak_boarded * S / long, dt)
 	for i in 3:
 		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.7)
 		if close > 0.0:
 			a[i] = lerpf(a[i], minf(a[i], back + CLOAK_HEAVY * S / long), cloak_heavy)
 		if _pinned:                                       # what is strapped over it holds it, and below that it hangs free
 			var most := cloak_boarded if boarded else CLOAK_PINNED
-			a[i] = minf(a[i], back + most * S / long if i < 2 or cloak_strapped else a[1] + CLOAK_BENDS)
+			a[i] = minf(a[i], back + most * S / long + (_board_out if boarded else 0.0) if i < 2 or cloak_strapped else a[1] + CLOAK_BENDS)
 		if boarded and i == 2:                            # what hangs out under the board falls plumb, and his legs push it out
 			var knee := Vector2(cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1]), sin(a[0]) * float(lens[0]) + sin(a[1]) * float(lens[1]))
 			var goes := atan2(-up.dot(out), -up.dot(down))
@@ -1435,6 +1443,35 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 				var bears := trunk.basis.inverse() * Vector3(0.0, maxf(0.02 - (trunk * p).y, 0.0), 0.0)
 				links[i].origin += bears - (out * maxf(bears.dot(out), 0.0) if boarded else Vector3.ZERO)
 	return links
+
+
+## How far the board on his back gives, and it turned out by that about the cloak's hinge. `most`: how far out the cloth lies under it.
+func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: PackedFloat32Array, lens: Array, most: float, dt: float) -> void:
+	if board.transform != _board_as[1]:
+		_board_as[0] = board.transform
+	var hangs: Transform3D = _board_as[0]
+	var foot := (hangs * _foot_of(board) - at).dot(down)
+	var need := 0.0
+	for again in 4:
+		var x := 0.0
+		var y := 0.0
+		for i in 2:
+			var goes := minf(a[i], most + need)
+			x += cos(goes) * float(lens[i])
+			y += sin(goes) * float(lens[i])
+		var bends := minf(a[1], most + need) + clampf(atan2(BOARD_THICK * S, maxf(foot - x, 0.0)), 0.0, UNDER_BOARD)
+		var short := 0.0
+		for t in _cloak_shins:                         # (the gown about his hips is soft, and gives itself)
+			if t.x > x + 0.03:
+				short = maxf(short, (t.y - y - tan(minf(bends, 1.4)) * (t.x - x)) / t.x)
+		if short < 0.002:
+			break
+		need += short
+	need = minf(need, board_gives) * (1.0 - _rolled)
+	_board_out = maxf(need, _board_out - BOARD_SINKS * dt)
+	var turn := Basis(down.cross(out).normalized(), _board_out)
+	board.transform = Transform3D(turn, at - turn * at) * hangs
+	_board_as[1] = board.transform
 
 
 ## A chain of links `lens` that hangs at `slant` from the plumb line and lies on `touch` (each: how far down from its hinge, how far out):
@@ -1597,6 +1634,7 @@ func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3,
 			for lower: float in [0.0, 2.0]:
 				at.append(hips * (Vector3(x, CANTLE.y - lower, CANTLE.z) * S))
 	var rows := PackedVector2Array()
+	_cloak_shins.clear()
 	for i in at.size():
 		var p := at[i] - hinge
 		var x := p.dot(side) / (7.0 * S * size.x)
@@ -1614,6 +1652,7 @@ func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3,
 				if not cloak_kicked:
 					y = minf(y, maxf(_cloak_kicks[n], low * back) + KICK_PACE * dt * minf(low / long, 1.0))
 				_cloak_kicks[n] = y
+				_cloak_shins.append(Vector2(low, y))
 			rows.append(Vector2(low, y))
 	return rows
 
