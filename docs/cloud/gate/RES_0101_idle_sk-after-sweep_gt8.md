@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 3 to come, 22:18 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 2 to come, 22:20 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -29,6 +29,7 @@
 | test_n_horse_market_e2e | PASS | 0 | 313 | 0 | 1 |
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_n_share_e2e | PASS | 0 | 498 | 0 | 1 |
+| test_n_wading_e2e | **FAIL** | 1 | 170 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 173 | 180 | 0 |
 | test_pack_preset_e2e | PASS | 0 | 223 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
@@ -202,6 +203,21 @@ test_n_orders_e2e: 9 passed, 0 failed
 **test_n_share_e2e** (rc=0, 498 s)
 ```
 test_n_share_e2e: 15 passed, 0 failed
+```
+
+**test_n_wading_e2e** (rc=1, 170 s)
+```
+  [FAIL] WD04 :: planted: with the old rule the boat has no words -- [@interact] Board your boat
+test_n_wading_e2e: 5 passed, 1 failed
+(tail)
+region settlement hamlet_3 "Beloias" at (280, -720): fish, strand round well_square, 26 buildings, fjordfolk, fen
+  [PASS] WD01 :: alone in the pond the drink is offered and E drinks -- in water true, HUD '[@interact] Drink from the river (the water is not clean)', tick 52123140
+  [PASS] WD02 :: the sword laid down in the water: 'Take up', and E takes it -- drop true, HUD '[@interact] Take up steel arming sword', hand <RefCounted#-9223370256204946730>
+  [PASS] WD04 :: planted: with the old rule the drink takes the sword's words -- [@interact] Drink from the river (the water is not clean)
+  [PASS] WD03 :: in the water by his skiff: her words, and E boards her -- wet true, HUD '[@interact] Board your boat', aboard true
+  [FAIL] WD04 :: planted: with the old rule the boat has no words -- [@interact] Board your boat
+  [PASS] WD05 :: 0 script errors
+test_n_wading_e2e: 5 passed, 1 failed
 ```
 
 **test_pack_dungeon_e2e** (rc=1, 173 s)
