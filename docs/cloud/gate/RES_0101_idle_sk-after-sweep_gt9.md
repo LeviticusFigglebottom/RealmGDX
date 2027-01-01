@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 2 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **54 pass, 15 red, 2 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
+- **54 pass, 16 red, 1 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -88,6 +88,7 @@
 | test_war_preset_old_gt9u (what_eats_the_frame_20_s_later) | 070e4a28 | **FAIL** rc=3 | 464 | 4.9 | 0 |
 | test_war_preset_old_gt9v (the_same_with_a_step_of_1.7_s) | 070e4a28 | **FAIL** rc=3 | 455 | 5.0 | 0 |
 | test_war_preset_old_gt9w (which_question_is_slow) | 070e4a28 | **FAIL** rc=3 | 405 | 5.0 | 0 |
+| test_war_preset_old_gt9x (which_part_of_the_speech) | 070e4a28 | **FAIL** rc=3 | 441 | 4.9 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -366,4 +367,55 @@ GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>
 GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1536.3 ms
 GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1647.1 ms
 GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1541.7 ms
+```
+
+**test_war_preset_old_gt9x (which_part_of_the_speech)** @ 070e4a28 (rc=3, 441 s)
+```
+... last lines:
+GT9   first_words of own_life_caller 794.1 ms
+GT9   first_words of wilkin 0.5 ms
+GT9   4.9 ms talk_fact matter_open = true
+GT9   4.7 ms talk_fact no_matter = false
+GT9   124.7 ms talk_fact stands = The treasury of the Duchy of Toruford stands at 1666, and your own purse at 4000 coppers. 
+GT9   117.9 ms talk_fact standing = Nobody's spoken against you.
+GT9   120.0 ms talk_fact pressing = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   120.6 ms talk_fact said_1 = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   5.7 ms talk_fact matter = Carts are missing, my liege, and it's your road they're missing from. Two wagons of grain,
+GT9   122.1 ms talk_fact money = The treasury of the Duchy of Toruford stands at 1666. Nobody who says more has counted. Th
+GT9   121.0 ms talk_fact home = Orchard End stands, and is yours. 18 coppers a week, and worth it while the roof holds. Br
+GT9   128.9 ms talk_fact people = Ansel was up before you. Brana of Fenaemund will follow Frey of Galiaric, they say. It doe
+```
+
+test_war_preset_old_gt9x (which_part_of_the_speech) @ 070e4a28, lines asked for:
+```
+GT9 terms 0 s: terms at (-34.93863, 2.13393, 24.53452), 71.9 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 11 s: terms at (-30.85761, 2.347982, 25.1804), 67.8 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 old war first_keys ["own_life_caller", "wilkin"] in 1704.2 ms
+GT9 old war first_keys ["own_life_caller", "wilkin"] in 1554.1 ms
+GT9   first_words of own_life_caller 747.0 ms
+GT9   first_words of wilkin 0.6 ms
+GT9   4.7 ms talk_fact matter_open = true
+GT9   4.7 ms talk_fact no_matter = false
+GT9   124.8 ms talk_fact stands = The treasury of the Duchy of Toruford stands at 1666, and your own purse at 4000 coppers. 
+GT9   113.8 ms talk_fact standing = Nobody's spoken against you.
+GT9   118.7 ms talk_fact pressing = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   115.4 ms talk_fact said_1 = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   5.3 ms talk_fact matter = Carts are missing, my liege, and it's your road they're missing from. Two wagons of grain,
+GT9   113.1 ms talk_fact money = The treasury of the Duchy of Toruford stands at 1666. Nobody who says more has counted. Th
+GT9   118.0 ms talk_fact home = Orchard End stands, and is yours. 18 coppers a week, and worth it while the roof holds. Br
+GT9   121.4 ms talk_fact people = Ansel was up before you. Brana of Fenaemund will follow Frey of Galiaric, they say. It doe
+GT9 old war first_keys ["own_life_caller", "wilkin"] in 1689.5 ms
+GT9 old war first_keys ["own_life_caller", "wilkin"] in 1592.6 ms
+GT9   first_words of own_life_caller 794.1 ms
+GT9   first_words of wilkin 0.5 ms
+GT9   4.9 ms talk_fact matter_open = true
+GT9   4.7 ms talk_fact no_matter = false
+GT9   124.7 ms talk_fact stands = The treasury of the Duchy of Toruford stands at 1666, and your own purse at 4000 coppers. 
+GT9   117.9 ms talk_fact standing = Nobody's spoken against you.
+GT9   120.0 ms talk_fact pressing = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   120.6 ms talk_fact said_1 = the Duchy of Rosarfell hasn't tired of the war overnight, and neither have we. 256 days.
+GT9   5.7 ms talk_fact matter = Carts are missing, my liege, and it's your road they're missing from. Two wagons of grain,
+GT9   122.1 ms talk_fact money = The treasury of the Duchy of Toruford stands at 1666. Nobody who says more has counted. Th
+GT9   121.0 ms talk_fact home = Orchard End stands, and is yours. 18 coppers a week, and worth it while the roof holds. Br
+GT9   128.9 ms talk_fact people = Ansel was up before you. Brana of Fenaemund will follow Frey of Galiaric, they say. It doe
 ```
