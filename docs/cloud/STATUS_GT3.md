@@ -1769,3 +1769,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 20:30 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_town_near_places, 0101_idle_sk-after-sweep_gt3 test_db_riddle_reach.again; 308 waiting)
 - 2027-01-01 20:48 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_town_near_places, 0101_idle_sk-after-sweep_gt3 test_db_riddle_reach.again; 249 waiting)
 - 2027-01-01 20:52 UTC: GT3, W, CT and WORLDGEN please: on 070e4a28fa test_town_near_places is RED (green on 27 December): at five of 43 doors in Evebrook the key says 'Trade with ...' and the house's own card does not open; the same as the doors of every_house on number 5, so that is not number 5's own. GT3 runs the named head 66d7fd8655 next, to see whether preview 2b has it.
+- 2027-01-01 21:06 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_riddle_reach.again, 0101_idle_sk-after-sweep_gt3 test_town_near_places.on_66d7fd8655; 208 waiting)
