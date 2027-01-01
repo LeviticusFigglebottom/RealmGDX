@@ -6,6 +6,10 @@ taken by GT6: suites test_room_lens, test_room_lens_places, probe_home_lens, tes
 
 probe_home_lens: superseded by 0101_050310_weapons-trace13-p8, where GT6 has it.
 
+(The lens is out of this build; these are for the batch after. 308e8708.)
+- **test_room_lens: RL2, "in the middle of the picture" in the small house, is green for the first time** (191 and 198 of 1522 ticks since a0fb322f), RL9 too. New red: RL3, the lens jumps at most 1.70 m in one tick, looking round at the corner by the post after 0.25 s.
+- **test_whole_or_gone: 27 of 29.** WG4, the Flagon's upper floor: one tick in each of two hosts (the passage's end, after 0.98 s: own view 0, faded 0, arm 0.89).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | 308e8708 | **FAIL** rc=2 | 230 | 3.5 | 0 |
