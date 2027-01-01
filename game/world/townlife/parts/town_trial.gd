@@ -520,11 +520,12 @@ static func where(lv: Node, qid: String) -> Dictionary:
 			return {"pos": h.pos, "person": true, "tall": 1.7}
 		var sc := SettlementTalk.crowd_of(lv)
 		var a := sc.agent(String(b["wit"])) if sc != null and sid != _home(lv) else null
-		if a != null and a.town.live and a.phase != SettlementCrowd.PH_INDOORS:
+		if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS:
 			return {"pos": a.pos, "person": true, "tall": 1.7}
 		var w := sc.whereabouts(sid, String(b["wit"])) if sc != null and sid != _home(lv) else {}
-		if w.has("pos"):                                 # within: the house they are in
-			return {"pos": Vector3((w["pos"] as Vector2).x, float((lv.get(&"world") as Object).call(&"ground_y_at", (w["pos"] as Vector2).x, (w["pos"] as Vector2).y)), (w["pos"] as Vector2).y)}
+		if w.has("pos"):                                 # out of sight yet: where their day has them, be it a field, or the house they are in
+			var p: Vector2 = w["pos"]
+			return {"pos": Vector3(p.x, float((lv.get(&"world") as Object).call(&"ground_y_at", p.x, p.y)), p.y)}
 	var ll := ValleyLawLife.of(lv)
 	var at: Variant = (ll.home_places(lv) if sid == _home(lv) else ll.towns_of(lv).places(sid)).get("court")
 	return {"pos": at} if at is Vector3 else {}

@@ -148,6 +148,11 @@ func lines() -> Array:
 func talk_with(sid: int, key := "") -> String:
 	for _try in 40:
 		await D.frames(20)
+		if key != "" and not at_home:                    # where the compass has them: it may be a field outside the place
+			var w := SettlementTalk.crowd_of(v).whereabouts(sid, key)
+			if not bool(w["indoors"]) and Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).distance_to(w["pos"]) > 12.0:
+				LJ.stand(v, Vector3((w["pos"] as Vector2).x + 2.0, 0, (w["pos"] as Vector2).y))
+				await D.frames(120)
 		var can := about(sid, key).filter(func(x: Array) -> bool: return key != "" or not heard_out.has(x[0]))
 		if can.is_empty():
 			if key != "" and _try % 8 == 0:
