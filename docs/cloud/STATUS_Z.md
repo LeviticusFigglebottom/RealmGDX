@@ -24,7 +24,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | suite, rows | owner | cause in one line | where a cure lies |
 |---|---|---|---|
 | **NEW in this build** | | | |
-| place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`; **DB's `site_after` is not in it yet at 451cd7995e**, DB has asked), Y's newer `cloud-y-heard-p4` after its READY; DB: 22 of 22 on `cloud-db-heard` c3f7738513 |
+| place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`; **DB's `site_after` is not in it yet at 451cd7995e**, DB has asked), **Y's `cloud-y-heard-p4` 084eae42b0, READY**, 51 of 51 by keys twice; DB: 22 of 22 on `cloud-db-heard` c3f7738513 |
 | pad_first_hour H09 | T | RB + A is lost in a corner by (15, 32); the walker gets stuck on the way | T |
 | town_life_journey, six rows; first_evening_keys and eight more | T | the test's: they ask for the old rooms | T, first |
 | sk_teachers_live TL2, TL6 | SK, PEOPLE | the test's: Marta's lesson stands behind her own matter | none named |

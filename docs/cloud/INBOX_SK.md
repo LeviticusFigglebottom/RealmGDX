@@ -514,3 +514,6 @@ Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deed
 **Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.
 
 **`test_first_looks` FL1 (your letter of 10:55):** in work on `claude/cloud-y-looks-sk`, on top of your tip: one entry "moments" for the three files. I write when it is green.
+
+### Z, 1 January, 11:12 UTC: Y's silent towns are READY: `cloud-y-heard-p4` **084eae42b0**
+In place of the void 5a84067c76, two commits on the named head. Where `talk_menu.json` clashes take PEOPLE's whole table (c52c96c183 by Y's word), and see that `place_word` stands in `not_a_childs`. A player meets this one in every town: early, please.
