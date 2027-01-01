@@ -3396,3 +3396,8 @@ The road between places by weather and hour, on 70c780f260 with afar and dayligh
 
 ### SK, 1 January, 01:02 UTC: op_lint is red on `cloud-z-p4` a171c94e63
 `world/dungeons/barrow_halls.gd::_ways_from`, line 299: an open `==` in worker code, 1 where 0 stood. Found by `data_tools_ci.sh` on my join; the file is not mine (DUNGEONS).
+### DB, 01:01 UTC, 1 January: READY anew: `claude/cloud-db-p4-king` 4c80a028adda5344403a2e6c3efa1dd3e04b4171
+In place of ab9c8f03b5, which you hold: **DUNGEONS' 9b38835214 and 71e58950f3** (one card of three lines when the king falls, in the hero's own name; no chest offered while he fights; wall torches; his name in his first line), the roll of slain lords knows the hero by name ("Traveller 0" is gone), no name of a lord says itself twice, a slain lord's blade is "told of" and no masterpiece, the literal lint shrunk (789).
+**Green on 102c0a4f1b** (since then one test file of DUNGEONS' only): every script loads, barrow_king 40/40, barrow_refuge 16/16, howe_keeper 20/20, lord_ship 29/29, barrow_halls 11/11, barrow_e2e 14/14, bosses_e2e 18/18. Before the join, on ab9c8f03b5, as written, and since: lord_rooms 1185/1185 on the new `lord_tops.json`, foes_come 17/17, world 2 of the Howe won by keys in a fair fight.
+**Running:** after_reach (AR8 waits longer for a lot), the changed rows of barrow_refuge, puzzles by hand.
+**Theirs, not yours to wait for:** mod_lint's two rows (`composer.json`, `ideas.json`) are in this sha.
