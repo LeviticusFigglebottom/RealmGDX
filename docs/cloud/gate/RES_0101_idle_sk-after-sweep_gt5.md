@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:12 UTC, by GT5; 39 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:14 UTC, by GT5; 40 of 61)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -43,8 +43,9 @@
 | test_terrain_streamer_integrated | PASS | 81 | 4.4 | 0 | 0 |
 | test_stalls_open | **no end** (cut at 1800 s) | 1800 | 5.3 | 0 | 0 |
 | test_textiles_sumptuary_integrated | PASS | 81 | 3.7 | 0 | 0 |
+| test_thermal_bathhouses_integrated | PASS | 87 | 3.7 | 0 | 0 |
 
-Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_save_memory_again, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_save_memory_again, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
@@ -140,3 +141,4 @@ region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_squ
 - test_soundscape_integrated, 75 of 77: it counts exactly 37 biomes, and the game has 40 since the country came on. The test's; the same as test_world_codex_integrated on GT9's page. All 40 have a valid sound profile.
 - test_siege_journey: **cut by me at 1800 s, so no verdict on the whole** (it took 1353 s when it was green on fe6863b6, 30 December). By then three rows red that were green there, all of one kind: nobody from the war reaches the ruler. MESSENGER: the runner had not set out (state '', no prompt) within 90 seconds, and the word did not come to the board; ENVOY: he stands there (state 'here') but the key offers nothing. In the messenger's row the Flagon's own card lies open, "You can sit in the common room...". **Likely, not proven:** the test's sleeper now wakes inside the new hall, at the bar; war_messenger.gd says of its people that they wait outside a door. Then the test must send him out first (as test_n_time_e2e had to). If W finds that a ruler who sleeps in the Flagon is really never told, it is the game's. All else up to the siege lines is green: declaring, the price, the march, the ride, the camp, the commander's card.
 - test_story_den, SW3 and SW4: **old** (red on batch 9, GT7, 25 December, and since): the pack keeps its distance now (26 to 38 m), so neither the planted fault nor the end of the peace brings it on him within the row's 24 seconds. SW1 and SW2, what the player meets, are green.
+- test_stalls_open: cut at 1800 s, no verdict; it lives ten mornings of two and a half hours each, one after the other, and says nothing until the end. It runs again in parts (seeds=1,2 and 3,4).
