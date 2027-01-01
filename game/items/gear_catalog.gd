@@ -219,8 +219,19 @@ static func use_of(it: ItemModel) -> String:
 static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
-	var n := it.display_name.strip_edges()
+	var n := plain(it)
 	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
+
+
+## What it is called in a row, a notice or a talk: never with "(Slew ..., yr 1)" behind it. The deed is told on its card in the
+## pack (ItemCard.story).
+static func plain(it: ItemModel) -> String:
+	var n := it.display_name.strip_edges()
+	var deed := n.find(" (Slew ") if it.custom_name == "" else -1
+	if deed > 0:
+		n = n.left(deed).to_lower()          # (the naming that added the deed set every word in capitals)
+		n = n.substr(0, 1).to_upper() + n.substr(1)
+	return n
 
 
 ## A fair price in copper pennies: what a shop asks before its own margin.

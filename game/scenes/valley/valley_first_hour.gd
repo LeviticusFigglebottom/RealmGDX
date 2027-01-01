@@ -27,11 +27,13 @@ extends Node
 const NODE_NAME := "ValleyFirstHour"
 const DATA_REL := "ui/first_hour.json"
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
+static var planted_in_a_fight := false      # tests only: it is told in the middle of one
 static var _rules: Dictionary = {}
 static var _common: Dictionary = {}
 
@@ -206,6 +208,9 @@ static func _in_window(log: Array, now: int, span: int) -> int:
 func may_show(text: String, kind: String) -> bool:
 	if planted_no_pacing:
 		return true
+	var h := _hud()
+	if h != null and h.in_the_thick() and not planted_in_a_fight:
+		return false                 # nobody asks for him while blades are out: it is told after
 	var now := now_min()
 	if kind in (_r("hold_until_first_morning", []) as Array) and not first_morning():
 		return false
@@ -310,6 +315,9 @@ func feed_gate(item: Dictionary) -> int:
 	var seq := int(item.get("seq", 0))
 	if not ThemeTown.offers("notice:" + kind):
 		return NoticeBarT.GATE_DROP
+	if not urgent and kind == "news" and OneVoice.held(host):      # word of people and towns he has never heard of: the board has it
+		dropped += 1
+		return NoticeBarT.GATE_DROP
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)
@@ -338,7 +346,7 @@ var met := {}                     # system -> played minute it was first offered
 const STILL_MPS := 0.3            # slower than this he stands
 var _still_at := Vector2.INF
 var _still_s := 0.0
-var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
+var shown_round := false          # he began as a newcomer (ValleyOrientation._apply_journey_road)
 
 
 ## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.
@@ -395,11 +403,12 @@ func may_meet(system: String, who := "") -> bool:
 	var key := system if who == "" else system + "#" + who
 	if met.has(key) or (met.has(system) and (who == "" or _welcomed())):
 		return true
-	if not met.is_empty() and bool(ns.get("one_before_welcome", false)) and not _welcomed():
+	var systems := met.keys().filter(func(k: String) -> bool: return not k.begins_with("hint:"))
+	if not systems.is_empty() and bool(ns.get("one_before_welcome", false)) and not _welcomed():
 		return false
 	var gap := int(ns.get("gap_min", 10))
 	var now := played_min()
-	for s: String in met:
+	for s: String in systems:
 		if now - int(met[s]) < gap:
 			return false
 	return true
@@ -421,7 +430,8 @@ func meet(system: String, who := "") -> void:
 
 
 ## The person the followed quest leads to goes before anyone beside them: "Spar with Ser Aldric" is what the card asks,
-## so the key does not offer his neighbour. {} when nobody is asked for, or they are out of reach or behind him.
+## so the key does not offer his neighbour. {} when nobody is asked for, or they are out of reach or behind him, or he looks straight
+## at a thing and past them (the bed at the bar's end could not be asked for while Marta stood by it and the goal spoke of her).
 func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	if host == null or cands.size() < 2:                # nobody to go before
 		return {}
@@ -432,7 +442,16 @@ func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd:
 	var theirs := cands.filter(func(c: Dictionary) -> bool:
 		var p: Vector3 = c["pos"]
 		return Vector2(p.x - at.x, p.z - at.z).length() < 0.5)
-	return rule.pick(theirs, pos, fwd) if not InteractPick.choose(theirs, pos, fwd).is_empty() else {}
+	var she := InteractPick.choose(theirs, pos, fwd)
+	if she.is_empty():
+		return {}
+	var seen := InteractPick.choose(cands, pos, fwd)
+	if bool(seen.get("fixed", false)) and float(seen["angle_deg"]) <= InteractPick.LOOK_DEG and float(she["angle_deg"]) > InteractPick.LOOK_DEG and not planted_goal_over_look:
+		return {}                                  # he looks straight at a thing beside them: that is what he wants
+	return rule.pick(theirs, pos, fwd)
+
+
+static var planted_goal_over_look := false        # tests only: as it was, whoever the goal names has the key wherever he looks
 
 
 ## He has stopped: whoever he stands before answers, paced or not. The pacing keeps people quiet whom he walks past; one he
@@ -512,12 +531,53 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
+	h.set_goal_on_card(_card_tells_goal() or _task_is_told() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
 	_release()
+	_hurt_hint(h)
+
+
+## The first time he comes out of a fight badly hurt, once in a journey: what mends him, by what he really carries.
+const HURT_SHARE := 0.35
+const HURT_KEY := "hint:hurt"
+
+
+func _hurt_hint(h: ValleyHUD) -> void:
+	var sess := host.get(&"session") as ValleySession
+	var log: PlayerQuestLog = sess.quest_log if sess != null else null
+	var slot := int(host.get(&"local_slot"))
+	if log == null or log.was_hinted(slot, HURT_KEY) or h.in_the_thick() or not h.visible:
+		return
+	var a: Variant = host.get(&"player_actor")
+	if not (a is RigActor) or not is_instance_valid(a) or (a as RigActor).vitals == null:
+		return
+	var v := (a as RigActor).vitals
+	if v.hp <= 0.0 or v.hp > v.max_hp * HURT_SHARE:
+		return
+	log.note_hinted(slot, HURT_KEY)
+	var line := hurt_words(PlayerGear.of(sess, slot))
+	h.show_toast(line, 8.0)
+	h.note_hint(line)
+
+
+## What of his mends most and where it is: on the quick bar by its key, in the pack by the pack's; with nothing, who does it.
+static func hurt_words(gear: PlayerGear) -> String:
+	if gear != null:
+		var c := QuickBar.first_use(gear, true)
+		var on_bar := gear.item(int(gear.quick(c).get("item_id", 0))) if c > 0 else null
+		if _mends(on_bar):
+			return ScreenWords.w("valley.first_hour.hurt_on_the_bar", {"thing": GearCatalog.title(on_bar).to_lower(), "key": "[@%s]" % QuickBar.action_of(c)})
+		for it: ItemModel in gear.ledger.list_items(gear.slot):
+			if _mends(it):
+				return ScreenWords.w("valley.first_hour.hurt_in_the_pack", {"thing": GearCatalog.title(it).to_lower()})
+	return ScreenWords.w("valley.first_hour.hurt_with_nothing")
+
+
+static func _mends(it: ItemModel) -> bool:
+	return it != null and GearCatalog.use_of(it) in ["bind", "drink"] and float(GearCatalog.thing_row(it.base_id).get("heal", 0.0)) > 0.0
 
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
@@ -535,6 +595,12 @@ func _release() -> void:
 
 
 ## The corner card is open on the very step the goal line would name.
+## While the journal's pop-up tells of a task the old aim beside it would say something else: it waits until the card is gone.
+func _task_is_told() -> bool:
+	var orch: Variant = host.get(&"hud_orchestrator")
+	return orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and not (orch as WorldHudOrchestrator).task_card.current().is_empty()
+
+
 func _card_tells_goal() -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
 	var ov: Variant = (orch as Object).get(&"onboarding_overlay") if is_instance_valid(orch) else null
@@ -558,14 +624,15 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
-	if g == "" and tlife != null:
-		g = TownDuty.goal(tlife, host)                                  # the work he has just been given (cloud PR)
+	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
+	if String(word.get("key", "")) == "given:duty":
+		g = String(word["line"])
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
 	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 	if g == "":
-		g = TownKin.goal(host)      # a word given to the one of his past who called him (cloud PR)
+		g = String(word.get("line", ""))
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))
@@ -573,6 +640,10 @@ func goal() -> String:
 		var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
 		for e: Dictionary in (ql as PlayerQuestLog).get_entries(slot, "active"):
 			var obj := String(e.get("objective", "")).strip_edges()
+			var qid := String(e.get("quest_id", ""))
+			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:
+				var now := ((s as Object).get(&"quest_board") as ValleyQuestBoard).errand_book().line_now(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+				obj = _QuestGoal.Where.said(host, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX), now if now != "" else obj)
 			if obj == "":
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
@@ -590,7 +661,7 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else String(FreeGoal.read(host)["words"])
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else ("" if o != null and not o.takeover_info().is_empty() else String(FreeGoal.read(host)["words"]))      # "find work" is a stranger's: whoever lives here has a life
 	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
 
 

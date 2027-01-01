@@ -416,7 +416,7 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	if urgency == "now":
 		var tw := String(entry.get("toast_when", ""))
 		if evaluate_toast_when(tw, ctx):
-			var toast_res := _enqueue_toast(st, entry_key, event_id, settlement_id, tick, importance, player_caused, text, now_ms, channels)
+			var toast_res := _enqueue_toast(st, entry_key, event_id, settlement_id, tick, importance, player_caused, text, now_ms, channels, bool(ctx.get("told", false)))
 			if "notice_board" in channels and settlement_id != 0:
 				_post_notice_board(st, settlement_id, entry_key, event_id, tick, text)
 			return toast_res
@@ -459,7 +459,8 @@ func _enqueue_toast(
 	player_caused: bool,
 	text: String,
 	now_ms: int,
-	channels: Array
+	channels: Array,
+	told := false          # said already on a card of its own (the journal's pop-up): it is written down, no toast comes up
 ) -> Dictionary:
 	var merge_key := "%s|%d|%s" % [entry_key, settlement_id, text]
 	var toasts: Array = st["toasts"]
@@ -502,6 +503,10 @@ func _enqueue_toast(
 		"last_ms": now_ms,
 		"channels": channels.duplicate(),
 	}
+
+	if told:
+		_append_journal(st, toast, "now")
+		return {"ok": true, "routed": "told", "entry_key": entry_key, "toast": toast}
 
 	var last_ms := int(st["last_toast_ms"])
 	if (now_ms - last_ms) >= toast_min_interval_ms:

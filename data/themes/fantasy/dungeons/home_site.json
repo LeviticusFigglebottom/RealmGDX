@@ -16,8 +16,7 @@
   "journal_looted": "Took what somebody hid in {name}."
  },
  "lines": {
-  "stand_back": "The dead along the walls draw back. He will have you to himself first.",
-  "fall_with_him": "Nobody holds the dead of the hall up any longer. They fall where they stand."
+  "what_now": "Take his hoard by the bier, and his ring."
  },
  "traps": {
   "web_seen": "Silk is strung across the way ahead. It would hold whoever walks into it, and something would feel it. A blade clears it, or a flame, or a thrown stone.",
@@ -38,6 +37,19 @@
   "web_burns": "The silk takes the flame and goes up from the middle out.",
   "drop_cut": "The thread goes slack. Whatever hangs up there no longer knows where you walk.",
   "drop_sprung": "It lets go of the roof too soon, and hits the floor hard."
+ },
+ "lord": {"given": "Orrin", "name": "Orrin Fordkeeper", "ring": "#f2d48a",
+  "words": {
+   "intro": "{name} rises. \"Who comes unbidden?\"",
+   "phases": ["", "\"Rise, my hearth-men, and hold the hall!\"", "\"In the dark I am king still.\""],
+   "slain": "{name} is down.",
+   "after": {"heavy": "Both hands over his head. A blow like that can be met.", "sweep": "He drags the blade back. No guard will hold that."},
+   "endings": {"rest": {"prompt": "[@interact] Speak his name and lay him to rest (his hoard stays his)"}}
+  }
+ },
+ "refuge": {
+  "door_prompt": "[@interact] Open the door",
+  "empty": "The door scrapes a bench aside. Somebody has slept here, and not long ago."
  },
  "secret": {
   "floor_prompt": "[@interact] Look at the floor here",

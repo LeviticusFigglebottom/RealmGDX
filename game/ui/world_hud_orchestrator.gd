@@ -87,6 +87,8 @@ var allow_photo_mode: bool = true
 var allow_perf_telemetry: bool = DevGateT.dev_tools_enabled()   # the frame-time readout is a developer tool
 var exclusive_modals: bool = true
 var manage_mouse_mode: bool = true
+const TaskCardT := preload("res://ui/hud/task_card.gd")
+var task_card: TaskCardT = null
 var hide_calendar_in_modals: bool = false
 var show_ambient_calendar_hud: bool = false
 var route_open_map_to_atlas: bool = false
@@ -430,7 +432,18 @@ func _eb_calendar_toasts() -> void:
 	notice_toast_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
 	notice_toast_bar.rotation = 0.0
 	hud_root.add_child(notice_toast_bar)
+
+	# 3B. The journal's pop-up: a task begun, moved on or ended (ui/hud/task_card.gd)
+	task_card = TaskCardT.new()
+	task_card.held = is_hud_suppressed
+	task_card.chime = _chime_task
+	hud_root.add_child(task_card)
 	_pm("eb.calendar_toasts")
+
+
+## The pop-up's one sound (a method and no lambda: the card may outlive this node, tools/op_lint/lambda_lint.py).
+func _chime_task() -> void:
+	play_ui_foley(&"toast_notice")
 
 
 func _eb_screens_host() -> void:
@@ -728,6 +741,7 @@ func bind_world(ctx: Dictionary) -> void:
 
 	# 3. NoticeToastBar
 	notice_toast_bar.text_scale = text_scale
+	task_card.text_scale = text_scale
 	notice_toast_bar.set_dark_override(dark_on, rot_on)
 	notice_toast_bar.bind_feed(nf, player_slot)
 
@@ -1344,6 +1358,7 @@ func dress_hud(p_origin_culture: String, p_settlement_culture: String, p_dark_pl
 	calendar_hud.set_text_scale(text_scale)
 	calendar_hud.set_dark_override(p_dark_place, rot_eff)
 	notice_toast_bar.text_scale = text_scale
+	task_card.text_scale = text_scale
 	notice_toast_bar.set_dark_override(p_dark_place, rot_eff)
 	onboarding_overlay.text_scale = text_scale
 	onboarding_overlay.set_dark_override(p_dark_place, rot_eff)
@@ -1373,6 +1388,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 			calendar_hud.set_text_scale(text_scale)
 			notice_toast_bar.text_scale = text_scale
 			onboarding_overlay.text_scale = text_scale
+			task_card.text_scale = text_scale
+			task_card.redraw_card()
 			screens_host.set_culture_context(
 				screens_host.origin_culture,
 				screens_host.settlement_culture,
@@ -1435,6 +1452,13 @@ func update_calendar_from_chronicle(chronicle: Object, place_name: String = "", 
 # ------------------------------------------------------------------------------
 # Scene Prompt Registration & Dialogue / Pause Connections
 # ------------------------------------------------------------------------------
+
+## The journal's pop-up: a task's name, the paragraph just written, the new aim; kind is &"begun", &"moved", &"done" or
+## &"lost". It comes up when he is free to read it (no fight, no talk, no page), one at a time.
+func tell_task(title: String, paragraph: String, aim := "", kind: StringName = &"moved") -> bool:
+	_ensure_built()
+	return task_card.tell(title, paragraph, aim, kind)
+
 
 ## Registers a scene-specific HUD prompt/widget (interact prompt, crosshair, etc.)
 ## so it automatically hides during Dialogue, Pause, DevConsole, or PlayerScreens and restores on close.

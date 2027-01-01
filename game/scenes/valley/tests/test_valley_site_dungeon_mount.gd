@@ -553,6 +553,12 @@ func _loose(vw: ValleyWorld) -> Dictionary:
 		for n: Variant in vw.region.get("_unhung"):
 			if is_instance_valid(n):
 				held[(n as Node).get_instance_id()] = true
+	# (he stands at a mouth: the level behind it is being made ready again, and is the dungeons' own until it is wanted)
+	for jobs: Variant in vw.site_dungeons._pending.values() if vw.site_dungeons != null else []:
+		for job: Dictionary in (jobs as Dictionary).values():
+			var n: Variant = (job.ctx as Dictionary).get("node", null)
+			if is_instance_valid(n):
+				held[(n as Node).get_instance_id()] = true
 	var out := {}
 	for oid: int in Node.get_orphan_node_ids():
 		var n := instance_from_id(oid) as Node

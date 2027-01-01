@@ -1103,13 +1103,25 @@ func back_to_day(a: Agent) -> void:
 
 
 func _look_person(a: Agent) -> Dictionary:
-	var lk: Dictionary = a.person.get("look", {}) as Dictionary
-	var gen := int(a.person.get("gen", 0))
+	return look_of(a.person, world_seed, culture)
+
+
+## Who `key` of the town is to look at, for whoever draws them in another place (Ser Aldric at his drill): the same person everywhere.
+static func look_person(key: String, p_seed: int, p_culture: StringName) -> Dictionary:
+	for p: Dictionary in AiData.load_doc("belorgard_residents").get("residents", []):
+		if String(p["key"]) == key:
+			return look_of(p, p_seed, p_culture)
+	return {}
+
+
+static func look_of(person: Dictionary, p_seed: int, p_culture: StringName) -> Dictionary:
+	var lk: Dictionary = person.get("look", {}) as Dictionary
+	var gen := int(person.get("gen", 0))
 	return {
-		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
-		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
-		culture = culture,
+		named = String(person["key"]) if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		person_seed = p_seed * 7919 + (AiData.key_id(String(person["key"])) & 0xFFFFFF) + (gen >> 1) * 104729,
+		lineage_seed = (AiData.key_id(String(person.get("home", ""))) & 0xFFFF) + 1,
+		culture = p_culture,
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
@@ -1376,6 +1388,20 @@ func keeps_slot(zone: String, anchor: String, i: int) -> bool:
 
 func agent(key: String) -> Agent:
 	return by_key.get(key, null) as Agent
+
+
+## The hour (0 to 23) from which the resident called `speaker` is next out of doors in the town, by their own day; -1: not within a day.
+func out_from(speaker: String) -> int:
+	for a: Agent in agents:
+		if a.speaker != speaker:
+			continue
+		var now := clock.minute_of_day()
+		for k in range(1, 49):
+			var m := posmod(now - now % 30 + k * 30, 1440)
+			var act: Dictionary = places.activities.get(String(table.at_person(a.person, m, clock.is_market_day()).get("activity", "asleep")), {}) as Dictionary
+			if not bool(act.get("indoors", false)) and not bool(act.get("away", false)):
+				return ceili(m / 60.0) % 24
+	return -1
 
 
 func is_duelist_on_post() -> bool:

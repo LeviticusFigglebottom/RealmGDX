@@ -128,6 +128,12 @@ const STRAFE_TILT_MAX_DEG := 1.5
 const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
+## In the saddle it goes up and down slowly, and by itself as fast as she has been climbing: on a hill it does not stay behind.
+const RIDE_FOLLOW_VERT_RATE := 3.0
+const RIDE_CLIMB_RATE := 1.0
+var _ride_climb := 0.0             # m/s, eased
+var _ride_was_y := INF
+static var ride_lens_was := false   # tools: it follows him up and down as it did
 const TP_RECOVER_RATE := 4.0
 const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
 const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
@@ -189,6 +195,8 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_tapped.clear()
+			if actor != null and is_instance_valid(actor):
+				actor.forget_roll(&"page")
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -197,6 +205,17 @@ var hosted := false               # a host calls poll() in its fixed order; else
 var vm: ViewModel                 # the 1st-person arm and weapon (single-pass ViewModel)
 var _cam_root: Node3D
 var _prev := {}
+## Shift let go again within ROLL_TAP_S is a roll; held, he runs. Not where the run is a switch (settings: hold or toggle),
+## nor on the pad, whose roll has a button of its own; Alt and the mouse's side button roll either way.
+const ROLL_TAP_S := 0.2
+const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
+var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
+var _run_key_frame := 0            # the drawn frame it went down in
+var _run_key_down := 0             # when it went down and how long until it came up, by the clock and not by the ticks between
+var _run_key_held := -1.0
+static var planted_reads_late := false      # tests only: the press lasts until the frame that reads its end, as it was
+var _looks := [-1, 0, 0]           # this drawn frame, when it began, and when the one before began (usec)
+var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
 var _sent := {}
@@ -1030,7 +1049,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			mouse_owner.user_release()
 
 
+## A press that a card of the HUD has answered is none of the hero's: what it is bound to stays dead until it is let go.
+func spend_press(event: InputEvent) -> void:
+	for a: StringName in TAPS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			_spent[a] = true
+			_tapped.erase(a)
+
+
+var _spent := {}
+
+
 func _pressed(a: StringName) -> bool:
+	if _spent.has(a):
+		if Input.is_action_pressed(a):
+			return false
+		_spent.erase(a)
 	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and (Input.is_action_pressed(a) or _tapped.has(a))
 
 
@@ -1041,12 +1075,28 @@ const TAPS: Array[StringName] = [&"toggle_view", &"lock_on", &"lock_on_switch_le
 	&"crouch", &"sprint"]
 
 
+## An input event has no time of its own: it comes at the start of a drawn frame, and happened somewhere since the last one began.
+func _look() -> void:
+	if int(_looks[0]) != Engine.get_process_frames():
+		_looks = [Engine.get_process_frames(), Time.get_ticks_usec(), _looks[1]]
+
+
 func _note_tap(event: InputEvent) -> void:
+	_look()
+	if event.is_action_released(&"sprint") and _run_key_down > 0:
+		_run_key_held = (float(maxi(_looks[2], _run_key_down)) + float(Time.get_ticks_usec())) * 0.5e-6 - float(_run_key_down) * 1e-6
+		if planted_reads_late:
+			_run_key_held = float(Time.get_ticks_usec() - _run_key_down) * 1e-6
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	for a: StringName in TAPS:
 		if InputMap.has_action(a) and event.is_action_pressed(a):
 			_tapped[a] = true
+			if a == &"sprint":
+				_run_by_key = not event is InputEventJoypadButton
+				_run_key_frame = Engine.get_process_frames()
+				_run_key_down = Time.get_ticks_usec()
+				_run_key_held = -1.0
 
 
 func _strength(a: StringName) -> float:
@@ -1061,6 +1111,28 @@ func _edge(a: StringName) -> bool:
 	var was: bool = _prev.get(a, false)
 	_prev[a] = now
 	return now and (not was or _tapped.has(a))
+
+
+## True on the tick the run key comes up again after a tap. The tap is timed by the clock of the polls, so a press that began
+## and ended between two of them counts as well.
+func _run_key_tapped() -> bool:
+	if input_binder != null and input_binder.is_toggle_mode(slot, "sprint") or not input_enabled or actor.saddle != null or actor.is_swimming:
+		_run_key_t = -1.0
+		return false
+	if _pressed(&"sprint"):
+		if _tapped.has(&"sprint"):
+			_run_key_t = 0.0 if _run_by_key else -1.0
+		elif _run_key_t >= 0.0:
+			_run_key_t += get_physics_process_delta_time()
+		return false
+	if _run_key_t < 0.0:
+		return false
+	var whole := float(Time.get_ticks_usec() - _run_key_down) * 1e-6
+	var held := _run_key_held if _run_key_held >= 0.0 else whole
+	if _run_key_t > whole + 0.15:         # the game runs ahead of the clock (a film at a fixed rate): its own time counts
+		held = _run_key_t
+	_run_key_t = -1.0
+	return held <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1084,6 +1156,7 @@ func _hold_action_active(action: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_look()
 	if actor == null or hosted or not is_instance_valid(actor):
 		return
 	poll(delta)
@@ -1241,7 +1314,7 @@ func poll(dt: float) -> void:
 	var eff_attack := attack_active or _heavy_hold_t > 0.0
 
 	var shove_edge := _edge(&"shove")
-	var dodge_edge := _edge(&"dodge")
+	var dodge_edge := _edge(&"dodge") or _run_key_tapped()
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
 	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
@@ -1387,6 +1460,7 @@ func _swing(dt: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_look()
 	if actor == null or not is_instance_valid(actor):
 		return
 	_look_from_seat()
@@ -1569,6 +1643,12 @@ const BIG_SOLES_AT := -0.92
 const BIG_RAISED_AT := 0.94
 const BIG_RAISED_K := 1.5                 # what he lifts over his head stands so high (his height 1): the Warden's halberd 1.45
 static var big_frame := true              # (a variable for the plant in test_big_foe_camera only)
+const BIG_CREST_LOW := 0.4                # ... for one no taller than LOW_M (a broad low one's crest so high pushed the hero up over his belt)
+const LOW_M := 1.4
+const LOW_FULL_M := 1.8
+const TALL_M := 2.7                       # from here to GIANT_M the giant's rules come in: a step back ...
+const TALL_ARMS_M := 2.95                 # ... and, later, no arms raised half his height over him (the bone lich, 2.89 m, lost his hand)
+const TALL_BACK_K := 0.12
 const GIANT_M := 3.2
 const GIANT_FULL_M := 9.0
 const GIANT_BACK_K := 0.7                 # so much further at GIANT_FULL_M
@@ -1668,7 +1748,10 @@ func _size_up(feet: Vector3, rows: Array) -> void:
 
 
 func _giant_back() -> float:
-	return lerpf(1.0, 1.0 + GIANT_BACK_K, clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0)) if is_locked() else 1.0
+	if not is_locked():
+		return 1.0
+	var tall := TALL_BACK_K * smoothstep(TALL_M, GIANT_M, _foe_h)
+	return 1.0 + maxf(tall, GIANT_BACK_K * clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0))
 
 
 ## How far the locked view is to tilt (rad, up is more) from `pitch` at a lens at `lens`: 0 before a man.
@@ -1681,10 +1764,10 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var to_foe := maxf((_foe_at - lens).dot(ahead), 0.5)
 	var to_him := maxf((feet - lens).dot(ahead), 0.3)
 	# (each: the pitch at which that point stands at that height of the picture)
-	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * BIG_CREST_AT)
+	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * lerpf(BIG_CREST_LOW, BIG_CREST_AT, smoothstep(LOW_M, LOW_FULL_M, _foe_h)))
 	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
 	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
-	var raised := atan2(_foe_at.y + _foe_h * (BIG_RAISED_K if _foe_h <= GIANT_M else 1.0) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
+	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
 	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
 	return (want - pitch) * _big
@@ -1903,15 +1986,17 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
-## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
+## In the water the head goes up and down with every stroke, in the saddle with her every step; the eye follows it slowly, so the
+## horizon stays calm.
+const RIDE_EYE := 0.9
 var _wet_eye := INF
 var _swim_cam := 0.0
 func _calm_eye(h: float, dt: float) -> float:
-	var w := actor.anim.swim_w
+	var w := maxf(actor.anim.swim_w, actor.anim.ride_w * RIDE_EYE if actor.is_riding() else 0.0)
 	if w < 0.01 or _wet_eye == INF:
 		_wet_eye = h
 		return h
-	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 2.5 if actor.is_riding() else 4.0) * dt))
 	return lerpf(h, _wet_eye, w)
 
 
@@ -1938,7 +2023,8 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
-		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
+		var calm := body.origin.y - actor.borne_bob
+		eye.y = _calm_eye(eye.y - calm, eff_dt) + calm
 		if eye_over_belt and not actor.is_down() and not actor.is_swimming:
 			# Thrown back by a blow, his head was so far behind his hips that he saw his own belt cut off at the waist.
 			var ahead := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
@@ -2062,7 +2148,7 @@ func update_camera(dt: float = -1.0) -> void:
 	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
-	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur - actor.borne_bob + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
 	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
 		_tp_pivot_jumped = _tp_pivot_init and not snap      # (a teleport: what held the last place's view lets go)
 		_tp_pivot_pos = target_base
@@ -2073,7 +2159,15 @@ func update_camera(dt: float = -1.0) -> void:
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
 		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
+		if actor.is_riding() and eff_dt > 0.0 and not ride_lens_was:
+			var climbs := (target_base.y - _ride_was_y) / eff_dt if _ride_was_y != INF else 0.0
+			_ride_climb = lerpf(_ride_climb, clampf(climbs, -6.0, 6.0), 1.0 - exp(-RIDE_CLIMB_RATE * eff_dt))
+			_tp_pivot_pos.y += _ride_climb * eff_dt
+			kv = 1.0 - exp(-RIDE_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
+	if not actor.is_riding() or snap:
+		_ride_climb = 0.0
+	_ride_was_y = target_base.y if actor.is_riding() else INF
 
 	var space := actor.get_world_3d().direct_space_state
 	var excl: Array[RID] = [actor.get_rid()]

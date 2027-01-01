@@ -44,6 +44,7 @@ var _open_ms := 0
 var _done := false
 var _ids: Array[String] = ["begin", "skip"]
 var _glyphs := -1
+static var planted_torn := false       # tests only: built anew under the pressed button, as it was
 
 
 func _init() -> void:
@@ -89,6 +90,9 @@ func _exit_tree() -> void:
 ## Pad <-> keys: the plaques and the foot name the device in use; they are built again when it changes.
 func _process(_dt: float) -> void:
 	if not visible or panel == null or _glyphs == KeyCap.glyph_stamp():
+		return
+	# A mouse button going down is itself such a change. The plaque it holds must live until it is let go, or the click is lost.
+	if not planted_torn and find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.is_pressed()):
 		return
 	var keep := selected
 	buttons.clear()
@@ -162,7 +166,8 @@ func _build() -> void:
 	var pad: bool = KeyCap.pad_connected()
 	var parts: Array = [[&"ui_accept", ScreenWords.w("road_choice.choose_the_lit_one")], [&"menu_back", ScreenWords.w("road_choice.decide_later_from_your_journal")]]
 	if _ids.size() == 1:
-		parts = [[&"ui_accept", ScreenWords.w("road_choice.begin")]]
+		parts = []                       # one plaque says it itself; the confirm key answers it as ever
+		foot.visible = false
 	for part: Array in parts:
 		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
 		if caps.is_empty():
@@ -172,6 +177,14 @@ func _build() -> void:
 			gap.custom_minimum_size.x = 20.0
 			foot.add_child(gap)
 		foot.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 13.0))
+		if part[0] == &"menu_back":           # for the hand: the key was the only way to put it off
+			var later := Button.new()
+			later.name = "LaterButton"
+			later.focus_mode = Control.FOCUS_NONE      # keys and pad have the back key
+			later.text = String(part[1])
+			later.pressed.connect(func() -> void: _choose("later"))
+			foot.add_child(later)
+			continue
 		var l := Label.new()
 		l.theme_type_variation = &"SubtitleLabel"
 		l.text = String(part[1])
@@ -225,6 +238,10 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	t.text = words
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(t)
+	if hint == "":                       # one row, its words in the middle
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m.minimum_size_changed.connect(_layout_soon)
+		return b
 	var h := Label.new()
 	h.text = hint
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -322,8 +339,14 @@ func _input(event: InputEvent) -> void:
 	elif _is(event, LATER_ACTIONS):
 		_take()
 		_choose("later" if _ids.size() > 1 else _ids[0])
+	elif _is(event, SAVE_ACTIONS) and not planted_holds_save:
+		pass         # the scene saves with the card open, and says so over it (LivingValley._quick_key_over_a_page): it was lost here without a word
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_take()      # nothing else answers while the question stands
+
+
+const SAVE_ACTIONS: Array[StringName] = [&"quick_save", &"quick_load"]
+static var planted_holds_save := false       # tests only: as it was
 
 
 func _take() -> void:

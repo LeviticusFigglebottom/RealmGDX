@@ -24,6 +24,7 @@ func ok(cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://tests/slice_ws2/test_flagon_door.gd").as_before()      # TW2 reads the room behind the Flagon's door; the hall in the town is read by test_first_evening_hall
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 

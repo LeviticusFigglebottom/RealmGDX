@@ -247,7 +247,8 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 	if true:
 		var ex: Dictionary = store.extra.get(id, {})
 		var look := StringName(ex.get("look", ""))
-		var desc := InnGuest.desc(_key_of(id))          # people lane: a body and face like everybody else's
+		var js: ValleySession = scene.call(&"journey_session") if scene != null and scene.has_method(&"journey_session") else null
+		var desc := InnGuest.desc(_key_of(id), js.world_seed, StringName(js.settlement_culture(js.active_settlement_id))) if js != null else InnGuest.desc(_key_of(id))          # people lane: a body and face like everybody else's
 		if desc.is_empty():
 			desc = _figure_for(look)
 		var npc: RigActor = NpcT.new()
@@ -878,7 +879,7 @@ func refresh_schedule(instant: bool) -> void:
 	var seats := Layout.seats()
 	for id: int in npcs:
 		var n = npcs[id]
-		if n.dead:
+		if n.dead or (n.spoken_to() and not instant):    # nobody is sent off or to another seat in the middle of a talk: the next hour does it
 			continue
 		if not here.has(id):
 			# the watch on patrol and anyone gone home: they leave by the door

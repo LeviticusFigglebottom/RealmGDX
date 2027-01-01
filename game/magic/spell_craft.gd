@@ -58,6 +58,36 @@ static func of(p_session: Object) -> SpellCraft:
 	return register(p_session)
 
 
+## Before a load into a session that has been played: nothing of the journey being left stays where the file says nothing.
+static func begin_load(p_session: Object) -> void:
+	var c := register(p_session)
+	if c != null:
+		c._slots.clear()
+		c.mended.clear()
+
+
+## What the last load gave back, per slot, until he has been told (ValleyMagicLife).
+var mended: Dictionary = {}
+
+
+## Whoever has written a spell knew its school and its shape. Builds up to 31 December lost what was learnt when a journey was
+## continued, and wrote that down; the written spells they kept, so that much is given back. What it gave.
+func mend_from_book(slot: int) -> Array[String]:
+	var out: Array[String] = []
+	var br := bridge()
+	if br == null:
+		return out
+	for r: Dictionary in br.spellbook_of(slot):
+		for w: Array in [["schools", "substance"], ["forms", "form"]]:
+			var id := String(r.get(w[1], ""))
+			if not row(w[0], id).is_empty() and not knows(slot, w[0], id):
+				(_st(slot)[w[0]] as Array).append(id)
+				out.append("%s:%s" % [w[0], id])
+	if not out.is_empty():
+		mended[slot] = out
+	return out
+
+
 ## The theme's words for the walked magic (data/themes/<theme>/magic/walked.json).
 func words() -> Dictionary:
 	if _words.is_empty():

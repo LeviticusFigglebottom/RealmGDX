@@ -39,6 +39,7 @@
   "c1": {
    "title": "One Short",
    "body": "{counter} has a stick with notches in it, and runs a thumb down them to the end, and goes back, and does it again. \"You lay your log and you say your number,\" says {counter}. \"That's how we count, at dusk. Last night we were one short. So we went down to the back hut, and there was {old}, sitting in the dark with no log to bring. That was our one, then. We all went in. We were so pleased.\" The thumb stops. \"It was morning before anybody said, where's {lost}? But {lost}'s log was on the fire. I saw it go on. It burned very well.\"",
+   "task": "ask {counter} who is missing",
    "journal": "At last night's count {home} was one short, and found the one, and it was the wrong one. {lost} never came in. On the third dusk a board goes up.",
    "choices": {
     "lane": {
@@ -63,7 +64,8 @@
   "c2": {
    "title": "Two Logs",
    "body": "There's no fire in at {old}'s, and a very clean place where one would go. \"I'm sixty-two,\" says {old}. \"That's my number. {lost} is sixty-one, and then it's me, and then we can all sit down. {lost} always brought two. One each. I can't lift them now.\" Both hands go up the opposite sleeves. \"Then it was said, one log, one name, and no more bringing for others. The wood's short. So {lost} laid down the one, and said sixty-one, and went out for another. For me. I said that it was dark.\" It is quiet for a bit. \"I said it after.\"",
-   "journal": "{old}, at the back hut, had no log for the fire on the evening that {lost} went out.",
+   "task": "ask {old} which way {lost} went",
+   "journal": "{counter} says that {old} had no log for the fire that evening, and that {lost} did. Somebody ought to ask at the back hut.",
    "choices": {
     "find": {
      "text": "Which way did {lost} go?",
@@ -83,7 +85,8 @@
   "c3": {
    "title": "The Thorn Gate",
    "body": "{watch} has the thorn gate across both knees, and is mending it where there's nothing wrong with it. \"Wood for nine nights,\" says {watch}. \"Nine, if everybody lays one. There were some laying none. So I said it: one log, one name. I didn't say, go out for it in the dark.\" The flint stops. \"I saw {lost} go. I thought, there's somebody with sense, fetching tomorrow's. And then it was time, and I pulled the thorn across. You don't know what it is to hold that open a breath longer than you should. They can hear you thinking about it.\"",
-   "journal": "{watch} closed the thorn on the evening that {lost} went out, and made the rule about the logs.",
+   "task": "ask {watch} for help to find {lost}",
+   "journal": "{watch} closes the thorn at dusk, and would have been the last to see {lost} go. You could ask for help there, too.",
    "choices": {
     "two": {
      "text": "Give me two people and a torch.",
@@ -113,7 +116,8 @@
   "c4": {
    "title": "Something Counting",
    "body": "{wood} smokes hides where the trail goes in, and has hung a string of bones along the hut, for company. \"I heard it all that night,\" says {wood}. \"In there. It was saying a number. Sixty-one. Then nothing, for a while. Sixty-one. As if somebody ought to say the next.\" {wood} looks at you, to see how you take it. \"There are things in there that can do a voice. My brother went to one. So I didn't answer. But it was so polite about it.\"",
-   "journal": "{wood} lives where the deepwood trail goes in, and may have heard something on the night that {lost} was out there.",
+   "task": "ask {wood} what was heard that night",
+   "journal": "You know that {lost} went into the wood. {wood} lives where the deepwood trail goes in, and may have heard something that night.",
    "choices": {
     "answer": {
      "text": "Answer it. \"Sixty-two.\"",
@@ -141,7 +145,8 @@
   "c5": {
    "title": "Sixty-One",
    "body": "{lost} is down between the roots of a fallen oak, with one foot the wrong way round and a log held in both arms. It's a very good log. \"I'm not hurt,\" says {lost}. \"It's only the foot.\" There are tracks all round the tree, and they come right up to the roots, and stop. \"They came and looked. I said my number. They seemed to like it. They sat down.\" The arms don't let go. \"I can't carry this and lean on you. And I'm not going back without it. {old} will have had none.\"",
-   "journal": "{lost} is alive, in the deep wood, with a bad foot and a log for {old}.",
+   "task": "bring {lost} home",
+   "journal": "That was {lost}, or something that knows the number, and not far in. You had better go now, while there's light.",
    "choices": {
     "both": {
      "text": "Bring {lost}, and the log.",
@@ -164,7 +169,8 @@
   "c6": {
    "title": "The Board",
    "body": "It has been scraped on both sides, so that nobody who touches it shall get a splinter. {counter} has the stone to drive it in with. \"I'm to ask three times,\" says {counter}. \"Then I knock it in. I always ask the third time rather slowly.\" All round the fire they've their logs on their knees, and are waiting for it to be over, so that they can put them down. At the end of the row there's a place where nobody is sitting. Nobody has said that it's being kept.",
-   "journal": "It is the third dusk since the count was one short. {counter} will ask three times by the watch fire, and then the board goes up.",
+   "task": "speak to {counter} before the board goes up",
+   "journal": "It's the third dusk, and you haven't brought {lost} home. {counter} will ask three times by the watch fire, and then knock in a board for the dead.",
    "choices": {
     "high": {
      "text": "Put it all on. Let it be seen from the wood.",
@@ -195,6 +201,7 @@
   "c7": {
    "title": "A Word by the Woodpile",
    "body": "The wood is kept behind the drying racks, and there's less of it than you'd thought. \"Eight nights,\" says {watch}. \"Listen. They'll ask at the count what {lost} went out for. And if it's told, there's no rule any more. Everybody has an {old}. I've one myself. It'll all be gone in four nights, and then you'll see what a count looks like.\" A log is moved from one pile to the other, and back. \"Say it was a dog. A strayed dog. And there'll be a log at {old}'s door every evening. I'll put it there myself. Nobody needs to know.\"",
+   "task": "agree with {watch} what the camp is told",
    "journal": "{lost} is home. {watch} wants a word before the count, behind the drying racks.",
    "choices": {
     "goat": {
@@ -218,6 +225,7 @@
   "c8": {
    "title": "The Count",
    "body": "They've come early, all of them. They lay the log, and say the number, and sit. Fifty-nine. Sixty. Then it's {lost}, on a stool, with the foot tied to a bone. \"Sixty-one,\" says {lost}, and a noise goes round that isn't a cheer, since nobody out here would risk one. And then it's {old}'s turn, and {old} is standing there with nothing in either hand. \"What was it that {lost} went out for?\" asks somebody. {counter} looks at you.",
+   "task": "speak up when {counter} counts again",
    "journal": "At dusk {home} counts again, by the watch fire. {lost} will be there, and so will {old}, and somebody is going to ask.",
    "choices": {
     "goat": {
@@ -256,7 +264,8 @@
   "c9": {
    "title": "The Other Side of the Thorn",
    "body": "You come round by the east trail, since that's where the fires are, and the thorn is across. {lost} leans against the outside of it, carefully. {watch}'s voice is on the inside, about a hand away. \"Who's that?\" It's a fair question. There are four of them behind you now, sitting down on the trail in a row, with their mouths a little open. \"I can't open it for a voice,\" says {watch}. \"You know I can't. Tell me something a voice wouldn't say.\"",
-   "journal": "The thorn was across before you were in. {watch} is on the other side of it, on the east trail.",
+   "task": "get {watch} to let you in again",
+   "journal": "You came too late with {lost}, and the thorn was across. {watch} is on the other side of it, on the east trail.",
    "choices": {
     "number": {
      "text": "\"Sixty-one is here. Sixty-two has no log.\"",

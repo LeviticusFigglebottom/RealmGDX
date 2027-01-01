@@ -677,7 +677,7 @@ var room_terms: Callable = Callable()
 ## A night's price at `inn_id`; with a slot, what that slot pays.
 func room_rate(inn_id: StringName, player_slot := -1) -> int:
 	var rate := int((inns[inn_id] as Dictionary).get("rate", INN_ROOM_RATE)) if inns.has(inn_id) else maxi(1, INN_ROOM_RATE * inn_rate_bp / BP)      # guest right (cloud U)
-	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
+	return maxi(0, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
 func _place_name(id: StringName) -> String:
@@ -843,7 +843,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
 			var cost := room_rate(inn_id, s) * nights
-			if cost <= 0 or int(p.coin) < cost:
+			if cost < 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost
 			var leases: Dictionary = p.leases
@@ -853,9 +853,11 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
-			audio.play_sfx(s, &"coin_clink")
-			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), WilkinLine.words("room_free") if cost == 0 else "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
+			if cost > 0:
+				audio.play_sfx(s, &"coin_clink")
+			if not bool(a.get("quiet", false)):      # (he lies down the same moment: the words would come in the morning)
+				audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
 
 		&"rest":

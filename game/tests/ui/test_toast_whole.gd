@@ -11,11 +11,16 @@ extends SceneTree
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
 ##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
+##   TW13 a sign in a fight stands there in the step it is given, whatever is being said, and is gone when its blow has landed; it is
+##        there again with the next blow of its kind; TW14 the lines it pushed aside come after it; TW15 taken back with its blow it goes
+##        at once; TW16 planted, a notice like any other: late, or never
 ##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
 ##   TW21 in a fight a cry waits its turn; whoever cried it and is dead by then is not heard; planted, as it was: the dead man calls
 ##   TW22 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
 ##   TW23 a line that is true only for a while and is no longer so when its turn comes is not said; planted, it is
 ##   TW24 what a cry pushes aside comes back once at most, and not at all when it has stood for two seconds; planted, it comes every time
+##   TW26 a line that has stood and stepped back does not come when the world's clock has gone on (QA: "You go down into ..." out on the hill)
+##   TW25 four lines in one moment (a first theft): none is lost, and a hint gives way before what has happened; planted, one is lost
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -195,6 +200,7 @@ func _run() -> void:
 		else:
 			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
 	HudT.planted_late = false
+	await _signs(hud)
 	for planted: bool in [false, true]:
 		HudT.planted_hint_stays = planted
 		hud.set_blade(false, 99.0)
@@ -296,6 +302,96 @@ func _run() -> void:
 		_ok(_all(p).contains("gate") == planted and _all(p).contains("bell"), "TW24 %s" % ("planted: what has stood for two seconds comes again" if planted else "what has stood for two seconds does not come again; what has not does"), str(p))
 	HudT.planted_comes_back = false
 	hud.set_blade(false, 99.0)
+	for planted: bool in [false, true]:
+		HudT.planted_fourth_lost = planted
+		hud.forget_toasts()
+		hud.set_blade(false, 99.0)
+		hud._status_toast_timer = 0.0
+		var saw := "Maelis saw you. The cry reaches Sergeant Pike of the watch, who will come for you."
+		var eye := "The eye shows whether you are seen. Shut: by nobody."
+		hud.show_toast(saw)
+		hud.show_toast(eye, 7.0)
+		hud.note_hint(eye)
+		hud.show_toast("Sergeant Pike of the watch is asking after you.")
+		hud.show_toast("Harl: Thief! Stop, thief!")
+		var there := hud._status_toast_lbl.text.contains("Maelis saw you")
+		p = await _panels(hud)
+		if planted:
+			_ok(not there and not _all(p).contains("Maelis saw you"), "TW25 planted, as it was: the line that matters is pushed off for good", str(p))
+		else:
+			_ok(there and _all(p).contains(eye), "TW25 four lines in one moment: who saw him stays, the hint gives way and comes after", str(p))
+	HudT.planted_fourth_lost = false
+	for case: String in ["at once", "later", "planted"]:
+		HudT.planted_long_ago = case == "planted"
+		var minute := [100]
+		hud.world_clock = func() -> int: return minute[0]
+		hud.forget_toasts()
+		hud.show_toast("You go down into the barrow.")
+		hud.tick_hud_effects(0.3)
+		hud.show_alone("You have come to the hill.", 3.0)         # it stands to itself; the first steps back
+		if case != "at once":
+			minute[0] = 117
+		var seen := []
+		for _i in 60:
+			hud.tick_hud_effects(0.25)
+			if hud._status_toast_timer > 0.0 and not seen.has(hud._status_toast_lbl.text):
+				seen.append(hud._status_toast_lbl.text)
+		var again := seen.any(func(l: String) -> bool: return l.contains("go down"))
+		_ok(again == (case != "later"), "TW26 a line that had to step back, %s: %s" % [case, "it is told" if case != "later" else "seventeen minutes of the clock on it is no news"], str(seen))
+	HudT.planted_long_ago = false
+	hud.world_clock = Callable()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)
+
+
+## A lord's fight as DungeonBestiary tells it: the story's lines, and between them his blows, each with its sign (notice_sign, then the
+## same line by notice). When is a sign seen after its move began, and how long after the move ended?
+func _signs(hud: HudT) -> void:
+	const LANDS := 1.1
+	const BLOWS := ["He draws both fists back", "He lowers his head: he will charge", "He draws both fists back", "Grit runs out of the roof"]
+	const TELLS := ["The hall shakes.", "A pillar has come down between you and him, and half the roof with it.", "He is hurt, and he knows it now.", "Something has fallen out of the wall behind him."]
+	for planted: bool in [false, true]:
+		HudT.planted_sign_waits = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(false, 99.0)
+		hud.set_blade(true, 0.05)
+		var late: Array[float] = []            # per blow, INF for a sign never seen in its time
+		var after := 0.0                       # the longest a sign stood after its blow had landed
+		var told := {}
+		for i in BLOWS.size() * 60:
+			var blow := i / 60
+			var t := (i % 60) * 0.05
+			if i % 60 == 0:
+				late.append(INF)
+				hud.show_toast(TELLS[blow])
+				hud.show_sign(BLOWS[blow], LANDS)
+				hud.show_toast(BLOWS[blow])
+			var said := hud._status_toast_lbl.text if hud._status_toast_timer > 0.0 else ""
+			if said.contains(BLOWS[blow]) and t < LANDS:
+				late[blow] = minf(late[blow], t)
+			elif BLOWS.any(func(b: String) -> bool: return said.contains(b)):
+				after = maxf(after, t - LANDS)
+			for l: String in TELLS:
+				if said.contains(l):
+					told[l] = true
+			hud.set_blade(true, 0.05)
+			hud.tick_hud_effects(0.05)
+		for p: Array in await _panels(hud):
+			for l: String in TELLS:
+				if String(p[0]).contains(l):
+					told[l] = true
+		if planted:
+			_ok(late.max() > 0.5 or after > 0.5, "TW16 planted, a notice like any other: a sign comes late or stands too long", str([late, after]))
+		else:
+			_ok(late.max() <= 0.5 and after <= 0.051, "TW13 each sign is there within half a second of its move and not after it", str([late, after]))
+			_ok(told.size() == TELLS.size(), "TW14 what it pushed aside is told after it", str(told.keys()))
+	HudT.planted_sign_waits = false
+	hud.toasts_anew()
+	hud._status_toast_timer = 0.0
+	hud.show_sign(BLOWS[0], 2.0)
+	hud.tick_hud_effects(0.05)
+	hud.drop_toast(BLOWS[0], true)
+	hud.tick_hud_effects(0.05)
+	_ok(hud._status_toast_timer <= 0.0 or not hud._status_toast_lbl.text.contains(BLOWS[0]), "TW15 taken back with its blow it goes at once", hud._status_toast_lbl.text)

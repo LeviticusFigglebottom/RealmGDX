@@ -1,0 +1,36 @@
+{
+  "_doc": "The pattern for a talk a story owns (game/dialogue/talk_scenes.gd). Its owner, 'example', exists only in the test (game/tests/people_p4/test_talk_scenes.gd), so in the game this scene never opens.",
+  "id": "example",
+  "who": "marta_quillfeather",
+  "owner": "example",
+  "starts_when": ["asked_for_help"],
+  "speaks_first": {"how": "calls_then_opens", "within_m": 5.0, "opens_m": 2.5},
+  "nodes": {
+    "start": {
+      "says": ["Over here a moment. My boy went up the hill for {beasts} and he's not back.", {"when": ["night"], "say": "And it's dark already."}],
+      "again": ["You came back. Will you look for him?"],
+      "rows": [
+        {"id": "how_long", "say": "How long has he been gone?", "answer": ["Since the morning bell. He's never late for supper."]},
+        {"id": "how_long_sure", "say": "Could he have gone to a friend's?", "after": ["how_long"], "answer": ["I've asked at every door in the lane."]},
+        {"id": "weather", "say": "Is the hill dangerous?", "answer": ["Not by day."]},
+        {"id": "night", "say": "I'll need a bed first.", "service": "flagon:room", "done_when": "slept", "then": ["Of course. You're no use to him asleep on your feet."]},
+        {"id": "pay", "say": "What is it worth to you?", "when": ["coin >= 5"], "answer": ["Five coppers, and I'll think less of you."]},
+        {"id": "yes", "say": "I'll find him.", "do": "take_it", "ends": true, "answer": ["Bless you. Take the path behind the mill."]},
+        {"id": "later", "say": "Tell me about the hill path.", "to": "path"}
+      ]
+    },
+    "path": {
+      "says": ["It forks at the old oak. He'd go left; the grass is better."],
+      "rows": [
+        {"id": "back", "say": "And about your boy...", "to": "start", "once": false},
+        {"id": "go", "say": "Then I'll start at the oak.", "do": "take_it", "ends": true, "answer": ["Bless you."]}
+      ]
+    },
+    "about": {
+      "says": ["Any sign of him?"],
+      "rows": [
+        {"id": "not_yet", "say": "Not yet. I'm still looking.", "ends": true, "answer": ["Then don't stand here for my sake."]}
+      ]
+    }
+  }
+}

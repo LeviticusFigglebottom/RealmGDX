@@ -1,7 +1,9 @@
 extends SceneTree
 ## Cloud X, A39 / P15 / G156: the house one buys is a house one goes into. From New Journey, by player commands (walk,
 ## face, the interact key, the cards' buttons, the wait key, quick save and quick load).
-##   HI0  New Journey boots; the three houses of the walked town have an inside with a bed, a chest and a hearth
+##   HI0  New Journey boots; the three houses of the walked town and every house for sale in the towns of the country (grown here as
+##        they grow when he comes near) have an inside with a bed, a chest and a hearth
+##   HI0p planted fault: a house grown without its room (as they all were) is caught by HI0's question
 ##   HI1  planted fault: before it is bought the door is shut: his body pushed at the doorway stops on the step
 ##   HI2  bought at its door, E there takes him in: he stands on the floor and can walk on
 ##   HI3  on the free floor E furnishes: three pieces bought and each set down where he looks; the purse pays, they stand
@@ -56,6 +58,11 @@ func _life() -> ValleyHomesLife:
 
 func _frame(site: String) -> Dictionary:
 	return _life().room.frame(v, site)
+
+
+func _is_bare(site: String) -> bool:
+	var fr := _frame(site)
+	return fr.is_empty() or not ["bed", "chest", "hearth"].all(func(k: String) -> bool: return ValleyHouseRoom.look_at_kind(fr, k).is_finite())
 
 
 func _use() -> void:
@@ -189,10 +196,20 @@ func _run() -> void:
 	var slot := v.local_slot
 	var east := _homes().house("cottage_e")
 	var bid := int(east["bid"])
-	var bare: Array = _homes().site_ids().filter(func(s: String) -> bool:
-		var fr := _frame(s)
-		return fr.is_empty() or not ["bed", "chest", "hearth"].all(func(k: String) -> bool: return ValleyHouseRoom.look_at_kind(fr, k).is_finite()))
-	_gate("HI0", _homes().site_ids().size() == 3 and bare.is_empty(), "New Journey boots; each house has an inside with a bed, a chest and a hearth", "without: %s" % str(bare))
+	var country: Array = _homes().site_ids().filter(func(s: String) -> bool: return s.contains(":"))
+	var kit: Object = v.world.region.sites_kit
+	for site0: String in country:
+		SettlementDoors.learn(_homes().house(site0)["part"], kit.call(&"prefab", _homes().house(site0)["part"]))
+	ValleyHomesCountry.doors_again(_homes().houses, v.world)
+	var bare: Array = _homes().site_ids().filter(_is_bare)
+	_gate("HI0", _homes().site_ids().size() == 3 + country.size() and country.size() >= 3 and bare.is_empty(), "New Journey boots; each of the %d houses one can buy has an inside with a bed, a chest and a hearth" % _homes().site_ids().size(), "without: %s" % str(bare))
+	if not country.is_empty():
+		var one := _homes().house(country[0])
+		var kept: Dictionary = one["inside"]
+		one["inside"] = {}
+		_life().room._frames.erase(country[0])
+		_gate("HI0p", _is_bare(country[0]), "planted fault: a house without its room is caught")
+		one["inside"] = kept
 	if not bare.is_empty():
 		await _end(j)
 		return

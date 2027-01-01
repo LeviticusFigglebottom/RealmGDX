@@ -22,6 +22,7 @@
       "act": 1, "at": "terraces", "who": "farmer",
       "title": "Bread at the Shrine",
       "body": "{farmer} stands in wheat that came up thin and grey. 'Bread's four times what it was at midsummer. The granary's full, mind. Full and locked.' A laugh with nothing in it. 'Then yesterday my youngest comes home from the wayside shrine with half a loaf. Warm. Says a saint gave it, out of a basket that never empties.' {farmer} looks at you as if you might know. 'I don't believe in saints. I'd like to.'",
+      "task": "ask {farmer} about the saint who feeds people",
       "journal": "{farmer} says a saint is feeding people at the wayside shrine.",
       "choices": [
         {"id": "go", "text": "I'll go and see this saint.", "hint": "Hungry people will be watching what you do.",
@@ -35,7 +36,8 @@
       "act": 1, "at": "shrine", "who": "zealot",
       "title": "The Basket",
       "body": "There is a crowd at the shrine, quiet the way hungry people are quiet. {zealot} stands barefoot in the mud, handing bread out of a willow basket. Loaf after loaf. 'Take. Don't thank me. Thank the one who sends it.' Up close the eyes are steady and very tired. 'You came to see if I lie. Good. Watch, then. And when you've finished watching, carry some of this to the quarry. They're hungrier there.'",
-      "journal": "Watch {zealot} and the basket that does not empty.",
+      "task": "watch {zealot} and the basket that never empties",
+      "journal": "{farmer}'s youngest came home from the wayside shrine with warm bread. You said that you'd go and see where it comes from.",
       "choices": [
         {"id": "carry", "text": "Carry bread to the quarry.", "hint": "In people's eyes, you become one of the saint's.",
          "result": "The loaves are warm and heavier than they look. Nobody at the quarry asks where they came from.",
@@ -60,7 +62,8 @@
       "act": 1, "at": "fountain", "wait_days": 1, "who": "cleric",
       "title": "The Old Faith",
       "body": "{cleric} kept the shrine forty years and is losing it in a week. 'They come to me for comfort and go to {zealot} for bread. I don't blame them. I blame the bread.' A hard look. 'Miracles are real. I've seen one. It didn't come in a basket with a crowd watching.' Then, quieter: 'And I can't feed them either. The tithe went to the granary like it always does, and {merchant} says it's all spoken for.'",
-      "journal": "{cleric} wants the shrine back and cannot feed the town.",
+      "task": "hear what {cleric} says about the saint",
+      "journal": "{zealot} feeds people at a shrine that {cleric} has kept for forty years. {cleric} is at the fountain now, with nobody to preach to.",
       "choices": [
         {"id": "find", "text": "I'll find out where the bread comes from.", "hint": "{cleric} expects one answer. It may not be the one you find.",
          "result": "'Thank you. And if it is real...' A long pause. 'Then I need to know that too.'",
@@ -82,7 +85,8 @@
       "act": 2, "at": "mill", "hours": "day", "who": "doubter",
       "title": "The Doubter's Sum",
       "body": "{doubter} has a slate covered in chalk. 'The mill ground three hundred loaves' worth this month. {zealot} gave out five hundred at the shrine. I counted. So either two hundred loaves came from heaven, or they came from somewhere with a door.' A shrug. 'I'd love it to be heaven. Heaven doesn't bother me. Lies do. Sit up with me tonight on the shrine path and we'll see what walks up it.'",
-      "journal": "Watch the shrine path all night with {doubter}.",
+      "task": "plan a night's watch with {doubter}",
+      "journal": "{cleric} can't say whether it is a miracle. {doubter} at the mill has been counting the loaves, and thinks that one could find out.",
       "choices": [
         {"id": "watch", "text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the basket helps.",
          "check": {"base": 0.4, "vars": {"watched": 0.2, "rye": 0.15, "carried": 0.1}, "win": "f5", "lose": "f5n"}, "result": "\"Bring a blanket,\" says {doubter}. \"And something to eat. And if you're going to talk, don't.\""},
@@ -95,7 +99,8 @@
       "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "What Came Up the Path",
       "body": "In the grey before sunrise a handcart comes up the shrine path, its wheels wrapped in sacking. Six grain sacks. The carter wears {merchant}'s colours and does not look round. {zealot} meets the cart, lays a hand on each sack, and the carter weeps and goes. {doubter} is grinning in the half-light. 'There. Theft, or a bribe, or a granary hand who believes. Any of those. Not heaven.' A pause. 'Probably not heaven.'",
-      "journal": "You saw the cart on the shrine path. Decide who to tell.",
+      "task": "settle with {doubter} what the night has shown",
+      "journal": "The shrine path is being watched tonight, as you agreed. {doubter} will be there at dawn, and then you'll both know more.",
       "choices": [
         {"id": "keep", "text": "Keep it to yourself, for now.", "hint": "You hold the proof. Nobody knows you have it.",
          "result": "{doubter} shrugs. 'Your secret. Write it down somewhere, in case you die of something.'",
@@ -110,7 +115,8 @@
       "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "Nothing on the Path",
       "body": "The night is long and empty. Nobody comes up the shrine path. At dawn {zealot} kneels by the basket, and when the crowd arrives it is full. {doubter} has gone pale. 'I watched. You watched. I counted what went in yesterday, and nothing did.' The slate is wiped clean with a sleeve. 'I don't know what I believe. I know what I saw, and I saw nothing, and they're eating.'",
-      "journal": "You saw nothing. The basket was full anyway.",
+      "task": "settle with {doubter} what the night has shown",
+      "journal": "The shrine path is being watched tonight, as you agreed. {doubter} will be there at dawn, and then you'll both know more.",
       "choices": [
         {"id": "believe", "text": "Maybe it's real.", "hint": "A doubter shaken is a story that travels.",
          "result": "{doubter} laughs, badly. 'Don't. If you say it, I'll start to.'",
@@ -125,7 +131,9 @@
       "act": 2, "at": "granary", "wait_days": 1, "who": "merchant",
       "title": "The Granary Keeper",
       "body": "{merchant} sits on a grain sack behind a locked door, eating an apple very slowly. 'Spoken for. All of it. Contracts with the quartermaster of {realm}, at the spring price.' A bite. 'Hungry? Everyone's hungry. Hunger is a season. Contracts are forever.' Then, sharper: 'And I'm missing sacks. Some holy beggar at the shrine hands out my grain and calls it heaven. You want to help {home}? Help me hang a thief.'",
-      "journal": "{merchant} hoards the grain and wants the saint accused.",
+      "task": "ask {merchant} why the granary is locked",
+      "journal": "Wherever {zealot}'s bread comes from, the town's own is locked up in the granary, and {merchant} has the key.",
+    "because": {"f5": "You saw whose colours the carter wore, and what was in the sacks. {merchant} has the key to the granary, and keeps it locked."},
       "choices": [
         {"id": "buy", "text": "Sell me grain for the town.", "cost": 60,
          "hint": "Bread gets cheaper for a while. {merchant} gets richer for good.",
@@ -148,7 +156,8 @@
       "act": 3, "at": "quarry", "who": "zealot",
       "title": "The Hollow",
       "body": "The quarry hollow is full of people. Not praying. Waiting. {zealot} stands on a block of cut stone. 'Tomorrow we go to the granary and ask, all of us, together. Asking is no sin.' Lower, to you: 'Some will not ask. Some have brought axes. I can't stop that. Perhaps you can.' The eyes are steady. 'Stand at the front with me. Or tell me what you think you know. I'd rather hear it from you than from a gallows.'",
-      "journal": "The faithful go to the granary. Stand with {zealot}, or don't.",
+      "task": "tell {zealot} whether you stand with the hungry",
+      "journal": "{merchant} won't open the granary. {zealot} is gathering the hungry at the quarry, and they won't sit quiet much longer.",
       "choices": [
         {"id": "stand", "text": "I'll stand at the front.", "hint": "If it goes wrong, yours is the face they remember.",
          "result": "{zealot} takes your hand and holds it up. The hollow roars. You cannot tell whether it is for you.",
@@ -179,7 +188,8 @@
       "act": 3, "at": "green", "who": "farmer",
       "title": "Bread Riot",
       "body": "{farmer} has a bandaged hand and a loaf nobody paid for. 'We went. You weren't there. Somebody threw the first stone, and then everyone was throwing. The door held. A man didn't.' Smoke hangs over the granary roof. 'The saint was at the front, arms out, shouting at us to stop. Nobody stopped.' A long breath. 'It isn't finished. Come to the granary or don't, but it isn't finished.'",
-      "journal": "The riot came and went. It is not finished.",
+      "task": "ask {farmer} what happened at the granary",
+      "journal": "They went to the granary without you, and it went badly. {farmer} was there, and is on the green.",
       "choices": [
         {"id": "go", "text": "To the granary.", "hint": "Late, and the town is angry.",
          "result": "{farmer} falls in beside you without being asked.",
@@ -193,7 +203,9 @@
       "act": 4, "at": "granary", "wait_days": 1, "who": "zealot",
       "title": "Before the Granary Door",
       "body": "Everyone is here. The faithful with baskets, and some with axes. {cleric} in the old robes. {doubter} with the slate. {merchant} behind the door, shouting about contracts. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The town is hungry, and somebody has to be right about heaven by suppertime.",
-      "journal": "Decide what {home} believes, and who eats.",
+      "task": "decide what is to be done with {zealot}",
+      "journal": "The whole town is going to the granary, with {zealot} in front. {merchant} won't open it, and somebody will have to say what happens.",
+    "because": {"f7b": "They are going back to the granary, with {zealot} in front. The door held once. You said you'd be there, and somebody will have to say what happens."},
       "choices": [
         {"id": "church", "text": "Kneel. Let {zealot} lead them.",
          "hint": "Bread, and a hard new rule: fast days, public confession. The old faith loses its shrine.",

@@ -119,7 +119,9 @@ func _residents() -> ValleyResidents:
 
 ## Residents out and about (indoor and away ones cannot be walked up to).
 func _candidates() -> Array:
-	var out: Array = []
+	var out: Array = scenes().placed_candidates(player_slot, host) if scenes() != null else []
+	if _below():
+		return out                       # the town's people are above
 	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet if host != null else null
 	if hm != null and hm.people != null:
 		out.append_array(hm.people.talk_candidates())   # lane DG: the people of the player's place
@@ -139,6 +141,23 @@ func _candidates() -> Array:
 		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Maud is in nobody's book of residents and speaks through the stable's key; but what she has to say she calls to him as others do.
+func first_folk() -> Array:
+	var out := _candidates()
+	var m := _mounts() as ValleyMounts
+	if not _below() and m != null and m.master_here():
+		out.append({"key": ValleyMounts.MASTER_KEY, "name": ScreenWords.w("valley.talk.maud_harrow"), "pos": m.stablemaster_pos(), "role": "", "age": 0, "activity": ""})
+	return out
+
+
+func _person_of_first(who: Dictionary) -> int:
+	return maud_person() if String(who["key"]) == ValleyMounts.MASTER_KEY else super(who)
+
+
+func _below() -> bool:
+	return host is LivingValley and bool(host.get(&"_in_dungeon"))
 
 
 ## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
@@ -272,7 +291,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		else:
 			_regard_ask(out, npc)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
-		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
+		if not FlagonHall.of(host).has_key():
+			out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
 		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
 	_giver_rows(out, npc, opening)
@@ -371,6 +391,8 @@ func _is_family(npc: int) -> bool:
 ## a word for one that lies there, a shift for the watch. Nothing in the journey's first hour, and nothing beside a hook
 ## the speaker already has.
 func _regard_ask(resp: Dictionary, npc: int) -> void:
+	if OrientationLine.holds(_session(), player_slot):
+		return
 	var fh := host.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
 	if fh != null and fh.played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60)):
 		return
@@ -495,6 +517,9 @@ func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
+	if npc < 0:
+		var put := scenes().placed(player_slot, talking_key) if scenes() != null else {}
+		return put.get("rig", null) as VoxelRig
 	if _is_maud(npc) and _mounts() != null:
 		return _mounts().master_rig as VoxelRig
 	var r := _residents()
@@ -785,6 +810,12 @@ func _room_choice(choice: String) -> Dictionary:
 	var c: Dictionary = Ctx.build(_store(), talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talking], {})
 	var resp := {"npc": talking, "player": pid, "speaker": _giver_name(talking), "lines": [], "menu": [], "closed": true, "outcome": "room"}
+	var hall := FlagonHall.of(host)
+	if choice == FlagonRoom.TAKE and hall.has_rooms() and hall.take_key():      # the key, and the way up; he goes to bed himself
+		resp["closed"] = false
+		resp["lines"] = [{"who": talking, "text": FlagonRoom.words_of("key"), "kind": "room"}]
+		resp["menu"] = svc.call(&"_menu", pid, talking, c, sess)
+		return resp
 	if choice == FlagonRoom.TAKE:
 		(func() -> void:
 			close()
@@ -794,6 +825,8 @@ func _room_choice(choice: String) -> Dictionary:
 	var now := ValleyOrientation.visible_minute(host)
 	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID, player_slot), sf.coin_of(player_slot),
 		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now), ValleyRegard.room_words(s, player_slot, "room_said"))
+	if hall.has_rooms():
+		FlagonRoom.row_for_key(out, sf.room_rate(FlagonRoom.INN_ID, player_slot))
 	out["outcome"] = "room"
 	return out
 
@@ -829,7 +862,14 @@ func _speaker() -> Dictionary:
 	var yaw := 0.0
 	var turn := ValleyResidents.HEAD_YAW_MAX
 	var feet := Vector3.ZERO
-	if talking_key == ValleyMounts.MASTER_KEY:
+	var put := scenes().placed(player_slot, talking_key) if talking < 0 and scenes() != null else {}
+	if not put.is_empty():
+		rig = put["rig"]
+		if rig == null or bool((put["opts"] as Dictionary).get("through_door", false)):
+			return {}
+		feet = (put["body"] as Node3D).global_position
+		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
+	elif talking_key == ValleyMounts.MASTER_KEY:
 		rig = _mounts().master_rig as VoxelRig if _mounts() != null else null
 		turn = deg_to_rad(5.0)           # she stands square to whoever she talks with
 		feet = rig.global_position if rig != null else feet

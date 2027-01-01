@@ -1207,7 +1207,7 @@ func settle(slot: int) -> int:
 		var crime: Dictionary = c_v
 		if bool(crime.get("resolved", false)):
 			continue
-		if String(crime.deed_kind) == "Kill" and past_fining(slot, [{"kind": "Kill"}]):       # a life stays for the court
+		if String(crime.deed_kind) == "Kill" and past_fining(slot, [{"kind": "Kill"}]):       # l10n: ok (a kind of charge, compared, never shown); a life stays for the court
 			lives += int(crime.bounty_delta)
 			continue
 		ids.append(int(crime.crime_id))

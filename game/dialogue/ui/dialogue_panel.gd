@@ -90,6 +90,7 @@ var selected := -1
 
 var _root: PanelContainer
 var _row: HBoxContainer
+static var planted_old_head := false   # tests only: the head is measured as it stood before
 var _column: VBoxContainer
 var _head: Container
 var _body: HBoxContainer
@@ -98,6 +99,7 @@ var _text_col: VBoxContainer
 var _choice_col: VBoxContainer
 var _eyebrow: Label
 var _hint_label: Label
+var _leave: Button                   # the way out by mouse where no row says goodbye; no row itself
 var _plaque: PanelContainer
 var _name: Label
 var _text_scroll: ScrollContainer
@@ -235,6 +237,15 @@ func _build() -> void:
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_head.add_child(_hint_label)
+
+	_leave = Button.new()
+	_leave.name = "LeaveButton"
+	_leave.theme_type_variation = "FlatChoiceButton"
+	_leave.text = ScreenWords.w("talk.scene.leave")
+	_leave.focus_mode = Control.FOCUS_NONE
+	_leave.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_leave.pressed.connect(func() -> void: choice_selected.emit(npc, "farewell"))
+	_head.add_child(_leave)
 
 	var top_sep := HSeparator.new()
 	top_sep.add_theme_constant_override("separation", 6)
@@ -461,6 +472,10 @@ func _fit() -> void:
 	_choice_scroll.custom_minimum_size = Vector2(choice_w, one_line)
 	_more.visible = false
 	_root.custom_minimum_size = Vector2(w, 0.0)
+	# The head is as high as its last layout; laid out at this width first, or the list pays for lines the head no longer has.
+	if not planted_old_head:
+		_head.size.x = inner_w - side
+		_head.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	var head_h: float = _column.get_combined_minimum_size().y - one_line
 	var words_h: float = float(_text.get_content_height())
 	if words_h <= 1.0:
@@ -509,8 +524,13 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 		for word: String in b4.text.split(" ", false):
 			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
 	for b3: Button in btns:
+		if not planted_unlaid_rows:       # a row never laid out yet counts its lines at no width, one letter each: the box stood four screens high
+			b3.size.x = w
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
+
+
+static var planted_unlaid_rows := false      # tests only: as it was, in the talk after a farewell
 
 
 ## How wide the words want to be: a short answer on its own line, a long one in lines of a comfortable length, wider again
@@ -625,6 +645,7 @@ func show_response(resp: Dictionary) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"
+		b.add_theme_font_override("font", SkinLib.load_font("res://fonts/EBGaramond-Regular.ttf"))      # whole sentences: ordinary letters, not the title's small capitals
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_meta(&"choice_id", String(m.id))
@@ -637,6 +658,7 @@ func show_response(resp: Dictionary) -> void:
 	_link_focus()
 
 	var has_menu: bool = not _menu.is_empty()
+	_leave.visible = has_menu and not _menu.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == "farewell" or String(r.get("id", "")).begins_with("arrest:"))
 	_choice_scroll.visible = has_menu
 	_choice_col.visible = has_menu
 	selected = 0 if has_menu else -1
