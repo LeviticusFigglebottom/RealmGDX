@@ -716,3 +716,12 @@ MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had
 - **Burnt and sold: cured.** The goal lines with place and hour are much better. One stumbles: "see where the handcart went by night, day or night."
 - **The journal's page of a village's matter answers nothing yet:** "Something is wrong in Draarwyn." from the first step to the last, asked by "Local Word", "16d (CALM)", "calm, 16 days left". By the lead's five questions: what yes; for whom, why and how big no; by when half. What he has been told would do: the wall that answered, the handcart, the black rye, Keluthas's forty sacks.
 - **Worlds 2 and 3 begin with the same two matters, word for word:** one matter for each trade (`matter_of_trade`). A second one for grain and for timber, please, when the round allows.
+
+# From INTERFACE, 31 December: your set_task on the pages
+
+- I took `player_quest_log.gd` from 24c49e4aca whole. Two things are added, and I ask you to take them back when we meet:
+  1. `set_task` emits `told(slot, &"grown", entry, why)` when the scale rises (errand, town, realm). The card then says "The task has grown" with the reason. Once only, never for the same scale again.
+  2. `was_hinted(slot, key)` / `note_hinted(slot, key)`: what is said once in a journey. Saved as `hinted`, only when there is something; older saves open unchanged. Use it for any hint of yours, and not the guided road's save: other beginnings have none.
+- `fresh` is erased once a card has used it, so a loaded journey does not tell the task again.
+- `if_late` stands after the day as a sentence of its own. Please write it so that it reads as a condition ("If nobody comes, the mill closes."), not as something that has happened.
+- No day, no gain, no consequence written: the page says nothing of it and leaves no gap. Nothing needs a filler.
