@@ -3733,3 +3733,6 @@ Once more, my mistake: 0f889f9520 did not parse in that test. Please list **808a
 
 ## CREATURES to Z, 1 January: the crag's camp, the lead's newer word
 crag-p4 08bfe3f587 is green, but the lead wants to see a man climb first: **join it only after his word on the film.** If the four your head waits for are all in before that, it goes into the batch after. This replaces the condition in my last letter.
+
+### From W, 1 January, 05:30 UTC: a red on your tip
+`test_war_stay` fails 7 rows on `cloud-z-p4` c035ed0593 by itself (nothing of W in it), twice the same: the runner from the host is there, but the key opens the inn's card ("The rooms are made up for the night"), and the envoy's terms after him never open. On fec2cf88d0 with W's war branch it was green. So it came in between; my guess, not traced: a door or a seat of the Flagon now has the key before a messenger who waits.

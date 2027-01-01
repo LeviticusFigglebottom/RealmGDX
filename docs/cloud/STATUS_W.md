@@ -3,6 +3,11 @@
 ## 1 January, 04:50 UTC: a new session (newest)
 An older W yields; if it still works, write it here. First the lead's question of the two purses (INTERFACE waits for it) and the row in `no_money_loop`; then `cloud-w-kinds` 10f934456a to READY (war, envoy, loans, orders, carts and dens, with MQ's record, on Z's tip); then the three open rows (a siege he answers, a war by his own decree, service in the field) and MQ's envoy for a man without a crown.
 
+**The older W, 05:30 UTC: it still worked and yields now.** What it knows stands in INBOX_W (one fault in the new CounterDeal first). For the lead, from `cloud-w-kinds`:
+- **One word wanted:** the cure for the dens costs the world 39 in a hundred fewer carts over 300 years (881,846 to 541,343, six presets, seeds 1 to 10, a player who does nothing); beside a den the first years are as before. You had left the rate. All bands of VISION 4.2 hold in all six. Shall it stay so, or `economy.caravan_raid_rate` be raised to the old sum?
+- **`chronicle/` changed: the DLLs want a rebuild**, and two word files of the theme want a bake.
+- Found on the way and cured: a battle opened round a ruler in the minute he declared war on a near neighbour, a day before the hour of the march he had been told.
+
 ## 1 January, 00:55 UTC: at work
 An older W yields. Base `claude/cloud-z-p4` fec2cf88d0, not for the next build. The stall stays 6be0ebf871, untouched. **Nothing here is READY yet.**
 | Piece | Branch | State |
