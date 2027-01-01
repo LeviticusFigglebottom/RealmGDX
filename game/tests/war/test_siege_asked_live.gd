@@ -1,5 +1,5 @@
 extends "res://tests/war/test_siege_seen.gd"
-## Cloud U: a siege somebody asks him to help with, from New Journey, in a town of the open country; by the interact key and the mouse.
+## Cloud U: a siege somebody asks him to help with, from New Journey, in a town of the open country; by keys alone.
 ##   LA1  the siege comes: one notice tells it, not two (planted: two)
 ##   LA2  at the town's works the serjeant asks: how many they are, why the host came, why him, and his two answers; not the besiegers' two
 ##   LA3  at the besiegers' banner are their two, and not the town's
@@ -11,7 +11,6 @@ extends "res://tests/war/test_siege_seen.gd"
 ##   godot --headless --path game --script res://tests/war/test_siege_asked_live.gd
 
 const DT := 0.05
-const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 
 ## Every card of the journal that comes up for a siege from now on.
@@ -29,24 +28,23 @@ func _task() -> Dictionary:
 	return {}
 
 
-## The button `id` of the open card, by the mouse (a card heeds no click in its first half second).
-func _mouse(id: String) -> bool:
+## The row `id` of the open card, by its number key. (Not by the mouse: the headless root window is two pixels wide, and nothing is ever
+## under the pointer; test_mouse_business has the mouse on such cards.) A card heeds nothing in its first half second.
+func _pick(id: String) -> bool:
 	var b := _card_button(v, id)
 	if b == null or b.disabled:
 		return false
+	var n := int(b.text.get_slice(".", 0))
 	await create_timer(0.7).timeout
-	var vp := b.get_viewport()
-	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
-	Mouse.move(vp, at)
-	await _frames(2)
-	var under := vp.gui_get_hovered_control()
-	if under != b:
-		print("  the mouse: at %s of %s lies %s, not %s" % [str(at), str(vp.get_visible_rect()), str(under), b.name])
-	Mouse.button(vp, at, true)
-	await _frames(2)
-	Mouse.button(vp, at, false)
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = (KEY_0 + n) as Key
+		ev.physical_keycode = ev.keycode
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await _frames(3)
 	await _frames(6)
-	return under == b
+	return n > 0
 
 
 ## At the serjeant, by the key: what his card says, "" when none opens.
@@ -146,11 +144,11 @@ func _far() -> void:
 
 	await _serjeant()
 	var cards0 := _pops()
-	var clicked := await _mouse("defend")
+	var clicked := await _pick("defend")
 	var on := ValleyBattle.of(v).is_active()
 	var t := _task()
 	print("  THE TASK: %s" % str(t))
-	_gate("LA4", clicked and on and String(t.get("why", "")) != "" and int(t.get("scale", 0)) == PlayerQuestLog.SCALE_TOWN and _pops() == cards0, "a click and the fight is on; the journal has the task, and nothing pops up", "clicked %s, fight %s, pops %d" % [clicked, on, _pops() - cards0])
+	_gate("LA4", clicked and on and String(t.get("why", "")) != "" and int(t.get("scale", 0)) == PlayerQuestLog.SCALE_TOWN and _pops() == cards0, "his key pressed, the fight is on; the journal has the task, and nothing pops up", "clicked %s, fight %s, pops %d" % [clicked, on, _pops() - cards0])
 	if on:
 		await _fight_out()
 	print("  THE FIGHT: %s" % str((ValleyBattle.of(v).history.back() as Dictionary).get("text", "")) if not ValleyBattle.of(v).history.is_empty() else "")
@@ -181,25 +179,26 @@ func _far() -> void:
 	var u := _task()
 	_gate("LA6", not u.is_empty() and int(u.due) == int(t.due) and String(u.aim) == String(t.aim) and _vs().asks.helped(v.local_slot), "a quick save and load keep it", str(u).left(300))
 
-	# SETUP: the host melts away, as one does that is called home.
+	# SETUP: the hosts of their enemies shrink to forty, the town's own realm's is strong: it comes and drives them off.
 	ch = v.session.chronicle
 	var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
 	_vs().caption_log.clear()
 	var pops := _pops()
-	for _d in 40:
+	for d in 160:
 		if not _besieged():
+			print("  SETUP: the host has gone after %d quarter days" % d)
 			break
 		for p: Dictionary in ch.call(&"get_parties"):
-			if String(p.get("kind", "")) == "army" and int(p.owner) != owner:
-				ch.call(&"debug_set_host_troops", int(p.id), 1)
+			if String(p.get("kind", "")) == "army":
+				ch.call(&"debug_set_host_troops", int(p.id), 6000 if int(p.owner) == owner else 40)
 		ValleyOrientation.pass_minutes(v, 360)
-		await _frames(20)
+		await _frames(6)
 	await _hour_to(10)
 	await _frames(60)
 	var ended := str(_vs().caption_log.filter(func(x: String) -> bool: return x != ""))
 	var bye := await _serjeant()
 	print("  THE END: notices %s; pop-ups %d; %s" % [ended, _pops() - pops, bye])
-	var gone := await _mouse("leave")
+	var gone := await _pick("leave")
 	await _frames(40)
 	_gate("LA7", not _besieged() and ended == "[]" and _pops() - pops == 1 and (bye.contains("to your face") or bye.contains("nobody here forgets it")), "told once, and the serjeant thanks him", "%s, %d" % [ended, _pops() - pops])
 	_gate("LA7", gone and _vs().asks.post() == Vector3.INF, "and then his work there is done")

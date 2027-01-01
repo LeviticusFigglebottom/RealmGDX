@@ -961,7 +961,7 @@ $godotSuites = @(
     @{ Name = "test_siege_ruins_stand"; Script = "res://tests/war/test_siege_ruins_stand.gd" },
     @{ Name = "test_siege_sack"; Script = "res://tests/war/test_siege_sack.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
-    # Cloud U: somebody asks him to help the town, says why, how long it has, and what it was worth (the book; then by the key and the mouse).
+    # Cloud U: somebody asks him to help the town, says why, how long it has, and what it was worth (the book; then by keys).
     @{ Name = "test_siege_asked"; Script = "res://tests/war/test_siege_asked.gd" },
     @{ Name = "test_siege_asked_live"; Script = "res://tests/war/test_siege_asked_live.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is

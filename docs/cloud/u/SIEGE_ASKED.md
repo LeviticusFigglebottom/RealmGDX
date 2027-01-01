@@ -29,7 +29,7 @@ Rulers on either side keep their own card at the banner (`SIEGE.md`).
 `game/scenes/valley/siege_watch.gd` (`SiegeWatch`), words `watch.*` in `data/combat/walked_siege.json`. Saved in the slot's part of `valley_siege` (TRVL), whole
 numbers with the head `w_`; an older save has none of them and plays on.
 
-Tests: `test_siege_asked` (the book, with planted faults), `test_siege_asked_live` (from New Journey, by the key and the mouse).
+Tests: `test_siege_asked` (the book, with planted faults), `test_siege_asked_live` (from New Journey, by keys).
 
 ## For the eye
 The serjeant is the right one of the two spearmen at the town's edge, looking toward the camp. Nobody has looked at a picture of it: does one see whom to speak to?
