@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 5 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **41 suites green, 2 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **42 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 1 name(s) not on the commit asked, not run.
 
@@ -62,6 +62,7 @@ test_stall_window: no such suite on this commit.
 | test_compass_goal | c8fdc7b2 | pass | 163 | 5.0 | 0 |
 | test_orientation_live | c8fdc7b2 | pass | 361 | 5.4 | 0 |
 | test_followups [--fixed-fps 60] | c8fdc7b2 | pass | 74 | 5.6 | 0 |
+| test_z_first_hour | c8fdc7b2 | pass | 225 | 5.3 | 0 |
 | test_sk_house_burns | c8fdc7b2 | pass | 289 | 5.3 | 0 |
 | test_foe_ford | c8fdc7b2 | pass | 48 | 3.6 | 0 |
 | test_trade_window | c8fdc7b2 | pass | 68 | 3.7 | 0 |
