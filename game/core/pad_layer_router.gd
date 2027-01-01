@@ -15,6 +15,8 @@ const TAP_HOLD_TICKS := 2
 var _mod: int = -1
 var _mod_t: int = 0
 var _used: bool = false
+var _axes := {}             # axis -> where it is
+var _pulled := {}           # axis -> sign: moved for a chord of the held layer, and still out
 var _pending: Array = []    # [[action, frames_left, let go from this physics tick], ...] tapped actions to let go
 var _hint: CanvasLayer = null
 ## Tapped actions fired so far (tests and the controls check read it).
@@ -37,19 +39,31 @@ func _input(ev: InputEvent) -> void:
 					_mod = b
 					_mod_t = Time.get_ticks_msec()
 					_used = false
+					_pulled.clear()
 			elif _mod >= 0 and b != _mod:
 				_used = true
 		elif b == _mod:
 			_end(true)
-	elif ev is InputEventJoypadMotion and _mod >= 0:
-		if absf((ev as InputEventJoypadMotion).axis_value) >= InputDeviceMode.AXIS_THRESHOLD and PadLayers.is_base_of_active(ev):
+	elif ev is InputEventJoypadMotion:
+		var jm := ev as InputEventJoypadMotion
+		var axis := int(jm.axis)
+		var was := absf(float(_axes.get(axis, 0.0)))
+		_axes[axis] = jm.axis_value
+		PadLayers.axis_back(axis, jm.axis_value)
+		if _mod < 0:
+			return
+		if absf(jm.axis_value) < InputBinder.DEFAULT_DEADZONE:
+			_pulled.erase(axis)
+		elif was < InputBinder.DEFAULT_DEADZONE and PadLayers.is_base_of_active(ev):
+			_pulled[axis] = signf(jm.axis_value)      # (a stick that was out before the modifier goes on with what it did)
+		if absf(jm.axis_value) >= InputDeviceMode.AXIS_THRESHOLD and PadLayers.is_base_of_active(ev):
 			_used = true
 
 
 func _end(allow_tap: bool) -> void:
 	var mod := _mod
 	_mod = -1
-	PadLayers.end_layer()
+	PadLayers.end_layer(_pulled)
 	_show_hint(-1)
 	if not allow_tap or _used or Time.get_ticks_msec() - _mod_t > PadLayers.TAP_MAX_MSEC:
 		return

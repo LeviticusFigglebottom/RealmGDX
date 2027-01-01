@@ -622,7 +622,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# The almanac stands over the world while the player walks: Back (or pause) folds it away.
 	if not visible and orch_pre is WorldHudOrchestrator and not (orch_pre as WorldHudOrchestrator).is_any_modal_open():
 		var csh: CalendarSeasonHud = (orch_pre as WorldHudOrchestrator).calendar_season_hud
-		if csh != null and is_instance_valid(csh) and csh.almanac_expanded and csh.visible \
+		if csh != null and is_instance_valid(csh) and csh.almanac_expanded and csh.visible and not PadLayers.is_base_of_active(event) \
 				and (event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause")):
 			(orch_pre as WorldHudOrchestrator).toggle_season_almanac(false)
 			get_viewport().set_input_as_handled()

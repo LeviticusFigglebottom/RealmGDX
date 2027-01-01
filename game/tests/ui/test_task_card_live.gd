@@ -8,6 +8,7 @@ extends SceneTree
 ##   TK6  the guided line tells its step on it, and no card stands in the corner
 ##   TK8  a talk that has just told him the step is not repeated by a card; a task that has grown always says so
 ##   TK7  a long text stands whole on the screen at 1600x900 and in the smallest window with the largest letters
+##   TK9  the pad: RB + B sits him down and leaves the card, B alone puts it away; planted: a card that hears the B of a chord
 ##   HB1  while the camera has the pointer nothing on the screen looks like a button; what a card offers is named by its key
 ##   HB2  in a keeper's window the keys 1 to 9 deal nothing, lay nothing down and draw no weapon
 ##   PLANT (TASK_PLANT=click: the click is not kept from the sword; =wait: it does not wait) TK3 / TK2 must go red
@@ -223,6 +224,8 @@ func _go() -> void:
 	h.ok(await _up() and _text("Paragraph") == "The ford is shut.", "TK8 and what nobody told him comes up by itself")
 	await _clear()
 
+	await _chord_is_not_its_key()
+
 	# TK6
 	var ov := o.onboarding_overlay
 	h.ok(((ov.get(&"_quest_beats") as Dictionary).get(0, {}) as Dictionary).is_empty(), "TK6 no card stands in the corner")
@@ -230,6 +233,50 @@ func _go() -> void:
 	await _nothing_to_click()
 	await _numbers_buy_nothing()
 	quit(await h.finish("TASK_CARD_SUMMARY"))
+
+
+func _pad(b: JoyButton, down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = b
+	e.pressed = down
+	e.pressure = 1.0 if down else 0.0
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## RB + B with a card up -> [the card stands, he sits (or stands up again)].
+func _seat_chord() -> Array:
+	await _clear()
+	_say()
+	await _up()
+	await _deaf_over()
+	var was := v.player_actor.sitting
+	_pad(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await h.settle(2)
+	_pad(JOY_BUTTON_B, true)
+	await h.settle(4)
+	_pad(JOY_BUTTON_B, false)
+	_pad(JOY_BUTTON_RIGHT_SHOULDER, false)
+	await h.settle(30)
+	return [tc.visible, v.player_actor.sitting != was]
+
+
+func _chord_is_not_its_key() -> void:
+	const Card := preload("res://ui/hud/task_card.gd")
+	var got: Array = await _seat_chord()
+	h.ok(got == [true, true], "TK9 RB + B sits him down and the card stays [card, seat] %s" % str(got))
+	_pad(JOY_BUTTON_B, true)
+	await h.settle(3)
+	_pad(JOY_BUTTON_B, false)
+	await h.settle(3)
+	h.ok(not tc.visible, "TK9 B alone puts it away")
+	Card.planted_deaf_to_chords = true
+	got = await _seat_chord()
+	Card.planted_deaf_to_chords = false
+	h.ok(got == [false, false], "TK9 planted: a card that hears the chord's B takes his seat from him %s" % str(got))
+	if v.player_actor.sitting != &"":
+		await _seat_chord()
+	await _clear()
 
 
 func _shut() -> void:

@@ -391,7 +391,7 @@ func ensure_initialized() -> void:
 	if schema_config == null:
 		schema_config = M6SchemaConfig.new()
 		schema_config.load_all()
-		schema_config.note_gore(String(prefs_store.get_pref(player_slot, "gameplay.gore")))
+		_note_gore()
 		_offer_first_seed()
 
 	if watch_mode == null:
@@ -838,11 +838,17 @@ func _slot_already_joined_in_watch() -> bool:
 			return true
 	return false
 
+## A new journey's blood starts at the player's own setting. Where the data folder is missing no setting is known: the schema's stays.
+func _note_gore() -> void:
+	if prefs_store.has_pref("gameplay.gore"):
+		schema_config.note_gore(String(prefs_store.get_pref(player_slot, "gameplay.gore")))
+
+
 ## Opens New Journey. `step_idx` uses the old indices: 0/1 "Your realm", 4 "Where you begin", 2/3 the Advanced
 ## window's World Rules / History tab over "Your realm".
 func start_new_game_flow(step_idx: int = 1) -> void:
 	ensure_initialized()
-	schema_config.note_gore(String(prefs_store.get_pref(player_slot, "gameplay.gore")))
+	_note_gore()
 	if _slot_already_joined_in_watch():
 		spawn_picker.reset_slots()
 		watch_mode.ch = null

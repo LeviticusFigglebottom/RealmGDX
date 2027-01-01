@@ -11,6 +11,8 @@ extends SceneTree
 ##       for what it only carried along, and the player's own pad choice
 ##   R5  the layers live: LB + X is spell slot 2 (not interact); RB + RT is the heavy blow (not the strike); a tap of
 ##       LB casts, of View opens the hub; a long hold casts nothing; LB still turns menu tabs at once; the layer card
+##   R7  every chord of the layout pressed for real: its own action goes down and no other action of the world does, and a
+##       base let go after its modifier does not turn into the plain action; planted: a plain action left on the button
 ##   R6  glyphs flip: one pad event and the controls help, the road choice and the interact text name pad buttons
 ##       within two frames; one key and they name keys again; planted: a label drawn once is caught as stale
 ##   godot --headless --path game --script res://tests/ui/test_pad_layout_routes.gd   (exit = failures)
@@ -102,9 +104,74 @@ func _run() -> void:
 	_binder.apply_slot_to_input_map(0)
 	await _frames(2)
 	await _live()
+	await _every_chord()
 	await _glyphs()
 	print("=== test_pad_layout_routes: %d passed, %d failed ===" % [_passed, _failed])
 	quit(_failed)
+
+
+# ------------------------------------------------------------------ R7
+func _throw(tok: String, down: bool) -> void:
+	var ev := InputBinder.gamepad_token_to_event(tok)
+	if ev is InputEventJoypadMotion:
+		_axis((ev as InputEventJoypadMotion).axis, signf((ev as InputEventJoypadMotion).axis_value) if down else 0.0)
+	else:
+		_btn((ev as InputEventJoypadButton).button_index, down)
+
+
+## Every action of open play that is down now.
+func _world_down() -> Array:
+	var out := []
+	for rec: Dictionary in _binder.actions_ordered:
+		if "world" in (rec["contexts"] as Array) and InputMap.has_action(String(rec["id"])) and Input.is_action_pressed(String(rec["id"])):
+			out.append(String(rec["id"]))
+	return out
+
+
+func _every_chord() -> void:
+	var n := 0
+	for rec: Dictionary in _binder.actions_ordered:
+		var aid := String(rec["id"])
+		var parts := InputBinder.pad_chord_parts(rec["gamepad"])
+		if parts.is_empty() or String(rec["group"]) == "debug":
+			continue
+		n += 1
+		_throw(parts[0], true)
+		await _frames(1)
+		_throw(parts[1], true)
+		await _frames(1)
+		var down := _world_down()
+		_throw(parts[0], false)                     # the modifier first: a thumb is not a clock
+		var after := []
+		var axis := InputBinder.gamepad_token_to_event(parts[1]) as InputEventJoypadMotion
+		for i in 3:
+			if axis != null:                        # (a trigger on its way back)
+				_axis(axis.axis, signf(axis.axis_value) * (0.9 - 0.2 * i))
+			await _frames(1)
+			after.append_array(_world_down())
+		_throw(parts[1], false)
+		await _frames(2)
+		_ok(down == [aid] and after.is_empty() and _world_down().is_empty(), "R7 %s is %s and nothing else, and no more when %s is let go first" % [rec["gamepad"], aid, parts[0]],
+			"down %s, after the modifier %s, at rest %s" % [str(down), str(after), str(_world_down())])
+	_ok(n >= 35, "R7 %d chords pressed" % n)
+	_throw("JOY_AXIS_TRIGGER_RIGHT", true)
+	await _frames(1)
+	_ok(_world_down() == ["attack"], "R7 and RT alone strikes again after them", _world_down())
+	_throw("JOY_AXIS_TRIGGER_RIGHT", false)
+	await _frames(1)
+	_btn(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await _frames(1)
+	var left_on := InputBinder.gamepad_token_to_event("JOY_BUTTON_A")
+	InputMap.action_add_event(&"jump", left_on)
+	_btn(JOY_BUTTON_A, true)
+	await _frames(1)
+	_ok(_world_down() == ["jump", "call_horse"], "R7 planted: the jump left on A under RB is seen beside the whistle", _world_down())
+	_btn(JOY_BUTTON_A, false)
+	await _frames(1)
+	InputMap.action_erase_event(&"jump", left_on)
+	_btn(JOY_BUTTON_RIGHT_SHOULDER, false)
+	await _frames(2)
+	_binder.apply_slot_to_input_map(0)
 
 
 # ------------------------------------------------------------------ R1

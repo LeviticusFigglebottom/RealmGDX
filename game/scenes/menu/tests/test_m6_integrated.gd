@@ -156,8 +156,10 @@ func _test_input_binder() -> void:
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 49, "prefs_49_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 43, "prefs_43_per_player", "got %d" % ps.per_player_count())
+	var data_rows: Array = (DataRoot.load_json("config/client_prefs.json") as Dictionary)["prefs"]
+	var of_a_player := data_rows.filter(func(r: Dictionary) -> bool: return String(r.get("scope", "per_player")) != "host").size()
+	_check(data_rows.size() > 0 and ps.pref_count() == data_rows.size(), "prefs_all_of_the_data", "got %d of %d" % [ps.pref_count(), data_rows.size()])
+	_check(of_a_player > 0 and ps.per_player_count() == of_a_player, "prefs_per_player", "got %d of %d" % [ps.per_player_count(), of_a_player])
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 9, "prefs_9_groups", "got %d" % ps.groups_ordered.size())
 
@@ -483,9 +485,14 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 49 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (every pref of the data generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 49, "menu_settings_all_49_widgets", "got %d" % menu.settings_widget_registry.size())
+	# (the data says which: a count written here was red at every new setting)
+	var pref_rows: Array = (DataRoot.load_json("config/client_prefs.json") as Dictionary)["prefs"]
+	var without_row := pref_rows.filter(func(r: Dictionary) -> bool:
+		return String((menu.settings_widget_registry.get(String(r["key"]), {}) as Dictionary).get("tab", "")) == "")
+	_check(not pref_rows.is_empty() and without_row.is_empty() and menu.settings_widget_registry.size() == pref_rows.size(), "menu_settings_all_widgets",
+		"%d of %d, without a row: %s" % [menu.settings_widget_registry.size(), pref_rows.size(), str(without_row.map(func(r: Dictionary) -> String: return String(r["key"])))])
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()

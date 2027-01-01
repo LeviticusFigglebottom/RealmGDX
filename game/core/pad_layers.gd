@@ -34,6 +34,7 @@ static var _taps: Dictionary = {}              # modifier button index -> Array[
 # Runtime: the held layer.
 static var _active_mod: int = -1
 static var _moved: Array = []                  # [[action, event, added: bool], ...] done by begin_layer
+static var _late: Array = []                   # [[action, event], ...] plain actions that wait for their axis to come back (end_layer)
 
 
 ## Rebuilds the table from a binder (slot < 0: the defaults). Returns {aid: true} for the plain actions deferred to
@@ -162,6 +163,7 @@ static func active_modifier() -> int:
 static func begin_layer(button: int) -> bool:
 	if _active_mod >= 0 or not _chords.has(button):
 		return false
+	axis_back(-1)
 	_active_mod = button
 	_moved.clear()
 	for ch: Dictionary in _chords[button]:
@@ -190,12 +192,34 @@ static func begin_layer(button: int) -> bool:
 	return true
 
 
-## The modifier came up: put every moved event back and let go of any chord action still held.
-static func end_layer() -> void:
+## The modifier came up: put every moved event back and let go of any chord action still held. `pulled`: the axes that were moved
+## for a chord and are still out ({axis: sign}). A trigger sends an event with every hair it moves, so RB let go a moment before
+## RT was a heavy blow and then a strike: such an axis is given back to its plain action when it has come back (`axis_back`).
+static func end_layer(pulled := {}) -> void:
+	if _active_mod >= 0:
+		for m: Array in _moved:
+			var jm := m[1] as InputEventJoypadMotion
+			if not bool(m[2]) and jm != null and pulled.has(int(jm.axis)) and signf(jm.axis_value) == float(pulled[int(jm.axis)]):
+				_late.append([m[0], jm])
+		_moved = _moved.filter(func(m: Array) -> bool: return not _late.any(func(l: Array) -> bool: return l[0] == m[0] and l[1] == m[1]))
 	_drop_layer(true)
 
 
+## An axis has moved (-1: all of them are given back): at rest again, its plain action hears it.
+static func axis_back(axis: int, value := 0.0) -> void:
+	for l: Array in _late.duplicate():
+		if axis >= 0 and int((l[1] as InputEventJoypadMotion).axis) != axis:
+			continue
+		if not InputMap.has_action(l[0]):
+			_late.erase(l)
+		elif absf(value) < InputMap.action_get_deadzone(l[0]):
+			_late.erase(l)
+			InputMap.action_add_event(l[0], l[1])
+
+
 static func _drop_layer(restore: bool) -> void:
+	if not restore:
+		_late.clear()                  # (the whole map is written anew)
 	if _active_mod < 0:
 		_moved.clear()
 		return
@@ -221,10 +245,15 @@ static func displaced_events(action: StringName) -> Array:
 	for m: Array in _moved:
 		if StringName(m[0]) == action and not bool(m[2]):
 			out.append(m[1])
+	for l: Array in _late:
+		if StringName(l[0]) == action:
+			out.append(l[1])
 	return out
 
 
-## True when a pad event is the base of one of the held layer's chords (pressing it uses the layer).
+## True when a pad event is the base of one of the held layer's chords (pressing it uses the layer). The menu's actions are not
+## layered, so they still hear the bare button: what stands over open play and is put away by B (the journal's pop-up, the almanac)
+## asks here first. RB + B is a seat, not that.
 static func is_base_of_active(ev: InputEvent) -> bool:
 	if _active_mod < 0:
 		return false

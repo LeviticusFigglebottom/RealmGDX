@@ -92,6 +92,21 @@ static func _count_rotated_controls(node: Node) -> int:
 	return n
 
 
+## The settings of data/config/client_prefs.json that Settings does not show on any tab. The data says how many there are (a number
+## written here, 35 and then 43, was red at every new setting and would have let a lost one pass beside a new one). No data is no answer.
+static func _settings_without_a_row(registry: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var doc: Variant = DataRoot.load_json("config/client_prefs.json")
+	var rows: Array = (doc as Dictionary).get("prefs", []) if doc is Dictionary else []
+	if rows.is_empty():
+		out.append("config/client_prefs.json")
+	for row: Dictionary in rows:
+		var key := String(row.get("key", ""))
+		if key == "" or String((registry.get(key, {}) as Dictionary).get("tab", "")) == "":
+			out.append(key)
+	return out
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var user_args := OS.get_cmdline_user_args()
@@ -247,10 +262,17 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	var rot_n := _count_rotated_controls(menu)
 	_ok("MENU_UX", rot_n == 0, "MainMenu controls are 100% upright (0 rotated controls)", "rotated=%d" % rot_n)
 
-	# Interactive screen navigation: Settings (35 prefs) -> Credits (CREDITS.md) -> Load -> Title
+	# Interactive screen navigation: Settings (every pref of the data) -> Credits (CREDITS.md) -> Load -> Title
 	btn_set.pressed.emit()
 	await _render_frames(1)
-	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and menu.settings_widget_registry.size() == 43
+	var unset := _settings_without_a_row(menu.settings_widget_registry)
+	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and unset.is_empty()
+	# Planted: one setting that the window lost, and one that stands on no tab, are both seen.
+	var planted := menu.settings_widget_registry.duplicate(true)
+	planted.erase("gameplay.gore")
+	(planted.get("audio.sfx_volume", {}) as Dictionary)["tab"] = ""
+	_ok("MENU_UX", _settings_without_a_row(planted) == PackedStringArray(["audio.sfx_volume", "gameplay.gore"]),
+		"planted: a setting of the data that Settings has no row for is named", str(_settings_without_a_row(planted)))
 	var sv_prefs := menu.apply_and_save_settings()
 	btn_cred.pressed.emit()
 	await _render_frames(1)
@@ -261,7 +283,8 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	menu.show_screen(MainMenu.SCREEN_TITLE)
 	await _render_frames(1)
 	_ok("MENU_UX", settings_ok and bool(sv_prefs.get("ok", false)) and credits_ok and load_ok and menu.current_screen == MainMenu.SCREEN_TITLE,
-		"MainMenu navigates cleanly across Settings(35 prefs), Credits(live CREDITS.md), Load Game, and back to Title")
+		"MainMenu navigates cleanly across Settings (all %d prefs of the data), Credits(live CREDITS.md), Load Game, and back to Title" % menu.settings_widget_registry.size(),
+		"settings %s without a row: %s, saved=%s credits=%s load=%s" % [str(settings_ok), str(unset), str(sv_prefs.get("ok", false)), str(credits_ok), str(load_ok)])
 
 	_digest["menu_ux"] = {
 		"core_btns": core_btns_ok,

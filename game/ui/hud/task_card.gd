@@ -44,6 +44,7 @@ var _left := 0.0
 var _age := 0.0
 var _gap := 0.0
 var _glyphs := -1
+static var planted_deaf_to_chords := false      # tests only: as it was
 
 
 func _init() -> void:
@@ -275,6 +276,8 @@ func _lay() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _age < DEAF_S or not event.is_pressed() or event.is_echo():
 		return
+	if PadLayers.is_base_of_active(event) and not planted_deaf_to_chords:
+		return                         # RB + B sits him down, LB + B changes the style: the chord's B is none of this card's
 	var gone := InputBinder.pointer_press(event) == &"left"
 	for a: StringName in CLOSE_ACTIONS:
 		gone = gone or (InputMap.has_action(a) and event.is_action_pressed(a))
