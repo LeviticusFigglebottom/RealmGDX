@@ -25,6 +25,7 @@ signal responded(resp: Dictionary)
 signal closed
 
 const Ctx := preload("res://dialogue/dialogue_context.gd")
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const PanelT := preload("res://dialogue/ui/dialogue_panel.gd")
 ## Reach for the interact key: the nearest resident within TALK_REACH_M in front of the player (a 110° cone), or
 ## anyone within CLOSE_REACH_M whichever way the player faces.
@@ -608,6 +609,7 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if not staged and not bool(out.get("grave", false)):                          # lane N: what weighs on them is said alone (SettlementTalk.grave_only)
 		out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
 		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
+		out["menu"] = QuestGoal.sent_first(host_node(), player_slot, out.get("menu", []))      # what he came for stands first, whoever added a row last
 	if scenes() != null and talking_key != "" and not bool(out.get("closed", false)):
 		out = scenes().dress(player_slot, talking_key, out)
 	return _put(out, opening)

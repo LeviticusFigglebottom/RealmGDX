@@ -62,6 +62,7 @@ func _lay_roads() -> void:
 func travel(to: Vector3, stop := 3.0, max_s := 420.0, by_lane := false) -> float:
 	if roads == null:
 		_lay_roads()
+	await down_the_stair()
 	var t0 := Time.get_ticks_msec()
 	var me := Vector2(pos().x, pos().z)
 	var goal2 := Vector2(to.x, to.z)
@@ -160,6 +161,12 @@ func rows() -> Dictionary:
 ## Chooses the row `id` by its number key, or by a click where it has none.
 func say(id: String) -> String:
 	var rs := rows()
+	for to: String in ["menu:questions", "menu:more", "menu:more"]:      # a question stands on the second page (TalkMenu): he turns it, as anybody would
+		if rs.has(id) or not rs.has(to):
+			continue
+		await key((KEY_1 + rs.keys().find(to)) as Key)
+		await frames(6)
+		rs = rows()
 	if not rs.has(id):
 		return ""
 	var n := rs.keys().find(id)
@@ -180,7 +187,10 @@ func say(id: String) -> String:
 ## Walks up to the resident `aid` and presses E until the talk that opens is theirs.
 func talk_with(aid: String, tries := 14) -> bool:
 	var why := ""
+	var whys: Array[String] = []                   # each new reason once, with its hour: where the time went
 	for _try in tries:
+		if why != "" and (whys.is_empty() or not whys[-1].ends_with(why.left(60))):
+			whys.append("%04.1f %s" % [WildEncounters.hour_of(v), why.left(60)])
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
 			why = "nobody of that name, he is at %s, in '%s'" % [str(pos().round()), hamlets()._in] if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
@@ -189,7 +199,10 @@ func talk_with(aid: String, tries := 14) -> bool:
 			else:
 				await idle(1.0)
 			continue
-		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
+		if await _leg(a.pos, 1.4, Time.get_ticks_msec(), 10.0, 1) > 2.2:      # a stall or a cart stands between: he looks for the way round it
+			var from := pos()
+			var left := await _by_the_streets(a.pos, 1.4)
+			print("  something between him at %s and %s at %s: %s" % [from.round(), a.name, a.pos.round(), "round it" if left <= 2.2 else "no way round, %.1f m left" % left])
 		look_at(a.pos)
 		await frames(20)
 		await key(KEY_E)
@@ -207,7 +220,7 @@ func talk_with(aid: String, tries := 14) -> bool:
 		else:
 			why = "the key did nothing: '%s', %.1f m off (%.1f up), foes '%s', window %s, health %d, target %s" % [prompt(), a.pos.distance_to(pos()), a.pos.y - pos().y, ValleyKeyGate.fight_on(v), v._is_any_modal_open(), roundi(v.player_actor.hp), str(v.interact_target()).left(120)]
 			await close_all()
-	print("  no talk with %s at %s: %s" % [aid, clock_str(), why])
+	print("  no talk with %s at %s: %s; before: %s" % [aid, clock_str(), why, whys])
 	return false
 
 

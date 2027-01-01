@@ -203,11 +203,12 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "matter"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+static var planted_untold_end := false      # tests: as it was, a story the world ended was over without a word
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
 
@@ -1321,6 +1322,7 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 				return
 			_note(s, run, d, word("notes.dead", {"old": old_name}))
 			_finish(s, run, String(def.get("orphan", "")), d)
+			run["untold"] = int(not planted_untold_end)
 			return
 	if lead:
 		# a lead that has not been taken up only re-reads the world
@@ -1337,7 +1339,12 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 		_enter(s, run, String(rule["goto"]), d)
 		run["from"] = "adapt"                  # the world sent him, no answer of his
 	elif rule.has("end"):
+		if not rule.has("note") and String(rule.get("when", "")) == "town_fallen":
+			_note(s, run, d, word("notes.fallen", {"home": String(names.get("home", ""))}))
+		var his := String(run.get("state", "")) == "active"
 		_finish(s, run, String(rule["end"]), d)
+		if his and not planted_untold_end:
+			run["untold"] = 1                    # the world ended it while he was elsewhere: he is told, and of what
 
 
 func _tick_clock(s: int, run: Dictionary, d: int) -> void:
@@ -1887,6 +1894,7 @@ func journal(s: int) -> Array:
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
 			"task": task_of(s, run), "spot": spot_of(st, maxi(0, due_day(run) - day)),
 			"why": fmt(s, run, why_of(run)), "clock_days": days_open(run),
+			"scale": int(def.get("scale", 1)), "sent": String(run.get("from", "")) == "adapt" or String(run.get("from", "")).ends_with("/clock"),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():

@@ -20,18 +20,24 @@ static func decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> 
 	var key := String(talk.get(&"talking_key"))
 	if book == null or key == "" or bool(out.get("closed", false)):
 		return out
-	return _decorated(book, int(talk.get(&"player_slot")), key, out, npc, opening)
+	return PlaceAskerTalk.decorate(book.session, int(talk.get(&"player_slot")), key, _decorated(book, int(talk.get(&"player_slot")), key, out, npc, opening), opening, "errand", talk.get(&"host") as Node)
 
 
 static func _decorated(book: ValleyErrands, slot: int, key: String, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	if opening:
-		var say := String(book.sequel(slot, key).get("text", ""))
+		var sequel := book.sequel(slot, key)
+		var say := String(sequel.get("text", ""))
+		var came := say != ""
 		var r := book.asks(slot, key)
 		if say == "" and not r.is_empty():
 			say = book.named(String(r["hook"]))
 		if say != "":
 			var lines: Array = out.get("lines", [])
-			lines.append({"who": npc, "text": _bare(say), "kind": "errand"})
+			# What came of what he did for them is told to his face, as any deed of his (TalkMenu): it is not their next wish.
+			# It goes before the town's general word of his deeds, which is made anew at every talk.
+			var line := {"who": npc, "text": _bare(say), "kind": "errand"}.merged({"his": true, "deed": "errand:" + String(sequel["id"])} if came else {})
+			var at := lines.find_custom(func(l: Dictionary) -> bool: return bool(l.get("his", false))) if came else -1
+			lines.insert(at if at >= 0 else lines.size(), line)
 			out["lines"] = lines
 	if not (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r.get("id", "")).begins_with(PREFIX)):       # `choose` has put its own there
 		out["menu"] = _rows(book, slot, key, out.get("menu", []), "")
@@ -66,15 +72,17 @@ static func choose(talk: Object, choice: String) -> Dictionary:
 		return {}
 	var slot := int(talk.get(&"player_slot"))
 	var key := String(talk.get(&"talking_key"))
-	var got := _answer(book, slot, key, choice, talk.get(&"host") as Node)
-	var text := String(got["text"])
+	var of_place := PlaceAskerTalk.said(book.session, slot, key, choice, talk.get(&"host") as Node) if choice.begins_with(PlaceAskerTalk.PREFIX) else {}
+	var got := of_place if choice.begins_with(PlaceAskerTalk.PREFIX) else _answer(book, slot, key, choice, talk.get(&"host") as Node)
+	var text := String(got.get("text", ""))
 	if text == "":
 		return {}
 	var pid := int(talk.call(&"_player_person"))
 	var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": _bare(text), "kind": "errand"}],
-		"menu": _rows(book, slot, key, svc.call(&"_menu", pid, npc, c, sess), String(got["asked"])), "closed": false, "outcome": "errand"}
+		"menu": _rows(book, slot, key, svc.call(&"_menu", pid, npc, c, sess), String(got["asked"])) if of_place.is_empty() else PlaceAskerTalk.rows(book.session, slot, key, svc.call(&"_menu", pid, npc, c, sess), String(got["asked"])),
+		"closed": false, "outcome": "errand"}
 
 
 ## What the errand row `choice` is answered with: {text, asked: the errand just explained}.
@@ -198,7 +206,7 @@ static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
 		return resp
 	var vkey := String(INN_VALLEY_KEYS[ikey])
 	var greets := (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet")
-	_inn_said = _decorated(book, slot, vkey, resp.duplicate(true), npc, greets)
+	_inn_said = PlaceAskerTalk.decorate(book.session, slot, vkey, _decorated(book, slot, vkey, resp.duplicate(true), npc, greets), greets)
 	return _inn_said
 
 
@@ -227,6 +235,13 @@ static func inn_answer(inn: Node, npc: int, choice: String) -> Dictionary:
 	if not INN_VALLEY_KEYS.has(ikey):
 		return _inn_said
 	var vkey := String(INN_VALLEY_KEYS[ikey])
+	if choice.begins_with(PlaceAskerTalk.PREFIX):
+		var said := PlaceAskerTalk.said(book.session, slot, vkey, choice)
+		if not said.is_empty():
+			_inn_said = _inn_said.duplicate(true)
+			_inn_said["lines"] = [{"who": npc, "text": said["text"], "kind": "errand"}]
+			_inn_said["menu"] = PlaceAskerTalk.rows(book.session, slot, vkey, _inn_said.get("menu", []), String(said["asked"]))
+		return _inn_said
 	var got := _answer(book, slot, vkey, choice, null)
 	if choice.begins_with(PREFIX + "take:"):
 		var eid := choice.trim_prefix(PREFIX + "take:")

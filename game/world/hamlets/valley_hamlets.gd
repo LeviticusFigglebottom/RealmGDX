@@ -226,6 +226,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 	if String(run["state"]) == "asked":
 		var g := HamletBook.goal(run)
 		at = goal_pos(lv, run)
+		_page(s.quest_log, slot, run)
 		s.quest_log.set_objective(slot, qid, HamletBook.objective(run, way_to(lv, at), WildEncounters.hour_of(lv)))
 		if String(g["who"]) == HamletBook.HANDS:
 			words = HamletBook.word("pin_hands", a.merged({"why": g["why"]}))
@@ -340,12 +341,15 @@ func _post(lv: Node) -> void:
 const HOME := Vector2.ZERO
 
 
+static var planted_still_guided := false      # tests: as it was from 31 December, the open world was an hour without a word of a village
+
+
 ## Still on the guided road, or in the first hour of a journey that has not been asked yet whether it wants one.
 static func guided(lv: Node) -> bool:
 	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l := o.line() if o != null else null                    # (in a journey's first moment neither is there)
-	if l != null and l.is_finished(_slot(lv)):
-		return false
+	if l != null and (l.is_finished(_slot(lv)) or (l.status(_slot(lv)) == OrientationLine.ST_WAITING and not planted_still_guided)):
+		return false                                            # he has gone his own way: the villages may call at once
 	return (l != null and (l.is_active(_slot(lv)) or l.offer_pending(_slot(lv)))) or ValleyFirstHour.of(lv).played_min() < 60
 
 
@@ -402,6 +406,7 @@ static func accept(session: Object, slot: int, qid: String) -> Dictionary:
 	var ql: PlayerQuestLog = session.get(&"quest_log")
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "errand", "settlement_id": String(e["sid"]).to_int(), "settlement_name": e["v"]["village"], "player_linked": true,
 		"surfaces": {"title": HamletBook.errand_text(e, "title"), "objective": HamletBook.errand_objective(e), "journal_full": HamletBook.errand_text(e, "offer")}, "clock": {"days_remaining": 14}}, tick)
+	ql.set_task(slot, qid, {"who": String(e["v"]["village"]), "why": HamletBook.errand_text(e, "offer"), "scale": PlayerQuestLog.SCALE_ERRAND, "due": tick / 1440 + 14})
 	ql.pin_quest(slot, qid)
 	return {"ok": true, "quest_id": qid, "source": NAME}
 
@@ -421,11 +426,6 @@ func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary
 	out["lines"] = [{"who": int(resp.get("npc", 0)), "text": HamletBook.errand_text(e, "say"), "kind": "deed"}]
 	out["menu"] = (resp.get("menu", []) as Array).filter(func(m: Dictionary) -> bool: return String(m.get("id", "")) != ERRAND + id)
 	return out
-
-
-## The last word of the guided road: a village, the way there, and why anybody would go. "" where the country is closed.
-static func way_out(lv: Node) -> String:
-	return _words_of_nearest(lv, "out_there")
 
 
 static func _words_of_nearest(lv: Node, key: String) -> String:
@@ -451,6 +451,13 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 		var run := book(lv).run_of(_slot(lv), of(lv)._in)
 		return person_pos(lv, run, HamletBook.first_of(run)) if HamletBook.open(run) else Vector3.INF
 	return Vector3.INF
+
+
+## The village he stands in, when its matter is begun and nobody has been asked yet: the goal line says "Go and ask." "" for none.
+static func to_ask(lv: Node, slot: int) -> String:
+	var vh := of(lv)
+	var b := book(lv) if vh != null else null
+	return vh._in if b != null and vh._in != "" and String(b.run_of(slot, vh._in).get("state", "")) == "seen" else ""
 
 
 const HOME_M := 170.0
@@ -596,13 +603,13 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
-				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
+				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))}.merged({"anew": true} if role != "" else {}))      # anew: there is something he has not heard from this one (TalkMenu)
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
 	if opening and not kept.is_empty() and int(kept["said"]) != day and day - int(kept["day"]) <= int(HamletBook.rule("minds_days")):
 		kept["said"] = day
-		lines.append({"who": int(resp.get("npc", 0)), "text": kept["text"], "kind": "place"})
+		lines.append({"who": int(resp.get("npc", 0)), "text": kept["text"], "kind": "hamlet"})
 		vh.log.append({"day": day, "hid": "", "what": "mind", "text": kept["text"], "at": rec_id})
 	for e: Dictionary in b.errands(slot):
 		if String(e["state"]) == "taken" and String(e["key"]) == key:
@@ -635,7 +642,8 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: 
 	if int(run[k]) == day or text == "" or HamletBook.names_them(run, key, text):
 		return
 	run[k] = day
-	lines.append({"who": npc, "text": text, "kind": "place"})
+	# What has become of the village, said once a day by the first he speaks with: no small talk of the place (TalkMenu), and to his face if he did it.
+	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true, "deed": "village:" + String(run["hid"])} if String(run["end"]) != HamletBook.LEFT else {}))
 	log.append({"day": day, "hid": run["hid"], "what": "folk", "text": text, "at": rec_id})
 
 
@@ -748,6 +756,16 @@ func _journal(lv: Node, run: Dictionary) -> void:
 		_enter_journal(s, slot, run, _tick(s))
 	elif HamletBook.open(run):
 		s.quest_log.set_objective(slot, HamletBook.QUEST + String(run["hid"]), HamletBook.objective(run))
+		_page(s.quest_log, slot, run)
+
+
+## The journal's page of a matter: who spoke of it, and what he knows by now.
+static func _page(ql: PlayerQuestLog, slot: int, run: Dictionary) -> void:
+	var e := ql.accepted_entry(slot, HamletBook.QUEST + String(run["hid"]))
+	if not e.is_empty():
+		e["giver_name"] = HamletBook.asker(run)
+		e["notes"] = HamletBook.learnt(run)
+		ql.set_task(slot, String(e["quest_id"]), {"who": HamletBook.asker(run), "why": HamletBook.learnt(run).back()})      # why now: the last thing he has learnt
 
 
 static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: int) -> void:
@@ -755,7 +773,9 @@ static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: in
 	var ql: PlayerQuestLog = session.get(&"quest_log")
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
 		"settlement_name": run["v"]["village"], "player_linked": true, "surfaces": {"title": HamletBook.word("journal", HamletBook.args(run)), "objective": HamletBook.objective(run),
-		"journal_full": HamletBook.word("seen", HamletBook.args(run))}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
+		"journal_full": HamletBook.learnt(run)[0]}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
+	ql.set_task(slot, qid, {"scale": PlayerQuestLog.SCALE_TOWN, "due": tick / 1440 + int(HamletBook.rule("asked_days")), "if_late": HamletBook.word("if_late")})
+	_page(ql, slot, run)
 	ql.pin_quest(slot, qid)
 
 
@@ -1007,7 +1027,7 @@ func _on_card_choice(id: String) -> void:
 ## to a house nobody sees them leave. Called again whenever it is another list: another day, an end, a load.
 func _call(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
-	var all := book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv)))
+	var all := PlaceAskers.of(_session(lv)).bidden(_slot(lv), book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv))))
 	for t: SettlementCrowd.Town in sc.towns:
 		var pre := String(t.rec["id"]) + "_p"
 		var here := {}

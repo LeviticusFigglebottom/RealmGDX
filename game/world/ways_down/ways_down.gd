@@ -481,6 +481,7 @@ static func write_journal(session: Object, slot: int) -> bool:
 					"giver_name": String(args_of(session, id)["who"]), "player_linked": true, "surfaces": {"title": String(job(id)["title"]), "objective": o,
 					"journal_full": say(session, id, String((job(id)["notice"] as Dictionary)["text"]), slot)}, "clock": {"days_remaining": 30, "stage": "simmer"}}, tick)
 				(ql as Object).call(&"pin_quest", slot, qid)
+				(ql as Object).call(&"set_task", slot, qid, {"scale": PlayerQuestLog.SCALE_ERRAND, "due": -1, "if_late": word("if_late")})
 			elif has and String((accepted[qid] as Dictionary).get("objective", "")) != o:
 				moved = true
 				(accepted[qid] as Dictionary)["objective"] = o

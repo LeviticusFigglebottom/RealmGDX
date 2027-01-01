@@ -263,6 +263,8 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var opened: Array = (resp.get("lines", []) as Array).duplicate()
 	var before := opened.size()
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
+	if host is LivingValley:
+		resp = PlaceAskerTalk.decorate((host as LivingValley).session, player_slot, talking_key, resp, opening, "deed", host)   # cloud MQ: a dungeon place they want ended
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
 	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
@@ -497,6 +499,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
 	if choice.begins_with(TownSavedFor.PREFIX):      # cloud W
 		return last_response.duplicate(true).merged({"lines": TownSavedFor.told(host, talking_key).map(func(t: String) -> Dictionary: return {"who": talking, "text": t, "kind": "topic"})}, true)
+	if choice.begins_with(PlaceAskerTalk.PREFIX):
+		return PlaceAskerTalk.answer((host as LivingValley).session, player_slot, talking_key, choice, last_response, host) if host is LivingValley else {}
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm

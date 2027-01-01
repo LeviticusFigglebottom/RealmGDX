@@ -11,7 +11,9 @@ extends SceneTree
 ##        PlayerWords.our_names, and the notice toast shows them so
 ##   PW10 at the display layer: with OurWorldNames installed, any Control draws those names put right (a panel's,
 ##        a market row's or a map label's line, written by a sim), together with the home town's, and leaves other lines be
-##   PW11 the yard's card names Ser Aldric's hours from his schedule, in the calendar's words
+##   PW11 when the first line sends the player to Ser Aldric "in the morning", he is in his yard all morning by his own schedule
+##        (the card that named his hours went with The Road In, 31 December: this line stands in its place); and a text that asks for
+##        somebody's hours still gets them from the schedule, in the calendar's words
 ##   PW6  control: the scan finds the words it is there to find
 ##   godot --headless --path game --script res://tests/ui/test_player_words.gd
 
@@ -87,6 +89,18 @@ func _our_world_lines() -> Array:
 	return out
 
 
+## Is Ser Aldric in his yard at every half hour of `phase`, by his schedule?
+func _in_the_yard_all(phase: String) -> bool:
+	var table := ResidentScheduleTable.new(1, false)
+	var seen := 0
+	for i in 48:
+		if CalendarHud.phase_for_hour(i / 2) == phase:
+			seen += 1
+			if String(table.at("ser_aldric", i * 30).get("zone", "")) != "yard":
+				return false
+	return seen > 0
+
+
 func _entries() -> void:
 	var world_re := RegEx.create_from_string(Scan.OUR_WORLD)
 	var carried := _our_world_lines()
@@ -122,8 +136,11 @@ func _entries() -> void:
 	lab.queue_free()
 	_gate("PW10", world_re.search(drawn) == null and drawn != lab.text and both.begins_with(ValleyMap.HOME_NAME) and world_re.search(both) == null and plain_drawn == plain,
 		"a sim's line is drawn with the world's own names, the home town's too; other lines stay", "%s | %s" % [drawn, both])
-	var hint := OrientationLine.step_text("yard", "hint", "blade")
-	_gate("PW11", hint.contains("Morning") and hint.contains("08:00 to 13:00") and not hint.contains("{hours"), "the yard's card names Ser Aldric's hours", hint)
+	var aim := WilkinLine.words(WilkinLine.aim_key({"yes": 1}, "aldric", 21 * 60))
+	var hint := OrientationLine.hours_words("{hours:ser_aldric:drilling_recruits}")
+	_gate("PW11", aim.contains("Ser Aldric in the morning") and _in_the_yard_all("Morning") and not _in_the_yard_all("Dusk")
+			and hint.contains("Morning") and hint.contains("08:00 to 17:30"),
+		"Ser Aldric is in his yard when the first line says he is (and by his hours not at dusk)", [aim, hint])
 	var env := {"chunks_by_tag": {"VALL": {"decoded_sections": {"255": {"valley_map": {"hamlets": [{"name": "Galormar"}]}}}}}}
 	var named := [MainMenu.home_named("Galormar (Autosave)", env), MainMenu.home_named("Galormar", env), MainMenu.home_named("My Galormar run", env), MainMenu.home_named("Galormar (x)", {})]
 	_gate("PW7", named == ["Belorgard (Autosave)", "Belorgard", "My Galormar run", "Galormar (x)"], "an older save shows the village's name, and only there", named)

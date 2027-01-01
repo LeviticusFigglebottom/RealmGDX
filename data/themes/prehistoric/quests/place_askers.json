@@ -1,0 +1,224 @@
+{
+ "format": "realm-place-askers/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "The same in this theme's words; rules, kinds of asker and days are quests/place_askers.json's own.",
+ "kinds": {
+  "govern": {
+   "hook": "You carry a spear and you still have both hands. I have a matter for somebody like that.",
+   "end": "The {boss} has to go. Dead or driven off, I'll not ask which.",
+   "end_all": "Whatever sits in there has to come out of it.",
+   "pay": "The camp gives {pay} for it, and it won't thank me for that.",
+   "notice": "A matter at {place}, for somebody with a good arm. {pay}. I say the rest at my own fire. {name}, {town}.",
+   "yes": "Good. Come to me when it's over, and come to me first. I hear too much from other fires.",
+   "no": "Then I haven't asked you. I'll have to ask somebody, though.",
+   "hand": "It's still there, then. So is what I said I'd give.",
+   "slain": "Dead? You stood over it? Then I can tell them tonight. They'll want to hear it twice.",
+   "gone": "Gone will do. I said so, and I'll say it to anybody who asks me for the skin.",
+   "hard": "You took its gifts and let it walk. So it sits at somebody else's fire now. I'll give you what the quiet is worth. I won't give you the rest.",
+   "other": "You're late for {place}. Somebody has been there before you, and ate well on the telling. I needn't keep you.",
+   "before": "You were in {place}, and nothing comes out of it any more. I'd have asked you to go. I had the words ready and everything.",
+   "heir": "{late} is dead. I was told of {place} at the grave, so it's mine to hear the end of.",
+   "again": "You emptied {place} once. We sang about it. Well, something has moved in, and nobody is singing.",
+   "paid": "Here's {pay}. Let the others see you take it."
+  },
+  "shrine": {
+   "hook": "Sit a moment. I've drummed about this for nine nights. I thought I might try somebody with a spear.",
+   "end": "The {boss} must leave that place. The spirits won't ask how, and neither will I.",
+   "end_all": "The place must be empty of them. I won't ask how.",
+   "pay": "There's {pay} laid by for it. It was meant for the midwinter fire.",
+   "notice": "For {place} a steady person is wanted, who need not fast first. {pay}. The drum will tell you where I sit. {name}, {town}.",
+   "yes": "I'll burn a little fat for you. Come and tell me, and I can let it go out.",
+   "no": "No. Well. I'll go on with the drum.",
+   "hand": "Then I'll keep it burning.",
+   "slain": "Then it's dead, and somebody should sing it over. I'll do it, quietly. Thank you. The children can go to the water again.",
+   "gone": "It went of itself? I've always told them that a thing can be asked to go. Nobody ever brought me one that did. Thank you.",
+   "hard": "It gave you things, and you let it go. I'll have to drum about that. This is for the quiet in {place}. For the other thing I have nothing.",
+   "other": "{place}? Somebody else has seen to it. I've let the fire go down. I drummed for you too, and it can't hurt.",
+   "before": "You've been to {place}. I know, the nights are different. I'd have come and asked you. I was waiting for a sign, and it seems you were it.",
+   "heir": "{late} is dead. {place} was spoken of at the end, so I know of it.",
+   "again": "You made {place} quiet, and it isn't any more. I've asked the bones whether that's our fault. They won't say.",
+   "paid": "{pay}. The midwinter fire will be a small one."
+  },
+  "trade": {
+   "hook": "You, with the long legs. You've walked further than most. I want to ask you something.",
+   "end": "It's the {boss} that wants shifting. Kill it or chase it, I only want it gone.",
+   "end_all": "They want clearing out of there, all that matter.",
+   "pay": "A few of us have put together. It comes to {pay}, I've laid it out twice.",
+   "notice": "Work at {place}. Not the usual kind. {pay}, and I'll tell you to your face what it is. {name}, {town}.",
+   "yes": "Right. I'll tell the others. They'll say you won't come back. Don't mind them, they say it of me.",
+   "no": "Fair enough. I wouldn't go either, and it's my winter.",
+   "hand": "No hurry. Well, there is. But I wouldn't want you to run in there.",
+   "slain": "Dead! Was it as big as they say? No, don't tell me, I've to go past there tomorrow. You've given us back half our ground.",
+   "gone": "Cleared off, has it? Then it can't bite me, and that's all I ever had against it.",
+   "hard": "They say it gave you things. I think I know whose they were before. Here's for the peace. For the rest you've had your share.",
+   "other": "Ah, {place}. It's done, somebody else went. We gave him what we'd put together. I did say you might still be coming.",
+   "before": "It was you in {place}? We'd been laying things together to ask somebody. We hadn't got very far. We'd mostly got as far as who should ask.",
+   "heir": "{late} is dead. You'll have to make do with me, I know what was promised for {place}.",
+   "again": "{place} again. It's like foxes at a meat pit. You chase one, and it tells the others where the pit is.",
+   "paid": "There. {pay}. Feel the weight of it, I would."
+  },
+  "kin": {
+   "hook": "I've watched you pass the hut three times, and each time I've thought, tomorrow I'll ask. Would you stop a moment?",
+   "end": "The {boss} keeps that place. As long as it does, nobody gets any further. I don't need it dead. I need it not to be there.",
+   "end_all": "They keep that place, and nobody gets past them. I don't care what becomes of them, if they're gone.",
+   "pay": "I've {pay} for it. It was for the winter, and the winter can wait.",
+   "notice": "Who would go to {place} for me? {pay}. Ask at the fires of {town} for {name}. I'm always here.",
+   "yes": "You will? I had a good deal more to say, to talk you into it. I don't know what to do with it now. Thank you.",
+   "no": "No, of course. I only thought I'd ask. People do say no, I'm quite used to it.",
+   "hand": "Not yet. No. I saw you coming and I thought, well. Not yet.",
+   "slain": "It's dead. I've thought so long about what I'd say, and now I only want to sit down. Nobody need stand outside any more. We can go in ourselves now and see to the rest.",
+   "gone": "Gone? And it'll stay gone? You can't know that. But the way is open tonight, and we're going in with torches while it is. Thank you.",
+   "hard": "It bought itself off. From you. I asked you because of what it did to us, and you shared out with it. Take this, I said I'd give it and the place is open. I'd be glad if you went now.",
+   "other": "Somebody else went to {place}. I don't even know what fire they sit at. I wanted to tell you before you went for nothing.",
+   "before": "It was you who opened {place}? You can't have known that it was anything to us. We'd stopped saying it aloud. I'd like you to have something.",
+   "heir": "{late} died waiting to hear of {place}. I've been waiting since.",
+   "again": "You went to {place} for us once. There's something in there again. I said I wouldn't ask you twice, and here I am.",
+   "paid": "It's {pay}. I've kept it wrapped, so I wouldn't count it again."
+  },
+  "healer": {
+   "hook": "You look well. I hardly see anybody who does. Can you walk uphill?",
+   "end": "The {boss} up there is at the root of it. I can't boil a root that bites. Have it out, one way or another.",
+   "end_all": "What lives in there is at the root of it. Have it out, one way or another.",
+   "pay": "You'll have {pay}. I'm mostly given bones for soup, but there's that put by.",
+   "notice": "For {place}, somebody in good health, and soon, while there is one. {pay}. Come to the healer's hut. {name}, {town}.",
+   "yes": "Good. Boil your water. Don't touch what's soft. And come to me after, before you sit by anybody.",
+   "no": "Sensible. I hope it does you good. Stay away from the stream.",
+   "hand": "Then why are you standing here? I've two more since you left.",
+   "slain": "Dead. Show me your hands. Clean. Then it stops with the ones I've got. Nobody new has come since the sun rose. I didn't dare say it.",
+   "gone": "It went off? Alive? Then somebody will be sick at some other fire, and I'd want to know where. But they're breathing better in the end hut. I'll take it.",
+   "hard": "You took gifts from it. I've been closing eyes here. This is because the place is quiet, and I keep my word. Wash what it gave you.",
+   "other": "{place} has been seen to, somebody was quicker. Good. I don't care who. Go and be healthy somewhere.",
+   "before": "You were in {place}, and two days on the fever turned. I do count days. I hadn't asked you. I'd been too busy to ask anybody.",
+   "heir": "{late} is dead, of what we were fighting. I have the herbs now, and I know about {place}.",
+   "again": "I've three with the same fever, and the water still comes down from {place}. You know the way.",
+   "paid": "Here, {pay}. It's been in the smoke."
+  }
+ },
+ "words": {
+  "row_read": "I saw your mark at the stone, about {place}.",
+  "lapsed_note": "You let it lie too long. {name} has stopped waiting.",
+  "posted": "The mark of {name}, {town}"
+ },
+ "reasons": {
+  "wight_rising": {
+   "ask": "Three nights there was cold fire on {place}, and each dawn a beast lay dead with no wound on it. The hunters go the long way round now. I went the short way once. I won't tell you what I said to the spirits."
+  },
+  "bandit_bounty": {
+   "ask": "The outcasts in {place} stopped two of our carriers and sent them home without their hides, in the snow. Everybody who tells me of it looks at me as if I were wearing them."
+  },
+  "smugglers": {
+   "ask": "Boats go to {place} by night with no fire in them, and then there is good flint in {near} that nobody will say they traded. I have a piece myself. The fishers who won't paddle for them find their nets cut."
+  },
+  "monster_bounty": {
+   "ask": "There is a beast in {place}. It took a whole sledge of meat and left the dogs standing in their ropes. Two hunters went up after it and one came back, and he won't say which way he ran."
+  },
+  "dragon_tribute": {
+   "ask": "Every spring {near} leaves its best meat below {place} and walks away backwards. Somebody agreed to that three winters ago, and he had seen the smoke, so I don't call him a coward. This spring the racks are empty."
+  },
+  "siege_gold": {
+   "ask": "The people who dug under {place} were after us, in my grandmother's time. The roof took them and all they had carried. Four from {near} have gone to look for it, and each time it was I who told the mothers."
+  },
+  "goblin_raids": {
+   "ask": "They come down from {place} after dark and take whatever can be dragged. Last time it was the big drum. We beat a hide on a frame now. You may have heard it and thought somebody was ill."
+  },
+  "stolen_tithe": {
+   "ask": "We owe a share of the dried meat to the big camp, and the sledge that carried it was last seen turning up to {place}. They will send somebody to ask. He'll find the racks empty, and then he'll look at the children."
+  },
+  "mad_mage": {
+   "ask": "There is a spirit-talker in {place} who has stopped sleeping. Two days ago it rained frogs. Then fire came out of a clear sky and took a hut with a good woman in it. She had only ever brought him eggs."
+  },
+  "cult_rite": {
+   "ask": "They go up to {place} with their faces painted out, and I know some of the feet. They mean to call something. One of our girls went along to laugh at it, and she hasn't laughed since."
+  },
+  "haunting": {
+   "ask": "Nobody will cut stone at {place} any more. The lamps go out all at once, and then somebody breathes. Nine went up there. Six came down, and they say they can still hear the other three knapping."
+  },
+  "stolen_relic": {
+   "ask": "Somebody took the first mother's finger bone out of its wrapping and carried it down into {place}. It's a small bone. Every hunter here has sworn on it. Since it went, nobody will promise anything."
+  },
+  "drowned_god": {
+   "ask": "Something sings in the water of {place}. The old ones gave it meat and had a name for it. Some days ago our spring stood a hand higher and was warm. Two went there to listen, and I drummed for both."
+  },
+  "taken_pilgrims": {
+   "ask": "Seven walkers slept here on their way to the painted wall at {place}. I marked their hands with ochre. None of them has come back this way, and those who sit before the wall now cover their faces at noon."
+  },
+  "grave_robbers": {
+   "ask": "Somebody is digging in {place}. A string of shells was offered on the trading ground with red earth still on it, and an old woman knew it for her mother's. We laid those people down with their things. I'd like them to keep them."
+  },
+  "forbidden_book": {
+   "ask": "There's a wall in {place} that nobody is to look at. Those who painted it shut themselves in with it. A stranger came through here and asked the way. Since then every dog in {near} sleeps facing that hill."
+  },
+  "rare_ore": {
+   "ask": "There's a band of black flint in {place} that the old ones never finished. I've had one piece of it. It split like nothing I ever held, and then there was no more. The last man who went for some left me his hammerstone to mind."
+  },
+  "miners_trapped": {
+   "ask": "The roof came down in the flint galleries of {place} with a party still under it. They knock, three and three. The one way in that's left goes past something none of us can shift.",
+   "due_says": "They've air for four days, the old ones say.",
+   "due_what": "the air runs out in {place}",
+   "if_late": "After that there is nobody down there to dig for.",
+   "late": "The knocking in {place} has stopped. Nobody is digging any more."
+  },
+  "rat_king": {
+   "ask": "The rats come out of {place}, and they come in rows. We lost a winter's dried fish in two nights. The dogs won't go near them. Something down there tells them where to go."
+  },
+  "beast_raids": {
+   "ask": "It has taken three of the dogs, and before that it was a child's whole store of hares. The tracks go up to {place}. I sat out one night with a torch. I laid my hand in one of the tracks, and I went home."
+  },
+  "stolen_livestock": {
+   "ask": "We had nine reindeer walking with us by spring, and one morning the ropes were cut. They were driven up to {place}, you can read it in the mud. I raised two of them in my own hut. I'd sooner not meet them again as somebody's supper."
+  },
+  "hive_swarm": {
+   "ask": "There's a hive in {place} and it's spreading. The berry slopes are bare. A child was stung half to death with a basket on her arm. Our honey-finder went to have a look with his smoke, and we've had no word."
+  },
+  "fire_rising": {
+   "ask": "The spring ran hot this morning. It comes from under {place}, and so does the smoke. The old ones say the hill only does this when something down there is awake. Our huts are bone and dry hide."
+  },
+  "sunken_hoard": {
+   "ask": "When the water is low you can see amber under {place}, heaps of it. A net brought up a string there once, and a hand holding it. I saw the amber. People would fish there again if whatever keeps the rest would leave the nets alone."
+  },
+  "lost_child": {
+   "ask": "It's {lost}, a child of this camp, six winters old. A dog ran into {place}, and {lost} ran in after it. The dog came home. We've stood at the mouth and called. Something calls back, and it isn't {lost}.",
+   "due_says": "There was a strip of dried meat in that hand, and that's all. Three days, the healer says.",
+   "due_what": "the search for {lost} is given up",
+   "if_late": "After that they'll stop looking and put red earth in an empty grave.",
+   "late": "They have stopped looking for {lost}. There is red earth in a grave, and nobody under it."
+  },
+  "lost_heir": {
+   "ask": "My cousin's boy {lost} went into {place} on a dare. He's to lead the hunt one day. His mother has cut his share of the meat for nine evenings now, and nobody is allowed to say anything."
+  },
+  "lost_apprentice": {
+   "ask": "My sister's boy {lost} was learning the marks at {place}. The old painter sent him back in for a bowl of ochre. That was nine days ago. The old painter came by to say that it was good ochre."
+  },
+  "missing_party": {
+   "ask": "Five of them went into {place}, singing. My cousin {lost} had the rope. The moon has gone from thin to full since. Somebody found the rope. It was coiled, and {lost} never coiled a rope in his life."
+  },
+  "ransom": {
+   "ask": "They have my cousin {lost} in {place}, and they've sent his necklace with nine knots in the string. That's nine hides. I've counted what I have. I'd sooner give it to you than to them."
+  },
+  "forgotten_prisoner": {
+   "ask": "They put my grandfather into the pit under {place} for a stolen share of meat, and the one who did it died before the winter was over. Nobody ever took him out. There's still knocking under there. My grandmother went up to listen to it every evening of her life."
+  },
+  "family_curse": {
+   "ask": "We lay our people in {place}, and they won't stay there. At the dark of the moon they come as far as the first hut and ask for the one who traded away their beads. That was my uncle. He's dead too. He comes along with them now."
+  },
+  "manor_inheritance": {
+   "ask": "The place at {place} is mine, my mother's people wintered there. I go in, and somebody leads me out again by the sleeve, quite politely. There's still a fire kept in there for the old chief. There's no seat at it for me."
+  },
+  "lost_hold": {
+   "ask": "Our people wintered in {place} once. They left in one night, with the meat still on the fire. My mother had the name of every chamber by heart, and I have them from her. I'd like to see whether the painted hands are where she said."
+  },
+  "ancestor_blade": {
+   "ask": "The spear that won {near} its hunting ground lies in {place}, with the man who carried it. We swear on a drawing of it in the ash. I'm of his blood, and so is half the camp. He gets up now when anybody comes near."
+  },
+  "fey_bargain": {
+   "ask": "My aunt made a bargain with the folk under {place} for one good hunt. We had the hunt. Now they've come for the price, and it turns out she paid with something of mine. I can't remember what. I've looked everywhere."
+  },
+  "frozen_expedition": {
+   "ask": "They went under the ice at {place} last winter with sledges and torches. My cousin {lost} carried the fat for the lamps. At the thaw his dog came home with a mitten tied round its neck. It wasn't his mitten."
+  },
+  "plague_source": {
+   "ask": "The fever began in the huts nearest {place}, and it goes through the camp the way the stream does. I can cool a forehead. I've cooled four that stayed cool. Something up there keeps sending it."
+  }
+ }
+}

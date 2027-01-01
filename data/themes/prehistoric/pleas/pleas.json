@@ -5,6 +5,7 @@
   "see": "Ask for {who}, {where}, while it is light.",
   "grain_here": "Trade for food and hang it on the drying racks.",
   "grain_notice": "{town} is running out of food, and asks whoever has any to spare. {way}",
+  "if_late": "If you don't, somebody else will see to it, or nobody will.",
   "grain_line": "Food for {town}: {way}",
   "from": "from {town}",
   "bound": "bound for {town}",

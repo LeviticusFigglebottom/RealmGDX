@@ -50,6 +50,68 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+static var planted_any_row := false        # tests: as it was, whatever lane added its row last stood first
+
+
+## The rows of a talk with what he came for on top (QA AUDIT_14, point 7): those of the quest the goal line speaks of, marked "sent". The
+## others keep their order. Every talk ends its rows with this, so that no kind of quest needs a rule of its own.
+static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
+	if menu.is_empty() or lv == null or planted_any_row:
+		return menu
+	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	if keys.is_empty() and ValleyHamlets.to_ask(lv, slot) != "":       # nothing in hand for this one: the goal line sends him to ask anybody here
+		keys = row_keys(HamletBook.QUEST + ValleyHamlets.to_ask(lv, slot))
+	var his: Array = []
+	var rest: Array = []
+	for r: Dictionary in menu:
+		var id := String(r.get("id", "")) + ":"
+		if keys.any(func(k: String) -> bool: return id.begins_with(k)):
+			r["sent"] = true
+			his.append(r)
+		else:
+			r.erase("sent")
+			rest.append(r)
+	return his + rest
+
+
+const SENT_DEG := 25.0                     # as whoever has a meeting with him in a story (ValleyStories.MEET_FIRST_DEG)
+static var planted_as_anybody := false     # tests: as it was, the shop door behind her had the key
+
+
+## How far the one he was sent to goes before a fixed thing in the same line of his look (InteractPick's bias): she waits in the queue before a shop,
+## and the key was the shop's (test_hamlet_board HO6, one time in three). 0 for anybody else.
+static func sent_deg(lv: Node, slot: int, key: String) -> float:
+	return SENT_DEG if key != "" and not planted_as_anybody and key in sent_to(lv, slot) else 0.0
+
+
+## The keys of those to whom the followed quest sends him now: of a village's matter or errand, of a resident's errand.
+static func sent_to(lv: Node, slot: int) -> Array:
+	var e := tracked(lv, slot)
+	var qid := String(e.get("quest_id", ""))
+	if not qid.begins_with(HamletBook.QUEST):
+		return Where.people(lv, slot, e) if not e.is_empty() else []
+	var b := HamletBook.of(lv.get(&"session"))
+	var small := b.errand_by_quest(slot, qid) if b != null else {}
+	if not small.is_empty():
+		return [String(small["key"])]
+	var run := b.run_by_quest(slot, qid) if b != null else {}
+	var who := String(HamletBook.goal(run).get("who", "")) if not run.is_empty() and HamletBook.open(run) else ""
+	return [String(run["people"][who]["key"])] if who != "" and (run["people"] as Dictionary).has(who) else []
+
+
+## With what the ids of the rows begin that belong to the quest `qid`.
+static func row_keys(qid: String) -> Array[String]:
+	if qid.begins_with(HamletBook.QUEST):
+		var h := qid.trim_prefix(HamletBook.QUEST)
+		return [ValleyHamlets.DO + h + ":", ValleyHamlets.ASK + h + ":", ValleyHamlets.ERRAND + h + ":"]
+	if ValleyErrands.is_errand_quest(qid):
+		return [ValleyErrandTalk.PREFIX + "say:" + qid.trim_prefix(ValleyErrands.ERRAND_PREFIX) + ":", "hook:turn_in:"]
+	if qid.begins_with(PlaceAskers.QUEST):
+		var site := qid.trim_prefix(PlaceAskers.QUEST).get_slice("#", 0)
+		return [PlaceAskerTalk.PREFIX + "done:" + site + ":", PlaceAskerTalk.PREFIX + "ask:" + site + ":", PlaceAskerTalk.PREFIX + "take:" + site + ":", PlaceAskerTalk.PREFIX + "no:" + site + ":"]
+	return []
+
+
 static func _flat2(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
