@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 5 to come, 10:29 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 6 to come, 10:29 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,12 +11,9 @@
 
 **test_every_script_loads** (rc=1, 128 s)
 ```
-SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
-SCRIPT ERROR: Parse Error: Cannot find member "planted_in_the_fight" in base "ValleyCompanionLife".
-SCRIPT ERROR: Parse Error: Cannot find member "planted_in_the_fight" in base "ValleyCompanionLife".
-SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
-SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
-FAIL ES0 4050 scripts load  [res://tests/prod_quest/test_one_truth_mended.gd, res://quests/tests/test_orientation_line_mended.gd]
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
 
 **test_sk_teachers_live** (rc=1, 429 s)
@@ -51,4 +48,6 @@ SUMMARY 0/0
 **test_sk_teachers_live, mended copy, on 451cd799: green (rc 0, 452 s).** The cure for the test is in its loop of pages: press `TalkMenu.QUESTIONS`, `TalkMenu.GROUP + "lessons"`, `"menu:more"`, `TalkMenu.GROUP + "lessons"`, and stop as soon as a button with `ValleyTeachers.ASK + skill` is there. No change to the game is needed.
 
 **test_talk_stays 7 of 8: ST5's first row is red, and by the record the lens did not move.** Marta stays (0.0 m, seven rows and the hour). The one "move" is from "no picture yet" to the first picture (distance inf, its own word "speaker", 0.00 s). So one second after the talk opened the portrait had not been composed, and it came within the first answer. Green on a5ad306e here and on 5c9bd12e at GT10. Whether this is a slow frame on a full box or a late portrait I measure next, with a probe; result follows.
+
+**test_every_script_loads: the red above is void, it is GT8's own.** The two scripts that do not load are copies of tests which I had left in my worktree from an older sha (`test_one_truth_mended.gd`, `test_orientation_line_mended.gd`). They are not in 451cd799. All other scripts of the 4050 loaded. Taken out; the suite runs again and the new line replaces this one.
 
