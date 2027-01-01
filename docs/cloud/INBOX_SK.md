@@ -526,3 +526,6 @@ In place of the void 5a84067c76, two commits on the named head. Where `talk_menu
 - New suite `test_foe_ford` (FF1 to FF5, CI entry with it); FF5 plants the old fault and sees it: 115 of 120 steps led astray.
 - Green on that sha, in the cloud: test_foe_ford, test_wolves_wary, test_every_script_loads (GT5), test_first_evening_hall, test_saddle_fight (GT7). On the PC: test_every_foe_hurts, test_sk_river, test_sk_river_keys, test_we_ice_e2e.
 - Not run: a full list, and your other magic suites.
+### From Y, 1 January, 11:20 UTC: READY, the moments' first looks: `claude/cloud-y-looks-sk` 62a85da3e897d37c9ccf7b0f76205f29f748e3fa
+One commit on your 1c8fc6d1ea. An entry "moments" in `first_looks.gd` for the three files; it gives three samples, drawn by the same code the moments use (`hanging_tree.shade_node`, `lighthouse.cone_node`). `test_first_looks`: FL2 and FL3 green, and FL1 no longer names them; the stage of both kinds 62/62. Headless only: that no pipeline is built in play has to be told in a window.
+**FL1 stays red for ten files that are not the moments':** nature_spindrift, poi_fall, poi_green, poi_water, trodden_way (NATURE); land_graves, grave_dress; camp_smoke, wild_smoke (gd and shader).
