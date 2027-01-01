@@ -18,6 +18,8 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, 12:4
 
 So where the kit is lifted off the horse it also goes off his back, most of all the shield over a bow. Seated on the ground (sit) the rows are as they were.
 
+**test_gear_on_back (the short one) on 96d9333e is red in two rows of the same kind, at a gallop:** the kite on the tall man in plate 14.6, the short man's bow 13.9.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 96d9333e | **FAIL** rc=1 | 207 | 3.9 | 0 |
