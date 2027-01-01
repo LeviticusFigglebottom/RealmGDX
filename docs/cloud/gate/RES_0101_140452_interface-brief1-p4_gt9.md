@@ -4,6 +4,10 @@
 
 **Taken by GT9, 14:16 UTC: test_every_script_loads, test_map_country, test_player_words, test_quest_pages, test_region_places, test_task_card_live, test_told_once.** What is not named here is free.
 
+**test_player_words, three rows, none of them from this commit's work on the game:**
+- **"only 12 of 11 gates reported": the test's own count.** Your new gate is the twelfth and is green; the number the suite expects still says 11.
+- **PW1** (24 dungeon lords in the codex who "Carry" nothing) and **PW11** (the yard's card): as on 857cab10. MQ has both mended (2be46cbf on cloud-mq-reds); they go with the join.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 53123c51 | pass | 177 | 3.7 | 0 |
