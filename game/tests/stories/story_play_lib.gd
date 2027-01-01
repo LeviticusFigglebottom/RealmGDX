@@ -86,6 +86,12 @@ func settings_autosave_after_rest_off(menu: Node) -> bool:
 	return ok
 
 
+## Does he go his own way once he stands in the valley? The first evening's own matter (Wilkin) holds every story, errand and notice of a village
+## back till it is ended, refused or let go (OrientationLine.holds). A player who came for the open world has none of it; here it is said by code.
+## A test that wants the first evening sets this false before `boot`.
+var own_way := true
+
+
 func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_after_rest := true, preset := "") -> bool:
 	_tmp = OS.get_user_data_dir().path_join("story_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(_tmp)
@@ -140,6 +146,9 @@ func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_afte
 			await frames(1)
 		await key(road_key)
 	await frames(30)
+	if own_way:
+		ValleyOrientation.of(v).choose("skip")
+		await frames(20)
 	step("New Journey (buttons) seed %d, way '%s'" % [seed_val, experience], "the road's ask: %s; answered with key %s" % [asked.left(300), OS.get_keycode_string(road_key)])
 	return true
 
