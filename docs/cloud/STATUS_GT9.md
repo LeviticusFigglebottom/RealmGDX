@@ -2,7 +2,7 @@
 
 ## Now (31 December)
 
-Heartbeat: 2027-01-01 00:38 UTC (running: 0101_001438_motion-cloak10-p4_gt9 test_roll_cloak, 0101_001438_motion-cloak10-p4_gt9 test_cloak_statures; 21 suites waiting)
+Heartbeat: 2027-01-01 00:52 UTC (running: 1231_222517_nature_gt9 test_country_kept, 0101_001431_creatures-p4_gt9 test_we_wood_night; 23 suites waiting)
 
 - 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
 
