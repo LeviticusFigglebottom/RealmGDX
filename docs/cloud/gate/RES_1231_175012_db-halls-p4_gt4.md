@@ -1,6 +1,6 @@
-# Result 1231_175012_db-halls-p4_gt4 (part, 17:33 UTC, 10 to come)
+# Result 1231_175012_db-halls-p4_gt4 (part, 17:36 UTC, 9 to come)
 - branch: claude/cloud-db-p4; run on c5925e6c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 5 pass, 0 not green; SCRIPT ERROR 0
+- 6 pass, 0 not green; SCRIPT ERROR 0
 
 test_site_dungeon_build: the first run was killed for memory after 35 minutes (a game of GT4's own beside it, not the suite). By then **15 of the 28 kinds were done, all 60 rows green, none red**: barrow, beast_nest, blight, catacomb, cave, crypt, cult_shrine, delve_hold, dragon_roost, fey_hollow, flooded_depth, geode, haunted_manor, ice_cavern, insect_hive. The other 13 run one kind at a time (--kinds).
 
@@ -11,6 +11,7 @@ test_site_dungeon_build: the first run was killed for memory after 35 minutes (a
 | test_site_dungeon_build, ziggurat | --kinds ziggurat | PASS | 175 | 4.2 | 0 | - | c5925e6c |
 | test_site_dungeon_build, mine | --kinds mine | PASS | 118 | 4.4 | 0 | - | c5925e6c |
 | test_site_dungeon_build, ruin_hideout | --kinds ruin_hideout | PASS | 127 | 4.3 | 0 | - | c5925e6c |
+| test_site_dungeon_build, sunken_temple | --kinds sunken_temple | PASS | 140 | 4.5 | 0 | - | c5925e6c |
 
 test_site_dungeon_build, ziggurat, the lines asked for:
 ```
@@ -36,4 +37,12 @@ test_site_dungeon_build, ruin_hideout, the lines asked for:
   [PASS] [X:ruin_hideout] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 15540 ms (374677 cells) vs fast 4056 ms (374665 stands)
 ```
 
-To come: test_site_dungeon_build, sunken_temple, test_site_dungeon_build, spire, test_site_dungeon_build, sewer, test_site_dungeon_build, warren, test_site_dungeon_build, lava_depth, test_site_dungeon_build, lair, test_site_dungeon_build, oubliette, test_site_dungeon_build, smugglers_cove, test_site_dungeon_build, siege_tunnel, test_site_dungeon_build, vault_library
+test_site_dungeon_build, sunken_temple, the lines asked for:
+```
+  [PASS] [W:sunken_temple] 4 seeds, 10 levels walk clean (styles { "concentric": 10 }) -- build mean 11685 ms max 16672, walk mean 5840 ms max 10952, 55.4 s wall
+  [PASS] [O:sunken_temple] every pack placed reachable in its room (or the nearest standable one), deterministic -- 126 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 3338 ms
+  [PASS] [D:sunken_temple] same plan same voxel_hash, next seed differs -- d8a9e0a6c462 / b2c100d44a85
+  [PASS] [X:sunken_temple] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 12159 ms (144303 cells) vs fast 2881 ms (144300 stands)
+```
+
+To come: test_site_dungeon_build, spire, test_site_dungeon_build, sewer, test_site_dungeon_build, warren, test_site_dungeon_build, lava_depth, test_site_dungeon_build, lair, test_site_dungeon_build, oubliette, test_site_dungeon_build, smugglers_cove, test_site_dungeon_build, siege_tunnel, test_site_dungeon_build, vault_library
