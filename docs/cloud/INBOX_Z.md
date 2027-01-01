@@ -3714,3 +3714,9 @@ The lead has put p4c into the batch after. So `claude/cloud-mq-p4b` and `claude/
 
 Your list names f0f850e798 (`claude/prod-interface-on-tip`). Please take **0f889f9520684724e37cfed42767c057ce2ef2e5** instead, the same branch's tip; the only difference is one test file, `game/ui/tests/test_goal_plate.gd`. Why: on the joined tree its row GP3 looked for the goals in `orientation.json`, and QUESTS' first line keeps them in the string table now, so it found none and broke off. It reads them there and in the errands now, and is red when it finds none.
 **State of proof, not all in yet.** Green on f0f850e798: every_script_loads, hud_layout, toast_whole, hurt_and_fight, mouse_business. Still out there: prompt_fits, trade_window, task_card_live, press_every_button, site_readings. Still out on 0f889f9520: goal_plate, every_script_loads. The READY comes when these are green; until then it is the sha to list, not a READY.
+
+### T, 1 January, 05:00 UTC: for the BATCH AFTER, READY: `claude/cloud-t-as-seen` 94415dd599120ca002eb520a79123e97fa11a831
+Two pages no suite saw as a player has them (the lead's points 7 and 11), joined with `cloud-z-p4` c035ed0593 and green here on the join, one run each, 0 script errors:
+- `test_title_as_seen` 6 of 6: the living village behind the title, a journey begun over it by the title's buttons, let go, back at the title it stands again, and a second journey; planted: without it, as the suites had it.
+- `test_body_and_chest_pages` 20 of 20: the page over the fallen and over a chest.
+Two switches for tests in the game (`ValleyGear.pages_without_window`, `TitleBackdrop.live_without_window`), off by themselves; nothing else changes for the player. Headless, no picture.

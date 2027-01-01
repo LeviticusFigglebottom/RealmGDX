@@ -1,24 +1,26 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 1 January, 04:26 UTC: where T stands (newest)
+## 1 January, 05:00 UTC: where T stands (newest)
+**All the head waited for from T is in `cloud-z-p4` (42118f2819).** The list for that build is closed.
 | Part | Branch, sha | State |
 | --- | --- | --- |
-| **The talk box after a farewell** (two to four screens high), **F5 over the first line's cards** (lost without a word), the trade window at its smallest | `claude/cloud-t-talk-box-p4` **227f754bfa** | **READY**, the lead's yes, named to Z |
-| **Getting on his own horse** (held back in the first hour without a word; the key lost to who steps up) | `claude/cloud-t-mare-p4` **e040ac8925** | holds the head. `test_mare_by_key` 7 of 7 here; the neighbours run (`0101_042000`). Not READY yet |
-| The bed at the bar; the tests begin as a player does | `claude/cloud-t-as-player-p4` 8e61c48b3c | in `cloud-z-p4` |
-| The tests' mends on top of it (and the mare's change) | the same branch, newest | tests only besides the mare. n_time 13 of 13; fix_companions, life_bond, life_lines, sk_acts (but ACT1, ACT7, old) green; night_counts, town_dead and n_tavern run |
-| How long the town keeps its errands back | `claude/cloud-t-errands-wait` 1 file | MQ has taken the test in and builds the rule |
-| One event, one telling; the smallest window by mouse | `claude/cloud-t-small-mouse`, on INTERFACE's branch | for the batch after: `_was_just_said` is not in INTERFACE's branch nor in `cloud-z-p4` |
-| The page over the fallen and over chests; the title as a player has it | `claude/cloud-t-as-seen` 060cc4e32d | batch after; `test_title_as_seen` never run (`0101_033001`) |
-| The tests that go red by chance | `claude/cloud-t-chance-p4` 86c5cad95f, joined with `cloud-z-p4` cbfbd58e7c | WIP: it changes the E key; its neighbours are asked (`0101_0105xx`), not answered |
-| The address sanitizer | `claude/cloud-t-asan-p4` 68e68c2dd3 | **GREEN, 0 reports:** core (17 programs), the title's village, the journey 9 of 9. Linux, headless, our three libraries; not the engine, the scripts or Windows. The native sources are the same up to cbfbd58e7c |
+| The talk box after a farewell, F5 over the first line's cards, the trade window at its smallest | `claude/cloud-t-talk-box-p4` 227f754bfa | in |
+| Getting on his own horse | `claude/cloud-t-mare-p4` c15a80139e | in; one red, PERF, a clock on a shared box |
+| The suites begin as a player does, and read a card before the next key | `claude/cloud-t-as-player-p4` e5103afa42 | in. n_time, n_tavern, night_counts, town_dead, life_bond, first_evening, z_first_hour green at the runners |
+| The address sanitizer | `claude/cloud-t-asan-p4` 68e68c2dd3 | GREEN, 0 reports (core, title, journey 9 of 9); Linux, our three libraries |
+| The title and the body's and chest's pages as a player has them | `claude/cloud-t-as-seen` 94415dd599 | READY for the batch after |
+| One event, one telling | `claude/cloud-t-small-mouse`, on INTERFACE's branch | for the batch after: `_was_just_said` still has to meet INTERFACE's newest |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` 1da52b0de3, joined with today's tip | its neighbours run here now and are asked (`0101_0105xx`); killing_in_the_hall KH6 cured, running to its end |
+| How long the town keeps its errands back | MQ has the test and the rule | batch after |
 
 **How a shared journey of the tests begins now** (`test_flagon_door.gd`, `life_journey.gd`): the new hall, one word at the Flagon's door. A suite about the room behind the door calls `as_before()` first. `LJ.stand_for_rest` greets Marta, walks to the bar's end and stands before the bed; by night, when she calls him over by herself, he hears her out first. A card with the one plaque "Go on" is read and sent away (`LJ.reads_on = false` leaves it). `REALM_TEST_AS_BEFORE=1` begins every shared journey the old way.
 **What these runs do not see:** they begin by script and without a window: no pictures, no sound, no loading card.
 
 **Found on the way, for others:** the crag's three outlaws and the man who stands still (GT6; CREATURES, WEAPONS). Who runs from him runs by seconds of play, however many hours pass (PEOPLE). An outlaw carries four "Bandit Loot" (INTERFACE). RG3, RG3b, NA1, WK01, EW1, ACT1, ACT7 are red the old way too.
 
-**Next:** 1. the mare's neighbours, then READY. 2. night_counts, town_dead, n_tavern: last answers. 3. INTERFACE's join behind the talk box: trade_window, loot_by_hand, trade_and_talk_small once on it. 4. The neighbours of the E key. 5. `_was_just_said` for the batch after.
+**Next:** 1. the E key's neighbours on `cloud-t-chance-p4`, then its READY for the batch after. 2. `_was_just_said` on the next base. 3. ModalCard as an own row (the lead's point 12).
+
+**After a merge, run the toolchain again** (`tools/ci/cloud_linux_toolchain.sh`) before a suite: with new classes in the tree the old import gives 'nonexistent function' errors and false reds (seen twice today).
 
 ## HANDOFF 31 December, 23:50 UTC
 | Work | Branch, full sha | State |
