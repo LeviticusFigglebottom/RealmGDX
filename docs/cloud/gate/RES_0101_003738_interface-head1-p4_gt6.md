@@ -4,7 +4,7 @@
 
 taken by GT6: suites test_book_head, test_hurt_and_fight, test_text_fit_in_world, test_map_truth, 00:40 UTC. **What is not named here is free.**
 
-**test_book_head on f1b8d51e: 14 of 21; no press of the mouse lands at all** (BH1 "covered by nothing the pointer finds" for every page, at both sizes), nor E and Q. That is the test's stage: the lane's next commit 192c48a7 adds `Host.for_mouse = true` to it. **So test_book_head runs again on 192c48a7, and what had not begun (test_hurt_and_fight, test_text_fit_in_world, test_map_truth) runs there too**, not on f1b8d51e.
+**test_book_head on f1b8d51e: 14 of 21; no press of the mouse lands at all** (BH1 "covered by nothing the pointer finds" for every page, at both sizes), nor E and Q. That is the test's stage: the lane's next commit 192c48a7 adds `Host.for_mouse = true` to it. **So test_book_head runs again on 192c48a7, and what had not begun (test_text_fit_in_world, test_map_truth) runs there too**, not on f1b8d51e.
 Green already on f1b8d51e: one row of seven words without loss at 1.00 and 1.75 (BH3), every old key opens its page (BH2), the notes' count (BH5).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
