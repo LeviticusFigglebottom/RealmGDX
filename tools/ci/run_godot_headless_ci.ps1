@@ -1214,6 +1214,10 @@ $godotSuites = @(
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
     # Cloud MQ: one record for every task (what, for whom, why, how big, by when), every notice of three worlds (about half a minute).
     @{ Name = "test_task_record"; Script = "res://tests/errands/test_task_record.gd" },
+    # Cloud MQ: who wants a dungeon place ended: one asker a day, kept by name, told and paid in the town, five planted faults (about two minutes).
+    @{ Name = "test_place_askers"; Script = "res://tests/errands/test_place_askers.gd" },
+    # The same in the walked valley: the town's talk, the mark, the way back, a village (about two minutes).
+    @{ Name = "test_place_askers_live"; Script = "res://tests/errands/test_place_askers_live.gd" },
     @{ Name = "test_errands_wait"; Script = "res://tests/life/test_errands_wait.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
     @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },

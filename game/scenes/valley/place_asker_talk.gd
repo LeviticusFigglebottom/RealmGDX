@@ -23,16 +23,28 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	_poll_t = POLL_S
 	var s := lv.get(&"session") as ValleySession
-	var world: Object = lv.get(&"world")
-	if s == null or s.chronicle == null or world == null or world.get(&"site_dungeons") == null or SettlementTalk.crowd_of(lv) == null:
-		return
-	if (world.get(&"site_dungeons") as ValleySiteDungeons).roster().is_empty():
+	if s == null or s.chronicle == null or SettlementTalk.crowd_of(lv) == null or not _country(lv, s):
 		return
 	var b := _book(s)
 	var ref: WeakRef = weakref(lv)
 	b.villages = func(sid: int) -> Dictionary: return _village(ref.get_ref(), sid)
 	b.way = func(site: String) -> String: return _way(ref.get_ref(), site)
 	b.tend(int(lv.get(&"local_slot")))
+
+
+## The places of the country that is walked, laid out: planned once, on a worker while the ground was laid (SitePlansAhead). Nobody waits for it here.
+static func _country(lv: Node, s: ValleySession) -> bool:
+	if String(s.site_dungeon_roster.get("source", "")) == "region_plan":
+		return true
+	var d := _design(lv)
+	if d == null or d.plan.is_empty() or (SitePlansAhead._task >= 0 and not WorkerThreadPool.is_task_completed(SitePlansAhead._task)):
+		return false
+	return not s.ensure_site_dungeon_roster(d.plan).is_empty()
+
+
+static func _design(lv: Node) -> RegionDesign:
+	var region: Variant = (lv.get(&"world") as Object).get(&"region") if lv.get(&"world") != null else null
+	return (region as Object).get(&"design") as RegionDesign if region is Object else null
 
 
 static func _village(lv: Node, sid: int) -> Dictionary:
@@ -50,9 +62,8 @@ static func _way(lv: Node, site: String) -> String:
 
 ## The way down into `site`, as the country was laid out; Vector3.INF where it has none.
 static func mouth(lv: Node, site: String) -> Vector3:
-	var region: Variant = (lv.get(&"world") as Object).get(&"region") if lv.get(&"world") != null else null
-	var design: Variant = (region as Object).get(&"design") if region is Object else null
-	for r: Dictionary in ((design as RegionDesign).plan.get("sites", []) if design is RegionDesign else []):
+	var d := _design(lv)
+	for r: Dictionary in (d.plan.get("sites", []) if d != null else []):
 		if String(r.get("id", "")) == site and r.get("pos") is Vector2:
 			return ValleyHamlets._ground(lv, r["pos"])
 	return Vector3.INF
