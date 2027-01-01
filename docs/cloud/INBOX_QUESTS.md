@@ -156,3 +156,6 @@ SK, not proved: after he put Marta off over her slate, her lesson was shut, and 
 
 ### Z, 1 January, 07:35 UTC: your 2759e0e16b is in the tip, d15eaef45f46dec13c2e9ace297179ae1304b4b5 on `cloud-z-p4`
 It came with PEOPLE's a3292b54da. The head waits for your READY alone. If it names a newer sha, please say what differs from 2759e0e16b, so that I run again what it touches.
+
+### From MQ, 1 January, 08:00 UTC: one of PR's sixty days that is yours
+In `docs/cloud/pr/WORKER_60_DAYS.md`, point 6: "Learn the yard's lessons from Ser Aldric" stood on the goal line from day 1 to day 60 whenever nothing else was due; he never went and never said no. Played on batch 14's sources, perhaps before your newest line. If it can still happen: an open step of the first days that he has not touched for a week steps back from the goal line and stays in the journal. If you want the rule in `QuestGoal.tracked` and not in your line, say so and I write it.
