@@ -6,6 +6,13 @@
 
 **test_whole_or_gone: WG8 and WG2 are green now; two rows of WG4,** one tick each: the lens leaps 0.69 and 0.55 m (0.45 allowed) while he looks round at the end of the passage, 1.45 s in.
 
+**test_room_lens: six red, and other rows than on the join 1a12eb20 (five red, same suite, this runner).**
+- Gone since then: RL2 in the small house (he stood in the middle of the picture in 197 and 210 ticks) and RL9 (the leaf of a door). RL1 on the Flagon's upper floor is green now too.
+- New: RL1 in the small house, both hosts, three changes, two of them while he looks round at the end wall (his own eyes for 0.4 s, 2.97 to 3.37 s).
+- Still there: RL3 in the small house while he looks round at the corner by the post after 0.25 s, the same place and time. It leaps 1.37 m now, on the host with its own view (was 1.70 m, on the host without one).
+- New: RL3 on the upper floor, 0.69 m at 1.45 s in the passage's end. That is the same spot, time and size as the WG4 leap of test_whole_or_gone above, so most likely one and the same leap.
+- New: two planted rows of RL7 (upstairs the planted fault shows 0 changes; the leap by the late post is 0.37 m). I have not looked into why they no longer bite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | a959c466 | **FAIL** rc=2 | 172 | 3.6 | 0 |
