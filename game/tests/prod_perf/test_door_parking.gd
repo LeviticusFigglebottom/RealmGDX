@@ -29,6 +29,7 @@ var _tmp_root := ""
 
 
 func _initialize() -> void:
+	preload("res://tests/slice_ws2/test_flagon_door.gd").as_before()      # this suite plays the room behind the Flagon's door, as journeys begun before the hall have it
 	AudioServer.set_bus_mute(0, true)
 	call_deferred(&"_run")
 
