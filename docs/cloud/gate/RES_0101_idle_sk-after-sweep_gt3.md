@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 24 to come, 23:46 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 23 to come, 23:47 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_arrival_view, test_balance_telemetry, test_beast_places, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_crown_kept, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_arrival_view, test_balance_telemetry, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war.on_66d7fd8655, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -68,7 +68,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 
 **test_creator_journey RED in CJ04 alone (27 of 28), on this tip and on the named head 66d7fd8655 alike:** "the tie has a partner in the settlement". He has one, Marta Quillfeather, to whom he owes 120 coppers, but as a person of the home town she comes with `partner_key` "marta_quillfeather", `source` "own_town" and `partner_id` 0, and the row asks for an id other than 0. So most likely the row is older than that change. For whoever keeps the openings, one look beside it: story_engine.gd:821, story_cast.gd:296 and town_kin.gd:150 still go by `partner_id`, which is 0 for such a partner.
 
-182 pass, 29 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_war, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+184 pass, 29 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_war, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -94,6 +94,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_bank_and_collector | PASS | 1062 | 5.6 | 1 |
 | test_bare_foes_aim | **red** | 242 | 4.8 | 2 |
 | test_barrow_ways_round | PASS | 312 | 4.0 | 2 |
+| test_beast_places | PASS | 92 | 3.6 | 2 |
 | test_beast_tracks | PASS | 51 | 3.6 | 2 |
 | test_bestiary_integrated | PASS | 67 | 3.6 | 2 |
 | test_body_and_chest_pages | **red** | 159 | 4.8 | 1 |
@@ -148,6 +149,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_creator_journey.on_66d7fd8655 | **red** | 52 | 3.5 | 1 |
 | test_creator_pregens | PASS | 53 | 3.4 | 2 |
 | test_creator_rules | PASS | 48 | 3.4 | 2 |
+| test_crown_kept | PASS | 103 | 3.6 | 1 |
 | test_culinary_integrated | PASS | 67 | 3.7 | 2 |
 | test_culture_order | PASS | 49 | 3.6 | 2 |
 | test_curfew_country | **red** | 392 | 5.6 | 1 |
