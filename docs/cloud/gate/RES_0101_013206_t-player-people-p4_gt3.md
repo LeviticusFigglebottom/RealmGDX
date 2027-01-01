@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 3 to come, 02:49 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 2 to come, 02:50 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_hold.old, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -31,6 +31,8 @@ REALM_TEST_AS_BEFORE=1    0  0  3  9 11 11 11  8  7  3  3 ...  3  3 ... free at 
 ```
 
 With the old beginning the alarm dies down to three by midnight; with the new one it does not. So TD10 finds nobody free, and that is the seven reds. Two things to weigh: the test lets only GAME time pass there (`pass_minutes(60)` and sixty ticks, about a second of play to each hour), so this is some forty seconds of play and not forty hours on a player's clock; and the new beginning starts with two at him (Pip and the guard) whom nobody has settled. Whether the alarm also fails to end for a player who walks away is not tried. For PEOPLE (town_fighters.gd), with T.
+
+test_fix_companions: FC9 red as a player begins, green with the old beginning, one run each. In the red one the companions' card had no row to talk (`comp_maren said nothing: button { }`). FC9 stands red on older pages from before the hall as well, so one run each proves nothing; not followed further.
 
 **test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
@@ -98,7 +100,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-10 pass, 8 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_hold.new, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
+11 pass, 8 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_hold.new, MY_COPY_hold.old, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -106,6 +108,7 @@ With REALM_TEST_AS_BEFORE=1:
 | MY_COPY_baker.old | PASS | 140 | 4.7 | 1 |
 | MY_COPY_dead.new | **red** | 246 | 5.1 | 1 |
 | MY_COPY_hold.new | **red** | 383 | 5.2 | 1 |
+| MY_COPY_hold.old | PASS | 307 | 5.0 | 1 |
 | MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
 | test_fix_companions | **red** | 253 | 4.9 | 1 |
