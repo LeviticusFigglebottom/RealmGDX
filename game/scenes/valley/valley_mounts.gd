@@ -1693,7 +1693,10 @@ static func is_saddle_words(text: String) -> bool:
 
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
+var _words_of := ""                     # whose words prompt_for gave last (the kind of its target)
+
 func prompt_for(slot: int) -> String:
+	_words_of = ""
 	var a := _actor(slot)
 	var mounting_now := a != null and a.anim != null and a.anim.mount_active()
 	if riding.has(slot):
@@ -1703,6 +1706,7 @@ func prompt_for(slot: int) -> String:
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
 	var kind := String(t.get("kind", ""))
+	_words_of = kind
 	if mounting_now and (a.anim._mclip == &"mount" or kind in ["mount", "bags"]):
 		return ""
 	match kind:
@@ -1719,7 +1723,7 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := String(named_now(prompt_for(_slot())))
-	if txt != "" and String(interact_target(_slot()).get("kind", "")) == "mount":
+	if txt != "" and _words_of == "mount":
 		_hers_ms = Time.get_ticks_msec()
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt

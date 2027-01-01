@@ -164,8 +164,8 @@ func _run() -> void:
 	await _frames(60)
 	var again := await _marta_says()
 	# Since 31 December Wilkin's matter is her first word to whoever has slept there; the words for a guest stand behind it.
-	var hers := str(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))
-	_ok("FN3", (first[0] in guest or hers.contains(first[0])) and not (second[0] in guest) and [first[0], second[0], again[0]].all(func(w: String) -> bool: return not _as_a_stranger(w)) and first[0] != second[0] and not third.is_empty(),
+	var watching := str(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))
+	_ok("FN3", (first[0] in guest or watching.contains(first[0])) and not (second[0] in guest) and [first[0], second[0], again[0]].all(func(w: String) -> bool: return not _as_a_stranger(w)) and first[0] != second[0] and not third.is_empty(),
 		"she speaks of the night or of what she watches her door for, once, and knows him after a load", [first, second[0], again[0]])
 	la.return_to_menu()
 	await _frames(6)
