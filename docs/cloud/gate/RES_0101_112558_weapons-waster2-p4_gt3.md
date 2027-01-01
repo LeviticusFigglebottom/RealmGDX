@@ -1,1 +1,10 @@
-# Result 0101_112558_weapons-waster2-p4_gt3 (taken by GT3, 11:31 UTC: test_viewmodel_coverage test_ai_round_three test_over_the_way test_post_feet test_one_mark test_prop_solids test_yard_lessons_near test_overhaul_p4_valley_world test_valley_life test_worn_tools)
+# Result 0101_112558_weapons-waster2-p4_gt3 (part, 9 to come, 11:33 UTC, by GT3)
+- branch: claude/prod-weapons-waster-p4 @ 31ef71c00; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_ai_round_three, test_one_mark, test_over_the_way, test_overhaul_p4_valley_world, test_post_feet, test_prop_solids, test_valley_life, test_worn_tools, test_yard_lessons_near.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_viewmodel_coverage | PASS | 56 | 3.6 | 2 |
