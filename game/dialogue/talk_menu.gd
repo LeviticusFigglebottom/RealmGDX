@@ -140,7 +140,7 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
 		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
-		if by.has(String(ru["class"])) and (sent or _holds(ctx, now, r, ru)):
+		if by.has(String(ru["class"])) and (sent and not bool(r.get("anybody", false)) or _holds(ctx, now, r, ru)):
 			var w := _worded(ctx, now, r, ru)
 			var cl := String(ru["class"])
 			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first

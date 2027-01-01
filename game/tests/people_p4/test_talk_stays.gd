@@ -9,6 +9,7 @@ extends SceneTree
 ##        unless somebody steps before it, and blows or
 ##        a fire end it with a word. (F8 and F9 of test_followups are the old room behind the door.)
 ##   ST6  a card to read stands aside while a villager speaks with him, and comes back after
+##   ST7  the cup she carries about the bar is set down while he speaks with her
 ##   (a house on fire, by the crew itself: test_sk_house_burns HB3)
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_stays.gd
 
@@ -87,6 +88,24 @@ func _hall(words: Dictionary) -> void:
 	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return String(m2[1]).begins_with("stood") or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
+	# She carries cups about the bar: while he speaks with her she has none in her hand.
+	var cups: Array = []
+	for keeps: bool in [false, true]:
+		ValleyResidents.planted_keeps_cup = keeps
+		for _w in 900:
+			if m.held_r == &"tankard" and m.phase == ValleyResidents.PH_AT:
+				break
+			await process_frame
+		var had := m.held_r
+		_near(vt, m.pos)
+		vt.talking_key = ""
+		vt.use_key(m.key)
+		await c.seconds(0.8)
+		cups.append([had, vt.is_open(), m.held_r])
+		vt.close()
+		await c.seconds(0.3)
+	ValleyResidents.planted_keeps_cup = false
+	_ok("ST7", cups == [[&"tankard", true, &""], [&"tankard", true, &"tankard"]], "the cup she carries is set down while he speaks with her; planted: it stays in her hand", cups)
 	# Her back to him when he speaks to her, eight times, through the turns of her habits: she comes round and looks at him, and the lens keeps its place.
 	var back: Array = [[], []]
 	var at_habit := 0
