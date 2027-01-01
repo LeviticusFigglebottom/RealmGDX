@@ -729,10 +729,13 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 		return
 	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
-		if hero.is_down() or hero.yielded or far > maxf(GIVE_UP_M, float(r.get("from_m", 0.0)) + 6.0) or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
+		if bool(r.get("refused", false)):                # he said no: standing there is no yes. He puts up what he has drawn, or kneels
+			r["drew"] = bool(r["drew"]) or _weapon_out(hero)
+		if hero.is_down() or hero.yielded or far > maxf(GIVE_UP_M, float(r.get("from_m", 0.0)) + 6.0) or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S and (not bool(r.get("refused", false)) or (bool(r["drew"]) and not _weapon_out(hero)))):
 			f["aggro"] = false
 			f["state"] = "idle"
 			f["state_t"] = 0.0
+			r["refused"] = false
 		return
 	if wants_him and far <= GIVE_UP_M:           # the warrant is his: he comes up to him and has his word (the arrest card)
 		if far > 2.3:
@@ -1078,6 +1081,38 @@ func _the_watch_comes(hero: RigActor) -> void:
 		r["told"] = true
 		_turn_on_him(r)
 		_say(a, "watch", 2)
+
+
+## Cloud X: he has said that he will not go quietly. The guard `key`, who holds his warrant and stands before him, fights. Words are over until
+## it is: `_go_on` ends it when he is down, kneels, is away, or has had a weapon out and put it up. False where there is no body for it.
+func refused(key: String) -> bool:
+	var res := _res()
+	var a := res.agent(key) if res != null and key != "" and _enc() != null else null
+	if a == null or planted_talks_on:
+		return false
+	var r: Dictionary = rows.get(a.eid, {})
+	r = _step_in(a) if r.is_empty() else r
+	if r.is_empty() or String((r["f"] as Dictionary)["state"]) == "floored":
+		return false
+	r["told"] = true
+	r["refused"] = true
+	r["drew"] = false
+	_still_s = 0.0
+	_turn_on_him(r)
+	_say(a, "watch", 2)
+	return true
+
+
+## Does this one fight him now?
+func fights(key: String) -> bool:
+	return rows.values().any(func(r: Dictionary) -> bool: return (r["a"] as ValleyResidents.Agent).key == key and bool((r["f"] as Dictionary)["aggro"]))
+
+
+static var planted_talks_on := false      # tests: a refusal is only a shove, and the guard asks again
+
+
+static func _weapon_out(hero: RigActor) -> bool:
+	return hero.weapon != null and is_instance_valid(hero.weapon) and not hero.rig.stowed
 
 
 func _run(a: ValleyResidents.Agent, to: Vector2, what: String) -> Dictionary:
