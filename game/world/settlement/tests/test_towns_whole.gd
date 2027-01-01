@@ -14,6 +14,8 @@ extends SceneTree
 ##   TW12 nobody's house or yard stands in a pool, and a quay is paved to its bank
 ##   TW15 the gardens are dug: beds in rows by a path, each within its garden
 ##   TW17 a castle with a wall stands on a mound, as high as its town's rank allows, and the way to each gate can be ridden
+##   TW21 no place of the country bears the name of a hand-written one (data/names/canon.json places)
+##   TW20 wherever a watch has its house there is a yard to drill on, told in the record with the room about it
 ##   TW19 a great town's old wall is open only where a street goes through it
 ##   TW18 along every road that leads to a town the grass is kept down where the town comes in sight
 ##   TW16 a quay's paving slopes to the bank without a stair
@@ -22,6 +24,7 @@ extends SceneTree
 ##   Planted, each named: a wall over the market, a second gate, a tower gone, a gate turned, a straight way, a crane asked for as a prop.
 ##   godot --headless --path game --script res://world/settlement/tests/test_towns_whole.gd [-- only=old_empire:1,dark_age:3]
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const DressProps := preload("res://world/settlement/dress/dress_props.gd")
@@ -401,7 +404,7 @@ func _run() -> void:
 		for sd in range(1, 5):
 			for p: String in PRESETS:
 				list.append("%s:%d" % [p, sd])
-	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": [], "TW10": [], "TW11": [], "TW12": [], "TW13": [], "TW14": [], "TW15": [], "TW16": [], "TW17": [], "TW18": [], "TW19": []}
+	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": [], "TW10": [], "TW11": [], "TW12": [], "TW13": [], "TW14": [], "TW15": [], "TW16": [], "TW17": [], "TW18": [], "TW19": [], "TW20": [], "TW21": []}
 	var seen := 0
 	var high := [0, 0]
 	var low := [0, 0]
@@ -410,16 +413,24 @@ func _run() -> void:
 		var d: RegionDesign = JourneyCountry.lay(int(j.get_slice(":", 1)), j.get_slice(":", 0), RegionSwitch.TOWNED)
 		var r := SettlementPlanner.rules_of(d)
 		for rec: Dictionary in d.settlement_recs:
+			if ValleyNames.place_apart(String(rec["name"])) != String(rec["name"]):
+				(bad["TW21"] as Array).append("%s %s is called %s" % [j, rec["id"], rec["name"]])
 			if not ["town", "city", "metropolis", "capital"].has(String(rec["tier"])):
 				continue
 			seen += 1
-			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec), "TW10": holes(d, rec), "TW11": scraps(rec), "TW12": pools(d, rec), "TW13": forks(d, rec), "TW14": undrained(d, rec), "TW15": undug(rec), "TW16": stairs(rec, func(p: Vector2) -> float: return d.sample_height(p.x, p.y), func(p: Vector2) -> bool: return sloped(d, p)), "TW19": torn(rec), "TW18": hidden(d, rec, GroundCarpet.kept_short), "TW17": sunk(d, rec, func(p: Vector2) -> float: return d.sample_height(p.x, p.y))}
+			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec), "TW10": holes(d, rec), "TW11": scraps(rec), "TW12": pools(d, rec), "TW13": forks(d, rec), "TW14": undrained(d, rec), "TW15": undug(rec), "TW16": stairs(rec, func(p: Vector2) -> float: return d.sample_height(p.x, p.y), func(p: Vector2) -> bool: return sloped(d, p)), "TW19": torn(rec), "TW20": idle(rec), "TW18": hidden(d, rec, GroundCarpet.kept_short), "TW17": sunk(d, rec, func(p: Vector2) -> float: return d.sample_height(p.x, p.y))}
 			var n := 0
 			for k: String in rows:
 				for line: Variant in rows[k]:
 					n += 1
 					(bad[k] as Array).append("%s %s" % [j, line])
 			print("     %s %s %s: %s, %d houses, %d quarters, %d gates, %d faults" % [j, rec["tier"], rec["name"], rec.get("founded_on", "-"), (rec["buildings"] as Array).size(), (rec.get(TownQuarters.KEY, []) as Array).size(), _gates(rec).size(), n])
+			var refused := {}                          # what the wall met on its way (Build.wall_part, Build.stops_wall)
+			for why: String in rec["misses"]:
+				if why.begins_with("wall_") or why.begins_with("cut_") or why == "open_road" or why == "drill_yard":
+					refused[why] = rec["misses"][why]
+			if not refused.is_empty():
+				print("       its wall met %s" % [refused])
 			if String(rec.get("culture", "")) == "clanfolk":
 				for b: Dictionary in rec["buildings"]:
 					if String(b["role"]) != "home":
@@ -430,9 +441,10 @@ func _run() -> void:
 			if sample.is_empty() and _gates(rec).size() > 0 and bare_ends(d, rec).is_empty() and not bare_ends(d, _towerless(rec)).is_empty():
 				sample = [d, rec]
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
-	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there", "TW10": "no hole in a yard", "TW11": "no scraps of the old wall", "TW12": "no pool by a house, quays paved to the bank", "TW13": "one gate before a fork", "TW14": "a town's ground is told as drained", "TW15": "the gardens are dug in beds", "TW16": "a quay slopes to its bank without a stair", "TW19": "the old wall has no hole but where a street goes through", "TW18": "who comes by the road sees the town over the grass", "TW17": "a castle stands over its town, and a horse walks up to it"}
+	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there", "TW10": "no hole in a yard", "TW11": "no scraps of the old wall", "TW12": "no pool by a house, quays paved to the bank", "TW13": "one gate before a fork", "TW14": "a town's ground is told as drained", "TW15": "the gardens are dug in beds", "TW16": "a quay slopes to its bank without a stair", "TW19": "the old wall has no hole but where a street goes through", "TW21": "no two places of one name with the hand-written ones", "TW20": "the watch has its yard", "TW18": "who comes by the road sees the town over the grass", "TW17": "a castle stands over its town, and a horse walks up to it"}
 	for k2: String in bad:
 		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()], "; ".join(PackedStringArray(bad[k2])))
+	_ok("P23", ValleyNames.place_apart("Draidor") == "Far Draidor" and ValleyNames.place_apart("Far Draidor") == "Far Draidor" and ValleyNames.place_apart("Zanodor") == "Zanodor", "a generated Draidor is the far one, every other name stays")
 	if high[0] > 0:
 		_ok("TW7", high[1] * 2 >= high[0] and low[1] * 4 <= low[0], "of the clans' homes %d of %d inside are tall, %d of %d outside" % [high[1], high[0], low[1], low[0]])
 	if sample.is_empty():
@@ -441,6 +453,27 @@ func _run() -> void:
 		_planted(sample[0], sample[1])
 	print("test_towns_whole: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(int(fails > 0))
+
+
+## The widest way from a piece of a row of wall to the next.
+static func _opening(ring: Array) -> float:
+	var out := 0.0
+	for i in ring.size() - 1:
+		var near := INF
+		for e1: Vector2 in SettlementAudit.ends(ring[i]):
+			for e2: Vector2 in SettlementAudit.ends(ring[i + 1]):
+				near = minf(near, e1.distance_to(e2))
+		out = maxf(out, near if near < 40.0 else 0.0)
+	return out
+
+
+## A watch with nowhere to drill (the lead, 1 January).
+static func idle(rec: Dictionary) -> Array:
+	var yard: Dictionary = rec.get("yard", {})
+	if not yard.is_empty():
+		return [] if float(yard["free_m"]) >= 2.0 else ["%s: its drill yard has %.1f m about it" % [rec["name"], yard["free_m"]]]
+	var watch := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return ["barracks", "watch_house", "watchtower"].has(String(b["type"])))
+	return ["%s: a %s and no yard (%s)" % [rec["name"], watch[0]["type"], rec["misses"]]] if not watch.is_empty() else []
 
 
 func _planted(d: RegionDesign, rec: Dictionary) -> void:
@@ -455,6 +488,24 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 		if String(w["side"]) == "gate" and w["pos"] == g["pos"]:
 			w["dir"] = (w["dir"] as Vector2).rotated(0.7)
 	_ok("P2", SettlementAudit.wall_faults(d, r3).size() > SettlementAudit.wall_faults(d, rec).size(), "planted: a gate turned off its road is named")
+	var road := func(m: float) -> bool: return m > 6.0 and m < 9.5
+	var left := SettlementCity.clear_parts(15.5, road)
+	_ok("P20", left.size() == 2 and left[1].x - left[0].y < 4.3 and left[0].x == 0.0 and left[1].y == 15.5, "a road through a piece of the wall takes its own width of it, not the piece", str(left))
+	var r20 := rec.duplicate(true)
+	r20.erase("yard")
+	_ok("P22", idle(r20).size() == 1, "planted: a town whose watch has no yard is named", str(idle(r20)))
+	# a road 4 m wide that goes through a straight wall at thirty degrees, no gate there
+	var way := Vector2(cos(PI / 6.0), sin(PI / 6.0))
+	var slant := func(p: Vector2) -> String: return "road" if absf(p.cross(way)) < 3.0 else ""
+	var ring: Array = [{"gate": false, "pos": Vector2(-10.0, 0), "dir": Vector2(0, 1), "sx": 1.0}, {"gate": false, "pos": Vector2(10.0, 0), "dir": Vector2(0, 1), "sx": 1.0}, {"gate": false, "pos": Vector2(0, 80.0), "dir": Vector2(0, -1), "sx": 1.0}]
+	var told: Array = []
+	var wide := _opening(ring)
+	var squared := SettlementCity.square_on(ring, 8.0, slant, func(w: String) -> void: told.append(w))
+	_ok("P24", wide > 9.0 and _opening(squared) <= SettlementCity.WAY_MOST_M and told.is_empty() and squared.all(func(w: Dictionary) -> bool: return slant.call(w["pos"]) == ""),
+		"a road through the wall at a slant: the wall goes on beside it until it stands square across (%.1f m, then %.1f)" % [wide, _opening(squared)], str(squared))
+	SettlementCity.square_on(ring, 8.0, func(p: Vector2) -> String: return "road" if absf(p.x) < 5.9 else "", func(w: String) -> void: told.append(w))
+	_ok("P25", told == ["open_road"], "planted: an opening nothing can narrow is counted", str(told))
+	_ok("P21", SettlementCity.clear_parts(15.5, func(_m: float) -> bool: return true).is_empty(), "planted: a piece with something on all of it is not built")
 	_ok("P3", bare_ends(d, _towerless(rec)).size() > 0, "planted: a wall's end without its tower is named")
 	var lost: Array = []
 	for st6: Dictionary in d.sites:

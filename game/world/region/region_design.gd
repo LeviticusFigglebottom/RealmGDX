@@ -15,6 +15,7 @@ extends ValleyLandscapeBuilder
 ## Every number is a double and every operation is + - * /, sqrt, floor or a comparison, in a fixed order:
 ## RegionDesignKernel (gdx/src/region) does the same arithmetic and must give the same bits (test_region_pages).
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
@@ -2888,6 +2889,9 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 						site["first"] = true
 				elif rev >= RegionSwitch.TOWNED:               # ... and from the number 5 on the near ones are the easy ones
 					SiteDungeonRoster.tell_ways(p)
+					for h: Dictionary in p.get("hamlets", []):
+						if not bool(h.get("hub", false)):
+							h["name"] = ValleyNames.place_apart(String(h.get("name", "")))
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
 	return make_plan(seed_v)
