@@ -1,6 +1,6 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:26 UTC, 4 to come)
-- branch: claude/cloud-t-as-player-p4; run on 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 03:17 UTC, 3 to come)
+- branch: claude/cloud-t-as-player-p4; run on 3260f088, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 4 pass, 3 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_inn_town, test_n_own_bar. test_inn_purse runs for 0101_022203_t-player2-key-p4.
 
@@ -20,6 +20,7 @@ From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_nig
 | test_flagon_own_hall | - | PASS | 344 | 4.7 | 0 | - | 3260f088 |
 | test_flagon_upper | - | PASS | 119 | 3.8 | 0 | - | 3260f088 |
 | test_flagon_look | - | PASS | 107 | 3.8 | 0 | - | 3260f088 |
+| test_flagon_night_counts | - | RED (exit 1) | 394 | 5.1 | 0 | - | eb1142ca |
 
 test_flagon_door, the failing lines:
 ```
@@ -33,4 +34,12 @@ test_flagon_door (as before), the failing lines:
 SLICE_WS2_FLAGON_DOOR_SUMMARY: passed=12 failed=1 total=13
 ```
 
-To come: test_flagon_night_counts, test_martas_room, test_inn_town, test_n_own_bar
+test_flagon_night_counts, the failing lines:
+```
+  [FAIL] FN1 :: a night taken at the door: in the morning it is Marta who wants something -- ["", false, false, [false, "flagon", { "at_flagon": 1 }, "active", "Look in at the Sunken Flagon."]]
+  [FAIL] FN3 :: she speaks of the night, once, and knows him after a load -- [["Wilkin? ... No. I\'m sorry, I took you for somebody else. Come in and sit down. I\'m Marta, this is my house."], "You\'re back. Sit down.", "You\'re back. Sit down."]
+  [FAIL] FN2 :: the same after F9 and after Continue -- [[false, "flagon", { "at_flagon": 1 }, "active", "Look in at the Sunken Flagon."], [false, "ask", { "at_flagon": 1, "spoke": 1 }, "active", "Ask Marta what is wrong."]]
+  [FAIL] FN5 :: planted: the night alone does not pass FN1, and a stranger's words are told apart -- Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.
+```
+
+To come: test_martas_room, test_inn_town, test_n_own_bar
