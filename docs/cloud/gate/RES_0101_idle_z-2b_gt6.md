@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 11 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 10 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **25 pass, 6 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **26 pass, 6 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -56,6 +56,7 @@ So the matter can be played to its end on the head and on 2b, by one press more;
 | test_db_loot_rules | c8fdc7b2 | pass | 44 | 3.7 | 0 |
 | test_n_tavern_e2e [--fixed-fps 60] | c8fdc7b2 | pass | 235 | 5.5 | 0 |
 | test_sk_river | c8fdc7b2 | pass | 279 | 5.4 | 0 |
+| test_hurt_and_fight | c8fdc7b2 | pass | 112 | 4.9 | 0 |
 | test_hamlet_play (the_named_head) | 66d7fd86 | **FAIL** rc=1 | 795 | 6.1 | 0 |
 | test_every_script_loads (2b_with_MQs_join) | 4b08fcdd | pass | 136 | 3.7 | 0 |
 | test_hamlet_play_gt6copy (where_is_the_question) | 66d7fd86 | **FAIL** rc=1 | 794 | 5.9 | 0 |
