@@ -273,13 +273,14 @@ func _meetings() -> void:
 		var place := wild.place_info(v, at)
 		wild._live[v.local_slot] = wild._make(v, row[0], wild.read_world(v, place), place, {}, 900 + _key, WildEncounters.now_min(v), at)      # HARNESS: set down here
 		await p.frames(30)
-		var side := Vector3(0.0, 0.0, -9.0)                     # on a side of them from which nothing hides it (a tree may stand anywhere)
+		var b: WildBestiary = null                              # on a side of them from which nothing hides it (a tree may stand anywhere)
 		for k in 16:
-			var d := Vector3(0.0, 0.0, -9.0).rotated(Vector3.UP, TAU * float(k) / 16.0)
-			if BeastFear._seen(v, at, LJ.ground(v, at + d)):
-				side = d
-				break
-		var b := await _beast(at + side)
+			var d := LJ.ground(v, at + Vector3(0.0, 0.0, -9.0).rotated(Vector3.UP, TAU * float(k) / 16.0))
+			if b == null and BeastFear._seen(v, at, d):
+				_key += 3
+				b = v.world.wild_monsters.raise_at("wolf", 1, d, _key)
+		if b == null:
+			b = await _beast(at + Vector3(0.0, 0.0, -9.0))
 		await p.frames(5)
 		if b == null:
 			_gate("FE8", false, "a beast beside them")
