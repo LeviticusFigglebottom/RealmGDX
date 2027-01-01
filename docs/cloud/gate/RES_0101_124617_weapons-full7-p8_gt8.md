@@ -1,4 +1,4 @@
-# Result 0101_124617_weapons-full7-p8_gt8 (FINAL, 13:14 UTC, by GT8)
+# Result 0101_124617_weapons-full7-p8_gt8 (FINAL, 13:15 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0746@f53def45; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -484,4 +484,8 @@ TALL FOE IN HALL: 7 checks, 1 failed
 **test_room_lens_places and test_room_lens did not run on f53def45 (no verdict): `close_lens_film.gd` does not parse.** Lines 204 and 207 say `RoomLens.before`, and that file does not know the name (`room_lens.gd` has no class_name; player_controller.gd and the tests make it by preload). Cure, two words: `PlayerController.RoomLens.before`, as test_tight_camera does. (A `const RoomLens` in the film might clash with the one in probe_lens_way.gd.) GT8 runs both suites now with just that mended, under the names `_mended`; the lens itself is f53def45's.
 
 **test_tall_foe_in_hall: TF1 red as on 081c7f1d, the same number** (the host without a view, corner, 3.0 m, 2.1 m tall, crest 6 % out). flagon_upper, gear_through_play, near_things, open_shoulder: green.
+
+**With the film file mended, on f53def45:**
+- **test_room_lens: green** (398 s, no script error).
+- **test_room_lens_places: RP8 is cured** (between the settle and the window he is seen on all 12 looks) **and RP9 proves it** (with the old fault planted he is lost there at the same 40 degrees). **New red, both in the delve: RP6, his own eyes 8 % of the ticks (5 allowed; 3 % on 081c7f1d with the same flags), and RP2, 7 changes (5 allowed; 4 on 081c7f1d).** It goes out to his eyes at four places: (-33.4, -3.3), (-34.2, -3.2), (-31.6, 0.0), (-34.2, -3.1). By the look of it the room that no longer counts is missed in the delve's narrow ways; one run each, so the numbers may move a little.
 
