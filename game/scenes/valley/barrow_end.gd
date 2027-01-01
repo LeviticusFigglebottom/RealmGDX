@@ -115,20 +115,22 @@ func use_at(pos: Vector3) -> String:
 	var flat := func(a: Vector3) -> float: return Vector2(a.x - pos.x, a.z - pos.z).length() if a.is_finite() and absf(a.y - pos.y) < 3.0 else INF
 	var dc: float = flat.call(chest_at)
 	var ds: float = flat.call(stone_at)
-	if dc <= CHEST_REACH_M and (dc <= ds or not opened()):
+	var fought := _fought_over(pos)
+	if not fought and dc <= CHEST_REACH_M and (dc <= ds or not opened()):
 		return "chest"
-	if ds <= STONE_REACH_M and not _in_a_fight() and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
+	if ds <= STONE_REACH_M and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
 		return "stone"
-	if pos.distance_to(way_out_at) <= WAY_OUT_REACH_M:
+	if not fought and pos.distance_to(way_out_at) <= WAY_OUT_REACH_M:
 		return "way_out"
 	return ""
 
 
-## Nobody reads a stone while its lord swings at him: its words wait till the fight is over (the chest's and the way out's do not).
-func _in_a_fight() -> bool:
-	var b: Variant = _world.get(&"barrow") if is_instance_valid(_world) else null
+## While its lord is up and fights nobody in his hall opens a chest or climbs away by one slip of the key (the lead, 31 December 2026).
+## From the other halls the way out stays open: who has fled him may leave.
+func _fought_over(pos: Vector3) -> bool:
+	var b: Variant = _world.get(&"barrow") if is_instance_valid(_world) else null      # theme-lint: ok (the name of a member)
 	var bl: DbBossLive = (b as DbBarrow).boss_live() if b is DbBarrow else null
-	return bl != null and bl.engaged and not bl.finished
+	return bl != null and bl.engaged and not bl.finished and (b as DbBarrow).room_at(DbBarrow.HERE, pos) == String(bl.card.room)
 
 
 func prompt(pos: Vector3) -> String:

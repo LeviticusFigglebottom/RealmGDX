@@ -2176,14 +2176,11 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 
 	var lx := int(pool_rec.cx)
 	var lz := int(pool_rec.cz)
-	var air := BarrowHalls.clear_air(plan)          # over the floor he fights on they hang short, by the side walls
-	var aside := ((hi.z - lo.z) if along_x else (hi.x - lo.x)) / 2 - 12 if air else 0
-	var by := Vector3i(lx - (36 if along_x else aside), hi.y - 1, lz - (aside if along_x else 36))
-	if air:
-		k.lantern(by, 1)                           # (the cold one is a white pane with no light round it, and burns on in the king's dark)
+	if BarrowHalls.clear_air(plan):                 # over the floor he fights on nothing hangs: from below a lamp is a pale square by the roof, and burns on in his dark
+		BarrowHalls.wall_lights(b, r, Vector2i(lx, lz), along_x)
 	else:
-		k.cold_lantern(by, 10)
-	k.lantern(Vector3i(lx + (36 if along_x else aside), hi.y - 1, lz + (aside if along_x else 36)), 1 if air else 8)
+		k.cold_lantern(Vector3i(lx - (36 if along_x else 0), hi.y - 1, lz - (0 if along_x else 36)), 10)
+		k.lantern(Vector3i(lx + (36 if along_x else 0), hi.y - 1, lz + (0 if along_x else 36)), 8)
 
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(11.0, 5.0, 11.0))
 	var fcount := 6 + int(profile.fungus_extra) * 2

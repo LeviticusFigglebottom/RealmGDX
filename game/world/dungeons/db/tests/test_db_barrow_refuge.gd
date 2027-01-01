@@ -5,6 +5,7 @@ extends SceneTree
 ##   RF2  a journey from before it has none, and its barrow is the same voxel for voxel; in a new one nobody lives otherwise for it
 ##   RF3  the door is a wall for bodies and for the dwellers' ways until it is opened; opened, it is no wall; it is saved and loaded
 ##   RF4  who stands before it is offered the key there; a voice behind it takes prompt and key over
+##   RF6  somebody lives between that door and the way out: he who shut himself in has a reason
 ##   RF5  the way back is clear once nobody lives in the halls between it and the way out, and not before
 ## Planted: RP1 a chamber whose doorway was never cut is not walked into.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_barrow_refuge.gd
@@ -38,6 +39,10 @@ func _place(seed_v: int, theme: StringName) -> Dictionary:
 	return {seed = seed_v, built = built, lint = w, reach = w.reach, pre = pre, found = DbBarrow.survey(built, w.reach, pre.layout.occupants)}
 
 
+static func _on_the_way(who: Array, u: Dictionary) -> int:
+	return who.filter(func(o: Dictionary) -> bool: return (u.back as Array).has(String(o.room_id))).size()
+
+
 func _homes(p: Dictionary) -> Array:
 	return (p.pre.layout.occupants as Array).map(func(o: Dictionary) -> String: return "%s@%s" % [o.id, o.cell])
 
@@ -51,6 +56,8 @@ func _run() -> void:
 	var unclean: Array = []
 	var wrong: Array = []
 	var moved: Array = []
+	var unkept: Array = []
+	var empty_before := 0
 	var hosts := {}
 	var sizes := {}
 	var many := 0
@@ -74,11 +81,19 @@ func _run() -> void:
 				RegionSwitch.play(RegionSwitch.MOUTHS)
 				var q := _place(sd, th)
 				RegionSwitch.play(RegionSwitch.GROUNDED)
-				if _homes(p) != _homes(q) or p.found.seat != q.found.seat:
+				var a := _homes(p)
+				var b := _homes(q)
+				var other := range(a.size()).filter(func(i: int) -> bool: return a[i] != b[i]) if a.size() == b.size() else range(99)
+				if other.size() > 1 or other.size() == 1 and not String(a[other[0]]).contains("goblin") or p.found.seat != q.found.seat:
 					moved.append(sd)
+				empty_before += int(_on_the_way(q.pre.layout.occupants, u) == 0)
+			if _on_the_way(p.pre.layout.occupants, u) == 0:
+				unkept.append([th, sd, u.host])
 	_ok(none.is_empty(), "RF1 every barrow of %d has its chamber, and its floor is walked to" % many, "none %s; hosts %s; sizes %s" % [none, hosts, sizes])
 	_ok(unclean.is_empty() and wrong.is_empty(), "RF1 the place walks clean, and the king is never on the way to it", "%s %s" % [unclean, wrong])
-	_ok(moved.is_empty(), "RF2 nobody lives otherwise for it, nor does the king sit elsewhere", str(moved))
+	_ok(moved.is_empty(), "RF2 nobody lives otherwise for it but one of the goblins, nor does the king sit elsewhere", str(moved))
+	_ok(unkept.is_empty(), "RF6 somebody lives between his door and the way out", "nobody in %s" % str(unkept))
+	_ok(empty_before > 0, "RP6 planted: where nobody was moved for it RF6 is red", "%d of %d" % [empty_before, SEEDS.size()])
 	_old(home, theme)
 	_planted(home, theme)
 	_live(vs, home, theme)
@@ -102,14 +117,23 @@ func _old(seed_v: int, theme: StringName) -> void:
 	var hall: Dictionary = (now.plan as DungeonGrammar.Plan).rooms[&"hero_room"]      # (his ceiling is clear now: from a man's height up it may differ)
 	var hlo: Vector3i = hall.lo
 	var hhi: Vector3i = hall.hi
+	var old_lights: Array = was.anchors.torches
+	var new_lights: Array = (now.anchors.torches as Array).filter(func(t: Vector3) -> bool: return not old_lights.has(t))
+	_ok(new_lights.size() <= 2 and new_lights.all(func(t: Vector3) -> bool: return t.x >= hlo.x and t.x < hhi.x and t.z >= hlo.z and t.z < hhi.z),
+		"RF2 the only new lights are two torches on the king's own walls, where his lamps hung", str(new_lights))
+	var by_torch := 0
 	var sz := a.get_size()
 	for y in sz.y:
 		for z in sz.z:
 			for x in sz.x:
 				if a.get_voxel(x, y, z) != b.get_voxel(x, y, z) and (x < lo.x or y < lo.y or z < lo.z or x >= hi.x or y >= hi.y or z >= hi.z) \
 						and not (y >= int(hall.floor_y) + 34 and x >= hlo.x and x < hhi.x and z >= hlo.z and z < hhi.z):
-					other += 1
-	_ok(other == 0 and a.get_data() != b.get_data(), "RF2 and beside the chamber the new barrow is the old one", "%d voxels differ elsewhere" % other)
+					var at := Vector3(x + 0.5, y + 0.5, z + 0.5)
+					if new_lights.any(func(t: Vector3) -> bool: return Vector2(t.x - at.x, t.z - at.z).length() <= 3.0 and at.y <= t.y and at.y >= t.y - 10.0):
+						by_torch += 1                # (the torch's own iron and stick hang a hand lower than that)
+					else:
+						other += 1
+	_ok(other == 0 and a.get_data() != b.get_data(), "RF2 and beside the chamber the new barrow is the old one", "%d voxels differ elsewhere, %d are the torches' own" % [other, by_torch])
 
 
 func _planted(seed_v: int, theme: StringName) -> void:

@@ -179,6 +179,23 @@ static func record_in_sim(session: Object, slot: int, c: Dictionary) -> int:
 	var sim: Variant = session.call(&"ensure_boss_sim", slot)
 	if sim == null:
 		return 0
+	(sim as Object).set(&"told_by_the_place", true)      # (one card says it all when a lord falls: DbBossLive._finish)
+	var out := _in_sim(session, slot, c, sim as Object, arch)
+	(sim as Object).set(&"told_by_the_place", false)
+	return out
+
+
+## What he carried away of the lord of `site_id` that has a name of its own ("" for nothing).
+static func relic_of(session: Object, site_id: String) -> String:
+	var dh: Variant = session.get(&"deed_history") if session != null else null
+	for i in range((dh as Array).size() - 1, -1, -1) if dh is Array else []:
+		var e: Variant = (dh as Array)[i]
+		if e is Dictionary and String((e as Dictionary).get("deed_kind", "")) == "site_dungeon_boss_relic" and String(e.get("site_id", "")) == site_id:
+			return String(e.get("relic", "")) if bool(e.get("ok", false)) else ""
+	return ""
+
+
+static func _in_sim(session: Object, slot: int, c: Dictionary, sim: Object, arch: String) -> int:
 	var ch: Variant = session.get(&"chronicle")
 	var epithet := String(c.name).trim_prefix(String(c.given)).strip_edges()
 	var r: Dictionary = (sim as Object).call(&"record_live_kill", "site:" + String(c.site_id), arch, String(c.name),
@@ -193,7 +210,7 @@ static func record_in_sim(session: Object, slot: int, c: Dictionary) -> int:
 	if free and led is ItemLedger and (led as ItemLedger).is_slot_active(slot):
 		var cr: Dictionary = (sim as Object).call(&"claim_relic", slot, int(r.boss_id), led, ch)
 		_history(session, {"tick": tick(session), "slot": slot, "settlement_id": 0, "deed_kind": "site_dungeon_boss_relic", "source": "db_bosses",
-			"site_id": String(c.site_id), "boss_name": String(c.name), "relic_item_id": int(cr.get("relic_item_id", 0)), "ok": bool(cr.get("ok", false))})
+			"site_id": String(c.site_id), "boss_name": String(c.name), "relic": relic_name, "relic_item_id": int(cr.get("relic_item_id", 0)), "ok": bool(cr.get("ok", false))})
 	return 1
 
 

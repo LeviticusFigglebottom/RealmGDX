@@ -74,18 +74,21 @@ func _halls() -> void:
 		var occ := DungeonOccupants.plan(built, w.reach, sd)
 		if not (occ.errors as Array).is_empty():
 			homes_bad.append([sd, occ.errors])
+		var out_there := 0                     # who camps before the shut chamber's door (DungeonOccupants._post_a_guard): one, and there
 		for o: Dictionary in occ.occupants:
 			if String(o.species) == "goblin_tribe":
 				var near := false
 				for u: Dictionary in plan.burrows:
 					near = near or Vector3(o.cell).distance_to(Vector3(u.home)) < 12.0
 				if not near:
+					out_there += 1
+				if not near and (out_there > 1 or String(o.room_id) != String(plan.refuge.get("host", ""))):
 					homes_bad.append([sd, o.id, o.cell])
 	_ok("H1", lint_bad.is_empty(), "%d seeds walk clean: every room, stair and the hoard reached, 2 m of headroom" % SEEDS.size(), str(lint_bad))
 	_ok("H2", small.is_empty() and low.is_empty(), "The warren and the spider's hollow are 9 x 9 m and over 4 m high", "small %s low %s" % [str(small), str(low)])
 	_ok("H3", least_open >= 0.98, "Their middle 6 x 6 m stands open", "least open share %.3f" % least_open)
 	_ok("H4", overlap.is_empty() and burrows_min >= 3, "Rooms and burrows never run into one another; at least three burrows", "%s, fewest burrows %d" % [str(overlap), burrows_min])
-	_ok("H5", homes_bad.is_empty(), "Every goblin starts in a burrow of the warren", str(homes_bad))
+	_ok("H5", homes_bad.is_empty(), "Every goblin starts in a burrow of the warren, but one before the shut chamber's door", str(homes_bad))
 	_space()
 	var a := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
 	var b := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
