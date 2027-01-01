@@ -1,6 +1,6 @@
-# Result 0101_125308_interface-pq1-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_125308_interface-pq1-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-interface-p4 @ 00abe216; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 12:57 UTC: test_every_script_loads, test_pad_first_hour, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
@@ -18,6 +18,7 @@
 | test_pad_first_hour | 00abe216 | **FAIL** rc=8 | 457 | 5.9 | 0 |
 | test_sk_sheet_live | 00abe216 | **FAIL** rc=1 | 267 | 5.4 | 0 |
 | test_sk_tree_page | 00abe216 | pass | 169 | 5.4 | 0 |
+| test_ten_screens_host [--fixed-fps 30] | 00abe216 | pass | 60 | 3.7 | 0 |
 
 **test_pad_first_hour** @ 00abe216 (rc=8, 457 s)
 ```
