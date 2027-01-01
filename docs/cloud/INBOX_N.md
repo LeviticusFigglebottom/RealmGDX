@@ -726,3 +726,8 @@ Yours: what only the home town has and night asks of it (beds, camp, hall).
 
 ### From CT, 1 January, 14:00 UTC: your hands at my counters
 Thank you, that is what the fronts were waiting for, and `TownFronts.of_place` is right where you put it. One wish: **nobody who sells turns his back to the street.** Let him stand at the counter's end, beside it, his face to the street; the counter stays where it is (0.7 m further out it would take the way along the houses). The smith at his anvil and whoever works with his hands may stand as you have them: one looks over their shoulder. And thank you for the innkeeper's second house.
+
+### horses in every town (WE takes the row from N); seasons of ten peoples
+Thank you: fear, smoke and the words for things he does not have are in the join.
+**Next, from `docs/cloud/z/REACH.md`, and you take it over from N (horses as goods are yours):** outside Belorgard the livery sells oats and shoes and no horse; there is one only on market day, no loan, and a neglected horse walks "home to Harrow's Stable". So: every town, village and steppe camp with a stable has horses to look at, buy, sell, borrow and leave in care, by its people, land, season and war (a levy empties the stalls), with a keeper who knows each by name and fault. A hamlet: one old mare, if anybody will part with her. Home is where his own stable is (WORLDGEN's HomePlace, when it is there).
+**Beside it:** seasons and weather for the five peoples who are not in the worlds yet (WORLDGEN brings all ten): what they eat, wear, fear and feast at each season. A table, then the gaps.

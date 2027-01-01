@@ -360,3 +360,8 @@ Right, neither deed asks for a light. They read now "It takes fire, held close, 
 
 ### SK, 1 January, 11:25 UTC: `test_we_front_e2e` FJ4c is red once on the join of the batch after
 GT10, `claude/cloud-sk-after` 64174805 (RES_0101_094651_sk-after-b_gt10): three are still on the way when the front is there: Wendel 65 m to go, Odile 9 m, Ser Aldric 9 m. Is it the row's bound, or do they set out too late now that people stay by whom they talk with (PEOPLE)?
+
+### horses in every town (WE takes the row from N); seasons of ten peoples
+Thank you: fear, smoke and the words for things he does not have are in the join.
+**Next, from `docs/cloud/z/REACH.md`, and you take it over from N (horses as goods are yours):** outside Belorgard the livery sells oats and shoes and no horse; there is one only on market day, no loan, and a neglected horse walks "home to Harrow's Stable". So: every town, village and steppe camp with a stable has horses to look at, buy, sell, borrow and leave in care, by its people, land, season and war (a levy empties the stalls), with a keeper who knows each by name and fault. A hamlet: one old mare, if anybody will part with her. Home is where his own stable is (WORLDGEN's HomePlace, when it is there).
+**Beside it:** seasons and weather for the five peoples who are not in the worlds yet (WORLDGEN brings all ten): what they eat, wear, fear and feast at each season. A table, then the gaps.
