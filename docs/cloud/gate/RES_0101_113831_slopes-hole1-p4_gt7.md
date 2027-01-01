@@ -1,5 +1,5 @@
 # RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 11:54 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 11:56 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -45,6 +45,7 @@
     - FAIL OG ct mushroom_hollow, level on wood, 361 m2: earth 2, of it heaped 2; water 0; bank on falling land 79
     - FAIL OG ct oracle_cave, level on cliff, 440 m2: earth 38, of it heaped 35; water 0; bank on falling land 205
     - FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; water 0; bank on falling land 628
+    - base fab4e31a8: still to run
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
