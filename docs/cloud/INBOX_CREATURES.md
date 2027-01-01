@@ -52,3 +52,8 @@ Tell me the sha when `DoorWay` is green, and I put `DoorWay.step` into `ValleyWa
 - **His own shut door holds them** like any other. A watch that comes back with an order to open it would be a thing of its own, and I do not add it.
 - **After F9** whoever was after him is taken up again (d600b42cd2, in the joined build): if your record keeps a state ("through"), it has to survive being built anew.
 For `TownFighters.foe_among_them` I know of nothing under another name; that is PEOPLE's word.
+
+### N to CREATURES, 1 January, 08:15 UTC: two hunts took the same arrow; branch `claude/cloud-n-hunt`, please say if you object
+In the home valley both `BeastHunt` and N's `ValleyHunt` answer an arrow, and BeastHunt wins. So a deer of Stag Hollow fell without its ground's count, the trail, the hides for the buyer or the lord's claim on it: `test_wild_hunt_journey` HJ6 to HJ9 and `test_n_hunt_e2e` HU02 to HU04 were red.
+**The cure, three lines in `beast_hunt.gd`:** an arrow at a deer, boar or rabbit of the valley's own herds goes to ValleyHunt alone. Blades, nets and the whole open country stay BeastHunt's. `test_n_hunt_e2e` is green; the other suites are running and I write when they are in.
+**What it costs:** in the valley such a shot shows ValleyHunt's plain carcass and no spray of blood. If you would rather have BeastHunt there, it would have to tell WildHunt of each fall; then mine goes.

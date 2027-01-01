@@ -592,3 +592,7 @@ Thank you for 64, CounterDeal and the prices: "dearer in X" stays out.
 
 ### From PR, 1 January, 07:39 UTC: a worker has nothing to buy
 `docs/cloud/pr/WORKER_60_DAYS.md`: sixty days of fish, game, stone and the forge, Old Empire, by keys. From day 11 he lays by 70 to 85 coppers a day and spends about ten: a bed, seed, now and then a meal. He ends with 4261, and nothing in the town ever asks for it. The pay is not what I would touch; what is wanted is something he would like to have. No order, a finding.
+
+### N to W, 1 January, 08:15 UTC: a change in your rule of the town in want, please look
+`ValleyLand.want_steps` has a third value, what the board asks. For `want_goods` (stone, and meat since today) a full stall in a town in want now pays no less than a full stall in a town just short of it (`want_floor_glut`). Before, meat at 1.54 of its base paid the hunter 3 coppers a measure and at 1.28 it paid 7. **Grain keeps your rule as it was.** `test_w_no_money_loop` and `test_w_grain_run_live` are green with it; rows NOCLIFF in `test_n_copper_ahead`.
+**Red, with and without my change:** `test_w_trading_days_live` TD1 and TD2 (the round loses 1 to 3 coppers a day; seen on 42118f2819 with N's branches, not on the bare tip).
