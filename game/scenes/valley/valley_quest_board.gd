@@ -306,6 +306,9 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
 			out.insert(i, row)
 			i += 1
+		for row: Dictionary in PlaceAskers.of(session).board_rows(slot):      # and who wants a place under the hills ended
+			out.insert(i, row)
+			i += 1
 	return out
 
 
@@ -385,6 +388,8 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
 	if quest_id.begins_with(HamletBook.QUEST):           # cloud MQ: a village's own notice, met there
 		return ValleyHamlets.accept(session, slot, quest_id)
+	if quest_id.begins_with(PlaceAskers.QUEST):
+		return PlaceAskers.of(session).accept(slot, quest_id)
 	if quest_id.begins_with(WaysDown.PREFIX):            # cloud PR: the journal says whom to hear out
 		var heard := WaysDown.hear(session, slot, quest_id.trim_prefix(WaysDown.PREFIX)) and WaysDown.write_journal(session, slot)
 		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}  # l10n: ok (a log line)

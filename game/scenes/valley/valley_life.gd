@@ -69,6 +69,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("named", ValleyNamed.new())  # cloud MQ: the day after, somebody names what he did (game/world/matters)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
 	add_provider("open_sky", ValleyOpenSky.new())  # cloud WE: heat, lightning on a height, gales and the signs of them in the open country (scenes/valley/we)
+	add_provider("place_askers", PlaceAskerTalk.new())  # cloud MQ: who wants a dungeon place ended (game/quests/place_askers.gd)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("pleas", ValleyPleas.new())  # cloud MQ: the people a notice is about, and the deed done with them (game/world/pleas)
 	add_provider("plots", PlotLife.new())  # cloud U plot: the realm's plot as people who come to the player (game/world/realm/plot_life.gd)

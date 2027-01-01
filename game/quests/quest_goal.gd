@@ -79,6 +79,9 @@ static func row_keys(qid: String) -> Array[String]:
 		return [ValleyHamlets.DO + h + ":", ValleyHamlets.ASK + h + ":", ValleyHamlets.ERRAND + h + ":"]
 	if ValleyErrands.is_errand_quest(qid):
 		return [ValleyErrandTalk.PREFIX + "say:" + qid.trim_prefix(ValleyErrands.ERRAND_PREFIX) + ":", "hook:turn_in:"]
+	if qid.begins_with(PlaceAskers.QUEST):
+		var site := qid.trim_prefix(PlaceAskers.QUEST).get_slice("#", 0)
+		return [PlaceAskerTalk.PREFIX + "done:" + site + ":", PlaceAskerTalk.PREFIX + "ask:" + site + ":", PlaceAskerTalk.PREFIX + "take:" + site + ":", PlaceAskerTalk.PREFIX + "no:" + site + ":"]
 	return []
 
 

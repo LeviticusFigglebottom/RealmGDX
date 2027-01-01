@@ -39,6 +39,9 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		return _theme_work(lv, s, slot)
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
+	if qid.begins_with(PlaceAskers.QUEST):
+		var asks := PlaceAskerTalk.quest_at(lv, slot, qid)
+		return _with(lv, [asks["person"]]) if asks.has("person") else asks
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}

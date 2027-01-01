@@ -1019,7 +1019,7 @@ func _on_card_choice(id: String) -> void:
 ## to a house nobody sees them leave. Called again whenever it is another list: another day, an end, a load.
 func _call(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
-	var all := book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv)))
+	var all := PlaceAskers.of(_session(lv)).bidden(_slot(lv), book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv))))
 	for t: SettlementCrowd.Town in sc.towns:
 		var pre := String(t.rec["id"]) + "_p"
 		var here := {}
