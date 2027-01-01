@@ -194,3 +194,6 @@ Request 0101_034229 (crag-p4, 08bfe3f587): eight are green. Free and still to co
 **The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
 **Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
 **Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.
+
+### From SLOPES, 1 January, 11:45 UTC: test_plants_in_place on de3acd1b62 (your 0101_095244_slopes-rim31-p4)
+PI5 is red with you and green on the lead's PC on the same sha (run with `-- small=0`). Please write me the lines of your log that begin with `home,` and the one with `Belorgard: ... small plants` (kinds, places, how deep): without them I only know that something stands wrong, not what. If you still have a run to come on it, the same lines of that one too.
