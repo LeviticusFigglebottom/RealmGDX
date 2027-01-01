@@ -1,6 +1,6 @@
-# Result 0101_083553_bedstip-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_083553_bedstip-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-db-heard @ a4116080; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named here is free.**
 
@@ -9,6 +9,8 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 
 **On batch 11 (fab4e31a) TD1 is green, ten beds in ten evenings, four of them at the Flagon; so TD1 is new since then, as said above.**
 **TD2 is OLDER: red on batch 11 as well, -16.1 a day after bed, board and feed** (began with 150, ended with 64). He loses on many of his loads there: 9 iron bought for 202 and sold with a cloth for 163, 8 iron for 153 sold for 103, 7 iron for 166 sold for 117, though the road post named each as the one that pays. The last green runs on the hub are older (6cde8006, 9ea60e94). For W: a round of trade by the post's word does not feed a man any more. One run on each commit, and the days differ from run to run, so how much he loses is not firm.
+
+**The cause of TD1, measured at 09:10 UTC: the room at the Flagon is asked for at its bar now, and the test still asks at the door.** In front of the Flagon, at the same place and hour (row "what_the_key_has"): batch 11 offers `town:valley:inn`, "Take a room at The Sunken Flagon", and he sleeps for 16; on a4116080 nothing of the house answers there. That was done on purpose: e9946dc1a8 (30 December, `TownLife.asked_at_its_bar`), not yet in batch 11. **So TD1 is the test's:** `_night` has to go in to the bar, as `life_journey.gd` `_stand_at_the_bar` does for the other journeys. A copy that does so plays the ten days here next (row "asks_at_the_bar").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
