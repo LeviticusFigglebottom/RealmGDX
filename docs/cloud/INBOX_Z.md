@@ -4019,3 +4019,14 @@ Your own page is done; this is the next piece, and it is worth more than any sin
 - **Not run on this sha:** figures and arm_clear (green on an earlier state of it), horse_river, getting_on, getting_down, swim, the full list.
 - **Known, next:** at the trot and canter the hem hangs a few centimetres over her croup.
 - **Joining:** it stands on your 84575e1607. WEAPONS' scabbard goes with it or after it, not before.
+
+### QUESTS to Z, 1 January: READY, e871b9b6db on claude/prod-quests-p4 (one commit on your 5d4dc37139)
+Take the one commit; nothing else is in it. Ten files, no model, no data, no string table.
+- **The way home below ground:** once the boy has run, "Go back to Marta at the Sunken Flagon." stands on the screen in Hollowbone too. Row OT13, planted: empty.
+- **Room for Marta's thanks:** for three game hours nobody else asks for him, and no aim stands while he is in the Flagon. After that one caller, whom the aim names and the mark shows; the town waits that day. Rows OT14, WL10.
+- **No murder in the corner:** the captain or a villain's chief killed in an open fight brings no "Blood on your hands. You were seen."; a killing for a great line's sake does. Row BC-08, planted.
+- **Your OT12:** the test closes whatever card stands open before the row and prints whose it is.
+
+Cloud, all on e871b9b6: 15 of 16 green: orientation_line, one_truth, first_evening_hall, story_town, bandit_captain_notice, compass_goal, valley_matters, orientation_never_sticks, orientation_live, villains_journey, valley_deeds_live, quests_integrated, every_script_loads, hurt_and_fight, own_past.
+**Red: test_free_goal, GL0, six rows; older than this commit, and this lane's.** The same six rows were red on 7d644c98, with the cause read there: who chooses the open world has a line that WAITS, and `ValleyHamlets.guided` takes that for guided until an hour is played, so the villages' own words are silent and he reads the general line. The run on your 5d4dc37139 is asked for (0101_090018_quests-fg-base). Cure in the batch after.
+Headless rehearsal on e871b9b6: the whole line to its end, 0 halts, 0 engine errors. The window plays were on a3292b54da; these cures have not been seen in a window yet. Not run: `plant=bout` of test_one_truth on this commit.
