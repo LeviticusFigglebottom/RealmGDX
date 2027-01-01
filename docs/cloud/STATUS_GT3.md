@@ -1466,3 +1466,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:20 UTC: GT3 takes of 0101_002012_worldgen-s1-p4 (15e1e5b9): test_towns_whole test_every_script_loads. Results in RES_0101_002012_worldgen-s1-p4_gt3.md.
 - 2027-01-01 00:22 UTC: GT3 takes of 0101_002126_quests-xx (62d87455): test_db_barrow_e2e test_wagon_and_boy. Results in RES_0101_002126_quests-xx_gt3.md.
 - 2027-01-01 00:22 UTC: GT3 takes of 0101_002121_quests-uu (edaa4de8): test_to_the_crag test_hurt_on_the_way test_orientation_live. Results in RES_0101_002121_quests-uu_gt3.md.
+- 2027-01-01 00:22 UTC: GT3 takes of 0101_002150_interface-build6-p4 (c46dc4d6): test_hurt_and_fight test_every_script_loads test_hub_window_rule. Results in RES_0101_002150_interface-build6-p4_gt3.md.
