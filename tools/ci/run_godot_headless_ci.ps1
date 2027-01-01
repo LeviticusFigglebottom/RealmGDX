@@ -950,6 +950,7 @@ $godotSuites = @(
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
     @{ Name = "test_envoy_bearer"; Script = "res://tests/war/test_envoy_bearer.gd" },
     @{ Name = "test_siege_task"; Script = "res://tests/war/test_siege_task.gd" },
+    @{ Name = "test_siege_newcomer"; Script = "res://tests/war/test_siege_newcomer.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
     @{ Name = "test_war_worlds_same"; Script = "res://tests/war/test_war_worlds_same.gd" },
     @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },

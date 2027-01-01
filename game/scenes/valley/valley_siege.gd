@@ -37,6 +37,7 @@ extends Node3D
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
+const _FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const NODE_NAME := "ValleySiege"
 const WORKS_HALF_M := 10.0          # half the breadth of the works across the besiegers' way (_wall_at looks so far to each side)
 const META := &"valley_siege_state"
@@ -469,8 +470,17 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 		"ev_seen": int((s.get(&"chronicle") as Object).call(&"event_count")) if s.get(&"chronicle") is Object and (s.get(&"chronicle") as Object).has_method(&"event_count") else 0}
 	if forced:
 		st.siege["forced"] = 1
-	_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))], true)
+	_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))] + _where_the_lines_are(), true)
 	(s as Object).call(&"sync_all")
+
+
+## Where somebody who wants to help has to go (cloud W: the siege was cried, and nothing said that there is anything to be done about it).
+## "" to a ruler in it, whose captains ask him themselves.
+func _where_the_lines_are() -> String:
+	if command == null or command.side(local_slot()) != "":
+		return ""
+	var d := dir()
+	return " " + words("where") % _FreeGoal.way_words(Vector2.ZERO, Vector2(d.x, d.z))
 
 
 ## outcome: "taken", "sacked" (stormed and left), "yielded" (a peace came with the siege all but done) or "raised".

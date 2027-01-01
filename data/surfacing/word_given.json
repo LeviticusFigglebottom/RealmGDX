@@ -60,6 +60,8 @@
     "aim_for": "Go at the walls of {town} with the host of {realm}, at the siege lines.",
     "aim_for_waits": "The ladders are down for today. Be at the siege lines again tomorrow.",
     "why": "The host of {realm} lies before the walls, no cart goes in, and the siege is {done} in a hundred done.",
+    "why_new": "The host of {realm} lies before the walls, and no cart goes in.",
+    "why_for_new": "The host of {realm} pays whoever goes at the walls with it.",
     "why_for": "The host of {realm} pays whoever goes at the walls with it. The siege is {done} in a hundred done.",
     "if_late": "The walls give way, and {realm} holds {town}.",
     "if_late_for": "Without you it takes them longer.",

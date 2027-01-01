@@ -205,6 +205,7 @@ static func _siege(s: ValleySession, slot: int, now: int) -> void:
 		var theirs := String(ss.get("sided", "")) == "besiegers"
 		var side := "_for" if theirs else ""
 		var a := _siege_args(s, sg)
+		var why := word("siege", "why" + side + ("_new" if int(a["done"]) < 10 else ""), a)
 		var aim := "aim" + side
 		if not theirs and int(ss.get("truce_until_tick", -1)) > now:
 			aim = "aim_truce"
@@ -213,11 +214,12 @@ static func _siege(s: ValleySession, slot: int, now: int) -> void:
 			aim += "_waits"
 		if s.quest_log.accepted_entry(slot, qid).is_empty():
 			s.quest_log.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "realm", "settlement_id": int(sg.sid), "settlement_name": a["town"],
-				"player_linked": true, "surfaces": {"title": word("siege", "title", a), "objective": word("siege", aim, a), "journal_full": word("siege", "why" + side, a)}}, now)
+				"player_linked": true, "surfaces": {"title": word("siege", "title", a), "objective": word("siege", aim, a), "journal_full": why}}, now)
+			s.quest_log.pin_quest(slot, qid)                # he went to the lines himself: a host at the gates stands before a bed for the night
 		if not _open(s, slot, qid):
 			continue
 		s.quest_log.set_objective(slot, qid, word("siege", aim, a))
-		s.quest_log.set_task(slot, qid, {"aim": word("siege", aim, a), "who": word("siege", "who" + side, a), "why": word("siege", "why" + side, a), "scale": PlayerQuestLog.SCALE_TOWN,
+		s.quest_log.set_task(slot, qid, {"aim": word("siege", aim, a), "who": word("siege", "who" + side, a), "why": why, "scale": PlayerQuestLog.SCALE_TOWN,
 			"due": -1, "if_late": word("siege", "if_late" + side, a)})
 	for q: String in _active(s, slot, "siege_"):
 		if on.has(q):
