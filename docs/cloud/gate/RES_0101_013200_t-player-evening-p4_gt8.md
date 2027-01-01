@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 5 to come, 01:55 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 6 to come, 01:55 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -51,4 +51,9 @@ SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=3 failed=2 total=5
 **Taken by GT8, 01:35 UTC: test_first_evening, test_first_evening_keys, test_first_evening_hall, test_evening_by_mouse, test_to_the_crag, test_first_half, test_orientation_card_moves_on, test_first_ten_minutes.** What is not named here is free.
 
 **test_first_evening_keys: red at its first step, FE1** "from New Journey to the taproom by W and E". The keys brought him to the Flagon's door in ten of the game's minutes, and there the HUD had no prompt at all ("to the door: keys; the prompt: [empty]"); four times E did nothing, and the suite ended with 0 of 1. The same suite was green on people's 2621ee87 and c91375b2 yesterday evening, where E took him in. It runs twice more: `again`, and `as_before` (REALM_TEST_AS_BEFORE=1).
+
+**The cause of both reds, read in the code: the tests ask for the old room, the game is right.** In a journey with the new hall `FlagonDoor.on_step()` answers false first of all (`if own_hall(): return false`, "an open door: one walks in"), so at that door there is no prompt and E does nothing, and there is no scene `inn` to change to.
+- test_first_evening_keys: `_enter()` presses E at the door and waits for another active_world: FE1. Nothing after it was played.
+- test_first_ten_minutes: TM02, the same: `action_context_interact()` at the door, then it waits for `active_scene_id == "inn"`. TM01 and TM09 are green.
+So by the rule of 3260f088 ("a test of the old room asks for it by name") these two must ask for it by name, or walk in as test_first_evening_hall does, which is green here. The `as_before` runs follow as the proof.
 
