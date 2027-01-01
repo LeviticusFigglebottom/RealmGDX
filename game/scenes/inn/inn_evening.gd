@@ -2924,6 +2924,7 @@ func _process(delta: float) -> void:
 	var tales_open := is_inn_tales_gear_open()
 	sync_modal_input_state()
 	_dialogue_camera(talking)
+	_called_away()
 	talk_scenes.tick(delta)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
@@ -3567,6 +3568,19 @@ func _show_talk(resp: Dictionary) -> void:
 	panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
 	_offered = resp if bool(resp.get("turned", false)) else talk_scenes.dress(resp)
 	panel.show_response(talk_scenes.page(_offered, opening))
+
+
+## Whoever must fight, flee or put out a fire ends the talk and says so.
+func _called_away() -> void:
+	var n: RigActor = bubble.npcs.get(talk_npc) if panel != null and panel.visible and talk_npc > 0 else null
+	if n == null or bool(_offered.get("closed", false)) or ResidentTalk.planted_mute:
+		return
+	var mode := StringName(n.get(&"mode"))
+	if not mode in [&"fight", &"flee", &"fire"]:
+		return
+	panel.close()
+	var says: Array = TalkMenu.doc()["called_away"]["fire" if mode == &"fire" else "fight"]
+	BarkLabel.spawn(bubble, n.global_position + Vector3.UP * 1.9, String(says[posmod(talk_npc, says.size())]), 3.4, 90, talk_npc)
 
 
 ## Speak to somebody of the room: on their scene when one is theirs, else as usual.

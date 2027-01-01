@@ -25,6 +25,7 @@ const BURNT_AT := 30.0
 var burnt := Callable()                # (ValleyResidents.Agent, harm) -> void
 var _heat := {}                        # resident id -> harm taken from the fire so far
 var _call_t := 0.0
+var called := Callable()               # (ValleyResidents.Agent) -> void: who is in a talk is wanted at the fire
 var caster: ValleySpellCaster
 var residents: ValleyResidents
 var _was := {}                      # resident id -> where the crew's brain had them a step ago
@@ -82,6 +83,8 @@ func _call(site: ValleyMatterSite, burning := false) -> void:
 			continue
 		if caster.residents.has(a.eid) and (not burning or String((caster.residents[a.eid] as Dictionary).site) == site.site_id):
 			continue
+		if burning and called.is_valid() and a.pos.distance_to(site.xf.origin) <= ValleySpellCaster.RESIDENT_REACH_M:
+			called.call(a)
 		if burning and (a.hidden_as_duelist or residents.external_hold.has(a.eid)):
 			continue
 		if a.phase != ValleyResidents.PH_WALK and a.phase != ValleyResidents.PH_AT:

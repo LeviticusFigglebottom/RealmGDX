@@ -481,7 +481,7 @@ func _trouble(npc: int) -> Array:
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
 		if String(t.rec["id"]) == _cur:
 			for line: String in PlaceTroubles.talk_lines(host, player_slot, int(t.rec.get("settlement_id", 0))):
-				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad"})
+				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad", "fresh": true, "trouble": true})
 	return out
 
 
@@ -615,6 +615,11 @@ func _speaker_looks(yaw: float) -> void:
 		a.talk_look = yaw
 
 
+func _head_of(key: String) -> Vector3:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a.pos + Vector3.UP * 1.95 if a != null else Vector3.INF
+
+
 func _hold_begin() -> bool:
 	var sc := crowd()
 	return sc != null and sc.hold(held_key, true)
@@ -625,6 +630,12 @@ func _hold_tick(dt: float) -> void:
 	var a := sc.agent(held_key) if sc != null else null
 	var p := _player_body()
 	if a == null or p == null:
+		return
+	if _stood == Vector3.INF:
+		_stood = a.pos
+	elif Vector2(a.pos.x - _stood.x, a.pos.z - _stood.z).length() > AWAY_M:      # led off by others, who hold them now: not ours to let go
+		held_key = ""
+		called_away(talking_key, "other")
 		return
 	if sc.sits(a):
 		return                       # the head comes round, the bench does not

@@ -998,6 +998,11 @@ const GIVES_WAY := ["matters", "habits"]      # who holds a resident only to say
 static var planted_no_way := false            # tests only: a quarrel goes on in the middle of his talk
 
 
+func _head_of(key: String) -> Vector3:
+	var a := _residents().agent(key) if _residents() != null else null
+	return a.pos + Vector3.UP * 1.95 if a != null else Vector3.INF
+
+
 func _hold_begin() -> bool:
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
@@ -1025,8 +1030,10 @@ func _hold_tick(dt: float) -> void:
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null or not _talk_slots(r, _held_eid).has(player_slot):
-		_held_eid = 0                # another holder took them over (the watch's pursuit): leave them be
+		var by: Variant = r.external_hold.get(a.eid, null) if a != null else null
+		_held_eid = 0                # another holder took them over (the watch's pursuit, a fight): leave them be
 		held_key = ""
+		called_away(talking_key, "fight" if by is Dictionary and (by as Dictionary).has("town_fight") else "other")
 		return
 	a.speed_now = 0.0
 	# Two players talking to one resident: the lowest slot is faced.

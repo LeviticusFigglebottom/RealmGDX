@@ -94,11 +94,11 @@
  "groups": {"lessons": "talk.menu.lessons", "goods": "talk.menu.goods"},
  "said_first": {
   "doc": "How pressing a line is when a talk opens: the most pressing is said after the greeting, the others wait for the next talk (KEEP_DAYS). A kind that is not here counts as 50. everyday: made anew each time, so it is not kept.",
-  "rank": {"arrest": 0, "grave": 1, "witness": 2, "crime": 2, "personal_tie": 3, "hook": 10, "request": 10, "errand": 12, "maud": 14, "fresh": 8, "deed": 9, "memory": 9, "onward": 16, "villain": 16, "pleas": 18, "stories": 18, "site": 20, "needs": 20, "hamlet": 20, "matters": 24, "remember": 30, "news": 32, "voice": 55, "town": 60, "place": 70, "tic": 90},
+  "rank": {"arrest": 0, "grave": 1, "witness": 2, "crime": 2, "personal_tie": 3, "hook": 10, "request": 10, "errand": 12, "maud": 14, "fresh": 8, "deed": 9, "memory": 9, "onward": 16, "villain": 16, "pleas": 18, "stories": 18, "site": 20, "needs": 20, "hamlet": 20, "matters": 24, "remember": 30, "news": 32, "voice": 31, "town": 60, "place": 70, "tic": 90},
   "together": [["hook", "request"]],
   "everyday": ["place", "voice", "town", "tic", "greet"],
   "not_a_childs": ["place", "news", "remember", "matters", "needs", "site", "villain", "onward", "pleas", "hamlet", "stories", "deed", "deed_consequence", "regard"],
-  "greets": ["greet", "personal_tie"],
+  "greets": ["greet", "personal_tie", "remember"],
   "most_words": 35
  },
  "trades": {
@@ -126,6 +126,11 @@
  "numbers": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"],
  "tens": ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"],
  "go_on": ["Go on, then.", "Ask. I'll tell you if I mind.", "What do you want to know?", "If it's quick.", "I've got ears. Go on.", "You may ask. I may not know.", "All right. What is it?", "Ask away, it costs nothing."],
+ "called_away": {
+  "fire": ["Fire! I have to go.", "That's smoke. I'm needed there.", "There's a house on fire! Come and help, or stand aside."],
+  "fight": ["Not now. Look out!", "Get back! They mean it."],
+  "other": ["I have to go. Walk with me, if you like.", "I'm wanted over there. Another time."]
+ },
  "go_on_kid": ["Ask me something hard.", "I know lots of things. Ask.", "Is it a secret?", "You can ask. I might not tell."],
  "never_mind": ["Then I'll get on.", "As you like.", "Suit yourself.", "Well, you know where I am.", "That was easy.", "Another time, then."],
  "where_to": ["Where do you want to go?", "Lost? It happens. Where to?", "Tell me what you're after.", "What are you looking for?"],

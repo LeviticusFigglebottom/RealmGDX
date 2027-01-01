@@ -6,7 +6,7 @@ extends SceneTree
 ##   MU3  no (Charm), (Bribe), (Threaten) about nothing; no small talk; a child is asked what a child knows
 ##   MU4  a question answered is gone for the day; nobody gives the same answer twice in a day
 ##   MU5  every row that does something (a bed, a lesson, a licence, the map, the stable, work) can still be reached
-##   MU6  as a talk opens: a greeting and one thing more; what is left is said another time
+##   MU6  as a talk opens: a greeting and one thing more, or news and a word of their own; what is left is said another time
 ##   MU7  the way to a door: told by what one passes, and marked where the door is
 ##   MU8  the table knows every row
 ##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
@@ -162,9 +162,9 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 	_hello(r)
 	var other := {}
 	for k: String in kinds:
-		if not (k in ["greet", "personal_tie"]):
+		if not (k in ["greet", "personal_tie", "remember"]):
 			other["hook" if k == "request" else k] = true
-	if other.size() > 1 or kinds.count("greet") > 1:
+	if other.size() > (2 if other.has("news") and other.has("place") and not kinds.has("greet") else 1) or kinds.count("greet") > 1:      # (or news and a word of their own, without a greeting)
 		_wrong("MU6", [who, kinds])
 	_judge(talk, who)
 	var seen := _reach(talk, who)

@@ -484,12 +484,36 @@ func _stand_yaw(at: Vector3, listener: Vector3) -> float:
 	return float(shot["face_yaw"]) if shot.has("face_yaw") and _shot_speaker_key == held_key else ResidentTalk.yaw_toward(at, listener)
 
 
+static var planted_mute := false           # planted fault: who is taken from a talk runs off without a word, and the window stands open
+const AWAY_M := 0.75                       # the hold moves nobody: who is so far from where they stood has been taken by others
+var parted := ""                           # what the last one who was called away said (tests)
+var _stood := Vector3.INF
+
+
+## Whoever he talks with stays until the talk ends. Only a fire, blows or a call for help end it, and then they say so.
+func called_away(key: String, why: String) -> void:
+	if planted_mute or key == "" or key != talking_key or not is_open():
+		return
+	var at := _head_of(key)
+	close()
+	var says: Array = TalkMenu.doc()["called_away"][why]
+	parted = String(says[posmod(key.hash() + int(Time.get_ticks_msec() / 1000), says.size())])
+	if at != Vector3.INF:
+		BarkLabel.spawn(self, at, parted, 3.4, 90, posmod(key.hash(), 1 << 30) + 1)
+
+
+## Above the head of whom he talks with (INF: no body).
+func _head_of(_key: String) -> Vector3:
+	return Vector3.INF
+
+
 func _start_hold() -> void:
 	if held_key != "" and held_key != talking_key:
 		_stop_hold()
 	if held_key != "" or talking_key == "" or not is_open():
 		return
 	held_key = talking_key
+	_stood = Vector3.INF
 	if not _hold_begin():
 		held_key = ""
 

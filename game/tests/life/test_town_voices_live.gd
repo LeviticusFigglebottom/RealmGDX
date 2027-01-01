@@ -62,7 +62,6 @@ func _run() -> void:
 			var said := {}
 			var greets := {}
 			var see := 0
-			var weighty := 0
 			if day == 0:
 				at_door.append(await _at_door(rec, tw))
 			if day == 0 and customer.is_empty():
@@ -97,11 +96,12 @@ func _run() -> void:
 					if a.age == "child" and String(l.get("kind", "")) in ["town", "news"]:
 						grown.append(text)
 				talk.close()
-				var lines: Array = r.get("lines", [])
-				if own == "" and lines.any(func(l: Dictionary) -> bool: return not String(l.get("kind", "")) in ["greet", "remember", "town", "place"]):
-					weighty += 1                     # (one thing at a time: news, a matter or a need of theirs is said alone; the talk's menu of 31 Dec)
-					print("  %s | day %d | %s says what weighs more: %s" % [rec["name"], day, a.name, str(lines.map(func(l: Dictionary) -> String: return "[%s] %s" % [l.get("kind", ""), l.get("text", "")])).left(260)])
+				var why := _weighs(r.get("lines", []), "s%d" % int(rec["settlement_id"])) if own == "" else ""
+				if why != "":                                   # said alone, and true here at this moment: nothing else lets anybody off
+					print("  %s | day %d | %s speaks of the %s instead" % [rec["name"], day, a.name, why])
 					continue
+				if own == "":
+					print("  %s | day %d | %s has no word of their own: %s" % [rec["name"], day, a.name, str(r.get("lines", [])).left(300)])
 				if own == "" or said.has(own) or String(before.get(a.key, "")) == own:
 					twice.append("%s day %d: %s: %s" % [rec["name"], day, a.name, own])
 				said[own] = true
@@ -109,8 +109,6 @@ func _run() -> void:
 				see += int(_names_somewhere(own, String(rec["name"]), talk, tw))
 				print("  %s | day %d | %s (%s, %s): %s" % [rec["name"], day, a.name, a.age, a.r["role"], own])
 			n_place = maxi(n_place, n)
-			if weighty * 4 > n:
-				twice.append("%s day %d: %d of %d have no word of their own" % [rec["name"], day, weighty, n])
 			if see * 3 < n:
 				few.append("%s day %d: %d of %d" % [rec["name"], day, see, n])
 		places += int(n_place >= 8)
@@ -193,6 +191,19 @@ func _at_door(rec: Dictionary, tw: SettlementCrowd.Town) -> String:
 			return "bad: %s in %s" % [b2["keeper"], b2["name"]]
 	print("  %s: %d keepers spoken to within their houses" % [rec["name"], inside])
 	return "ok"
+
+
+## What may be said in the place of a word of their own, and only while it is so: a fire, plague or war here now, the ruler's fall. Else "".
+func _weighs(lines: Array, sid: String) -> String:
+	var now: Array = (ValleyLife.of(c.v).provider("townlife") as TownLife).crises_at(c.v, sid)
+	for l: Dictionary in lines:
+		if bool(l.get("trouble", false)):
+			for k: String in ["fire", "plague", "war", "siege"]:
+				if k in now:
+					return k
+		if l.has("fate") and TownFates.of(c.v.session).any(func(f: Dictionary) -> bool: return int(f["event"]) == int(l["fate"])):
+			return "ruler's fall"
+	return ""
 
 
 ## Buys one thing at a kept stall of the place, by E and the card's button. (STAGED: the purse.)

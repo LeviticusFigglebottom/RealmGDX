@@ -1,0 +1,126 @@
+extends SceneTree
+## Whoever he talks with stays until the talk ends; who is called away by others says so, and the window closes.
+##   ST1  the country: one on his way and one behind a stall, spoken to while an hour passes, stand where they stood
+##        (the valley's street, stall and home: test_talk_face_valley V3; the hamlet: H3; the Flagon: test_followups F8)
+##   ST2  the valley: a fight takes her from the talk: she says so, the talk is over, and the fight keeps her
+##   ST3  the country: one led off by the watch says so, and the watch keeps him
+##   ST4  planted: without the rule both run off with the window open
+##   (a fire: test_sk_house_burns HB3)
+##   godot --headless --path game --script res://tests/people_p4/test_talk_stays.gd
+
+const LC := preload("res://tests/life/life_country.gd")
+
+var _passed := 0
+var _failed := 0
+var c: RefCounted
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _ok(gid: String, cond: bool, what: String, detail: Variant = "") -> void:
+	_passed += int(cond)
+	_failed += int(not cond)
+	print("  [%s] %s :: %s -- %s" % ["PASS" if cond else "FAIL", gid, what, str(detail).left(600)])
+
+
+func _near(talk: ResidentTalk, at: Vector3) -> void:
+	c.v.world.teleport_player(c.v.player_actor, at + Vector3(1.2, 0.1, 0.0))
+	talk.parted = ""
+
+
+func _run() -> void:
+	c = LC.new()
+	await c.boot_seed(self, "stays", 1, {})
+	var v: LivingValley = c.v
+	await c.pass_to_hour(10.0)
+	if ValleyOrientation.of(v) != null:
+		ValleyOrientation.of(v).choose("begin")
+	await c.seconds(1.0)
+	var words: Dictionary = TalkMenu.doc()["called_away"]
+
+	var vt := ValleyTalk.of(v)
+	var res := vt._residents()
+	var she := res.agent("orin_forge")
+	var fights: Array = []
+	for mute: bool in [false, true]:
+		ResidentTalk.planted_mute = mute
+		_near(vt, she.pos)
+		await c.seconds(0.3)
+		vt.talking_key = ""
+		var opened: bool = vt.use_key("orin_forge")
+		await c.seconds(0.5)
+		res.external_hold[she.eid] = TownFighters.HOLD
+		await c.seconds(0.5)
+		fights.append([opened, vt.is_open(), vt.parted, res.external_hold.get(she.eid, null) == TownFighters.HOLD])
+		vt.close()
+		res.external_hold.erase(she.eid)
+		await c.seconds(0.3)
+	ResidentTalk.planted_mute = false
+	_ok("ST2", fights[0][0] and not fights[0][1] and fights[0][2] in words["fight"] and fights[0][3], "taken by a fight she says so, and the talk is over", fights[0])
+
+	var rec: Dictionary = {}
+	for r: Dictionary in SettlementServices.design_of(v).settlement_recs:
+		await c.into(r)
+		if SettlementTalk.of(v) != null and SettlementTalk.of(v).crowd() != null and not SettlementTalk.of(v).crowd().live_towns().is_empty():
+			rec = r
+			break
+	var talk := SettlementTalk.of(v)
+	var sc := talk.crowd()
+	var tw: SettlementCrowd.Town = sc.live_towns()[0]
+	var stood: Array = []
+	for want: String in ["walking", "stall"]:
+		var a: SettlementCrowd.Agent = null
+		for _i in 40:
+			for x: SettlementCrowd.Agent in tw.agents:
+				if a == null and (x.phase == SettlementCrowd.PH_WALK and x.age != "child" if want == "walking" else SettlementCrowd.at_stall(x)):
+					a = x
+			if a != null:
+				break
+			await c.seconds(1.0)
+		if a == null:
+			stood.append([want, "nobody"])
+			continue
+		_near(talk, a.pos)
+		var resp: Dictionary = talk.talk_to_key(a.key)
+		await c.seconds(0.3)
+		var from := a.pos
+		for _i in 6:
+			ValleyOrientation.pass_minutes(v, 10)
+			await c.seconds(0.6)
+		stood.append([want, not resp.is_empty(), talk.is_open(), talk.talking_key == a.key, snappedf(a.pos.distance_to(from), 0.01)])
+		talk.close()
+		await c.seconds(0.3)
+	_ok("ST1", stood.size() == 2 and stood.all(func(s: Array) -> bool: return s.size() == 5 and s[1] and s[2] and s[3] and float(s[4]) < 0.2), "in the country an hour passes, and who is spoken to stands where he stood", stood)
+
+	var led: Array = []
+	var who: SettlementCrowd.Agent = null
+	for x: SettlementCrowd.Agent in tw.agents:
+		if who == null and x.phase == SettlementCrowd.PH_AT and x.age != "child" and not sc.sits(x):
+			who = x
+	for mute: bool in [false, true]:
+		if who == null:
+			break
+		ResidentTalk.planted_mute = mute
+		_near(talk, who.pos)
+		var opened: bool = not talk.talk_to_key(who.key).is_empty()
+		await c.seconds(0.3)
+		who.phase = SettlementCrowd.PH_WALK                 # as ValleyWatchPursuit._take does
+		sc.hold(who.key, true)
+		for _i in 120:
+			who.pos += Vector3(0.0, 0.0, 1.5 / 60.0)
+			who.pos2 = Vector2(who.pos.x, who.pos.z)
+			await physics_frame
+		led.append([opened, talk.is_open(), talk.parted, who.held])
+		talk.close()
+		sc.send_back(who.key)
+		await c.seconds(0.3)
+	ResidentTalk.planted_mute = false
+	_ok("ST3", led.size() == 2 and led[0][0] and not led[0][1] and led[0][2] in words["other"] and led[0][3], "led off by the watch he says so, and the watch keeps him", led)
+	_ok("ST4", fights[1][0] and fights[1][1] and fights[1][2] == "" and led.size() == 2 and led[1][1] and led[1][2] == "", "planted: without the rule the window stands open", [fights[1], led])
+	print("TALK STAYS: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
+	await c.end("TALK STAYS")
+	quit(mini(_failed, 1))

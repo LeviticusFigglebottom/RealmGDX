@@ -87,6 +87,22 @@ func _ask(id: String) -> bool:
 	return true
 
 
+var asks := [0, 0]                 # how many had news for him, and with how many of them the question stood there
+
+
+func _there_is_a_question(who: String) -> bool:
+	var talk := ValleyTalk.of(v)
+	var news: bool = (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking)
+	if not _on_page("topic:rumours") and _on_page("menu:questions"):
+		await _ask("menu:questions")
+	var there := _on_page("topic:rumours")
+	asks[0] += int(news)
+	asks[1] += int(news and there)
+	if news and not there:
+		print("has news and is not asked: ", who)
+	return there
+
+
 func _on_page(id: String) -> bool:
 	return (ValleyTalk.of(v).last_response.get("page", []) as Array).any(func(m: Dictionary) -> bool: return String(m.id) == id)
 
@@ -154,7 +170,7 @@ func _go() -> void:
 			told += 1
 			teller = key
 			print("unasked, %s: %s" % [a.speaker, " / ".join(hello)])
-		elif asked == "" and await _ask("topic:rumours"):
+		elif asked == "" and await _there_is_a_question(a.speaker) and await _ask("topic:rumours"):
 			var news := _said()
 			if _names(news, who):
 				asked = key
@@ -165,6 +181,7 @@ func _go() -> void:
 				u.check((not again.is_empty() and not _names(again, who)) if more else not (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking), "FR04 not told twice", [more, again])
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])
+	u.check(asks[0] > 0 and asks[1] == asks[0], "FR04 while there is news the question stands there", asks)
 	u.check(asked != "", "FR03 asked for news, a person tells it by name", met)
 	# ---- the save
 	var before := TownFates.of(v.session)
