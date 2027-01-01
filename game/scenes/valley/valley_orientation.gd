@@ -1168,6 +1168,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		f = {}
 	match String(name):
 		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
+		"leads": return not closed                                 # TalkScenes: the line goes before every other matter and never waits
 		"over": return closed or WilkinLine.over(f)
 		"howe_here": return l != null and l.howe_site() != ""
 		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
