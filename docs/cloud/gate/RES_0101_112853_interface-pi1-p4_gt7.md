@@ -1,10 +1,10 @@
 # RES 0101_112853_interface-pi1-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 11:46 UTC. claude/prod-interface-p4 6c440cba1. **Taken by GT7, 11:34 UTC: test_awareness_eye, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 11:48 UTC. claude/prod-interface-p4 6c440cba1. **Taken by GT7, 11:34 UTC: test_awareness_eye, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
-**[ERR] in test_awareness_eye is my box's fault, not yours:** my tree had import notes of three sounds of another branch (pe_door_scratch) lying in it. Taken out, and the suite runs again here.
-**AE8 is red all the same:** at text size 1.75 the eye's top is at 656.0, its place begins at 658.0: 2 px above it. Across it lies inside.
+**AE8 is red, twice alike:** at text size 1.75 the eye's top is at 656.0, its place begins at 658.0: 2 px above it. Across it lies inside.
+**[ERR] in the first run was my box's fault, not yours:** import notes of another branch's sounds (pe_door_scratch) lay in my tree. Taken out, and it is gone in the second run.
 
 ## Red
 - `test_awareness_eye` rc 2, 147 s, 0 SCRIPT ERROR, peak 4798 MB, 1 beside at start

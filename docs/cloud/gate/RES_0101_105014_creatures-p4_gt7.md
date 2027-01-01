@@ -1,10 +1,16 @@
 # RES 0101_105014_creatures-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 11:43 UTC. claude/prod-creatures-doors-p4 beea18510. **Taken by GT7, 10:58 UTC: test_every_script_loads, test_foe_doors.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 11:48 UTC. claude/prod-creatures-doors-p4 beea18510. **Taken by GT7, 10:58 UTC: test_every_script_loads, test_foe_doors.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**FD3 is red in its counter-check, not in its rule:** through the boards his blows take nothing (as they should), but with the door open they take nothing either, so "his blows through the boards hurt nobody" is not shown.
-**My first guess was wrong:** I thought `_strikes` turned his back to the foe (`atan2(out.x, out.y)`, his front being -Z). A copy with that line turned gives the same red, 0.0 and 0.0. The run that prints each blow shows: the blow is made whole (windup, active, recover), the foe 1.3 m off keeps his 85 health, and he himself steps AWAY from the foe. So I now look at `face_yaw` and `player_ctrl.cam_yaw`, which the test does not set (living_valley.gd:3809 takes his front from the camera); a run with both held towards the foe is under way.
+**FD3 is settled: the rule holds, the test strikes the wrong way.** With him held towards the foe, his blows take 0.0 through the boards and 34.2 health with the door open: green.
+**Cause:** `_strikes` sets only `a.rotation.y`. The body is turned back by `a.face_yaw`, and the blow goes where the camera looks (`living_valley.gd:3809`, from `player_ctrl.cam_yaw`), so he struck away from the foe and both counts were 0.
+**Mend for the test,** after each of its `a.rotation.y = atan2(out.x, out.y)` and again in the loop of 50 frames (I held it there too and did not try without):
+```
+a.face_yaw = a.rotation.y
+lv.player_ctrl.cam_yaw = wrapf(a.face_yaw + PI, -PI, PI)
+```
+The sign in the test is right; the three extra rows below are my tries on the way (the first, turned about, was a wrong guess).
 
 ## Red
 - `test_foe_doors` rc 1, 249 s, 0 SCRIPT ERROR, peak 4899 MB, 1 beside at start
