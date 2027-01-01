@@ -1,8 +1,10 @@
-# Result 0101_125601_worldgen-h1-p4_gt4 (FINAL)
+# Result 0101_125601_worldgen-h1-p4_gt4 (part, 13:06 UTC, 1 to come)
 - branch: claude/prod-worldgen-five-try50-p4; run on da13fddb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has both.**
+**Every script loads on da13fddb; test_home_place has two red rows, HP2b and HP4.** By the code, and being tried in my copy now:
+- **HP4:** `mouth()` asks `deep.has(s["kind"])`, but a site of the plan is always of the kind "dungeon"; what `poi_origin` lists (crypt, abandoned_mine, ...) stands under `s["poi"]`.
+- **HP2b:** `basin()` reads `design.landmarks`; the country's own are empty, the basin's stand in `design.bel.landmarks`.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -38,3 +40,5 @@ PASS ES0 4414 scripts load  []
 PASS ES0b no script on the known list loads by now (take it off)  []
 PASS ES1 planted: a script that calls what is not there is caught
 ```
+
+To come: test_home_place (trial: two words changed in home_place.gd)
