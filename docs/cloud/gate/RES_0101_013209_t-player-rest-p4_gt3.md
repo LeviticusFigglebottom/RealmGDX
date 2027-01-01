@@ -1,1 +1,13 @@
-# Result 0101_013209_t-player-rest-p4_gt3 (taken by GT3, 02:01 UTC: test_hungry_night test_sleep_frame test_first_morning test_z_first_hour test_q6_morning_errand test_defeat_frame test_town_trade_rooms test_pleas_left test_war_brought test_voice_lines)
+# Result 0101_013209_t-player-rest-p4_gt3 (part, 5 to come, 05:37 UTC, by GT3)
+- branch: claude/cloud-t-as-player-p4 @ eb1142ca4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_defeat_frame, test_pleas_left, test_town_trade_rooms, test_voice_lines, test_war_brought.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**All of this list is GT3's, and it plays on f20781d58c** (T's newest: the same game as eb1142ca43, the journeys read a telling card and go on), not on 3260f0880a. Any that is red runs again with REALM_TEST_AS_BEFORE=1.
+
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_q6_morning_errand
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_q6_morning_errand | PASS | 175 | 5.1 | 1 |
