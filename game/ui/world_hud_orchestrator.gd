@@ -436,14 +436,14 @@ func _eb_calendar_toasts() -> void:
 	# 3B. The journal's pop-up: a task begun, moved on or ended (ui/hud/task_card.gd)
 	task_card = TaskCardT.new()
 	task_card.held = is_hud_suppressed
-	task_card.chime = _chime_task
+	task_card.chime = chime_task
 	hud_root.add_child(task_card)
 	_pm("eb.calendar_toasts")
 
 
 ## The pop-up's one sound (a method and no lambda: the card may outlive this node, tools/op_lint/lambda_lint.py).
 ## Begun, moved on, done and lost have each their own (audio/deed_sounds.json).
-func _chime_task() -> void:
+func chime_task() -> void:
 	play_ui_foley(StringName("task_" + String(task_card.current().get("kind", "moved"))))
 
 

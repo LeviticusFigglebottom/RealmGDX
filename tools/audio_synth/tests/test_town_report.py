@@ -52,3 +52,19 @@ def test_what_covers_what():
 def test_a_beast_without_a_body_is_counted():
     b = {"c": "wolf_growl_1", "k": "beast", "db": -40.0, "m": 5.0, "me": 5.0}
     assert t.sums([look(0, [b | {"body": False}, b | {"body": True}])])["% of the beasts' voices and steps within 15 m without a body"] == 50.0
+
+
+def test_more_than_five_near_ones_is_told():
+    hit = [src("step", m=3.0 + i / 10, me=3.0, at=[10.0, 10.2]) | {"c": c} for i, c in enumerate(["pe_step_dirt_common_2", "pe_gear_pack_3"])]
+    spread = [src("work", m=4.0, me=4.0, at=[3.0 * i, 0.0]) for i in range(5)]
+    far = src("voice", m=12.0, me=11.0, at=[40.0, 0.0])
+    s = t.sums([look(0, hit + spread + [far, src("bed")]), look(0.25, hit + spread[:3] + [far])])
+    assert s["near ones at once, sounds within 10 m"].endswith("/ 7") and s["near ones at once, things"].endswith("/ 6"), "a step and its gear are one thing"
+    assert s["looks with more than five near sounds / things"] == "1 / 1"
+    assert t.things([src("work", m=4.0, me=4.0, at=[0.0, 0.0]), src("work", m=4.0, me=4.0, at=[0.0, 8.0])]) == 2, "equally far off is not the same spot"
+
+
+def test_the_table_of_bodies_and_distances():
+    w = t.where([look(0, [NEAR, AFAR, src("bed")]), look(0.25, [src("voice", m=6.0, me=5.0, body=False)])])
+    row = next(x for x in w.splitlines() if x.startswith("| voice"))
+    assert "| 100 | 100% | 67% | 3.4 / 5.0 / 7.4 |" in row, row

@@ -677,6 +677,29 @@ def task_lost(n, rng):
     return x, 0.12
 
 
+def quill(x: np.ndarray, at: float, dur: float, rng, up: float = 1.0) -> None:
+    """One stroke of a quill, `up` over 1: a lighter one."""
+    m = int(dur * SR)
+    put(x, breath(m, rng, 2300 * up, 6800 * up) * ramp(m, (0, 0), (0.2, 1), (0.7, 0.55), (1, 0)) * (1 + 0.5 * np.sin(g.TWO_PI * 62 * up * np.arange(m) / SR)), at, 1.1)
+
+
+def aim_done(n, rng):
+    """The line on the screen, with no card: what it asked is done. One stroke of the quill beside it, and a fingertip on the board."""
+    x = np.zeros(n)
+    quill(x, 0.0, 0.09, rng, 1.15)
+    put(x, oak(rng, 1.5, 0.75), 0.17, 1.0)
+    return x, 0.08
+
+
+def aim_changed(n, rng):
+    """The line asks another thing now: a fingertip on it, low, and it is struck through with two strokes. (The strokes alone went under in the rain.)"""
+    x = np.zeros(n)
+    put(x, oak(rng, 0.85, 0.8), 0.0, 1.0)
+    quill(x, 0.13, 0.11, rng)
+    quill(x, 0.29, 0.15, rng, 0.85)
+    return x, 0.06
+
+
 def several(base: str, count: int, row: tuple) -> dict:
     return {f"{base}_{i}": row for i in range(1, count + 1)}
 
@@ -721,6 +744,8 @@ CUES = {
     "task_moved": (task_moved, 0.48, -27.0, "ui", "A leaf of parchment is turned, one stroke of a quill"),
     "task_done": (task_done, 0.8, -25.0, "ui", "A sheet is folded and stamped twice with wood"),
     "task_lost": (task_lost, 0.98, -26.0, "ui", "A sheet is crushed in the hand and let fall on the board"),
+    "aim_done": (aim_done, 0.46, -32.0, "ui", "One stroke of a quill and a fingertip on an oak board"),
+    "aim_changed": (aim_changed, 0.5, -32.0, "ui", "A fingertip on an oak board, then two strokes of a quill"),
     "roof_grit": (roof_grit, 4.1, -23.0, "dungeon", "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop"),
     **several("pillar_cracks", 2, (pillar_cracks, 1.0, -16.0, "dungeon", "A stone pillar is struck and splits from foot to head, chips drop")),
     "pillar_goes": (pillar_goes, 1.35, -14.0, "dungeon", "A split pillar bursts and its drums strike the floor"),

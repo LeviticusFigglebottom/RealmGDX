@@ -596,6 +596,24 @@
    "generator": "tools/audio_synth/deed_sounds.py"
   },
   {
+   "name": "aim_done",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "One stroke of a quill and a fingertip on an oak board, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "aim_changed",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "A fingertip on an oak board, then two strokes of a quill, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
    "name": "roof_grit",
    "kind": "loop",
    "seconds": 4.1,

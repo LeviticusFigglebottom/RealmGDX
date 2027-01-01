@@ -210,12 +210,17 @@ func bus_db(bus: StringName) -> float:
 	return a
 
 
-func own_db(s: AudioStream) -> float:
+## `cue`: its name, for a file the bank or a layer read by itself on a worker: such a stream has no path, and was taken for -20 dB until 1 January.
+func own_db(s: AudioStream, cue := "") -> float:
 	if s == null:
 		return -200.0
 	var f := s.resource_path.get_file()
 	if _levels.has(f):
 		return float(_levels[f])
+	if f == "" and cue != "" and not s is AudioStreamWAV:
+		for ext: String in [".ogg", ".mp3"]:
+			if _levels.has(cue + ext):
+				return float(_levels[cue + ext])
 	if s is AudioStreamWAV and (s as AudioStreamWAV).format == AudioStreamWAV.FORMAT_16_BITS:
 		var id := s.get_instance_id()
 		if not _wav_db.has(id):
@@ -348,7 +353,7 @@ func _begin(v: Voice, s: AudioStream) -> void:
 	v.ends = INF if looped else len_s / maxf(pitch, 0.01)
 	v.row = {"ev": "sound", "scene": scene, "t": snappedf(_t, 0.01), "cue": _name_of(s, v.node), "source": "disk" if s != null and s.resource_path != "" else "procedural",
 		"file": s.resource_path if s != null else "", "node": String(v.node.name), "bus": String(v.node.get(&"bus")), "db": snappedf(float(v.node.get(&"volume_db")), 0.1),
-		"loop": looped, "len": snappedf(len_s, 0.01), "file_db": snappedf(own_db(s), 0.1), "where": _where(), "_now": -200.0}
+		"loop": looped, "len": snappedf(len_s, 0.01), "file_db": snappedf(own_db(s, _name_of(s, v.node)), 0.1), "where": _where(), "_now": -200.0}
 	if v.kind == 1 and s != null and s.resource_path != "" and not v.node.get_parent() is SoundBank and v.node.get_parent() is DungeonAudio and not looped:
 		v.row["pooled"] = true
 

@@ -212,6 +212,8 @@ const UI_FOLEY_CUES := {
 	&"task_moved": &"task_moved",
 	&"task_done": &"task_done",
 	&"task_lost": &"task_lost",
+	&"aim_done": &"aim_done",             # the goal line, when no card says it (audio/aim_sound.gd)
+	&"aim_changed": &"aim_changed",
 	&"button_click": &"ui_click",
 	&"ui_refuse": &"ui_click",
 	&"parchment": &"page_turn",
@@ -761,8 +763,9 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 				"zone": String(kind).substr(4),
 			})
 		# Play body hurt cue if actor survived this hit (fatal blows fire downed/died right after).
+		# Whoever has a throat of his own (HeroVoice) cries out with that one: with both, he cried out twice at every blow.
 		var survived := (actor.vitals == null) or (actor.vitals.hp > 0.0)
-		if survived:
+		if survived and not actor.get_node_or_null(^"HeroVoice") is HeroVoice:
 			var btype := String(rec.get("body_type", "humanoid"))
 			var hurt_cue := body_cue(btype, "hurt")
 			var p_hurt := _next_pitch("hurt:" + btype, slot, 1.0, 0.05)

@@ -485,6 +485,7 @@ static func write_journal(session: Object, slot: int) -> bool:
 			elif has and String((accepted[qid] as Dictionary).get("objective", "")) != o:
 				moved = true
 				(accepted[qid] as Dictionary)["objective"] = o
+				(ql as Object).call(&"turn_aim", slot, qid, s == "found")
 				(ql as Object).call(&"pin_quest", slot, qid)
 		elif has:
 			moved = true

@@ -369,6 +369,7 @@ func _frame() -> void:
 		if x.kind == 1:
 			var at := (x.node as Node3D).global_position
 			row["m"] = snappedf(at.distance_to(ear), 0.1)
+			row["at"] = [snappedf(at.x, 0.1), snappedf(at.z, 0.1)]
 			row["me"] = snappedf(Vector2(at.x, at.z).distance_to(_here()), 0.1)
 			var least := INF
 			for a: Object in folk:

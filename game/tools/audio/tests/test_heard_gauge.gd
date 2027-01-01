@@ -77,6 +77,17 @@ func _run() -> void:
 	_check(float(s["silence_max_s"]) > 0.15 and float(s["silence_max_s"]) < 0.75, "the silence after it is measured: %s" % s["silence_max_s"])
 	p.free()
 
+	# A file read by itself has no path: its loudness is found by its name (planted: without the name it is a guess).
+	var raw := AudioStreamOggVorbis.load_from_file("res://audio/sfx/aim_done.ogg")
+	raw.set_meta(&"heard_name", "aim_done")
+	g.mark("raw")
+	p = _player(raw, &"SFX", -3.0)
+	await _wait(0.3)
+	r = _row(g.sum_up(), "heard", "aim_done")
+	_check(not r.is_empty() and absf(float(r["level"]) - (float(g._levels["aim_done.ogg"]) - 3.0)) < 0.2, "a file without a path has its own loudness: %s" % str(r))
+	_check(g.own_db(raw) == -20.0 and float(g._levels["aim_done.ogg"]) < -25.0, "planted: by its stream alone it is taken for -20 dB")
+	p.free()
+
 	# Planted: played at -80 dB; and on a muted bus.
 	g.mark("silent")
 	p = _player(_tone(0.5), &"SFX", -80.0)

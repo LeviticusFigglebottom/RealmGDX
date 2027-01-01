@@ -24,6 +24,8 @@ from play_sheet import clicks  # noqa: E402
 
 BACKGROUND = ("bed", "music")
 GONE_M = 10.0
+NEAR_M = 10.0                  # the lead, 1 January: more than five near ones at once is a fault
+NEAR_MOST = 5
 SEEN_M = 15.0                  # a stag that roars forty metres off in a wood need not be there to be seen; one beside him must
 
 
@@ -43,6 +45,42 @@ def has_body(s: dict) -> bool:
     return bool(s.get("body", False))
 
 
+def near(r: dict, own: bool = True) -> list[dict]:
+    """What sounds at a place within NEAR_M of his ear, beds and music aside; without `own` also without what comes from himself."""
+    return [s for s in r["on"] if s["k"] not in BACKGROUND and s.get("m", 99.0) <= NEAR_M and (own or s.get("me", 0.0) > 1.0)]
+
+
+def things(ss: list[dict]) -> int:
+    """How many things that is: several sounds of one kind from one spot (a step and its gear, a blow's two layers) are one thing."""
+    seen: list[tuple] = []
+    for s in ss:
+        kind = "body" if s["k"] in ("step", "other", "hero") else s["k"]
+        x, z = s.get("at", (s.get("me", 0.0), 0.0))
+        if not any(kind == o[0] and (x - o[1]) ** 2 + (z - o[2]) ** 2 <= 1.5 ** 2 for o in seen):
+            seen.append((kind, x, z))
+    return len(seen)
+
+
+def where(rows: list[dict]) -> str:
+    """Kind by kind: how often, how many of them have a body, how far off. A table of its own."""
+    by: dict[str, list[dict]] = {}
+    for r in rows:
+        for s in r["on"]:
+            by.setdefault(s["k"], []).append(s)
+    out = ["| kind | % of the looks | with a place | with a body | metres from him: 10 / 50 / 90 of 100 | most often |", "| --- | --- | --- | --- | --- | --- |"]
+    for kind, ss in sorted(by.items(), key=lambda q: -len(q[1])):
+        placed = [s for s in ss if "me" in s]
+        cues: dict[str, int] = {}
+        for s in ss:
+            c = s["c"].rstrip("0123456789").rstrip("_")
+            cues[c] = cues.get(c, 0) + 1
+        bodies = f"{pct(sum(has_body(s) or s['me'] <= 1.0 for s in placed), len(placed)):.0f}%" if placed and kind in ("voice", "step", "work", "beast", "other", "hero") else "-"
+        far = " / ".join(f"{np.percentile([s['me'] for s in placed], q):.1f}" for q in (10, 50, 90)) if placed else "-"
+        seen = sum(any(s["k"] == kind for s in r["on"]) for r in rows)
+        out.append(f"| {kind} | {pct(seen, len(rows)):.0f} | {pct(len(placed), len(ss)):.0f}% | {bodies} | {far} | {', '.join(c for c, _ in sorted(cues.items(), key=lambda q: -q[1])[:4])} |")
+    return "\n".join(out)
+
+
 def sums(rows: list[dict]) -> dict:
     """The numbers of one walk's looks; those under a talk are counted apart."""
     out: dict = {}
@@ -52,6 +90,10 @@ def sums(rows: list[dict]) -> dict:
     out["looks, s"] = f"{len(rows)}, {rows[-1]['t'] - rows[0]['t']:.0f}" if rows else "0"
     out["sources at once: mean / 95 of 100 / most"] = many([len(r["on"]) for r in walk])
     out["without beds and music"] = many([sum(s["k"] not in BACKGROUND for s in r["on"]) for r in walk])
+    out["near ones at once, sounds within 10 m"] = many([len(near(r)) for r in walk])
+    out["near ones at once, things"] = many([things(near(r)) for r in walk])
+    out["the same, without himself"] = many([things(near(r, False)) for r in walk])
+    out["looks with more than five near sounds / things"] = f"{sum(len(near(r)) > NEAR_MOST for r in walk)} / {sum(things(near(r)) > NEAR_MOST for r in walk)}"
     out["made-up voices at once"] = many([sum(s["k"] == "voice" for s in r["on"]) for r in walk])
     out["% of the time a made-up voice sounds"] = pct(sum(any(s["k"] == "voice" for s in r["on"]) for r in walk), len(walk))
     out["% of the made-up voices without a body"] = pct(sum(not has_body(s) for s in voice), len(voice))
@@ -148,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("folders", nargs="+", type=Path)
     ap.add_argument("--md", type=Path)
     ap.add_argument("--cut", type=Path)
+    ap.add_argument("--where", action="store_true", help="a table a walk, kind by kind: how often, with a body, how far")
+    ap.add_argument("--crowded", type=int, default=0, help="the N looks with the most near sounds, each sound with its distance")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     if a.cut:
@@ -168,6 +212,10 @@ def main(argv: list[str] | None = None) -> int:
             rows = looks(f)
             bad = faults(rows)
             cols[f"{folder.name}, {f.stem[5:]}"] = sums(rows) | (loud(f.with_suffix(".wav")) if f.with_suffix(".wav").exists() else {}) | {"looks against the order": len(bad)}
+            if a.where:
+                print(f"\n### {folder.name}, {f.stem[5:]}\n{where(rows)}\n")
+            for r in sorted(rows, key=lambda q: -len(near(q)))[: a.crowded]:
+                print(f"{r['t']:.1f} s, {len(near(r))} near, {things(near(r))} things: " + ", ".join(f"{s['c']} {s['me']} m{'' if has_body(s) or s['me'] <= 1.0 else ' no body'} {s['db']:.0f}" for s in near(r)))
             for line in bad[:6]:
                 print(f"{folder.name} {f.stem}: {line}", file=sys.stderr)
     keys = list(dict.fromkeys(key for c in cols.values() for key in c))

@@ -4,7 +4,8 @@ extends "res://tools/audio/town_walk.gd"
 ##   REALM_REGION=1 REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/place_walk.gd -- town=wood out=DIR [secs=600] [seed=11] [weather=rain]
 ##   town: wood (the country's widest wood, from eleven at night), hamlet (its smallest settlement with a street, from half past
 ##   eleven in the morning), ride (along a road of the country in the saddle, from two in the afternoon), shore (dry land
-##   by a lake, in the morning: an inland country has no sea, biome_tour.gd says so, and no player meets those coasts) or hall (the barrow of Belorgard: its king's hall, he fights; the harness gives his health back)
+##   by a lake, in the morning: an inland country has no sea, biome_tour.gd says so, and no player meets those coasts), hall (the barrow of Belorgard: its king's hall, he fights; the harness gives his health back)
+##   or delve (the same barrow, room after room from its stair to the room before the king, by the ways its dwellers know; he fights who comes and stands in each room)
 ##   writes what town_walk.gd writes; tools/audio_synth/town_report.py sums them and says what covers what
 ##
 ## The harness sets him down there. He walks by the keys; where he hangs on a bank or a trunk it sets him down at the next place (`carried`, and a mark).
@@ -35,7 +36,7 @@ func _way() -> Array:
 			return _hamlet()
 		"ride":
 			return _road()
-		"hall":
+		"hall", "delve":
 			return [["the barrow's mouth", v.world.world_pos(Vector3(v.world.anchors.get("barrow_mouth", v.world.anchors.dungeon_portal)))]]
 	return []
 
@@ -164,6 +165,11 @@ func _settle() -> void:
 			await _saddle(_row0)
 			if not m.is_mounted(0):
 				_secs = 0.0                              # (a ride on foot is none)
+		"delve":
+			v.action_toggle_dungeon()
+			await p.idle(4.0)
+			_rooms = _delve_rooms()
+			print("WALK delve: %d rooms %s" % [_rooms.size(), str(_rooms.map(func(r: Array) -> String: return String(r[0])))])
 		"hall":
 			v.action_toggle_dungeon()
 			await p.idle(4.0)
@@ -181,6 +187,9 @@ func _settle() -> void:
 func _go(to: Vector3) -> void:
 	if town != null:
 		await super(to)
+		return
+	if args["town"] == "delve":
+		await _next_room()
 		return
 	if args["town"] == "hall":
 		_mark("a fight")
@@ -205,6 +214,60 @@ func _go(to: Vector3) -> void:
 			return
 		_mark("set down farther on")                   # (step by step, as in a town, the wood's trunks are looked for at every step)
 		LJ.stand(v, to)
+
+
+var _rooms: Array = []                    # of the delve: [its name, a place on its floor], the nearest to the stair first
+var _room := 0
+
+
+## Every room of the barrow but the king's own, by the length of the way to it.
+func _delve_rooms() -> Array:
+	var here := v.world.barrow
+	var best := v.world.dungeon_bestiary
+	if here == null or best == null:
+		return []
+	var off: Vector3 = v.world.dungeon_built.get("local_off", Vector3.ZERO)
+	var found: Array = []
+	for id: String in here.found.rooms:
+		if id == String(here.found.hall):
+			continue
+		var r: Dictionary = here.found.rooms[id]
+		var mid := (Vector3(r.lo) + Vector3(r.hi)) * 0.5
+		var at := v.world._dungeon_root.transform * ((Vector3(mid.x, float((r.lo as Vector3i).y), mid.z) + off) * ValleyWorld.S)
+		var way := best.paths.way(best.world_to_cell(v.player_actor.global_position), best.world_to_cell(at))
+		if way.size() > 1:
+			found.append([id, best.cell_to_world(way[-1]), way.size()])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return int(a[2]) < int(b[2]))
+	return found
+
+
+## To the next room by the dwellers' own ways, fighting who comes; then he stands there some seconds. After the last one back to the first.
+func _next_room() -> void:
+	if _rooms.is_empty():
+		_mark("no room")
+		await p.idle(5.0)
+		return
+	var r: Array = _rooms[_room % _rooms.size()]
+	_room += 1
+	_mark("on the way to " + String(r[0]))
+	var best := v.world.dungeon_bestiary
+	var till := _t + 60.0
+	while _t < till and _t < _secs and _here().distance_to(Vector2((r[1] as Vector3).x, (r[1] as Vector3).z)) > 1.5:
+		if not p.nearest_foe(7.0).is_empty():
+			_mark("a fight")
+			await p.fight(20.0, "on the way")
+			continue
+		var way := best.paths.way(best.world_to_cell(v.player_actor.global_position), best.world_to_cell(r[1]))
+		if way.size() < 2:
+			break
+		var left: float = await p.walk_keys(best.cell_to_world(way[mini(6, way.size() - 1)]), 0.7, 4.0)
+		if p.panel() != "":
+			await p.close_all()
+		if left > 2.0:                                     # (a corner, a web: he is set down a step farther on)
+			carried += 1
+			v.world.teleport_player(v.player_actor, best.cell_to_world(way[mini(8, way.size() - 1)]) + Vector3(0, 0.05, 0))
+	_mark("standing in " + String(r[0]))
+	await p.idle(minf(8.0, maxf(0.0, _secs - _t)))
 
 
 func _talk() -> bool:
