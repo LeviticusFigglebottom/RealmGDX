@@ -145,3 +145,4 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 ## Notes
 - **534d67bc does not compile: game/world/structures/culture_forms.gd:138 uses `told`, which is not known there.** A fault of the join: 57d95ad8a9 (yours) drew `grow_form(f, t, lot, seed_v, ctx)` out of `grow`; 1c8fc6d1ea (SK) gave `grow` a fifth value `told: RoomPieces = null`. The join has `told` in `grow` (line 107), which does not pass it on, and uses it in `grow_form`. Cure: `told: RoomPieces = null` as the last value of `grow_form` as well, and passed on in line 119. people_walls.gd fails only because of it; **every other of the 4411 scripts loads.** All suites that build a house are red for this alone: ask anew on a mended sha.
 - does not compile
+- test_street_net and test_settlement_tiers were stopped by me (exit -15) once the fault above was clear: **no verdict on them.**
