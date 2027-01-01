@@ -101,6 +101,7 @@
       "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
       "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
       "inn_night_free": "The bed is yours tonight. Marta will take no money for it. You will sleep until first light ({wake}).",
+      "inn_night_paid": "Your room is upstairs, and it is paid for. You will sleep until first light ({wake}).",
       "inn_sleep_free": "Go up to bed and sleep until {wake}",
       "inn_short": "{purse} in your purse; a room is {rate}",
       "inn_wanted": "The watch is asking after you: no room here until that's settled",

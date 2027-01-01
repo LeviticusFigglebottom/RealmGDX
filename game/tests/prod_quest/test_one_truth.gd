@@ -14,6 +14,8 @@ extends SceneTree
 ##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
 ##   OT13 the boy has run: the way home stands on the screen below ground too
+##   OT16 a changed step has its new aim in the same moment
+##   OT17 who would ride with him now is told when his first line is over
 ##   OT15 a first step untouched for a week is off the screen and in the journal
 ##   OT14 after Marta's thanks: nothing new in the Flagon, then one thing, and after three hours one caller, whom the aim names
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
@@ -313,7 +315,15 @@ func _run() -> void:
 	_ok("OT3", sides >= 10 and mute.is_empty(), "from every side the wagon has its words (%d sides)" % sides, mute)
 
 	# ---- below
+	var old_aim := v.hud.goal_text()
 	l.set_fact(s, "tally")
+	await _frames(1)
+	var at_once := v.hud.goal_text()
+	var twice := false
+	for _k in 40:
+		await _frames(1)
+		twice = twice or v.hud.is_goal_visible() and v.hud.goal_text() == old_aim
+	_ok("OT16", at_once != old_aim and at_once == WilkinLine.words("aim.barrow") and not twice, "his step has changed: the line has the new aim in the same moment, and the old one is not seen again", [old_aim, at_once, twice])
 	await _to_hour(10.0)
 	v.action_toggle_dungeon()
 	await _frames(90)
@@ -329,6 +339,16 @@ func _run() -> void:
 	for _k in 5:
 		fh._release()
 	_ok("OT9", fh.queue.size() == 1, "while the line is his, no great story's word is let out", fh.queue)
+	var life := ValleyLife.of(v).provider("companions") as ValleyCompanionLife
+	life._say(v, s, "comp_alden", "Ser Alden", "earned", "Word of it reaches Ser Alden.", null)
+	for _k in 5:
+		fh._release()
+	_ok("OT17", fh.queue.size() == 2 and String(fh.queue[1]["kind"]) == "afar", "nor is he told who would ride with him now", fh.queue)
+	ValleyCompanionLife.planted_in_the_fight = true
+	life._say(v, s, "comp_alden", "Ser Alden", "earned", "Word of it reaches Ser Alden.", null)
+	ValleyCompanionLife.planted_in_the_fight = false
+	_ok("OT17", fh.queue.size() == 2, "planted, it is said over his line at once", fh.queue)
+	fh.queue.remove_at(1)
 
 	# ---- the boy has run, and he is still below
 	for f: String in ["met", "sent"]:

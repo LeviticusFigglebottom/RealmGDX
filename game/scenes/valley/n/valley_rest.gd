@@ -175,6 +175,8 @@ func _ensure_card() -> void:
 	_card.bind(host.get("hud_orchestrator"), _slot())
 
 
+static var planted_paid_again := false      # tests: as it was
+
 func card_spec() -> Dictionary:
 	var now := ValleyOrientation.visible_minute(host)
 	var choices: Array = []
@@ -184,11 +186,15 @@ func card_spec() -> Dictionary:
 	if _mode == "inn":
 		var s := _session()
 		var rate := int(s.surfaces.room_rate(&"sunken_flagon", _slot())) if s != null and s.surfaces != null else 0
+		var hall := FlagonHall.of(host)
+		var paid := hall != null and hall.has_rooms() and hall.has_key() and not planted_paid_again      # Marta gave him the key: LivingValley.action_rest_tavern takes nothing then
+		if paid:
+			rate = 0
 		var purse := int(s.surfaces.coin_of(_slot())) if s != null and s.surfaces != null and s.surfaces.has_player(_slot()) else 0
 		facts.append({"k": word("fact_purse"), "v": "%d" % purse})
 		title = word("inn_title")
 		if ValleyOrientation.may_sleep(host):
-			body = word("inn_night" if rate > 0 else "inn_night_free", {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)})
+			body = word("inn_night_paid" if paid else ("inn_night" if rate > 0 else "inn_night_free"), {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)})
 			# Lane X law (AUDIT_1 item 9): no quiet night while the watch holds a warrant. The card says so on the button
 			# instead of offering a room action_rest_tavern would refuse (one rule, ValleyLaw.refuses_rest).
 			var law := ValleyLaw.of(s) if s != null else null

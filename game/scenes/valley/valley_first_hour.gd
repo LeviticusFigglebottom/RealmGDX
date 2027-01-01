@@ -289,7 +289,7 @@ func note_shown(text: String, kind := "") -> void:
 func offer(text: String, kind: String, duration := 3.5) -> void:
 	if not ThemeTown.offers("notice:" + kind):
 		return                       # B5: the active theme's town does not speak of this
-	if may_show(text, kind):
+	if (kind != "afar" or not _not_yet(kind)) and may_show(text, kind):
 		_show(text, kind, duration)
 		return
 	held += 1
@@ -592,9 +592,22 @@ static func _mends(it: ItemModel) -> bool:
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
 ## A great line's word, said before the first line had begun and waiting here since, keeps waiting until the line is his no more.
+## A word from afar ("afar": who would ride with him now) also waits on the day he brought Wilkin home while somebody calls him: one
+## caller a day.
 func _not_yet(kind: String) -> bool:
-	var e := StoryEngine.of(host.get(&"session") as Object) if kind == "story" and host.get(&"session") != null else null
-	return e != null and e.held(int(host.get(&"local_slot")))
+	var e := StoryEngine.of(host.get(&"session") as Object) if kind in ["story", "afar"] and host.get(&"session") != null else null
+	var slot := int(host.get(&"local_slot"))
+	if e == null or kind == "story" or e.held(slot):
+		return e != null and e.held(slot)
+	var l := OrientationLine.of(host.get(&"session") as Object)
+	var since := l.home_for(slot) if l != null else -1
+	return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(host) != ""
+
+
+## His step has just changed: the line follows in the same frame. The old aim stood for a moment beside the word of the new one.
+func look_now() -> void:
+	_goal_t = 0.0
+	tick(0.0)
 
 
 func _release() -> void:
@@ -618,8 +631,9 @@ func _release() -> void:
 ## whatever was written into the journal, his aim went out for twelve seconds).
 func _task_is_told(aim: String) -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
-	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
-	return String(card.get("aim", "")) != "" and String(card["aim"]) == aim.strip_edges()
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	return aim.strip_edges() != "" and (orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and (orch as WorldHudOrchestrator).task_card.tells(aim.strip_edges())
+		or o != null and o.will_tell(aim.strip_edges()))
 
 
 func _card_tells_goal() -> bool:

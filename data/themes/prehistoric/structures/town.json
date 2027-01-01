@@ -122,7 +122,7 @@
   "line:deed_consequence",
   "line:topic",
   "talk_row:farewell",
-  "notice:own",
+  "notice:own", "notice:afar",
   "page:journal",
   "page:journal.active",
   "page:journal.settled",
