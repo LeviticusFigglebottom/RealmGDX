@@ -12,7 +12,7 @@ extends SceneTree
 ##       to the program's end at most five seconds
 ## plant=slow: the cross waits for the reading too (F8 red). plant=quit: that second program goes the engine's own way out before the page can wait (F6 red: it falls).
 ## plant=plain: read in the plain way, as the program's first scene was (F2 red).
-## godot --headless --path game --script res://tests/perf/test_first_page.gd -- --saves-root=<dir> --prefs-dir=<dir>
+## godot --headless --path game --script res://tests/perf/test_first_page.gd -- --saves-root=<dir> --prefs-dir=<dir> [only=F2: without the other programs]
 
 const PAGE := "res://scenes/first_page.tscn"
 const SCRIPT := "res://scenes/first_page.gd"
@@ -67,10 +67,8 @@ func _close_me() -> void:
 		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 
 
-func _run() -> void:
-	if "close_me" in OS.get_cmdline_user_args():
-		_close_me()
-		return
+## F6, F7, F8: programs of their own.
+func _programs() -> void:
 	var t0 := Time.get_ticks_msec()
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tests/perf/test_first_page.gd", "--", "close_me"]
 	for p: String in ["plant=quit", "plant=slow"]:
@@ -89,6 +87,14 @@ func _run() -> void:
 	ended = OS.execute(OS.get_executable_path(), args + ["by_menu"], heard)
 	var menu_ms := _after_asked(heard)
 	_say("F8", ended == 0 and cross_ms >= 0 and cross_ms < 5000 and menu_ms >= 0 and menu_ms < 5000, "gone %d ms after the cross, %d ms after the menu's Quit (exit code %d)" % [cross_ms, menu_ms, ended])
+
+
+func _run() -> void:
+	if "close_me" in OS.get_cmdline_user_args():
+		_close_me()
+		return
+	if not "only=F2" in OS.get_cmdline_user_args():
+		_programs()
 
 	var named: Array[String] = []
 	var code := ""
@@ -117,6 +123,7 @@ func _run() -> void:
 	var began := Time.get_ticks_msec()
 	var last := began
 	var longest := 0
+	var silent := ""
 	var frames := 0
 	while current_scene == null and Time.get_ticks_msec() - began < 240000:
 		await process_frame
@@ -124,11 +131,13 @@ func _run() -> void:
 		if frames % 40 == 20:
 			_press_all(frames % 80 == 20)
 		frames += 1 if current_scene == null else 0
-		longest = maxi(longest, now - last)
+		if now - last > longest:
+			longest = now - last
+			silent = "from %d ms on, %s" % [last - began, "while it reads" if current_scene == null else "as the launcher is put in"]
 		last = now
 	var whole := last - began
-	print("     read in %d ms, %d pictures of the page meanwhile, the longest silence %d ms" % [whole, frames, longest])
-	_say("F2", longest < 5000 and longest * 4 < whole and frames > 20, "the page goes on while the game is read")
+	print("     read in %d ms, %d pictures of the page meanwhile, the longest silence %d ms (%s)" % [whole, frames, longest, silent])
+	_say("F2", longest < 5000 and longest * 4 < whole and frames > 20, "the page goes on while the game is read: %d pictures in %d ms, the longest silence %d ms (%s)" % [frames, whole, longest, silent])
 
 	for i in 5:
 		await process_frame
