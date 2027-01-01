@@ -603,7 +603,8 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		return false
 	var st: Dictionary = _slots[slot]
 	f[name] = value
-	if name in ["yes", "tally", "met"]:
+	var after_no := name in ["tally", "met"] and int(f.get("no", 0)) == 1      # the line is his again, and a card says so; he may
+	if name == "yes" or after_no:                                              # let it go in the journal, and that stands (no = 2)
 		f.erase("no")                                    # he thought better of it, in words or by looking into the wagon
 	if name == "no":
 		f.erase("yes")
@@ -617,7 +618,7 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		_close_bed(slot)
 	if status(slot) == ST_WAITING and WilkinLine.taken_up(f):
 		st["status"] = ST_ACTIVE
-	var para := WilkinLine.paragraph(f, name)
+	var para := name + "_after_no" if after_no else WilkinLine.paragraph(f, name)
 	if para != "":
 		_tell(slot, para)
 	if name == "no":
@@ -910,7 +911,7 @@ func _tell(slot: int, para: String) -> void:
 			(ql.accepted_entry(slot, qid)["notes"] as Array).append(say("para." + para))
 			if not (para in ["no", "let_go", "gorm_no"]) and ql.get_pinned_quest_id(slot) == "":
 				ql.pin_quest(slot, qid)
-		ql.set_objective(slot, qid, say("aim.none") if para in ["no", "let_go", "gorm_no"] else aim(slot, _minute()))
+		ql.set_objective(slot, qid, say("aim.none") if fact(slot, "no") > 0 else aim(slot, _minute()))
 	told_him.emit(slot, para)
 
 

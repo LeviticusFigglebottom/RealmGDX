@@ -11,6 +11,7 @@ extends SceneTree
 ##   OT9  a great story's word that was waiting before the line began keeps waiting
 ##   OT10 who comes to the crag before he has met Marta, or after his no, has words for it; the Howe's aim has a way and a mark
 ##   OT11 the town's own matters: silent on his first evening, after two days not, and after his no at once
+##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -167,6 +168,26 @@ func _run() -> void:
 		if not said.contains("Ser Aldric") or said.contains("Spar"):
 			way.append([h, him.activity, said])
 	_ok("OT2", way.is_empty(), "asked on his way from the yard he speaks too", way)
+
+	# ---- he said no, and reads the tally all the same
+	var was := (l._slots[s] as Dictionary).duplicate(true)
+	l.set_fact(s, "no")
+	var heard: Array = []
+	var ear := func(_s: int, para: String) -> void: heard.append(para)
+	l.told_him.connect(ear)
+	l.set_fact(s, "tally")
+	var again := [heard.duplicate(), l.current_step_id(s), l.fact(s, "no"), l.aim(s, 600), OrientationLine.ST_ACTIVE == l.status(s)]
+	await _frames(60)
+	var card: Dictionary = v.hud_orchestrator.task_card.current()
+	_ok("OT12", again == [["tally_after_no"], "barrow", 0, WilkinLine.words("aim.barrow"), true] and String(card.get("paragraph", "")).contains("Marta") and String(card.get("aim", "")) == WilkinLine.words("aim.barrow"),
+		"the line is his again, and a pop-up says what, why and for whom", [again, card])
+	l.let_go(s)
+	heard.clear()
+	l.set_fact(s, "met")
+	_ok("OT12", l.current_step_id(s) == "" and l.fact(s, "no") == 2, "let go in the journal it lies, and nothing gives it back to him", [heard, l.current_step_id(s), l.facts(s)])
+	l.told_him.disconnect(ear)
+	l._slots[s] = was
+	v.hud_orchestrator.task_card.forget()
 
 	# ---- money
 	var rest := ValleyRest.of(v)
