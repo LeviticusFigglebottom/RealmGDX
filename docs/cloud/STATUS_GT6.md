@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 07:03 UTC (running: 0101_063120_people-one-p4_gt6 test_one_truth_gt6copy, 0101_061008_interface-stall6-p4_gt6 test_w_fix_luxury_live; 0 suites waiting)
+Heartbeat: 2027-01-01 07:17 UTC (running: 0101_071025_people-three-p4_gt6 test_first_evening_keys, 0101_070938_interface-pa3-p4_gt6 test_sk_wits; 9 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **THE ONE SHA, ba75789d (1 Jan, 07:10 UTC): test_one_truth OT12 is the test's, not the game's.** Ser Aldric has spoken to him first and that talk stands open, so the pop-up waits for its end, as it should (RES_0101_063120_people-one-p4_gt6). Green with GT6 on 9c5667d7: talk_stays, first_evening_hall, evening_by_mouse, errands_by_screen, orientation_live; first_evening_keys 14 of 15 (FE3, the old inn's lens, now and then).
