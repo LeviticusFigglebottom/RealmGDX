@@ -1,8 +1,9 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 19 to come, 20:39 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 18 to come, 20:42 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_border_walk_2 | PASS | 0 | 293 | 0 | 1 |
 | test_config_live_look_knobs | PASS | 0 | 1009 | 0 | 0 |
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
 | test_config_live_world | PASS | 0 | 69 | 0 | 0 |
@@ -37,6 +38,11 @@
 | test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
 | test_wild_evenings_journey_probe | **FAIL** | 1 | 295 | 0 | 1 |
+
+**test_border_walk_2** (rc=0, 293 s)
+```
+SUMMARY PASS
+```
 
 **test_config_live_look_knobs** (rc=0, 1009 s)
 ```
