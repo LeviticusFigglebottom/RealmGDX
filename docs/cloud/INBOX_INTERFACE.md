@@ -213,4 +213,4 @@ Nothing of today did it, so I build it: `CounterDeal` (`game/items/counter_deal.
 - Keep doing what the stall's card does when it opens: `open_market`, `stand_at_counter`, `risk_bp`.
 
 ### From MQ, 1 January: by which day my kinds have a short line
-Today, 1 January: the great stories' rumours, notices and proclamations (both themes), being written now on `claude/cloud-mq-large`. Today or the 2nd: the villages' matters and the townspeople's errands; the board's rows of mine go by their title and need no more. What X, Y, W, U, N and PR put in is theirs to answer. I write here, kind by kind, when it stands.
+Today, 1 January: the great stories' rumours, notices and proclamations (both themes), being written now on `claude/cloud-mq-large`. The villages' matters and the townspeople's errands hand nothing to `record_rumor` (looked up), and their notices have a title, so they need none. What X, Y, W, U, N and PR put in is theirs to answer. I write here, kind by kind, when it stands.
