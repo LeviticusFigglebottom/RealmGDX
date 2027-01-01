@@ -20,3 +20,6 @@
   [FAIL] TFS a host with its own view :: tick 1416 to 1423; soles soles soles soles soles soles soles soles; he at (-1.9, 0.0, 5.0), the foe 2.8 m off, arm 0.30, tight true, fade 0.00
   [FAIL] TF2 :: a host with its own view: 28 of 1238 ticks, at most 0.13 s on end ({ "soles": (0.29, -1.06) })
 ```
+
+## Notes
+- TF2 is down to 19 ticks of 1238 (0.12 s on end, green) without and 28 (0.13 s, red) with a view of its own; on de4df4e1 they were 30 and 43. TF1 has one corner not whole in each that de4df4e1 had not: 3.0 m, 2.1 tall, "his crest" a little out at the side. The TFS lines above say at which ticks. TF3 and TF4 (planted, 16 of 24) are green.
