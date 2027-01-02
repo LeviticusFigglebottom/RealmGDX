@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:47 UTC, by GT5; 42 of 48)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:53 UTC, by GT5; 43 of 48)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -46,8 +46,9 @@
 | test_life_betrayal | **red** (exit 1) | 447 | 5.1 | 0 | 2 |
 | test_life_captive | PASS | 329 | 5.2 | 0 | 2 |
 | test_life_dungeon_defeat | PASS | 396 | 6.5 | 0 | 2 |
+| test_life_sentence | PASS | 351 | 5.0 | 0 | 2 |
 
-Still to come: test_leaving_asks, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_leaving_asks, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
