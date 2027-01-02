@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 30 to come, 16:49 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 30 to come, 16:53 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -166,4 +166,6 @@ The seventh part of GT8's idle work on SK's join 070e4a28, behind every request:
 **test_map_country RED in two rows of 73, both CM16, "the towns' names stay where they were as he learns his map": THE GAME'S (INTERFACE), known, and better here than on the named head.** Belorgard's name alone jumps to another place as more of the map is known: on the smallest frame 7 times (450 x 370, letters 1.0 and 1.5), and at 740 x 606 with letters 1.5 3 times of 112. On the head the row stands at 16 moved on the smallest frame and Belorgard has no name at all there; 10e9f3431b ("town names stay on the smallest map"), which is in this join, has cured most of it. The 740 x 606 case is not in GT9's page nor in the head's run, so it may be new with that cure. (The head's third red, CM13, is green here.)
 
 **test_one_money_word RED in one row of 4, MW3: old (30 December, and on the named head), and the test's.** It fills "Win over {name} with a gift of {amount}" with a bare 96. The game's only place for that line gives the sum with its word (`VoiceWords.money(GIFT_CP)`, plot_desk.gd:169), so a player reads the coppers. Cure: `"amount": VoiceWords.money(96)` in the row, or another string that carries its own word (read, not run).
+
+**test_own_life_unasked RED in one row of 7, OU2 "nobody of the first line calls to him": the test's, the heir again.** While he stands before Marta a talk opens, and the row takes it for hers; it is `own_life_caller` ("Emeric, my liege, of your own court."), who comes to whoever takes over a life and whom the test does not know yet. With that one visitor left out of the count: green, 7 of 7. Nobody of the first line calls.
 
