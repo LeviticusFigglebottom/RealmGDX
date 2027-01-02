@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 10 to come, 06:14 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 9 to come, 06:15 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -48,6 +48,7 @@
 | test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 145 | 0 | 0 |
+| test_weather_carry | PASS | 0 | 40 | 0 | 0 |
 | test_weather_lands | PASS | 0 | 50 | 0 | 0 |
 | test_weather_turns | PASS | 0 | 105 | 0 | 0 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
@@ -704,6 +705,10 @@ WE ROAD AHEAD: 55/55 passed
 ```
 
 **test_we_water_unit** (rc=0, 145 s)
+```
+```
+
+**test_weather_carry** (rc=0, 40 s)
 ```
 ```
 
