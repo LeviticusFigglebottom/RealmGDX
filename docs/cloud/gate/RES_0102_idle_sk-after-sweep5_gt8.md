@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (FINAL, 12:15 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (FINAL, 12:33 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -838,4 +838,12 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 - Every test that plays A Merchant's Life, or another life taken over, and reckons from the afternoon wants a look. test_w_fix_luxury_live (part 3) plays the same life: its days are other days than on the head by this too.
 
 **test_w_trading_days_live RED in TD1 and TD4: GT6 has it too and calls it the test's (beds at the Flagon's bar; green whole on 8fabf5d2).** In my run the beds fail elsewhere: he gets as far as Evebrook, and at The Ale Hall there the key is "[@interact] Trade with Hrafnvard Svartung" and no card of the house comes, ten evenings long. This copy of the test already asks at the Flagon's bar. So here it looks like a trader before the inn's door, or his window left open; not measured.
+
+**test_walk_smooth RED in two rows of 465, "hamlet@60 rows" and "hamlet@144 rows, no measurement came back": my box's, no fault.** The suite starts a second game for each measurement; beside another suite there was no room, and the kernel killed it twice. That part alone with room: green, 52 of 52, all three rates. The suite wants some 8 GB.
+
+**Part 5 is through, 12:55 UTC, 2 January: 50 suites, 33 green, 17 not.**
+- The GAME'S, 1: test_city_hours (NATURE's 46b6dc2882).
+- My box's, 1: test_walk_smooth.
+- The tests', 11: key_as_told (its KT9 stays open), life_regard (GT7's cure), sk_presence, text_fit_world_cards, town_life_journey, town_market_day, taken_by_the_watch (read from the code and a probe, no cured run), w_fix_trade_live, w_grain_run_live, w_haggle_live, w_trade_felt.
+- Seen, but not explained to the end, 4: town_every_house, town_services_gate (not steady), town_towns_journey (one row, green on the head), w_trading_days_live.
 
