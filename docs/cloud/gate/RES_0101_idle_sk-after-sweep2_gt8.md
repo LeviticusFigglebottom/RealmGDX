@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 6 to come, 00:55 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 6 to come, 00:57 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -31,6 +31,7 @@
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_play_log | PASS | 0 | 202 | 0 | 0 |
+| test_playable_wave5_integrated | **FAIL** | 1 | 241 | 0 | 3 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
 | test_road_days | PASS | 0 | 135 | 0 | 0 |
 | test_sellsword_muster_journey | PASS | 0 | 365 | 0 | 0 |
@@ -258,6 +259,20 @@ TEST old_deeds_live FAIL (17 checks, 1 failed)
 **test_play_log** (rc=0, 202 s)
 ```
 PLAY LOG: 17 passed, 0 failed
+```
+
+**test_playable_wave5_integrated** (rc=1, 241 s)
+```
+  [FAIL] W5-19 Walking player + canonical `interact` @ civic_cathedral_board -> NoticeFeed + WorldCodex 'livelihoods' — journal=6->6 toasts=10->10 ch=craftworks
+  [FAIL] W5-21 Walking player + canonical `interact` @ assize_exchequer_pillar -> NoticeFeed + WorldCodex 'institutions' — journal=6->6 toasts=12->12 ch=almanac
+  [FAIL] W5-22 Walking player + canonical `interact` @ apothecary_physick_post -> NoticeFeed + WorldCodex 'livelihoods' — journal=6->6 toasts=12->12 ch=almanac
+  [PASS] W5-25 All 14 Craftworks & Arts pillar subsystems execute live via `pillar <id>` with valid state_hash — passed=14/14 failed=[]
+  [PASS] W5-26 First 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-27 Remaining 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-28 All 12 Wayfaring, Seas & Spectacle pillar subsystems execute live via `pillar <id>` — passed=12/12 failed=[]
+  [PASS] W5-29 All 18 Wave 3/4 Institutions & Living-World subsystems execute live via `pillar <id>` — passed=18/18 failed=[]
+  [FAIL] W5-36 Canonical deterministic WAVE5_DIGEST computed cleanly — sha256=d34d80b4cedeb112
+=== Wave 5 Summary: 32 passed, 4 failed (orphan_delta=0, codex=952, subsystems=79) ===
 ```
 
 **test_plot_live** (rc=0, 151 s)
