@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:03 UTC, by GT5; 45 of 61)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:06 UTC, by GT5; 46 of 61)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -49,8 +49,9 @@
 | test_two_countries | PASS | 851 | 5.4 | 0 | 0 |
 | test_valley_crime_chain | PASS | 62 | 3.6 | 0 | 0 |
 | test_valley_extended_wiring_save | PASS | 66 | 3.8 | 0 | 1 |
+| test_valley_ground | PASS | 163 | 3.7 | 0 | 0 |
 
-Still to come: test_sk_street_eyes_again, test_valley_cold_site, test_valley_ground, test_valley_life_hook, test_valley_matter_perf, test_valley_quest_board, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
+Still to come: test_sk_street_eyes_again, test_valley_cold_site, test_valley_life_hook, test_valley_matter_perf, test_valley_quest_board, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
 
 ### test_sk_street_eyes: failing lines
 ```
