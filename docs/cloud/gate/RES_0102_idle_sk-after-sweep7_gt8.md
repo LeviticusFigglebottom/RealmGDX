@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 5 to come, 18:13 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 5 to come, 18:19 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -333,4 +333,6 @@ The seventh part of GT8's idle work on SK's join 070e4a28, behind every request:
 What happens, seen line by line: on arrival a watchman's call stands there too, the stack is full, and the two lines step back into the queue (`_steps_back`, world's minute 1038240). When the words before them are through, 8 seconds later, it is 1038246. `_next_waiting` drops a returning line once more than `NEWS_MINUTES` = 5 of the world's minutes have gone by, and here the world's clock went six minutes in those 8 seconds. So they are thrown away unread.
 **Proof:** with `ValleyHUD.planted_long_ago = true` (that rule off) the suite is green, 9 of 9.
 **It should be wider than mods** (from the code, not tried elsewhere): any line that steps back from a full stack and has to wait some 7 seconds or more is lost so. The rule's own words speak of a line "that has stood there already"; these two had hardly stood at all. Two ways out, neither tried: the rule only for a line that has stood `STOOD_READ_S`, or reckoned in seconds of play.
+
+**test_plot_warned: stopped by the clock (2700 s) in the wait for the one who warns the ruler; no red row till then: the slow frames of a life taken over (GT6's finding), cured by GT4's branch.** On claude/cloud-gt4-night-cures c46c1d07 it is green whole, 13 of 13, in 1081 s beside another suite. (The copy run there would also have shut the heir's talk, but he never came, so that changed nothing.) 650 to 850 s on earlier commits. One more for the list of suites that want GT4's cure in this join.
 
