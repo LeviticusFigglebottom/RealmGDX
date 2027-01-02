@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:20 UTC, by GT5; 37 of 48)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:21 UTC, by GT5; 38 of 48)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -41,8 +41,9 @@
 | test_l10n_pseudo_screens | **red** (exit 4) | 159 | 4.8 | 0 | 2 |
 | test_last_procession_live | PASS | 440 | 5.6 | 0 | 13 |
 | test_laws_journey | PASS | 413 | 5.6 | 0 | 1 |
+| test_journey_countries_seed2_alone | **red** (exit 1) | 73 | 3.6 | 0 | 0 |
 
-Still to come: test_l10n_pseudo_screens_on_a3292b54, test_journey_countries_seed2_alone, test_leaving_asks, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_l10n_pseudo_screens_on_a3292b54, test_leaving_asks, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
@@ -56,6 +57,12 @@ JOURNEY_COUNTRIES: 1 FAILED
   FAIL: PS4 planted: a row that says something else than its file is named (["controls.action.jump", "new_game.way.guided.line"])
   FAIL: new journey, your realm: 31 lines out of the tables, 35 plain (allowed 34)
   FAIL: new journey, where you begin: 29 lines out of the tables, 31 plain (allowed 26)
+```
+
+### test_journey_countries_seed2_alone: failing lines
+```
+FAIL JC1 seed 2, country 3: 3 places, 1 faults ["settlement_hamlet_2 hamlet_2 square: the stalls stand in no row"]
+JOURNEY_COUNTRIES: 1 FAILED
 ```
 
 ## Notes
