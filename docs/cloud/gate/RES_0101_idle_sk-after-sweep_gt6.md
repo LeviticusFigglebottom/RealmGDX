@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 38 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 37 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **190 pass, 41 red, 38 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 66
+- **190 pass, 42 red, 37 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 67
 
 1 name(s) not on the branch, not run.
 
@@ -292,6 +292,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
 | test_place_asks_gt6copy (the_face_to_the_road) | 070e4a28 | pass | 183 | 3.8 | 0 |
+| test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -842,4 +843,32 @@ PASS PA2 0 of 3000 heights are others asked together (371 on yards)
 PASS PA3 120 bodies of 77 kinds lie as with every way asked in full []; the dearest question put 9015 times, not 9856; planted, 118 lie otherwise
 PASS PA4 0 of 600 bodies told otherwise than their lie (359 have room); roads asked after 190779 times, not 1930787; planted 59 of 100
 PLACE ASKS: PASS
+```
+
+**test_voice_lines_gt6copy (why_she_is_silent)** @ 070e4a28 (rc=1, 233 s)
+```
+FAIL VL2 Maren through a day: something fitting each time (joined, good, cruel, rain, fight, road, night, camp), never the same line twice  [join=true fitting=1/9 heard=5 repeats=[] camp=["Thyme in the pot makes even road bread taste of something."] misfit=["wanted good, talked of ?", "?:", "wanted cruel, talked of ?", "?:", "wanted rain, talked of ?", "?:", "wanted fight, talked of ?", "?:", "?:", "?:", "wanted night, talked of ?", "?:", "wanted night, talked of ?", "?:"]]
+FAIL VL5 the weather changes the pick: rain lines in the rain (3), none in the dry; Maren in the rain speaks of it  [rain=["Well met.", "Rain\'s good for it.", "Weeds again.", "Wet enough for you?", "Good soil this year.", "Hard row to hoe.", "Get in out of the rain.", "Busy day in town.", "Rain by dusk, I say.", "Mind how you go.", "Good day to you."] dry=["Needs rain, this.", "Fair weather for it.", "Busy day in town.", "Mind how you go.", "Good soil this year.", "Good day to you.", "Rain by dusk, I say.", "Sun\'s out, for once.", "Well met.", "Hard row to hoe.", "Weeds again."] maren=]
+```
+
+test_voice_lines_gt6copy (why_she_is_silent) @ 070e4a28, lines asked for:
+```
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
 ```
