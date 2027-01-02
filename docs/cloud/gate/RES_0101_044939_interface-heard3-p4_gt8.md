@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 00:21 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 00:34 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -18,6 +18,7 @@
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 395 | 0 | 1 |
+| test_we_sickness_journey_probe | PASS | 0 | 375 | 0 | 1 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
 
 **test_at_ease** (rc=0, 267 s)
@@ -321,6 +322,11 @@ FAIL SJ5 after F9 he is as sick as he was  [["symptomatic", ""]]
 FAIL SJ5 the same people sick, and no second telling  [[{ "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "216172782113783844": 2000 }]]
 FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 on a plain day, card []]
 WE SICKNESS JOURNEY: 26/30 passed
+```
+
+**test_we_sickness_journey_probe** (rc=0, 375 s)
+```
+WE SICKNESS JOURNEY: 30/30 passed
 ```
 
 **test_wild_evenings_journey_probe** (rc=0, 602 s)
