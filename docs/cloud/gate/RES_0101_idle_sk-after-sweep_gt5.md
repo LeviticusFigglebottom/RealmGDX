@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:47 UTC, by GT5; 128 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:48 UTC, by GT5; 129 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -132,8 +132,9 @@
 | test_friends_rules | PASS | 59 | 3.6 | 0 | 0 |
 | test_hardship_imprint | PASS | 1 | 0.0 | 0 | 0 |
 | test_groom_bound | PASS | 202 | 4.8 | 0 | 0 |
+| test_freed_arrow_regression | PASS | 66 | 3.6 | 0 | 1 |
 
-Still to come: test_first_ten_minutes_stress, test_freed_arrow_regression, test_full_production_slice_skeleton_e2e, test_hamlet_people_names, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_first_ten_minutes_stress, test_full_production_slice_skeleton_e2e, test_hamlet_people_names, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
