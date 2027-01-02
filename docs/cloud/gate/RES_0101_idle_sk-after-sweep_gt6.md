@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 46 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 45 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **183 pass, 39 red, 46 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 61
+- **184 pass, 39 red, 45 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 61
 
 1 name(s) not on the branch, not run.
 
@@ -281,6 +281,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_walk_round_live | 070e4a28 | pass | 317 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
+| test_place_asks_gt6copy (the_face_to_the_road) | 070e4a28 | pass | 183 | 3.8 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -811,4 +812,13 @@ test_n_cards_gt6stands (stands_still) @ 070e4a28, lines asked for:
   [PASS] CD_PLANT :: the name-only prompt fails CD01's rule -- [@interact] The produce buyer
   [PASS] CD_PLANT :: a keeper with no hours leaves the night's hen on sale (CD06 catches it)
   [PASS] CD08 :: 0 script errors -- []
+```
+
+test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
+```
+PASS PA1 0 of 3000 spots answered otherwise than by the whole question (556 on pads)
+PASS PA2 0 of 3000 heights are others asked together (371 on yards)
+PASS PA3 120 bodies of 77 kinds lie as with every way asked in full []; the dearest question put 9015 times, not 9856; planted, 118 lie otherwise
+PASS PA4 0 of 600 bodies told otherwise than their lie (359 have room); roads asked after 190779 times, not 1930787; planted 59 of 100
+PLACE ASKS: PASS
 ```
