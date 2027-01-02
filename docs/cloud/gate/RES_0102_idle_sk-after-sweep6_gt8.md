@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (FINAL, 15:47 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (FINAL, 15:55 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -543,4 +543,11 @@ Both trees write some 2000 lines "ERROR: Condition det == 0 is true, affine_inve
 **test_sk_perks_felt RED in one row of 8, PF1: known, the test's (STATUS_SK, point 2).** The wall it finds first (2.23 m) everybody climbs now, the perk shows in time and wind: here 50 ticks and no wind with it, 88 and 6.1 without. SK wants the test to look for a wall he cannot climb without the perk. (The suite does not exist on the named head.)
 
 **test_sk_teachers_live RED in two rows of 11, TL2 and TL6, for Marta and her charm alone: known, the test's.** The same two rows as on PEOPLE's tree of 1 January; the cause and the cure, proved there, stand in RES_0101_075222_people-p5-a_gt8 (not in RES_0101_071721, as stood here for some minutes; one press of `menu:more` is missing in `_ask`: her lesson stands on the second page of questions). The cure is not in this join. Not run anew here with it.
+
+**test_war_small_matter RED in three rows of 5, SM1, SM11 and SM2 (the rest not reached): the test's, the heir comes in between, as in test_envoys.** The heir (`own_life_caller`) opens his talk as the envoy arrives, and no key reaches the envoy. GT4's cured branch alone (c46c1d07) does not help: red in the same three rows. On it, with his talk shut whenever it opens, the suite is green whole, 21 of 21 (544 s): the envoy, the war, the peace, the town after it. Cure for both suites, in `_frames` of test_war_campaign_journey.gd or before `_hear_person`: if `ValleyTalk.of(v).talking_key == "own_life_caller"`, close it. Not tried without GT4's branch.
+
+**Part 6 is through, 15:55 UTC, 2 January: 70 suites, 59 green, 11 not.**
+- The GAME'S, 1: every_aim_has_a_place, AP1: a grain errand for another town has no mark and no reason while the roads are open (QUESTS).
+- The tests', 9, each with its cause above: carters, envoys, errands_by_screen, inn_town, mouse_business, person_foe, sk_perks_felt, sk_teachers_live, war_small_matter. Carters, mouse_business, inn_town and war_small_matter were green with the cure or the switch, envoys in its embassy half; sk_teachers_live was so on another tree; for the other three the cure is read, not run.
+- Not steady, 1: life_inheritance (red once, green once).
 
