@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 37 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 38 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **190 pass, 42 red, 37 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 67
+- **190 pass, 42 red, 38 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 67
 
 1 name(s) not on the branch, not run.
 
@@ -56,7 +56,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_onward_villages VW2.a and VW2.b, 24 of 26: OLD** (6cde8006, 160fd36d, 66d7fd86), the rows GT3 has explained in its own list: the developer's switch, nobody of the home town is met.
 - **test_place_asks PA3, 3 of 4 (green on 6cde8006): the TEST's, PROVED.** The game turns a place's face to the road since 3e42c375bc (`PoiBody.site`, FRONT); the test's plain way beside it does not know that. By reading, the ways the game leaves out early are still rightly left out. **06:16 UTC: with that one line in `_plainly` PA3 is green,** 120 bodies of 77 kinds lie alike: after `s -= clampf(...)* 0.15` comes `s += PoiBody.FRONT * (1.0 - PoiBody.turn(Vector2(0.0, 1.0), yaw).dot(road)) if road != Vector2.ZERO else 0.0`, with `road := t.road_way(at)`.
 - **test_valley_matters_3 VM21, 11 of 12: KNOWN, the test's** (the same words as on 451cd799; GT8 in 0101_103911_people-p5-g: Marta has a scene of her own first, so "About you" is not on offer the first time).
-- **test_voice_lines VL2 and VL5, 7 of 9 (green on 1fe3c3e5, INTERFACE's branch of 1 January):** Maren, taken along, answers on none of eight talks through her day (good deed, cruel deed, rain, fight, night); her words when she joins and by the fire are there. A copy says whether the key misses her or her card has no "talk".
+- **test_voice_lines VL2 and VL5, 7 of 9 (green on 1fe3c3e5, INTERFACE's branch of 1 January):** Maren, taken along, answers on none of eight talks through her day (good deed, cruel deed, rain, fight, night); her words when she joins and by the fire are there. **06:38 UTC: the key finds her and her card opens, but "Talk" is not on it:** give a weapon, follow, hold, part ways, Something else, leave. A card shows six rows now and what is shut goes to the back (`TalkMenu.card`), and "Talk" is shut until she has judged a deed of his. Whether his deeds still come to her is being asked.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
