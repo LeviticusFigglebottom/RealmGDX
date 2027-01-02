@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 13 to come, 02:38 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 12 to come, 02:40 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | test_w_court_live | PASS | 0 | 256 | 0 | 0 |
 | test_w_lord_live | PASS | 0 | 772 | 0 | 1 |
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
+| test_w_road_den_live | PASS | 0 | 184 | 0 | 1 |
 | test_w_saved_for_live | PASS | 0 | 377 | 0 | 1 |
 | test_w_smith_order_live | PASS | 0 | 977 | 0 | 1 |
 | test_w_travel_live | PASS | 0 | 344 | 0 | 1 |
@@ -285,6 +286,10 @@ W_LORD_SUMMARY: passed=20 failed=0 total=20
 **test_w_place_trade_live** (rc=0, 259 s)
 ```
 test_wild_places_change: 5/5 passed
+```
+
+**test_w_road_den_live** (rc=0, 184 s)
+```
 ```
 
 **test_w_saved_for_live** (rc=0, 377 s)
