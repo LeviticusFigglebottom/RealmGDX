@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:22 UTC, by GT5; 39 of 48)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:30 UTC, by GT5; 40 of 48)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -43,8 +43,9 @@
 | test_laws_journey | PASS | 413 | 5.6 | 0 | 1 |
 | test_journey_countries_seed2_alone | **red** (exit 1) | 73 | 3.6 | 0 | 0 |
 | test_l10n_pseudo_screens_on_a3292b54 | **red** (exit 3) | 118 | 4.7 | 0 | 2 |
+| test_life_betrayal | **red** (exit 1) | 447 | 5.1 | 0 | 2 |
 
-Still to come: test_leaving_asks, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_leaving_asks, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
@@ -71,6 +72,11 @@ JOURNEY_COUNTRIES: 1 FAILED
   FAIL: PS4 the table says of every action, way to begin, subject and kind of folk what its file says (["new_game.way.guided.line"])
   FAIL: PS4 planted: a row that says something else than its file is named (["controls.action.jump", "new_game.way.guided.line"])
   FAIL: new journey, your realm: 31 lines out of the tables, 35 plain (allowed 34)
+```
+
+### test_life_betrayal: failing lines
+```
+FAIL BT8 she turns again; sorry is not said twice; the next day Bram names her  [gifts 2, sign true, shut false, second true 'Bram Ironheel: "Vespera asked me last night how heavy your purse was. I said I hadn't looked."' | [{ "kind": "sign", "n": 1, "cid": "comp_maren", "day": 1997, "how": "watch" }, { "kind": "sign", "n": 2, "cid": "comp_maren", "day": 1998, "how": "watch" }, { "kind": "turned", "cid": "comp_maren", "how": "watch", "coin": 0, "what": "theft" }, { "kind": "met_forgive", "cid": "comp_maren" }, { "kind": "sign", "n": 1, "cid": "comp_vespera", "day": 2003, "how": "purse" }, { "kind": "mended", "cid": "comp_vespera", "by": "grudge_talk" }, { "kind": "sign", "n": 1, "cid": "comp_vespera", "day": 2005, "how": "purse" }, { "kind": "sign", "n": 2, "cid": "comp_vespera", "day": 2006, "how": "purse" }]]
 ```
 
 ## Notes
