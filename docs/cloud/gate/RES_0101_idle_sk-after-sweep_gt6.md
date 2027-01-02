@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 57 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 58 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **172 pass, 37 red, 57 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
+- **172 pass, 37 red, 58 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
 
 1 name(s) not on the branch, not run.
 
@@ -52,6 +52,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_owned_places, one row, on both old saves: the TEST's; nothing of the old saves is lost.** It wants the talk's part of the save to hold exactly one thing less than before (the copied skill book); three new things are written there now (`arrest_life`, `hearing`, `journey_day`). Of what was in it, attitudes and topics are unchanged and no memory is lost; plot, strip, pen, stable and horse stand where they were. The row should ask that nothing but the skill book is missing.
 - **test_nature N5b: KNOWN, the test's,** as on 2e5b5608 (proved there): its list of cells lacks the sixth item, `PackedVector3Array()` (test_nature.gd:543).
 - **test_old_fences OF1 "shapes", one row (green on 5877ce1b): new and, by its message, meant; for NATURE or its lane to say so.** b2b31b7ae2 of 1 January ("field walls of rough stones") has changed how a stone of a wall looks (not in preview 2b), and old journeys get the new look with the new ones. WHERE every fence, wall, pen and post of an old journey stands is as it was to the last one (52 runs, 2666 pieces, 425 pens, 17 solid, 139 stands). If the look may change under an old save, the fixture's eight wall lines want writing anew.
+- **test_pad_reach_in_world W2, for INTERFACE: with the gamepad seven of the worn places in the pack cannot be reached** (head, shirt, coat, armour, cloak, charm, legs: the column left of the figure, `Places0`; the other 36 controls can). Green on 06ee8d1d and 4d04747b. Asked of preview 2b now, for that is the next playtest.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
