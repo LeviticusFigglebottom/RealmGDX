@@ -1,9 +1,10 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 3 to come, 00:14 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 2 to come, 00:15 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_at_ease | PASS | 0 | 267 | 0 | 0 |
+| test_camp_days_e2e | **FAIL** | 1 | 533 | 0 | 0 |
 | test_dg_works_e2e | **FAIL** | 1 | 214 | 0 | 3 |
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
@@ -19,6 +20,21 @@
 
 **test_at_ease** (rc=0, 267 s)
 ```
+```
+
+**test_camp_days_e2e** (rc=1, 533 s)
+```
+CHECK FAIL W6: out to the Title and in by Continue: the same life [{ "goods": "[{ \"id\": \"smoked_meat\", \"name\": \"smoked meat\", \"qty\": 1.0 }, { \"id\": \"flint\", \"name\": \"knapped flint cores\", \"qty\": 6.0 }, { \"id\": \"obsidian\", \"name\": \"obsidian blades & spears\", \"qty\": 2.0 }, { \"id\": \"mammoth_hide\", \"name\": \"cured mammoth hide\", \"qty\": 2.0 }]", "flags": ["arrived", "done:bare_racks", "done:raise_roof", "done:roof_down", "done:winter_pit", "end:ask_ketu", "end:feed", "end:own_hides", "end:raise_in", "fed_outcasts", "fourth_day", "gathered:bone_poles", "gathered:river_fish", "hung_own", "ketu_shared", "met:birch_stand", "met:bone_lodge", "met:fish_weir", "met:ketu_tent", "met:long_hearth", "met:outcast_fire", "met:pit_dwelling", "met:racks_bare", "met:winter_stones", "outcasts_home", "racks_filled", "roof_mine", "slept", "taken:bare_racks", "taken:raise_roof", "taken:roof_down", "taken:winter_pit", "third_day"], "store": 5, "day": 4, "morning": 36200, "done": 4 }, {  }]
+TEST camp_days_e2e FAIL (48 checks, 1 failed)
+(tail)
+       [3] take_for_save (res://core/game_session.gd:916)
+       [4] save_to_file (res://core/game_session.gd:901)
+       [5] save_valley (res://scenes/valley/valley_session.gd:3347)
+       [6] action_quick_save (res://scenes/valley/living_valley.gd:4464)
+       [7] action_quick_save_behind (res://scenes/valley/living_valley.gd:4486)
+       [8] _unhandled_input (res://scenes/valley/living_valley.gd:4743)
+CHECK FAIL W6: out to the Title and in by Continue: the same life [{ "goods": "[{ \"id\": \"smoked_meat\", \"name\": \"smoked meat\", \"qty\": 1.0 }, { \"id\": \"flint\", \"name\": \"knapped flint cores\", \"qty\": 6.0 }, { \"id\": \"obsidian\", \"name\": \"obsidian blades & spears\", \"qty\": 2.0 }
+TEST camp_days_e2e FAIL (48 checks, 1 failed)
 ```
 
 **test_dg_works_e2e** (rc=1, 214 s)
