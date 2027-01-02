@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 09:07 UTC, 26 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 09:08 UTC, 25 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 242 pass, 45 not green; SCRIPT ERROR 776
+- 243 pass, 45 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -363,6 +363,7 @@
 | test_story_theme_words | - | PASS | 44 | 3.6 | 0 | - | 070e4a28 |
 | test_street_net | - | PASS | 116 | 3.6 | 0 | - | 070e4a28 |
 | test_take_over_lord | - | RED (exit 1) | 140 | 4.9 | 0 | - | 070e4a28 |
+| test_pages_ahead | - | PASS | 139 | 4.7 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -728,4 +729,4 @@ test_take_over_lord, the failing lines:
 CHECK FAIL TA09 a lord to the evening ["Fulk of Ashorford", "my lord", 4]
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_story_bots, test_pages_ahead, test_place_bodies_stand, test_place_moments_dens, test_place_shortcuts, test_place_works, test_plea_book, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_sk_acts
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_story_bots, test_place_bodies_stand, test_place_moments_dens, test_place_shortcuts, test_place_works, test_plea_book, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_sk_acts
