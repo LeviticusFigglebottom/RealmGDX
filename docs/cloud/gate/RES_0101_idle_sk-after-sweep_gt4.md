@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 08:31 UTC, 18 to come)
-- branch: claude/cloud-sk-after; run on 070e4a28, key4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 240 pass, 48 not green; SCRIPT ERROR 776
+# Result 0101_idle_sk-after-sweep_gt4 (part, 08:32 UTC, 18 to come)
+- branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 232 pass, 43 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -50,6 +50,8 @@
 - **test_town_towns_journey TTcA, one row, for CT: one notice too many, none of them the town's.** At most two notices may come while he arrives; on the way into Varaholt three do: "You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.". In the other two places it is two and none. So no crowding by the town itself; count the town's own, or let the third wait if three in one arrival are too many for you. Two presses of business, the squares and the three places told apart are green. (The land's name stands there bare, without a word of weather as at other borders: "Grass Steppe. Grey and dry.".)
 - **test_troll_signs TS4, one sign of the whole fight, for INTERFACE and DUNGEONS: two signs in the same instant.** At 50.03 s "The roof over it comes loose!" stands for 0.03 s, then "Get clear!" of his next stroke takes its place: `show_sign` lets the newest win at once. For the player it is no harm this time (both say: away from him), but of the two the roof is the rarer and the one he can use, and he never reads it. Cure to weigh: a sign keeps its place for its 0.8 s of reading unless the new blow lands sooner than that, or the roof's line goes to the column at the side. All other signs stand 0.73 to 1.27 s, each 0.03 s after its move begins; TS1 to TS3 and TS5 to TS9 green.
 - **test_text_fit_inn_talk, 31 of 32 rows, for PEOPLE: by the talk it happens upon, not by the letters.** At text 1.50 the first answer it presses shuts the talk, so "0 things said and answered" where two are wanted; at 1.00 and 1.25 six are said, at 1.75 four. No word is cut anywhere, which is what the suite is for. It was red and then otherwise red on 31 December too (1231_192004_people-menu2, GT10). Since the talk's menu a page may end the talk with its first row: let it press a row that goes on, or open the next guest.
+- **test_talk_named TN2 and TN5, 6 of 8, for PEOPLE and Z: the game's; cause printed, cure mostly.** He reads "Talk to Orin Hartley", presses, and in that moment somebody steps between: nothing happens, though it should still be Orin. Two rules undo each other in `LivingValley.action_context_interact`: the newer `_use_said` (7d37e0559c, 30 December: the key does only what the screen says) finds that the nearest is now somebody else and throws the press away, before PEOPLE's `_as_read`, which keeps whom he read, is asked. **Branch `claude/cloud-gt4-key` f530323f44, on 070e4a28, asks `_as_read` first:** Belorgard (TN2) green in six runs of six, the village (TN5) in four of six; in the two others the key still did nothing, and with everything printed it opened each time, so that rest I have not found. test_z_e_rule 8 of 8; test_key_as_told no worse than on the base (below).
+- **test_key_as_told on 070e4a28 (run as the base for the above): KT5c and KT5d red with their planted faults, for AU or whoever keeps the bouts:** the sparring partner's bout no longer begins by the press ("bout false" in all four rows, the planted ones too), so the rows test nothing. KT11 once: "For sale: Eastgate Cottage" is missing when the words are asked a piece a frame; not seen in the other run.
 - **test_journey_continuity.** JC15: old (known since 24 December, red with the country off too, the same kind of hash). JC07: the test's: whom he is tied to is one of the town's own people now (Sister Odile Vane, Marta Quillfeather), told by `partner_key` with `partner_id` 0 on purpose (journey_start.gd:207); the row still asks for a number that is not 0. Let it ask for the key or the name.
 - **test_m9_magic_combat_integrated: 89 of 89 green, then it dies at the end, "corrupted size vs. prev_size" (exit -6), every time. Cause proven, for AU:** `SoundBank.warm()` (called by `WorldAudioBridge.setup` for the deeds' sounds) starts a job on a worker, and only the bank's `_process` or `_exit_tree` fetches it. This test's bank never stands in the tree, so nobody does, and Godot leaves with a broken heap. With `_take_warm(true)` called, or the bank in the tree, it ends clean (a small script of mine, seven ways). **The game itself looks safe:** the valley's bank stands in the tree and waits on its way out. Cure for all cases: in SoundBank, `_notification(NOTIFICATION_PREDELETE)` waits for `_warm_task` too; or the test puts its bank in the tree. Besides, its line 399 frees the bank while it still calls: `queue_free()`.
 - **test_m_economy_live E1, 7 of 8 (iron): the test's, by the printed row and the code.** Iron is dear on the Chronicle's raw board, which the row asks (`view().prices(hub)`), and not on the town's own (`session.price_board`, by what its land bears, LandWorth), by which the game chooses its words; so the market rightly gives no reason for it. Let the row ask `want_behind(session.price_board(hub).goods, gid)`. Green on 8622dc8d of December.
@@ -335,29 +337,16 @@
 | test_talk_named | - | RED (exit 1) | 411 | 6.0 | 0 | 2 | 070e4a28 |
 | test_task_record | - | PASS | 47 | 3.6 | 0 | - | 070e4a28 |
 | test_task_card_live | - | PASS | 128 | 4.9 | 0 | - | 070e4a28 |
-| probe: town_home_country, the words on the screen | - | PASS | 300 | 6.1 | 0 | 2 | 070e4a28 |
 | test_text_fit_inn_talk | - | RED (exit 1) | 74 | 5.5 | 0 | - | 070e4a28 |
-| probe: talk_named, who is in reach | - | RED (exit 1) | 387 | 6.1 | 0 | 2 | 070e4a28 |
 | test_text_fit_largest | - | PASS | 99 | 3.7 | 0 | 2 | 070e4a28 |
-| probe: town_home_country, the screen alone | - | PASS | 298 | 6.2 | 0 | 2 | 070e4a28 |
-| probe: town_home_country, the screen alone (2) | - | PASS | 298 | 6.2 | 0 | 2 | 070e4a28 |
-| probe: test_talk_named, the key mended | - | RED (exit 1) | 405 | 5.7 | 0 | 2 | key4 |
-| probe: test_key_as_told, the key mended | - | RED (exit 4) | 469 | 5.4 | 0 | 2 | key4 |
-| probe: test_z_e_rule, the key mended | - | PASS | 314 | 5.2 | 0 | - | key4 |
-| probe: talk_named in the village | - | PASS | 438 | 5.7 | 0 | 2 | key4 |
 | test_toast_whole | - | PASS | 58 | 3.6 | 0 | - | 070e4a28 |
 | test_to_the_crag | - | PASS | 354 | 5.5 | 0 | 2 | 070e4a28 |
-| probe: test_talk_named mended, run 2 | - | PASS | 405 | 6.0 | 0 | 2 | key4 |
-| probe: test_key_as_told, the base | - | RED (exit 5) | 482 | 5.3 | 0 | - | 070e4a28 |
-| probe: test_talk_named mended, run 3 | - | RED (exit 1) | 419 | 6.0 | 0 | 2 | key4 |
 | test_told_once | - | PASS | 513 | 5.6 | 0 | 2 | 070e4a28 |
 | test_town_dead | - | PASS | 339 | 5.2 | 0 | - | 070e4a28 |
 | test_town_duties | - | PASS | 120 | 3.6 | 0 | - | 070e4a28 |
-| probe: talk_named, Humard | - | PASS | 401 | 5.7 | 0 | 2 | key4 |
 | test_sk_marks_rules | - | PASS | 44 | 3.6 | 0 | - | 070e4a28 |
 | test_sk_grit | - | PASS | 219 | 5.2 | 0 | - | 070e4a28 |
 | test_sk_might | - | PASS | 246 | 5.1 | 0 | - | 070e4a28 |
-| probe: talk_named, Humard and Wat | - | PASS | 398 | 5.5 | 0 | 2 | key4 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -705,118 +694,10 @@ test_talk_named, the failing lines:
 SUMMARY 0/0
 ```
 
-probe: town_home_country, the words on the screen, the lines asked for:
-```
-PROBE settlement_hamlet_2_b3: screen says [@interact] Look round the room, the world says [@interact] Look round the room
-PROBE settlement_hamlet_2_b3: said A well-off house, and they like you to n
-PROBE settlement_hamlet_2_b4: screen says [@interact] Look round the room, the world says [@interact] Look round the room
-PROBE settlement_hamlet_2_b4: said A well-off house, and they like you to n
-PROBE settlement_hamlet_2_b21: screen says [@interact] Look round the room, the world says [@interact] Look round the room
-PROBE settlement_hamlet_2_b21: said A well-off house, and they like you to n
-PROBE settlement_hamlet_2_b23: screen says [@interact] Look round the room, the world says [@interact] Look round the room
-PROBE settlement_hamlet_2_b23: said A well-off house, and they like you to n
-PROBE settlement_hamlet_2_b24: screen says [@interact] Look round the room, the world says [@interact] Look round the room
-PROBE settlement_hamlet_2_b24: said A well-off house, and they like you to n
-```
-
 test_text_fit_inn_talk, the failing lines:
 ```
   FAIL: 1.50 914x514 TI2 0 things said and answered
 TEXT_FIT_INN_TALK_SUMMARY: passed=33 failed=1 cut=0
-```
-
-probe: talk_named, who is in reach, the failing lines:
-```
-  [FAIL] TN2 :: somebody steps between as he presses: still her -- ["[@interact] Talk to Orin Hartley", ""]
-  [FAIL] TN5 :: somebody steps between as he presses: still her -- ["[@interact] Talk to Humard Goodenough", ""]
-SUMMARY 0/0
-```
-
-probe: talk_named, who is in reach, the lines asked for:
-```
-PROBE TN1: screen [@interact] Talk to Orin Hartley; use { "words": "[@interact] Talk to Marta Quillfeather", "pick": { "id": "talk:marta_quillfeather", "kind": "talk", "key": "marta_quillfeather", "name": "Marta Quillfeather", "pos": (3.55, 3.259167, 8.67), "reach": 2.8, "fixed": false, "bias_deg": 0.0, "distance_m": 0.80000019073486, "angle_deg": 0.0, "; candidates [["rehost:smithy", "[@interact] See the farrier", true], ["rehost:campfire", "[@interact] Sit by the travellers\' fire", true], ["rehost:quarry", "[@interact] Look over the old quarry", true], ["rehost:prop:sparring_ring", "[@interact] Practise at the pell", true], ["rehost:prop:guild_strongbox", "[@interact] Try the practice strongbox", true], ["rehost:prop:war_council_table", "[@interact] Study the map table: the band, decrees and plots", true], ["rehost:prop:hunters_trailhead", "[@interact] Read the spoor post", true], ["rehost:prop:herbalist_glade", "[@interact] Tend the herb beds", true], ["rehost:prop:hunters_blind", "[@interact] Watch from the hunter\'s blind", true], ["rehost:prop:road_patrol", "[@interact] Speak with the road watch", true], ["rehost:prop:wandering_minstrel", "[@interact] Hear the minstrel", true], ["rehost:waystone:grand_guild_post", "[@interact] Read the guild 
-PROBE TN5: screen [@interact] Talk to Humard Goodenough; use { "words": "[@interact] Talk to Wat Goodenough", "pick": { "id": "settlement_talk:settlement_hamlet_1_p7", "kind": "settlement_talk", "key": "settlement_hamlet_1_p7", "name": "Wat Goodenough", "pos": (20.0, -2.498, 660.8), "reach": 2.8, "fixed": false, "bias_deg": 0.0, "distance_m": 0.79998779296875; candidates [["rehost:smithy", "[@interact] See the farrier", true], ["rehost:campfire", "[@interact] Sit by the travellers\' fire", true], ["rehost:quarry", "[@interact] Look over the old quarry", true], ["rehost:prop:sparring_ring", "[@interact] Practise at the pell", true], ["rehost:prop:guild_strongbox", "[@interact] Try the practice strongbox", true], ["rehost:prop:war_council_table", "[@interact] Study the map table: the band, decrees and plots", true], ["rehost:prop:hunters_trailhead", "[@interact] Read the spoor post", true], ["rehost:prop:herbalist_glade", "[@interact] Tend the herb beds", true], ["rehost:prop:hunters_blind", "[@interact] Watch from the hunter\'s blind", true], ["rehost:prop:road_patrol", "[@interact] Speak with the road watch", true], ["rehost:prop:wandering_minstrel", "[@interact] Hear the minstrel", true], ["rehost:waystone:grand_guild_post", "[@interact] Read the guild 
-```
-
-probe: town_home_country, the screen alone, the lines asked for:
-```
-PROBE settlement_hamlet_2_b3: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b4: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b21: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b23: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b24: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-```
-
-probe: town_home_country, the screen alone (2), the lines asked for:
-```
-PROBE settlement_hamlet_2_b3: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b4: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b21: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b23: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-PROBE settlement_hamlet_2_b24: screen said [[@interact] Look round the room], world [[@interact] Look round the room]; told [A well-off house, an]
-```
-
-probe: test_talk_named, the key mended, the failing lines:
-```
-  [FAIL] TN5 :: somebody steps between as he presses: still her -- ["[@interact] Talk to Humard Goodenough", ""]
-SUMMARY 0/0
-```
-
-probe: test_key_as_told, the key mended, the failing lines:
-```
-  [FAIL] [KT5c] a fighter steps into reach between two askings: his words come up with the press, and it is his  [[screen empty, bout, his words up] [true, false, true]]
-  [FAIL] [KT5c] PLANTED FAULT: a bout begins under an empty screen  [[true, false, false]]
-  [FAIL] [KT5d] somebody steps before the forge whose words stand there: the press is the forge's  [words false, bout false, the forge's card false]
-  [FAIL] [KT5d] PLANTED FAULT: without the screen's word the press is his  [bout false]
-```
-
-probe: talk_named in the village, the lines asked for:
-```
-PROBE TN1: named talk:orin_forge Orin Hartley; reaches true; candidates [["orin_forge", 2.0, (3.55, 3.259167, 9.87)], ["marta_quillfeather", 0.8, (3.55, 3.259167, 8.67)]]; talk open false; screen [@interact] Talk to Orin Hartley
-PROBE TN1: use [@interact] Talk to Marta Quillfeather, as read talk:orin_forge
-PROBE TN1: after the key open true with orin_forge
-PROBE TN5: named settlement_talk:settlement_hamlet_1_p13 Gisla of Fenarstead; reaches true; candidates [["settlement_hamlet_1_p13", 2.0, (20.0, -2.498, 662.0)], ["settlement_hamlet_1_p18", 3.94, (21.99097, -2.5, 656.5955)], ["settlement_hamlet_1_p7", 0.8, (20.0, -2.498, 660.8)]]; talk open false; screen [@interact] Talk to Gisla of Fenarstead
-PROBE TN5: use [@interact] Talk to Wat Goodenough, as read settlement_talk:settlement_hamlet_1_p13
-PROBE TN5: after the key open true with settlement_hamlet_1_p13
-```
-
-probe: test_key_as_told, the base, the failing lines:
-```
-  [FAIL] [KT5c] a fighter steps into reach between two askings: his words come up with the press, and it is his  [[screen empty, bout, his words up] [true, false, true]]
-  [FAIL] [KT5c] PLANTED FAULT: a bout begins under an empty screen  [[true, false, false]]
-  [FAIL] [KT5d] somebody steps before the forge whose words stand there: the press is the forge's  [words false, bout false, the forge's card false]
-  [FAIL] [KT5d] PLANTED FAULT: without the screen's word the press is his  [bout false]
-  [FAIL] [KT11] asked a piece a frame he reads what he reads asked all at once, and each piece of the life's left out is seen  [360 stands, 285 with words, pieces { 5: 360 }, differ ["life 1, property 1: \'\' for \'[@interact] For sale: Eastgate Cottage, 200 coppers\'"]; planted [88, 120]]
-```
-
-probe: test_talk_named mended, run 3, the failing lines:
-```
-  [FAIL] TN5 :: somebody steps between as he presses: still her -- ["[@interact] Talk to Humard Goodenough", ""]
-SUMMARY 0/0
-```
-
-probe: talk_named, Humard, the lines asked for:
-```
-PROBE can: ["orin_forge", "marta_quillfeather", "wendel_marsh", "odile_vane", "ser_aldric", "torwald_reed", "garren_pike", "lyra_fenwick", "rowan_ash", "edyth_barrow", "pip", "tobble"]
-PROBE TN1: named talk:orin_forge Orin Hartley; reaches true; candidates [["orin_forge", 2.0, (3.55, 3.259167, 9.87)], ["marta_quillfeather", 0.8, (3.55, 3.259167, 8.67)]]; talk open false; screen [@interact] Talk to Orin Hartley
-PROBE TN1: use [@interact] Talk to Marta Quillfeather, as read talk:orin_forge
-PROBE TN1: after the key open true with orin_forge
-PROBE can: ["settlement_hamlet_1_p5", "settlement_hamlet_1_p7", "settlement_hamlet_1_p9", "settlement_hamlet_1_p6", "settlement_hamlet_1_p13", "settlement_hamlet_1_p3", "settlement_hamlet_1_p2", "settlement_hamlet_1_p18", "settlement_hamlet_1_p1", "settlement_hamlet_1_p63", "settlement_hamlet_1_p50", "settlement_hamlet_1_p4", "settlement_hamlet_1_p69", "settlement_hamlet_1_p43", "settlement_hamlet_1_p10", "settlement_hamlet_1_p0", "settlement_hamlet_1_p19", "settlement_hamlet_1_p20", "settlement_hamlet_1_p16", "settlement_hamlet_1_p66", "settlement_hamlet_1_p74", "settlement_hamlet_1_p38", "settlement_hamlet_1_p25", "settlement_hamlet_1_p61", "settlement_hamlet_1_p70", "settlement_hamlet_1_p29", "settlement_hamlet_1_p73", "settlement_hamlet_1_p56"]
-PROBE TN5: named settlement_talk:settlement_hamlet_1_p5 Humard Goodenough; reaches true; candidates [["settlement_hamlet_1_p5", 2.0, (20.0, -2.498, 662.0)], ["settlement_hamlet_1_p7", 4.73, (23.13461, -2.5, 656.4596)], ["settlement_hamlet_1_p56", 0.8, (20.0, -2.498, 660.8)]]; talk open false; screen [@interact] Talk to Humard Goodenough
-PROBE TN5: use [@interact] Talk to Brano Millcroft, as read settlement_talk:settlement_hamlet_1_p5
-PROBE TN5: after the key open true with settlement_hamlet_1_p5
-```
-
-probe: talk_named, Humard and Wat, the lines asked for:
-```
-PROBE can: ["orin_forge", "marta_quillfeather", "wendel_marsh", "odile_vane", "ser_aldric", "torwald_reed", "garren_pike", "lyra_fenwick", "rowan_ash", "edyth_barrow", "pip", "tobble"]
-PROBE TN1: named talk:orin_forge Orin Hartley; reaches true; candidates [["orin_forge", 2.0, (3.55, 3.259167, 9.87)], ["marta_quillfeather", 0.8, (3.55, 3.259167, 8.67)]]; talk open false; screen [@interact] Talk to Orin Hartley
-PROBE TN1: last target now talk:marta_quillfeather, screen [@interact] Talk to Marta Quillfeather, last talk { "npc": 72057594037927938, "player": 72057594037927959, "speaker": "Mastersmith Orin Hartley", "lines": [{ "who": 72057594037927938, "text": "And there\'s a man sitting out by the watchtower switchback with blood in his shoe. Says he\'s waiting for his dog.", "kind": "onward" }], "menu": [{ "id": "matters:claim", "label": "What do they say of Dagna of Draaefell?" }, { "id": "matters:about", "label": "What is it between you, Marta and Lyra?" }, { "id": "errand:ask", "label": "Nobody\'s listening
-PROBE TN1: after the key open true with orin_forge
-PROBE can: ["settlement_hamlet_1_p5", "settlement_hamlet_1_p9", "settlement_hamlet_1_p69", "settlement_hamlet_1_p13", "settlement_hamlet_1_p3", "settlement_hamlet_1_p2", "settlement_hamlet_1_p18", "settlement_hamlet_1_p1", "settlement_hamlet_1_p7", "settlement_hamlet_1_p63", "settlement_hamlet_1_p6", "settlement_hamlet_1_p50", "settlement_hamlet_1_p10", "settlement_hamlet_1_p0", "settlement_hamlet_1_p4", "settlement_hamlet_1_p43", "settlement_hamlet_1_p74", "settlement_hamlet_1_p19", "settlement_hamlet_1_p16", "settlement_hamlet_1_p20", "settlement_hamlet_1_p66", "settlement_hamlet_1_p29", "settlement_hamlet_1_p77", "settlement_hamlet_1_p73", "settlement_hamlet_1_p38", "settlement_hamlet_1_p61", "settlement_hamlet_1_p25", "settlement_hamlet_1_p56"]
-PROBE TN5: named settlement_talk:settlement_hamlet_1_p5 Humard Goodenough; reaches true; candidates [["settlement_hamlet_1_p5", 2.0, (20.0, -2.498, 662.0)], ["settlement_hamlet_1_p7", 0.8, (20.0, -2.498, 660.8)]]; talk open false; screen [@interact] Talk to Humard Goodenough
-PROBE TN5: last target now settlement_talk:settlement_hamlet_1_p7, screen [@interact] Talk to Wat Goodenough, last talk { "npc": 72057594037927942, "player": 72057594037928017, "speaker": "Humard Goodenough", "lines": [{ "who": 72057594037927942, "text": "You can hear it on still nights near Belabrook: one hammer, very slow. My grandfather heard it too, and it was one hammer then.", "kind": "news", "place": "settlement_hamlet_1", "feel": "pleased" }, { "who": 72057594037927942, "text": "I\'d eat before the road. The Crossed Keys will see to you.", "kind": "place", "place": "settlement_hamlet_1", "fresh": false, "
-PROBE TN5: after the key open true with settlement_hamlet_1_p5
 ```
 
 To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord
