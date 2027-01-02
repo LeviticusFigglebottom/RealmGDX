@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 1 to come, 04:12 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (FINAL, 04:39 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,6 +32,7 @@
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
 | test_w_collector_live | PASS | 0 | 431 | 0 | 1 |
 | test_w_court_live | PASS | 0 | 256 | 0 | 0 |
+| test_w_fix_luxury_live | guard | 124 | 2700 | 0 | 0 |
 | test_w_lord_live | PASS | 0 | 772 | 0 | 1 |
 | test_w_one_ledger_journey | PASS | 0 | 1007 | 0 | 1 |
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
@@ -342,6 +343,13 @@ W_COLLECTOR: 5 passed, 0 failed
 **test_w_court_live** (rc=0, 256 s)
 ```
 W_COURT_SUMMARY: passed=22 failed=0 total=22
+```
+
+**test_w_fix_luxury_live** (rc=124, 2700 s)
+```
+  [FAIL] [L2] HERE: the waystone's 'here' is the stall's price now
+  [FAIL] [L3] RISK: the pack's goods show on the trip's line and add to its road risk -- cargo 284 cp, +0.03 danger, 0.1 | 
+  [FAIL] [L4] DEARTH: each luxury bought in Halungard costs more than the one before -- []
 ```
 
 **test_w_lord_live** (rc=0, 772 s)
