@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 7 to come, 03:33 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 6 to come, 03:39 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_hamlet_day_e2e | PASS | 0 | 277 | 0 | 1 |
 | test_journey_experiences | PASS | 0 | 211 | 0 | 0 |
 | test_n_battle_rest_e2e | PASS | 0 | 152 | 0 | 0 |
+| test_n_known_e2e | PASS | 0 | 446 | 0 | 1 |
 | test_n_rv_words_e2e | PASS | 0 | 499 | 0 | 1 |
 | test_n_tavern_e2e | PASS | 0 | 284 | 0 | 1 |
 | test_n_waking_e2e | PASS | 0 | 360 | 0 | 0 |
@@ -227,6 +228,11 @@ HAMLET_DAY_E2E_SUMMARY: passed=5 failed=0
 **test_n_battle_rest_e2e** (rc=0, 152 s)
 ```
 test_n_battle_rest_e2e: 8 passed, 0 failed
+```
+
+**test_n_known_e2e** (rc=0, 446 s)
+```
+N_EVENING_E2E_SUMMARY: passed=7 failed=0
 ```
 
 **test_n_rv_words_e2e** (rc=0, 499 s)
