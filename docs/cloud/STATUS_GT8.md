@@ -1,9 +1,13 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 01:25 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 06:45 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
+- **06:45 UTC, 2 January: four parts of the sweep on SK's join 070e4a28 are through, 190 suites** (RES_0101_idle_sk-after-sweep, -sweep2, -sweep3, RES_0102_idle_sk-after-sweep4). Only test_w_fix_luxury_live is not explained; it runs again now. New and for the GAME, beside the list of 01:25 below:
+  6. **Nobody is in the water in Belorgard's fountain any more**, on the named head 66d7fd8655 too: 8126f7c5a2 (27 December, perf) gave `ValleyWorld.query_water_y` a short way that does not ask the built basins. Four lines cure it, tried, test_built_waters_weather 10 of 10 (the lines are on the page of part 4; their cost in time was not measured).
+  For the TESTS on that join: a stall opens its trade window at once, without a card. Red by it: test_pad_pages, test_town_givers, test_key_as_told_country, each with its cure on the page of part 4.
+- **A wrong page of GT8's, put right 06:05:** RES_0101_044939_interface-heard3-p4_gt8 had shown 25 runs of other commits as its own since 1 January 15:44. Its own two suites were and are green.
 - **01:25 UTC, 2 January: no request since 14:15 the day before. GT8 has swept 90 played suites on SK's join 070e4a28** (RES_0101_idle_sk-after-sweep_gt8 and -sweep2_gt8; every red has its cause there, most are the tests' own). **What touches the game:**
   1. **The town's word on a story is ticked off and not said** (1 of 7 heard; MQ and PEOPLE; the named head has the same two rules). test_story_play_*, P8.
   2. **The barrow every journey has breaks the map's list of readings** once he has read something there (2 script errors, site_readings.gd; DUNGEONS; on the named head too).
