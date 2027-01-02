@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 19 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 18 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **92 pass, 26 red, 19 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 37
+- **92 pass, 27 red, 18 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 37
 
 1 name(s) not on the branch, not run.
 
@@ -158,6 +158,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_siege_near | 070e4a28 | pass | 1390 | 5.7 | 0 |
 | test_sink_chain | 070e4a28 | pass | 74 | 3.7 | 0 |
 | test_sk_finesse_keys | 070e4a28 | pass | 82 | 3.6 | 0 |
+| test_siege_host (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 604 | 5.2 | 0 |
 | test_siege_near (with_my_two_cures) | 89d74a0f | pass | 437 | 5.5 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
@@ -514,5 +515,10 @@ GT6   by 72057594037927948 role.guard: ''
 FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 10:19. You can sit in the common room, or wait anywhere with the rest key. / Time / 10:19 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ash
 FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
 FAIL [HOST] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state 'here', pending ["terms"])
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 42, Chronicle 48, shortage 0.60)
+```
+
+**test_siege_host (with_my_two_cures)** @ 89d74a0f (rc=1, 604 s)
+```
 FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 42, Chronicle 48, shortage 0.60)
 ```
