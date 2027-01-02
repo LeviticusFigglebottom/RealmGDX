@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 9 to come, 06:15 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 6 to come, 06:16 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_db_boss_duels | PASS | 0 | 708 | 0 | 0 |
 | test_db_lord_halls | PASS | 0 | 524 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 55 | 0 | 0 |
+| test_deed_frame | PASS | 0 | 113 | 0 | 0 |
 | test_dismount_hillside | PASS | 0 | 40 | 0 | 0 |
 | test_dodge_feet | PASS | 0 | 92 | 0 | 0 |
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
@@ -46,9 +47,11 @@
 | test_we_open_sky | PASS | 0 | 43 | 0 | 0 |
 | test_we_road_ahead | PASS | 0 | 195 | 0 | 0 |
 | test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
+| test_we_settlement_sky | **FAIL** | 0 | 70 | 2 | 1 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 145 | 0 | 0 |
 | test_weather_carry | PASS | 0 | 40 | 0 | 0 |
+| test_weather_climate_integrated | PASS | 0 | 42 | 0 | 0 |
 | test_weather_lands | PASS | 0 | 50 | 0 | 0 |
 | test_weather_turns | PASS | 0 | 105 | 0 | 0 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
@@ -96,6 +99,10 @@ SUMMARY: 15/15 PASS, 0 FAIL
 **test_db_site_after** (rc=0, 55 s)
 ```
 DB_SITE_AFTER_SUMMARY: passed=38 failed=0 total=38
+```
+
+**test_deed_frame** (rc=0, 113 s)
+```
 ```
 
 **test_dismount_hillside** (rc=0, 40 s)
@@ -700,6 +707,14 @@ WE ROAD AHEAD: 55/55 passed
 ```
 ```
 
+**test_we_settlement_sky** (rc=0, 70 s)
+```
+SCRIPT ERROR: Invalid call. Nonexistent 'int' constructor.
+PASS SS4 seed 1: it has passed: everybody where they would have been  []
+SCRIPT ERROR: Invalid call. Nonexistent 'int' constructor.
+PASS SS4 seed 4: it has passed: everybody where they would have been  []
+```
+
 **test_we_start_season** (rc=0, 46 s)
 ```
 ```
@@ -710,6 +725,11 @@ WE ROAD AHEAD: 55/55 passed
 
 **test_weather_carry** (rc=0, 40 s)
 ```
+```
+
+**test_weather_climate_integrated** (rc=0, 42 s)
+```
+WEATHER CLIMATE GATE: 1133 passed, 0 failed
 ```
 
 **test_weather_lands** (rc=0, 50 s)
