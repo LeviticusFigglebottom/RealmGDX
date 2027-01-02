@@ -433,5 +433,5 @@ Both trees write some 2000 lines "ERROR: Condition det == 0 is true, affine_inve
 
 **test_sk_perks_felt RED in one row of 8, PF1: known, the test's (STATUS_SK, point 2).** The wall it finds first (2.23 m) everybody climbs now, the perk shows in time and wind: here 50 ticks and no wind with it, 88 and 6.1 without. SK wants the test to look for a wall he cannot climb without the perk. (The suite does not exist on the named head.)
 
-**test_sk_teachers_live RED in two rows of 11, TL2 and TL6, for Marta and her charm alone: known, the test's.** The same two rows as on PEOPLE's tree of 1 January; the cause and the cure, proved there, stand in RES_0101_071721_people-five-b-p4_gt8 (one press of `menu:more` is missing in `_ask`: her lesson stands on the second page of questions). The cure is not in this join. Not run anew here with it.
+**test_sk_teachers_live RED in two rows of 11, TL2 and TL6, for Marta and her charm alone: known, the test's.** The same two rows as on PEOPLE's tree of 1 January; the cause and the cure, proved there, stand in RES_0101_075222_people-p5-a_gt8 (not in RES_0101_071721, as stood here for some minutes; one press of `menu:more` is missing in `_ask`: her lesson stands on the second page of questions). The cure is not in this join. Not run anew here with it.
 
