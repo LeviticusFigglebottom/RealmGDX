@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 36 to come, 05:29 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 34 to come, 05:30 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,7 @@
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
 | test_getting_down | PASS | 0 | 120 | 0 | 1 |
 | test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
+| test_realm_ledger | PASS | 0 | 45 | 0 | 1 |
 | test_riddle_memory | PASS | 0 | 154 | 0 | 0 |
 | test_roll_held | PASS | 0 | 99 | 0 | 0 |
 | test_roll_key | PASS | 0 | 137 | 0 | 0 |
@@ -23,6 +24,7 @@
 | test_shot_as_drawn | PASS | 0 | 356 | 0 | 1 |
 | test_sk_magic_core | PASS | 0 | 335 | 0 | 0 |
 | test_sk_magic_foes | PASS | 0 | 371 | 0 | 1 |
+| test_sk_magic_town | PASS | 0 | 312 | 0 | 1 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
@@ -76,6 +78,11 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
 **test_lord_sounds** (rc=0, 110 s)
 ```
 SUMMARY: 28 passed, 0 failed
+```
+
+**test_realm_ledger** (rc=0, 45 s)
+```
+REALM_LEDGER_SUMMARY: passed=173 failed=0
 ```
 
 **test_riddle_memory** (rc=0, 154 s)
@@ -546,6 +553,10 @@ RUMOURS MODEL: 32/32 passed
 ```
 
 **test_sk_magic_foes** (rc=0, 371 s)
+```
+```
+
+**test_sk_magic_town** (rc=0, 312 s)
 ```
 ```
 
