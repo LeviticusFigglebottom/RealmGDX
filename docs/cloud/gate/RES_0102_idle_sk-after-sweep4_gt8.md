@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 18 to come, 06:04 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 16 to come, 06:05 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -17,8 +17,10 @@
 | test_hero_way | PASS | 0 | 128 | 0 | 0 |
 | test_in_the_air | PASS | 0 | 44 | 0 | 0 |
 | test_line_climb | PASS | 0 | 87 | 0 | 0 |
+| test_living_valley_integrated | PASS | 0 | 354 | 0 | 1 |
 | test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
 | test_m4_proof | PASS | 0 | 48 | 0 | 0 |
+| test_orientation_save_and_multislot | PASS | 0 | 58 | 0 | 1 |
 | test_overhaul_p5_locomotion | PASS | 0 | 63 | 0 | 1 |
 | test_pad_pages | **FAIL** | 1 | 126 | 0 | 1 |
 | test_realm_ledger | PASS | 0 | 45 | 0 | 1 |
@@ -118,12 +120,21 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
 ```
 ```
 
+**test_living_valley_integrated** (rc=0, 354 s)
+```
+LIVING_VALLEY_INTEGRATED ALL_PASS passed=29 failed=0 total=29
+```
+
 **test_lord_sounds** (rc=0, 110 s)
 ```
 SUMMARY: 28 passed, 0 failed
 ```
 
 **test_m4_proof** (rc=0, 48 s)
+```
+```
+
+**test_orientation_save_and_multislot** (rc=0, 58 s)
 ```
 ```
 
