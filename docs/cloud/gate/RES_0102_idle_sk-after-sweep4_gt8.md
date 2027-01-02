@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 13 to come, 06:11 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 10 to come, 06:14 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -34,6 +34,7 @@
 | test_sk_magic_core | PASS | 0 | 335 | 0 | 0 |
 | test_sk_magic_foes | PASS | 0 | 371 | 0 | 1 |
 | test_sk_magic_town | PASS | 0 | 312 | 0 | 1 |
+| test_step0_core | PASS | 0 | 51 | 0 | 0 |
 | test_text_fit_in_world | PASS | 0 | 289 | 0 | 1 |
 | test_town_givers | **FAIL** | 1 | 280 | 1 | 1 |
 | test_valley_polish | **FAIL** | 1 | 259 | 0 | 10 |
@@ -43,10 +44,12 @@
 | test_we_hamlet_sky | PASS | 0 | 94 | 0 | 1 |
 | test_we_land_snow | PASS | 0 | 46 | 0 | 0 |
 | test_we_open_sky | PASS | 0 | 43 | 0 | 0 |
+| test_we_road_ahead | PASS | 0 | 195 | 0 | 0 |
 | test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 145 | 0 | 0 |
 | test_weather_lands | PASS | 0 | 50 | 0 | 0 |
+| test_weather_turns | PASS | 0 | 105 | 0 | 0 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
 | test_wild_road_party | **FAIL** | 1 | 133 | 0 | 0 |
@@ -636,6 +639,11 @@ RUMOURS MODEL: 32/32 passed
 ```
 ```
 
+**test_step0_core** (rc=0, 51 s)
+```
+STEP0_CORE_TESTS: passed=509 failed=0 digest=c4353b9196e249a6894eccfa528c0e6b374073dfa2cf25f46351befb7d5cbd42
+```
+
 **test_text_fit_in_world** (rc=0, 289 s)
 ```
 TEXT_FIT_IN_WORLD_SUMMARY: passed=239 failed=0 cut=0
@@ -682,6 +690,11 @@ WE LAND SNOW: 9/9 passed
 WE OPEN SKY: 22/22 passed
 ```
 
+**test_we_road_ahead** (rc=0, 195 s)
+```
+WE ROAD AHEAD: 55/55 passed
+```
+
 **test_we_roads_unit** (rc=0, 47 s)
 ```
 ```
@@ -697,6 +710,10 @@ WE OPEN SKY: 22/22 passed
 **test_weather_lands** (rc=0, 50 s)
 ```
 WEATHER LANDS: 24/24 passed
+```
+
+**test_weather_turns** (rc=0, 105 s)
+```
 ```
 
 **test_whole_notices** (rc=0, 38 s)
@@ -739,4 +756,14 @@ The fourth part of GT8's idle work on SK's join 070e4a28, behind every request: 
 **test_pad_pages RED in five rows of 76, all from one: the test's, and the join's new way at a stall.** X at a kept stall now opens the trade window at once (`ValleyDeedsPresenter.stall_straight`), the row waits for the card; the window then stays open, and the four rows of the Worldline after it fail behind it. With `ValleyDeedsPresenter.stall_straight = false` as the first line of `_cards` the suite is green, 90 of 90 (128 s), the theft and the arrest too. That switch is the smallest cure; that a pad walks down the window itself to the theft is then watched by nobody in this suite.
 
 **test_town_givers RED in one row of 17, GV5, with a script error: the test's, the same new way at a stall.** The timber is bought (350 to 330), handed over and paid (364). Then `_buy` asks `v.hud_orchestrator.interaction_card.is_open()` (line 272), and there is no card, since the stall opened the window without one: it breaks off and "bought" is false. Cure: ask for null first. Not run again with the cure.
+
+**test_built_waters_weather RED in one row of 10, W4 "the thaw gives the water back": THE GAME'S, and on the named head 66d7fd8655 as well, not the join's. Nobody is in the water in a fountain of Belorgard any more.** He stands 0.31 m deep in the basin, the ice is gone, and `in_water` stays false as long as one looks. Cause: 8126f7c5a2 (27 December, "perf: fast-path terrain, water, mounts, ...") gave `ValleyWorld.query_water_y` a short way for everything within 256 m of the middle, and that way returns without asking `overworld.built_waters.level_at`; only `natural_water_y` asks it, which is no longer reached there. Green on 4e18eaf3 (25 December, GT6). So his feet are dry in the square's fountain, with no rings and no sound of water from him.
+Cure, tried on 66d7fd8655, 10 of 10 green: in the short way, before `if landscape == null`:
+```
+		if overworld != null and overworld.built_waters != null:
+			var basin := overworld.built_waters.level_at(w_pos)
+			if basin > -INF:
+				return basin
+```
+Not measured: what those lines cost the short way in time (it goes through the list of pools at each asking). Whoever owns the water or that fast path may take it as it stands.
 
