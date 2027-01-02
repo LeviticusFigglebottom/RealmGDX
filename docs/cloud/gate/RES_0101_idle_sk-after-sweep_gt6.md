@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 40 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 39 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **220 pass, 58 red, 40 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 84
+- **220 pass, 59 red, 39 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 84
 
 1 name(s) not on the branch, not run.
 
@@ -329,6 +329,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_ws3_arrest_in_talk | 070e4a28 | pass | 197 | 5.0 | 0 |
 | test_ws3_talk | 070e4a28 | pass | 68 | 3.7 | 0 |
 | test_ws5b_watch_pursuit | 070e4a28 | pass | 195 | 5.1 | 0 |
+| test_z_leftovers | 070e4a28 | **FAIL** rc=1 | 177 | 4.9 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
 | test_place_asks_gt6copy (the_face_to_the_road) | 070e4a28 | pass | 183 | 3.8 | 0 |
 | test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
@@ -936,6 +937,11 @@ FAIL [BROUGHT] at the march the league stands in his host  (own 0, league 54: [{
 **test_we_hamlet_sky_journey** @ 070e4a28 (rc=1, 1682 s)
 ```
 FAIL HJ3 F5 and F9 in it: the same  [[10, 0], [1, 1], 15 beasts, 1 roofs, 0 herds without yet]
+```
+
+**test_z_leftovers** @ 070e4a28 (rc=1, 177 s)
+```
+FAIL ZL2 at the door he has found the house, and the goal is the bed  [["ask", { "at_flagon": 1, "spoke": 1 }]]
 ```
 
 test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
