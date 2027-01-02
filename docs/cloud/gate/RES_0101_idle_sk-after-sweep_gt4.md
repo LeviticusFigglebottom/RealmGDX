@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 08:09 UTC, 26 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 08:09 UTC, 25 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28, key4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 232 pass, 46 not green; SCRIPT ERROR 776
+- 232 pass, 47 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -348,6 +348,7 @@
 | test_toast_whole | - | PASS | 58 | 3.6 | 0 | - | 070e4a28 |
 | test_to_the_crag | - | PASS | 354 | 5.5 | 0 | 2 | 070e4a28 |
 | probe: test_talk_named mended, run 2 | - | PASS | 405 | 6.0 | 0 | 2 | key4 |
+| probe: test_key_as_told, the base | - | RED (exit 5) | 482 | 5.3 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -770,4 +771,13 @@ PROBE TN5: use [@interact] Talk to Wat Goodenough, as read settlement_talk:settl
 PROBE TN5: after the key open true with settlement_hamlet_1_p13
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_told_once, test_town_dead, test_town_duties, probe: test_key_as_told, the base, probe: test_talk_named mended, run 3, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord
+probe: test_key_as_told, the base, the failing lines:
+```
+  [FAIL] [KT5c] a fighter steps into reach between two askings: his words come up with the press, and it is his  [[screen empty, bout, his words up] [true, false, true]]
+  [FAIL] [KT5c] PLANTED FAULT: a bout begins under an empty screen  [[true, false, false]]
+  [FAIL] [KT5d] somebody steps before the forge whose words stand there: the press is the forge's  [words false, bout false, the forge's card false]
+  [FAIL] [KT5d] PLANTED FAULT: without the screen's word the press is his  [bout false]
+  [FAIL] [KT11] asked a piece a frame he reads what he reads asked all at once, and each piece of the life's left out is seen  [360 stands, 285 with words, pieces { 5: 360 }, differ ["life 1, property 1: \'\' for \'[@interact] For sale: Eastgate Cottage, 200 coppers\'"]; planted [88, 120]]
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_told_once, test_town_dead, test_town_duties, probe: test_talk_named mended, run 3, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord
