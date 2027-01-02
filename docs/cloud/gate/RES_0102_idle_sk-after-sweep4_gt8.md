@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 31 to come, 05:37 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 30 to come, 05:40 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,6 +27,7 @@
 | test_sk_magic_foes | PASS | 0 | 371 | 0 | 1 |
 | test_sk_magic_town | PASS | 0 | 312 | 0 | 1 |
 | test_text_fit_in_world | PASS | 0 | 289 | 0 | 1 |
+| test_town_givers | **FAIL** | 1 | 280 | 1 | 1 |
 | test_valley_polish | **FAIL** | 1 | 259 | 0 | 10 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
@@ -576,6 +577,13 @@ RUMOURS MODEL: 32/32 passed
 **test_text_fit_in_world** (rc=0, 289 s)
 ```
 TEXT_FIT_IN_WORLD_SUMMARY: passed=239 failed=0 cut=0
+```
+
+**test_town_givers** (rc=1, 280 s)
+```
+SCRIPT ERROR: Invalid call. Nonexistent function 'is_open' in base 'Nil'.
+FAIL GV5 two loads of timber bought at a stall and handed over: the cost back and something for the walk  [purse 350, 330 after the stall, 364 paid; goods 0]
+TOWN GIVERS: 16/17 passed
 ```
 
 **test_valley_polish** (rc=1, 259 s)
