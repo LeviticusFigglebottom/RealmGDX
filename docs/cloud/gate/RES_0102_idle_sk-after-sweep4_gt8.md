@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 1 to come, 06:31 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (FINAL, 06:32 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -43,6 +43,7 @@
 | test_town_givers | **FAIL** | 1 | 280 | 1 | 1 |
 | test_valley_polish | **FAIL** | 1 | 259 | 0 | 10 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
+| test_vault_way_up | PASS | 0 | 190 | 0 | 0 |
 | test_village | PASS | 0 | 76 | 0 | 0 |
 | test_village_fixes | PASS | 0 | 140 | 0 | 0 |
 | test_we_hamlet_sky | PASS | 0 | 94 | 0 | 1 |
@@ -696,6 +697,11 @@ VALLEY_POLISH_SUITE FAIL passed=19 failed=2 total=21
 **test_valley_soak** (rc=0, 206 s)
 ```
 AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
+```
+
+**test_vault_way_up** (rc=0, 190 s)
+```
+SUMMARY test_vault_way_up: 8 passed, 0 failed
 ```
 
 **test_village** (rc=0, 76 s)
