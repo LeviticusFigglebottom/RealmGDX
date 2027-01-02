@@ -1,7 +1,5 @@
-# Result 0102_idle_2b-checks_gt3 (part, 1 to come, 14:20 UTC, by GT3)
+# Result 0102_idle_2b-checks_gt3 (FINAL, 14:28 UTC, by GT3)
 - branch: claude/project-thread-j29d3b @ 8660ad21e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: data_tools.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Not asked for.** The newest preview head: 2b (c8fdc7b2) with Cloud E's two fixes, the typed counter in game/core/workers_end.gd and the counts in DIALOGUE.md. Asked here: data_tools, which was still running on GitHub, and the two suites on leaving the game, which use the changed line.
 
@@ -9,13 +7,24 @@
 
 **test_leaving_asks: LA9 red, then it stands still; stopped by GT3 after 19 minutes. Known, older than this head, and the test's:** GT4 (RES_0101_032503_t-player5-whole-p4_gt4.md) and GT5 (RES_0101_idle_sk-after-sweep3_gt5.md) found the same: the row waits for a card that 730889661d took away on purpose, its Escape then opens the pause menu, and its wait for play time has no end. It costs every runner up to 30 minutes until the row asks for a fact that still brings a card, and _play has an end. test_leaving_asks_without_la9 is the same suite with that one row cut out, in GT3's tree only.
 
-1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_leaving_asks_without_la9
+1 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_leaving_asks_without_la9
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| data_tools | **red** | 2598 | 3.0 | 0 |
 | test_leaving_asks | **red** | 1138 | 4.8 | 1 |
 | test_leaving_asks_without_la9 | PASS | 307 | 6.0 | 1 |
 | test_leaving_early | **red** | 645 | 9.3 | 1 |
+
+data_tools:
+```
+=================================== FAILURES ===================================
+FAILED tools/ci/test_list_guard/tests/test_test_list_guard.py::test_repo_is_clean
+-- FAIL: test_list_guard tests (planted faults) (2 s)
+-- FAIL: test_list_guard (every listed test can run and end) (0 s)
+FAILED: test_list_guard tests (planted faults)
+FAILED: test_list_guard (every listed test can run and end)
+```
 
 test_leaving_asks:
 ```
