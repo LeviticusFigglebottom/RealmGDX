@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 51 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 52 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **177 pass, 39 red, 51 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
+- **177 pass, 39 red, 52 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
 
 1 name(s) not on the branch, not run.
 
@@ -52,8 +52,9 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_owned_places, one row, on both old saves: the TEST's; nothing of the old saves is lost.** It wants the talk's part of the save to hold exactly one thing less than before (the copied skill book); three new things are written there now (`arrest_life`, `hearing`, `journey_day`). Of what was in it, attitudes and topics are unchanged and no memory is lost; plot, strip, pen, stable and horse stand where they were. The row should ask that nothing but the skill book is missing.
 - **test_nature N5b: KNOWN, the test's,** as on 2e5b5608 (proved there): its list of cells lacks the sixth item, `PackedVector3Array()` (test_nature.gd:543).
 - **test_old_fences OF1 "shapes", one row (green on 5877ce1b): new and, by its message, meant; for NATURE or its lane to say so.** b2b31b7ae2 of 1 January ("field walls of rough stones") has changed how a stone of a wall looks (not in preview 2b), and old journeys get the new look with the new ones. WHERE every fence, wall, pen and post of an old journey stands is as it was to the last one (52 runs, 2666 pieces, 425 pens, 17 solid, 139 stands). If the look may change under an old save, the fixture's eight wall lines want writing anew.
-- **test_pad_reach_in_world W2, for INTERFACE: with the gamepad seven of the worn places in the pack cannot be reached** (head, shirt, coat, armour, cloak, charm, legs: the column left of the figure, `Places0`; the other 36 controls can). Green on 06ee8d1d and 4d04747b. By the code (`inventory_screen.gd`, `_link_pack_to_tag`) each column beside the figure is linked up and down, but nothing leads over the figure from `Places1` to `Places0`: that is left to the engine's own search. A link left and right between the two columns, place by place, would do (read, not tried). Asked of preview 2b now, for that is the next playtest.
+- **test_pad_reach_in_world W2, for INTERFACE: with the gamepad seven of the worn places in the pack cannot be reached** (head, shirt, coat, armour, cloak, charm, legs: the column left of the figure, `Places0`; the other 36 controls can). Green on 06ee8d1d and 4d04747b. By the code (`inventory_screen.gd`, `_link_pack_to_tag`) each column beside the figure is linked up and down, but nothing leads over the figure from `Places1` to `Places0`: that is left to the engine's own search. A link left and right between the two columns, place by place, would do (read, not tried). **05:51 UTC: preview 2b is GREEN** (31 controls, all reached), so the next playtest has not got it; the join here has one control more.
 - **test_onward_villages VW2.a and VW2.b, 24 of 26: OLD** (6cde8006, 160fd36d, 66d7fd86), the rows GT3 has explained in its own list: the developer's switch, nobody of the home town is met.
+- **test_place_asks PA3, 3 of 4 (green on 6cde8006): very likely the TEST's.** The game turns a place's face to the road since 3e42c375bc (`PoiBody.site`, FRONT); the test's plain way beside it does not know that. By reading, the ways the game leaves out early are still rightly left out. A copy with the one line runs.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
