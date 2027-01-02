@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 2 to come, 18:27 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 2 to come, 18:32 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -369,4 +369,10 @@ What happens, seen line by line: on arrival a watchman's call stands there too, 
 **It should be wider than mods** (from the code, not tried elsewhere): any line that steps back from a full stack and has to wait some 7 seconds or more is lost so. The rule's own words speak of a line "that has stood there already"; these two had hardly stood at all. Two ways out, neither tried: the rule only for a line that has stood `STOOD_READ_S`, or reckoned in seconds of play.
 
 **test_plot_warned: stopped by the clock (2700 s) in the wait for the one who warns the ruler; no red row till then: the slow frames of a life taken over (GT6's finding), cured by GT4's branch.** On claude/cloud-gt4-night-cures c46c1d07 it is green whole, 13 of 13, in 1081 s beside another suite. (The copy run there would also have shut the heir's talk, but he never came, so that changed nothing.) 650 to 850 s on earlier commits. One more for the list of suites that want GT4's cure in this join.
+
+**test_town_remembers: breaks off with a script error at line 45 (`get_quests_by_state("active")[0]` on an empty list) and then idles to its clock; stopped by me: the test's.** In this join's world of seed 11, old_empire, the Chronicle has no quest open on the first day; on the named head it has one, and the suite is green there (2 of 2). That is the world of one seed, not a poorer join: counted over seeds 1 to 20, old_empire opens with 10 quests in all here and 12 on the head, dark_age with 24 and 27. With seed 1 in place of 11: see the line below.
+For QUESTS and MQ, by the way: in old_empire 12 of these 20 worlds here (11 on the head) open without a single quest of the Chronicle's; what the board and the people have besides was not counted.
+With seed 1 in place of 11 (in the list and in the branch): green, 2 of 2. Cure: a seed that has a quest, or `if` before `[0]`.
+
+**Found beside it, THE GAME'S words (MQ or PEOPLE, whoever has the songs): in seed 1, old_empire, the season's song sings the Chronicle's ledger.** "Here is a true thing, sing it with me. **Kelunbrook is now tier 2.** It's all that I know and it's all that I'll say ..." The line is theme.cpp:244, EK_TIER_CHANGE ("%s is now tier %lld"); `ValleyStories.season_song` takes it as it stands through `PeopleTies.news_words`, which cuts the tag and has no words for a town that grows. No row catches it: TR2 asks only that the songs differ. To cure: a sentence for that kind, or leave it out of `_year_song` (neither tried). Whoever else tells events through `news_words` says it in the same words.
 
