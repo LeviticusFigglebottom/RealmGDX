@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 1 to come, 18:53 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (FINAL, 19:11 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -48,6 +48,7 @@
 | test_realm_enterprise_hub | PASS | 0 | 51 | 0 | 2 |
 | test_region_landforms | PASS | 0 | 164 | 0 | 0 |
 | test_region_lands | PASS | 0 | 198 | 0 | 0 |
+| test_region_line | PASS | 0 | 1042 | 0 | 0 |
 | test_region_site_out | PASS | 0 | 48 | 0 | 0 |
 | test_region_stream_cost | **FAIL** | 1 | 400 | 0 | 0 |
 | test_region_valley_build | PASS | 0 | 254 | 0 | 0 |
@@ -313,6 +314,10 @@ SUMMARY PASS 33/33
 **test_region_lands** (rc=0, 198 s)
 ```
 SUMMARY PASS (400 worlds)
+```
+
+**test_region_line** (rc=0, 1042 s)
+```
 ```
 
 **test_region_site_out** (rc=0, 48 s)
