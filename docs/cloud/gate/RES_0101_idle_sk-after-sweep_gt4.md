@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 05:29 UTC, 21 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 191 pass, 34 not green; SCRIPT ERROR 773
+- 190 pass, 34 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -35,6 +35,7 @@
 - **test_site_puzzles_by_hand: no red, only longer than my hour.** Its PH6 plays every place of twelve seeds by keys. In the hour: PH1 to PH5, PH7 and PH8 green, and PH6 green for the places laid out by hand and seeds 1 to 3 whole, seed 4 to its eighth place; nothing failed. Seeds 4 to 12 follow here one by one (rows "PH6, seed n").
 - **test_pointer_rule, 14 of 17, for INTERFACE: the suite's; one cause, by its print and the code.** Since the join the stall is the trade window (pointer's reason `exchange`) and no card. The three rows (PT4 twice, PT6 the stall) ask `is_interaction_card_open()` and shut it with `close_interaction_card()`: the first says no, the second shuts nothing, so the window is still there ("both gone, the camera has it [page, exchange]"). The pointer's rule is kept in all three: free while the window stands. Let the rows ask for and shut the exchange; the other fourteen are green (Alt-Tab, the anvil, struck down at the boards, debt, bed, board).
 - **test_plot_warned: no end on 070e4a28 (stopped by hand after 41 minutes, still before the first night had passed), 13 of 13 in 15 minutes with `claude/cloud-gt4-first-words`, run beside it on the same machine.** The same slowness as in test_war_lose: he rules, and his own caller waits to be heard.
+- **test_region_sites, one row ("the same seed and plan give the same sites"), for WORLDGEN: the suite's; proven, and the seed does give the same.** Printed: the second design has the same digest as the first when it is set up (ae11592c6af0313b, all 62 sites alike). To take its time the row then calls `RegionSites.plan(d2)` once more on the design that is already planned, and only that changes it (e9823c1eb1b25a0d). Compare before the timing, or time a fresh one. All other rows green. (Planning twice is not the same as planning once; nobody in the game does it that I saw, `setup` plans.)
 - **test_journey_continuity.** JC15: old (known since 24 December, red with the country off too, the same kind of hash). JC07: the test's: whom he is tied to is one of the town's own people now (Sister Odile Vane, Marta Quillfeather), told by `partner_key` with `partner_id` 0 on purpose (journey_start.gd:207); the row still asks for a number that is not 0. Let it ask for the key or the name.
 - **test_m9_magic_combat_integrated: 89 of 89 green, then it dies at the end, "corrupted size vs. prev_size" (exit -6), every time. Cause proven, for AU:** `SoundBank.warm()` (called by `WorldAudioBridge.setup` for the deeds' sounds) starts a job on a worker, and only the bank's `_process` or `_exit_tree` fetches it. This test's bank never stands in the tree, so nobody does, and Godot leaves with a broken heap. With `_take_warm(true)` called, or the bank in the tree, it ends clean (a small script of mine, seven ways). **The game itself looks safe:** the valley's bank stands in the tree and waits on its way out. Cure for all cases: in SoundBank, `_notification(NOTIFICATION_PREDELETE)` waits for `_warm_task` too; or the test puts its bank in the tree. Besides, its line 399 frees the bank while it still calls: `queue_free()`.
 - **test_m_economy_live E1, 7 of 8 (iron): the test's, by the printed row and the code.** Iron is dear on the Chronicle's raw board, which the row asks (`view().prices(hub)`), and not on the town's own (`session.price_board`, by what its land bears, LandWorth), by which the game chooses its words; so the market rightly gives no reason for it. Let the row ask `want_behind(session.price_board(hub).goods, gid)`. Green on 8622dc8d of December.
@@ -279,7 +280,6 @@
 | test_region_entrances | - | PASS | 570 | 6.5 | 0 | 2 | 070e4a28 |
 | test_region_sites | - | RED (exit 1) | 188 | 4.8 | 0 | - | 070e4a28 |
 | test_relaxed_no_cost | - | PASS | 48 | 3.5 | 0 | - | 070e4a28 |
-| probe: region_sites, what differs | - | PASS | 107 | 4.5 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -564,12 +564,6 @@ POINTER_RULE_SUMMARY: passed=14 failed=3 cut=0
 test_region_sites, the failing lines:
 ```
 FAIL the same seed and plan give the same sites (digest ae11592c6af0313b; a second design 1661 ms, its site plan 1364.6 ms)
-```
-
-probe: region_sites, what differs, the lines asked for:
-```
-PROBE digest first ae11592c6af0313b, second after setup ae11592c6af0313b
-PROBE second after planning again e9823c1eb1b25a0d, 62 / 62 sites
 ```
 
 To come: test_region_switch, test_review_empty_state_refresh, test_ride_smooth_144, test_road_breaks, test_road_life_model, test_road_meet, test_road_quiet, test_rock_body, test_rock_in_country, test_room_sight, test_rooms_audit, test_rooms_kinds_3, test_site_puzzles_by_hand, PH6, seed 4, test_site_puzzles_by_hand, PH6, seed 5, test_site_puzzles_by_hand, PH6, seed 6, test_site_puzzles_by_hand, PH6, seed 7, test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12
