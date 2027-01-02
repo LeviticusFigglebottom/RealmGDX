@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 19 to come, 09:17 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 19 to come, 09:28 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -243,4 +243,14 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 **test_sk_presence RED in two rows of 15, PRES1 and PRES3: the test's.** It opens a talk with any townsman and presses Charm; since the talk's new menu (7aeca29141) Charm stands there only where something is at stake, so there is no row to press. With `TalkMenu.planted = "all"` before the charm part (the menu's own switch for tests) the suite is green, 15 of 15 (230 s). The skill itself works: it is learnt and its choice counts. Then nobody watches here that a player meets Charm at a stake; a better cure is a talk in which there is one.
 
 **test_text_fit_world_cards RED in one row at each of its four sizes, TC1 "pad X at a stall opens its card": the test's, the stall that opens its trade window without a card once more.** With `ValleyDeedsPresenter.stall_straight = false` at the head of `_stall` it is green, 944 rows, nothing cut. What the player sees at a stall now is the trade window; of the text-fit suites in tests/ui none names that window, so whether its words fit at the largest letters is, as far as I see, not watched there.
+
+**test_town_life_journey RED in eleven rows of 24: the test's, and older than the join (the named head: six rows, the same cause).** It looks for a bed at the old door of Belorgard's inn. Since e9946dc1a8 (30 December) the Flagon is that inn wherever it has its hall in the town, and all that one wants of the house is asked at its bar (`TownLife.asked_at_its_bar`); at the door nothing answers, and he finds no word there from eight sides. So he never sleeps, it stays evening, and the shops are shut for the rest. With `TownLife.planted = "two_bars"` the suite is green, 24 of 24 (201 s). The better cure is to ask at the bar.
+
+**test_taken_by_the_watch RED in two rows, TW3 and TW8, the same in two runs; the named head is green. The tests', as I read it.**
+- TW3 "on his feet again he arrests": while the struck guard lies there, somebody comes up to the hero and begins a talk (seen: a talk open from about 28 s on, which the test did not ask for). Nobody closes it, the guard is up two seconds later, and while a talk is open he does not ask for the fine; after 75 s the test gives up. Cure: shut a talk that comes by itself in that loop. Who it is that comes was not looked at; whether someone should come for a chat to a man standing over a guard he has struck down is PEOPLE's to say.
+- TW8, the planted round: the man he picks (tobble) is indoors when the blow falls, so he lives and the charge is assault. The round that is not planted is green.
+
+**test_town_every_house RED in two rows, EHa2 and EHa4, both in Draamere (seed 3); the other places green. Not run on the head** (1774 s here).
+- EHa2: at the door of the Sahani Bequest (library) the key is "Trade with Sahani Karo-piko", the keeper's own trade, and the house's card did not come, one door of 47; at another hour that day the same house was used (15:41). It looks like the kind I measured on 30 December (RES_1230_idle_z-r29-full_gt8, a stall before a door in Keliawyn), but I have not measured it here.
+- EHa4: the bakery (04 to 14) and the cooper (07 to 18) were never used though open for part of the time he walked about. Not looked into.
 
