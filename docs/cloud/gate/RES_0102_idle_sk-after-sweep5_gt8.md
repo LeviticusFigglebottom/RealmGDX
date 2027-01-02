@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 16 to come, 09:58 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 15 to come, 10:12 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -35,6 +35,7 @@
 | test_town_every_house | **FAIL** | 1 | 1774 | 0 | 1 |
 | test_town_life_journey | **FAIL** | 1 | 199 | 0 | 1 |
 | test_town_market_day | **FAIL** | 1 | 517 | 0 | 0 |
+| test_town_services_gate | guard | 124 | 2700 | 0 | 0 |
 | test_town_towns_journey | **FAIL** | 1 | 899 | 0 | 1 |
 | test_trade_met | PASS | 0 | 216 | 0 | 1 |
 
@@ -235,6 +236,24 @@ FAIL MD4a market day, 1.0 h: the three who were named stand on the cross, 4 m an
 TOWN MARKET DAY: 6/8 passed
 ```
 
+**test_town_services_gate** (rc=124, 2700 s)
+```
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): healer  [no card at the door of Gisla, Apothecary prompt '[@interact] Consult Gisla, Apothecary', cards []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): watch  [no card at the door of The Long Watch prompt '[@interact] Climb The Long Watch', cards []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): gaol  [no card at the door of The Ulilmund Clink prompt '[@interact] Visit The Ulilmund Clink', cards []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): court  [no card at the door of The Long Watch prompt '[@interact] Climb The Long Watch', cards []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): stable  [no card at the door of The Posting Yard prompt '[@interact] Visit The Posting Yard', cards []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): homes  [1 of them van Veenwerd House '[@interact] Step outside' []]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): witness  [nothing to steal in sight of anybody ]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): healer  [no card at the door of The Green Jar prompt '[@interact] Consult The Green Jar', cards []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): watch  [no card at the door of The Crow's Perch prompt '[@interact] Climb The Crow's Perch', cards []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): gaol  [no card at the door of The Alargard Clink prompt '[@interact] Visit The Alargard Clink', cards []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): court  [no card at the door of The Alargard Assize prompt '[@interact] Enter The Alargard Assize', cards []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): stable  [no card at the door of The Horseshoe Yard prompt '[@interact] Visit The Horseshoe Yard', cards []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): homes  [2 of them Nuri House '[@interact] For sale: Nuri House, 540 coppers' []]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): witness  [nothing to steal in sight of anybody ]
+```
+
 **test_town_towns_journey** (rc=1, 899 s)
 ```
 FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon."]]
@@ -287,4 +306,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 **test_town_market_day RED in MD3 and MD4a (the rest not reached): the test's, the same silent door of Belorgard's inn.** It reads at the inn who comes to the market. With `TownLife.planted = "two_bars"` it is green, 12 of 12 (189 s). Better: ask at the Flagon's bar. Every test that goes to Belorgard's inn by its door wants this.
 
 **test_town_towns_journey RED in one row, TTcA: arriving in Varaholt he is shown four notices, two are allowed.** "You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon.": each from another lane, and they come together by where he is set down and by the weather. The other rows are green. Whether the named head has it too is being looked at.
+
+**test_town_services_gate: cut by the clock at 2700 s, 50 rows green and 14 red till then, every red in two places running, Ulilmund and Alargard (seed 6): one talk left open, and not steady.** Seed 5 and two places of seed 7 are green; the rest was not reached. The suite's own WHY line says what holds the key: from Ulilmund's first door on a talk with a townsman stands open ("talks false/true") that the test does not know of and never shuts, so no door opens a card any more until the next world is begun. Seed 6 alone, in a copy that shuts and prints any such talk: green, all three places, and no talk came. So who began it is not known. The same kind of run of reds from Ulilmund on stood on d5184c24 and 6b2a4c5a (GT10, 1231_192004), there with a house's card left open. Cure for the test: `_leave` and `_door` shut a talk that is open. With test_taken_by_the_watch this is the second suite here that stands still behind a talk it did not ask for. The suite wants its parts: in one piece it does not end within 2700 s.
 
