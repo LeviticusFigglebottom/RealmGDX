@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 20 to come, 00:06 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 19 to come, 00:13 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -25,6 +25,7 @@
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
+| test_we_sickness_journey_oldkey | **FAIL** | 1 | 419 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
 
 **test_b5_second_theme_journey** (rc=0, 128 s)
@@ -202,6 +203,15 @@ FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 o
 WE SICKNESS JOURNEY: 26/30 passed
 ```
 
+**test_we_sickness_journey_oldkey** (rc=1, 419 s)
+```
+FAIL SJ4 they step back and say so  [[0, []]]
+FAIL SJ5 after F9 he is as sick as he was  [["symptomatic", ""]]
+FAIL SJ5 the same people sick, and no second telling  [[{ "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "216172782113783844": 2000 }]]
+FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 on a plain day, card []]
+WE SICKNESS JOURNEY: 26/30 passed
+```
+
 **test_wild_hunt_journey** (rc=0, 526 s)
 ```
 test_wild_hunt_journey: 13/13 passed
@@ -218,4 +228,8 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_old_deeds_live RED in one row of 17, "the same marks after a save and load": the test's, proved; the save is right.** (Not the old cause of 29 December, which is mended: `s.sync_all()` stands there now.) The test greets the residents before the save and after the load, on the same day, and compares what they tell of his old deed. Before: "You'll not pay for bread at my table. Not after the grain, ten years ago." After: nothing. By a probe a second look right after the first, **without any save between**, hears nothing either: whoever has said it today does not say it again (the talk menu's rule). Cure: compare the second look before the save with the one after the load, or let a day pass. On the named head the row is red too, and with it "residents tell of it, nine years on" (nobody told it there at all; green here).
 
 **test_modkit_pack_e2e RED in one row of 33, M5 "the settlement planner places the building in the heath's settlements": old, nothing of the join's.** Red in the same words on 580f8a80 and on its base 62c9a3d8 on 30 December. The mod's building is in the registry and is raised by its model; the planner places none of it in this country's settlements (0). Everything else of the mod (biome, culture, holidays, item, errand, spell, turning it off) is green.
+
+**test_n_angling_e2e RED in five rows of eight (the strike lands no fish), green 8 of 8 on the named head: the join's new key rule and the test's haste; for a player it is a tenth of a second.** On this join E does what the words *on the screen* said when he pressed (`press_interact`, `_use_said`), and the screen asks for its words about ten times a second. The test reads what the world offers (`v.interact_prompt()`), sees "Strike!" and presses in the same instant; the screen still says "Draw the line in", so the press is dropped. With a copy that reads the screen (`v.hud.prompt_text()`) 7 of 8 are green, the fish is landed, the pond and the save are right; AN03 is left, which means to press before any words have changed, and wants a wait of its own. He has 0.95 s to strike, so at most a tenth of it is lost to him. (The same rule is behind TL9, RES_0101_131355.)
+
+**For whoever keeps the tests' helpers: a hundred test files read `interact_prompt()`; where E follows at once they can fail on this join in the same way.** One cure for all: before the key goes down, the helper asks `v.hud.ask_prompt_now()` and lets a frame pass, or waits until the screen says what the world offers.
 
