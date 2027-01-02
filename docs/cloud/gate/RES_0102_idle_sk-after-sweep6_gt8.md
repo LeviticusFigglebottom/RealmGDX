@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 3 to come, 15:35 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 2 to come, 15:41 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -67,6 +67,7 @@
 | test_viewmodel_coverage | PASS | 0 | 60 | 0 | 0 |
 | test_war_small_matter | **FAIL** | 1 | 573 | 0 | 1 |
 | test_we_open_sky_journey | PASS | 0 | 352 | 0 | 1 |
+| test_we_way_meets_e2e | PASS | 0 | 685 | 0 | 1 |
 | test_weapon_fit | PASS | 0 | 71 | 0 | 0 |
 | test_wild_arts | PASS | 0 | 55 | 0 | 0 |
 | test_worn_tools | PASS | 0 | 54 | 0 | 0 |
@@ -479,6 +480,10 @@ FAIL [SM2] a war comes of it  (wars 0)
 **test_we_open_sky_journey** (rc=0, 352 s)
 ```
 WE OPEN SKY JOURNEY: 20/20 passed
+```
+
+**test_we_way_meets_e2e** (rc=0, 685 s)
+```
 ```
 
 **test_weapon_fit** (rc=0, 71 s)
