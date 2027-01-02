@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 22 to come, 08:47 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 21 to come, 08:51 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -29,6 +29,7 @@
 | test_sk_presence | **FAIL** | 1 | 221 | 0 | 1 |
 | test_sk_wits | PASS | 0 | 525 | 0 | 2 |
 | test_stall_window | PASS | 0 | 131 | 0 | 0 |
+| test_taken_by_the_watch | **FAIL** | 1 | 731 | 0 | 0 |
 | test_text_fit_world_cards | **FAIL** | 4 | 325 | 0 | 1 |
 | test_theme_data | PASS | 0 | 45 | 0 | 0 |
 
@@ -168,6 +169,21 @@ SK WITS: 13/13 passed
 **test_stall_window** (rc=0, 131 s)
 ```
 test_stall_window: passed=67 failed=0 cut=0
+```
+
+**test_taken_by_the_watch** (rc=1, 731 s)
+```
+FAIL TW3 who lies on the ground arrests nobody; on his feet again he does  [{ "warrant": "torwald_reed", "guard": "torwald_reed", "standing": false, "from_the_ground": false }]
+FAIL TW8 he is dead, and it can be denied at the stone  [[true, ["hear", "plead_guilty", "plead_not_guilty", "buy_licence"]]]
+(tail)
+INFO the bench: exiled_outlaw { "witness_total": 224.0, "evidence_total": 0.0, "judge_bias": 2.1, "direct_eyewitnesses": 8, "hearsay_witnesses": 0, "raw_prosecution": 270.1, "defense_mitigation": 0.0, "effective_score": 140.0 }
+PASS TW8 denied, and those who saw it are believed: outlawed  [exiled_outlaw]
+PASS TW8 he serves the longest term  [48]
+PASS TW8 in the cell the key sits it out  [["wait_hour", "wait_out", "earth_spoon"]]
+PASS TW8 let out, nothing stands against him  [[false, 0, 0]]
+PASS TW8 nobody of the watch comes for him  [{  }]
+PASS TW8 he walks to a stall and buys a measure of grain  [[true, 79.9, 1497, ["buy:cloth", "buy_grain", "buy:meat_fish", "rumours:map", "rumours:other_side", "sell:grain", "haggle", "steal", "wares"]]]
+TAKEN BY THE WATCH: 2 failed
 ```
 
 **test_text_fit_world_cards** (rc=4, 325 s)
