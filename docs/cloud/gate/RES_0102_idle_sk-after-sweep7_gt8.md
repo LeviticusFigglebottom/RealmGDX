@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 47 to come, 16:04 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 47 to come, 16:11 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -35,4 +35,6 @@ TEST map_country FAIL (73 checks, 2 failed)
 The seventh part of GT8's idle work on SK's join 070e4a28, behind every request: what was left of CI's list without a result on this join at 15:55 UTC, 2 January. Most of it GT10 had given back free on 1 January.
 
 **Reds, one by one:**
+
+**test_map_country RED in two rows of 73, both CM16, "the towns' names stay where they were as he learns his map": THE GAME'S (INTERFACE), known, and better here than on the named head.** Belorgard's name alone jumps to another place as more of the map is known: on the smallest frame 7 times (450 x 370, letters 1.0 and 1.5), and at 740 x 606 with letters 1.5 3 times of 112. On the head the row stands at 16 moved on the smallest frame and Belorgard has no name at all there; 10e9f3431b ("town names stay on the smallest map"), which is in this join, has cured most of it. The 740 x 606 case is not in GT9's page nor in the head's run, so it may be new with that cure. (The head's third red, CM13, is green here.)
 
