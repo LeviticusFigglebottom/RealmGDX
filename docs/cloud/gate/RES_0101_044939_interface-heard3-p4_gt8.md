@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 2 to come, 01:05 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 01:07 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_known_land_journey | **FAIL** | 1 | 124 | 1 | 0 |
+| test_known_land_journey_probe | **FAIL** | 1 | 120 | 1 | 0 |
 | test_n_angling_e2e | PASS | 0 | 274 | 0 | 1 |
 | test_n_siege_look_e2e | PASS | 0 | 137 | 0 | 0 |
 | test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
@@ -85,6 +86,13 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
 ```
 
 **test_known_land_journey** (rc=1, 124 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'atlas_view' on a base object of type 'Nil'.
+FAIL KJ1a the map key opens the atlas on the valley's sheet
+KNOWN LAND JOURNEY: 0/1 passed
+```
+
+**test_known_land_journey_probe** (rc=1, 120 s)
 ```
 SCRIPT ERROR: Invalid access to property or key 'atlas_view' on a base object of type 'Nil'.
 FAIL KJ1a the map key opens the atlas on the valley's sheet
