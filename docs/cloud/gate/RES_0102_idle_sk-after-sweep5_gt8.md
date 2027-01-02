@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 21 to come, 08:56 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 20 to come, 09:00 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,6 +32,7 @@
 | test_taken_by_the_watch | **FAIL** | 1 | 731 | 0 | 0 |
 | test_text_fit_world_cards | **FAIL** | 4 | 325 | 0 | 1 |
 | test_theme_data | PASS | 0 | 45 | 0 | 0 |
+| test_town_life_journey | **FAIL** | 1 | 199 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -198,6 +199,22 @@ TEXT_FIT_IN_WORLD_CARDS_SUMMARY: passed=934 failed=4 cut=0
 **test_theme_data** (rc=0, 45 s)
 ```
 test_theme_data: 60/60 passed
+```
+
+**test_town_life_journey** (rc=1, 199 s)
+```
+FAIL TJ5a the inn's first page has a row for a bed, shut by day with the reason  [[]]
+FAIL TJ5b "A bed for the night" shows the beds and nothing else  [["stake", "call:high", "call:low", "call:seven", "call:duel", "cards", "sleight", "leave"]]
+FAIL TJ5c he wakes in his bed and not on the price list: You wake in The Sunken Flagon, warm and dry. Marta is already up, and wants to know if you slept. The sky is grey.
+FAIL TJ5 a night's sleep: the player wakes at 20.0 h  [the inn's bed]
+FAIL TJ6 at first light the shop is open  [[@interact] Cobb and Daughters (shut: opens at 07:00)]
+FAIL TJ7 the keeper greets the player; buy, sell, haggle, odd job  [["act:haggle", "act:gossip", "act:odd_job", "act:break_in", "board:trade", "own:buy:valley:general_shop", "own:lease:valley:general_shop", "own:found:valley", "pride:home", "stand:take:valley", "leave"] | The door is barred. Cobb and Daughters opens at 07:00.]
+FAIL TJ8 buying a loaf of trail bread: the purse pays 5, the shelf has one fewer  [150 -> 150 coin, 6 -> 6 on the shelf | []]
+FAIL TJ10 a haggle is lost and the card says so
+FAIL TJ12 an odd job pays and the keeper warms to the player  [150 -> 150 coin, friendship 0 -> 0 | ]
+FAIL TJ17 every business in Belorgard is walked to, opened and used (3 of 7)  [["stable", "temple", "guard_tower"] of ["general_shop", "inn", "smith", "bakery", "stable", "temple", "guard_tower"]]
+FAIL TJ18 a theft is caught: the keeper turns cold and the town's book has it  [ | friendship 0 -> 0]
+TOWNLIFE JOURNEY: 13/24 passed
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
