@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 19 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 18 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **238 pass, 62 red, 19 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 89
+- **238 pass, 63 red, 18 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 89
 
 1 name(s) not on the branch, not run.
 
@@ -371,6 +371,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_fix_defeat | 070e4a28 | **FAIL** rc=1 | 612 | 5.5 | 0 |
 | test_flagon_door | 070e4a28 | pass | 167 | 6.6 | 0 |
 | test_folk_voices | 070e4a28 | pass | 68 | 3.8 | 0 |
+| test_ground_shortcuts | 070e4a28 | **FAIL** rc=3 | 209 | 4.7 | 0 |
 | test_every_place_stands (GT4s_cure) | 38aa8a16 | pass | 748 | 5.6 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
@@ -1254,4 +1255,12 @@ handle_crash: Program crashed with signal 11
 ```
 FAIL DW7 by day the pack leaves him alone, 20 s at its den  [seq 2, minute 1320 of the day, wary false, lies low false, hp 50, grace 0.0, he 174 m from the den, wolves ["patrol  163 m", "patrol  182 m", "patrol  185 m"]]
 FAIL DW1 the pack downs him (standing still at the den)  [seq 2, minute 1380 of the day, wary false, lies low false, hp 50, grace 0.0, he 146 m from the den, wolves ["patrol  136 m", "patrol  155 m", "patrol  159 m"]]
+```
+
+**test_ground_shortcuts** @ 070e4a28 (rc=3, 209 s)
+```
+FAIL GS3 the water (42405 points wet): 38 of 42405 points differ ([[(-76.5, -177.0), -inf, 10.95], [(-75.0, -177.0), -inf, 10.95], [(-76.89045, -176.8977), -inf, 10.95]])
+FAIL GS3 the same within a horse's step: 19 of 189382 points differ ([[(-76.5, -177.0), -inf, 10.95], [(-75.0, -177.0), -inf, 10.95], [(-76.89045, -176.8977), -inf, 10.95]])
+FAIL GS7 underfoot: 28 told wrong; kinds met { 10: 135484, 12: 40155, 2: 5941, 6: 5849, 9: 991, 3: 964 }, 4670 metres frozen ([[(-76.89045, 10.61291, -176.8977), 9, 12], [(-76.89045, 9.41291, -176.8977), 9, 12], [(-75.59142, 10.5094, -176.1477), 2, 12]])
+GROUND SHORTCUTS: 3 FAILED
 ```
