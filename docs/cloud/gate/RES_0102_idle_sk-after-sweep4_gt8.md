@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 48 to come, 05:06 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 46 to come, 05:09 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,8 +8,10 @@
 | test_db_boss_duels | PASS | 0 | 708 | 0 | 0 |
 | test_db_lord_halls | PASS | 0 | 524 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 55 | 0 | 0 |
+| test_dodge_feet | PASS | 0 | 92 | 0 | 0 |
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
 | test_roll_held | PASS | 0 | 99 | 0 | 0 |
+| test_roll_key | PASS | 0 | 137 | 0 | 0 |
 | test_save_scale_recovery_and_migration | PASS | 0 | 51 | 0 | 0 |
 | test_shot_as_drawn | PASS | 0 | 356 | 0 | 1 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
@@ -37,6 +39,10 @@ SUMMARY: 15/15 PASS, 0 FAIL
 **test_db_site_after** (rc=0, 55 s)
 ```
 DB_SITE_AFTER_SUMMARY: passed=38 failed=0 total=38
+```
+
+**test_dodge_feet** (rc=0, 92 s)
+```
 ```
 
 **test_flagon_first_minute** (rc=0, 100 s)
@@ -78,6 +84,410 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] [RH7] Shift held 0.40 s, walking: 0 rolls
   [PASS] [RH7] Shift tapped, walking: 1 roll at once, [[&"rolled", 0.0]]
 ROLL_HELD_SUMMARY: passed=18 failed=0
+```
+
+**test_roll_key** (rc=0, 137 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Gwynostead" at (-300, -580): timber, street round timber_yard, 9 buildings, fjordfolk, birch_hills
+region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+--- text 1.75 on (914, 514)
+  PASS: the game took text size 1.75 (HUD orchestrator, HUD, hub: [1.75, 1.75, 1.75])
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 as fast as it draws, standing: Shift tapped, he rolls (5 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 as fast as it draws, walking: Shift tapped, he rolls (12 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:105)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:106)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:109)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:62)
+  PASS: RL2 as fast as it draws: Shift held, he runs and lets go without a roll (true, false, 28 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 at 60 frames a second, standing: Shift tapped, he rolls (6 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 at 60 frames a second, walking: Shift tapped, he rolls (6 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:105)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:106)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:109)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:62)
+  PASS: RL2 at 60 frames a second: Shift held, he runs and lets go without a roll (true, false, 12 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 at 15 frames a second, standing: Shift tapped, he rolls (3 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:99)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:101)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL2 at 15 frames a second, walking: Shift tapped, he rolls (2 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:103)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:105)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:106)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:109)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:62)
+  PASS: RL2 at 15 frames a second: Shift held, he runs and lets go without a roll (true, false, 9 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:114)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:149)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:116)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:151)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  INFO RL3 standing: { "press": 1, "ms": 306, "frames": 3, "fit": true, "rolled": true }
+  PASS: RL3 standing: a tap over a hitch of 250 ms rolls { "press": 1, "ms": 306, "frames": 3, "fit": true, "rolled": true }
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:118)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:160)
+       [3] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:114)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:149)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:116)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:151)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  INFO RL3 walking: { "press": 1, "ms": 336, "frames": 4, "fit": false, "rolled": true }
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:158)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:149)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:151)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  INFO RL3 walking: { "press": 2, "ms": 318, "frames": 4, "fit": true, "rolled": true }
+  PASS: RL3 walking: a tap over a hitch of 250 ms rolls { "press": 2, "ms": 318, "frames": 4, "fit": true, "rolled": true }
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:118)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:160)
+       [3] _rolled (res://tests/ui/test_roll_key.gd:60)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:149)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:121)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:151)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  INFO RL3 planted: { "press": 1, "ms": 339, "frames": 4, "fit": false, "rolled": false }
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:158)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:62)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _tap_over_hitch (res://tests/ui/test_roll_key.gd:149)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _tap_over_hitch (res://tests/ui/test_roll_key.gd:151)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  INFO RL3 planted: { "press": 2, "ms": 317, "frames": 4, "fit": true, "rolled": false }
+  PASS: RL3 planted, the press measured to the frame that reads its end: the same tap is a run { "press": 2, "ms": 317, "frames": 4, "fit": true, "rolled": false }
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:125)
+       [2] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:126)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+  PASS: RL3 held for 0.4 s with that hitch in it: a run, no roll (13 frames)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:128)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:62)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:132)
+       [3] _rest (res://tests/ui/test_roll_key.gd:90)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:79)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:46)
+       [1] _press (res://tests/ui/test_roll_key.gd:70)
 ```
 
 **test_save_scale_recovery_and_migration** (rc=0, 51 s)
