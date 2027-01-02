@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 27 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 26 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **83 pass, 25 red, 27 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 33
+- **84 pass, 25 red, 26 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 33
 
 1 name(s) not on the branch, not run.
 
@@ -147,6 +147,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_dg_two_slots_e2e | 070e4a28 | pass | 339 | 5.8 | 0 |
 | test_dg_ways_places | 070e4a28 | pass | 76 | 3.8 | 0 |
 | test_road_ways | 070e4a28 | pass | 92 | 3.8 | 0 |
+| test_sink_chain | 070e4a28 | pass | 74 | 3.7 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
