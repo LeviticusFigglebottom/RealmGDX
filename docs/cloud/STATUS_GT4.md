@@ -824,3 +824,4 @@ Until whoever waits for him has spoken, the game makes their whole opening page 
 - heartbeat 2027-01-02 00:52 UTC (running: 0101_idle_sk-after-sweep_gt4 test_plot_join,0101_idle_sk-after-sweep_gt4 test_plot_rope; 50 waiting)
 - heartbeat 2027-01-02 01:29 UTC (running: 0101_idle_sk-after-sweep_gt4 test_quit_while_loading; 44 waiting)
 - heartbeat 2027-01-02 01:47 UTC (running: 0101_idle_sk-after-sweep_gt4 test_plot_won,0101_idle_sk-after-sweep_gt4 test_region_left_behind; 41 waiting)
+- heartbeat 2027-01-02 02:05 UTC (running: 0101_idle_sk-after-sweep_gt4 test_we_country_sky,0101_idle_sk-after-sweep_gt4 test_we_roof_every_km; 32 waiting)
