@@ -102,3 +102,4 @@ TEST valley_town_voices FAIL (18 checks, 1 failed)
 - GT6 has them on the same build
 - test_valley_cold_site: no end here, **green in 90 s with GT6 on the same build; a race in the test.** Its `_end` asks `WorkerThreadPool.is_task_completed` every frame; if the task has been collected already the pool answers "Invalid Task ID" and never true, and the suite waits for ever (50 MB of log). For SK: leave the loop when the caster's job is gone. In a full run it can hang like test_stalls_open.
 GT6 and I had taken the same last fifty within a minute; what I have not begun is GT6's.
+- test_valley_town_voices, TV3: **old**, red on 86ae5988, e7710a3f and 9ea60e94 too, and with GT6 on this build. In six hours there are 4 barks, all of them about the fire, as wanted; the row asks for more of them.
