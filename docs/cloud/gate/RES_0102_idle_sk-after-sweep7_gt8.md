@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 2 to come, 18:32 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 1 to come, 18:41 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -51,6 +51,7 @@
 | test_region_site_out | PASS | 0 | 48 | 0 | 0 |
 | test_region_stream_cost | **FAIL** | 1 | 400 | 0 | 0 |
 | test_region_valley_build | PASS | 0 | 254 | 0 | 0 |
+| test_story_play_war | **FAIL** | 1 | 1320 | 0 | 1 |
 | test_town_remembers | no verdict (killed) | 143 | 239 | 1 | 0 |
 
 **test_keys_come_back** (rc=0, 238 s)
@@ -336,6 +337,21 @@ REGION STREAM COST: 1 FAILED (5 checks)
 
 **test_region_valley_build** (rc=0, 254 s)
 ```
+```
+
+**test_story_play_war** (rc=1, 1320 s)
+```
+FAIL P8 the town says something of it  [[{ "who": "brannoc", "kind": "stories", "text": "Wynn of Nororbrook was in here asking if anyone had been down the barrow lately. Lately!", "day": 4 }]]
+PASS P7 0 SCRIPT ERROR  [[]]
+(tail)
+PASS P9 what it left is there to be looked at  [The Empty Place | The spears of those who didn't come home, each with a name scratched on the shaft. In the middle somebody has left a gap, wide enough for one more. It isn't out of respect. It's yours.]
+PASS P11 on no day do all three systems come to him  [{ 1: [], 2: [], 3: [], 4: ["stories"], 5: ["stories"], 6: ["stories"], 7: ["stories"], 8: ["stories"], 9: ["stories"], 10: ["stories"], 11: ["stories"], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: ["stories"] }]
+PASS P7 0 SCRIPT ERROR  [[]]
+  SONG What they sing at the Flagon | Put down your cup and count your sons, The Kingdom of Caelenbrook declares war on the Kingdom of Moriaven. The drums were cheap, the bread was not, and somebody's boots still stand by the door.  Who sold the hour, who sold the gate? / Ask the one who came home
+  PLAYED war (turncoat): ending turncoat; { "ending": "completed", "iterations": 64, "walks": 11, "sleeps": 7, "asks": 8, "meetings": 11, "days": 10, "saved": true }; steps 74; went along 8 times; in-game days 17; keys { "E": 48, "click": 107, "Escape": 22, "N": 71, "F5": 1, "F9": 1 }; wall 1257 s; 
+STORY PLAY WAR TURNCOAT: 14 checks, 1 failed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_town_remembers** (rc=143, 239 s)
