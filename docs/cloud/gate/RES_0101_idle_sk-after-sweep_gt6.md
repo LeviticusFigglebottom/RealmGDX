@@ -38,6 +38,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_siege_host and test_siege_near, 01:13 UTC, both still running after 26 and 15 minutes (330 to 490 s on earlier commits), no red row yet:** a ruler's life again, so the slow frames once more. Both are asked on the cured tree too.
   **01:31 UTC, test_siege_host: 17 of 21 in 2160 s as it stands, 20 of 21 in 604 s with the two cures.** MESSENGER (twice) and ENVOY are the slow frames' again, the seventh war suite. What stays red is AFTER, "bread is dearer than the Chronicle's own price (or at the most a stall may ask)": grain 42, Chronicle 48. By its look both stand at the most, and a stall here takes an eighth off for the council's relief (`ValleySurfaces._board_cp`), which the row does not reckon with: the test's (read, not tried).
   **test_siege_near: green both ways, 1390 s as it stands, 437 s with the cures.**
+- **test_site_content SC1, 8 of 2352 dungeon plans fall short: OLD,** the same eight by size and kind as on 86ae5988 (seven lack a ring, in the smugglers' coves, one a hidden thing). Nothing new.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
