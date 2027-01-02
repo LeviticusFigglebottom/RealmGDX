@@ -853,3 +853,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - heartbeat 2027-01-02 08:06 UTC (running: 0101_idle_sk-after-sweep_gt4 probe test_key_as_told, the base,0101_idle_sk-after-sweep_gt4 probe test_talk_named mended, run 2; 9 waiting)
 - heartbeat 2027-01-02 08:24 UTC (running: 0101_idle_sk-after-sweep_gt4 probe talk_named, Humard,0101_idle_sk-after-sweep_gt4 test_sk_grit; 20 waiting)
 - heartbeat 2027-01-02 08:42 UTC (running: 0101_idle_sk-after-sweep_gt4 test_story_anchor_reach,0101_idle_sk-after-sweep_gt4 test_story_bots; 12 waiting)
+- heartbeat 2027-01-02 09:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_story_bots,0101_idle_sk-after-sweep_gt4 test_story_lines; 9 waiting)
