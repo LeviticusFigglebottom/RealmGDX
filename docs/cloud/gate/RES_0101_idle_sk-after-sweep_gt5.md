@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 00:54 UTC, by GT5; 119 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:01 UTC, by GT5; 120 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -123,8 +123,9 @@
 | test_enlist_peace | PASS | 632 | 5.5 | 0 | 1 |
 | test_enlist_serve | PASS | 633 | 5.7 | 0 | 1 |
 | test_siege_journey_where_tessa_stands | **red** (exit 3) | 846 | 4.7 | 0 | 0 |
+| test_enlist_walk | PASS | 508 | 5.2 | 0 | 1 |
 
-Still to come: test_enlist_walk, test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
