@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 32 to come, 14:43 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 31 to come, 14:44 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -41,6 +41,7 @@
 | test_near_things | PASS | 0 | 152 | 0 | 0 |
 | test_old_lairs | PASS | 0 | 160 | 0 | 0 |
 | test_orientation_line | PASS | 0 | 60 | 0 | 0 |
+| test_person_foe | **FAIL** | 1 | 77 | 0 | 0 |
 
 All 1 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -300,6 +301,21 @@ SUMMARY: 7/7 PASS, 0 FAIL
 
 **test_orientation_line** (rc=0, 60 s)
 ```
+```
+
+**test_person_foe** (rc=1, 77 s)
+```
+FAIL: PF8 the queen's chain and rope hang from her fists  (["hook 0.90: not in the fist"] { "chain 0.10": (0.268906, 0.02, -1.404818), "chain 0.55": (0.201063, 0.037085, 3.083673), "hook 0.20": (-0.700397, 1.538846, -0.41661), "hook 0.90": (0.0, 0.45, 2.6), "hook_stuck 0.50": (0.0, 0.45, 2.6), "swings_over 0.10": (-0.050581, 0.591077, 0.486182), "swings_over 0.90": (0.057929, 0.406701, 0.454437) })
+SUMMARY: 16/17 PASS, 1 FAIL
+(tail)
+PASS: PF10c what his row hangs on him is on him, and nothing else  (axe ["purse", "dirk"], without it '' [])
+PASS: PF3 near a person, far the crowd's, further let go
+PASS: PF3b let go in mid-cut he holds nobody up  (0.004 ms; his worker went on alone for 221 ms)
+PASS: PF3c nothing left of him
+PASS: PF3d asked for again he comes again, and goes
+PASS: PF5 jaws before, flank beside  (ahead 8.4 m, beside 1.18 m, a man 0.30 m)
+PASS: PF6 young, grown and ancient, and none through the roof  (["ancient", "young", "grown"], 3.8 m under 5 m)
+SUMMARY: 16/17 PASS, 1 FAIL
 ```
 
 **Taken by GT8, 11:58 UTC: test_any_sword, test_arms_worn, test_bed_at_the_bar, test_big_foe_camera, test_carters, test_crag_camp, test_db_judge, test_db_mouths, test_door_parking, test_envoys, test_errands, test_errands_by_screen, test_evening_by_mouse, test_every_aim_has_a_place, test_first_descent, test_first_page, test_foe_ford, test_followups, test_gear_through_play, test_grain_carts, test_grammar_fixes, test_hamlet_book, test_hand_grip, test_hud_layout, test_hurt_on_the_way, test_inn_town, test_item_loop, test_killing_in_the_hall, test_launcher, test_life_home_country, test_life_inheritance, test_lord_roofs, test_m_realm_watch, test_monster_forms, test_mouse_business, test_near_things, test_old_lairs, test_orientation_line, test_own_past, test_person_foe, test_place_moments, test_place_word, test_player_words, test_pleas_play, test_prop_solids, test_quests_integrated, test_road_killed_country, test_sk_magic_soaked, test_sk_perks_felt, test_sk_teachers_live, test_spear_stands, test_story_ends_by_keys, test_story_engine, test_take_over_anyone, test_takeover_anyone, test_talk_face, test_ten_screens_host, test_tight_camera, test_town_home_walls, test_town_talk, test_ui_strings, test_viewmodel_coverage, test_war_small_matter, test_we_open_sky_journey, test_we_way_meets_e2e, test_weapon_fit, test_wild_arts, test_worn_tools, test_yard_lessons_near, test_your_place.** What is not named here is free.
