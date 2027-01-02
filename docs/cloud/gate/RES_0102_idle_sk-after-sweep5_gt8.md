@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 32 to come, 08:18 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 31 to come, 08:19 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_n_own_bar | PASS | 0 | 260 | 0 | 1 |
 | test_n_quarter_hours | PASS | 0 | 459 | 0 | 0 |
 | test_n_village_day | PASS | 0 | 126 | 0 | 0 |
+| test_n_villages_e2e | PASS | 0 | 313 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -118,6 +119,11 @@ SUMMARY 10 passed, 0 failed
 **test_n_village_day** (rc=0, 126 s)
 ```
 SUMMARY 11 passed, 0 failed
+```
+
+**test_n_villages_e2e** (rc=0, 313 s)
+```
+N_VILLAGES_E2E_SUMMARY: passed=6 failed=0
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
