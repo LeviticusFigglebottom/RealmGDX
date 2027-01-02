@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 30 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 29 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **198 pass, 48 red, 30 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
+- **198 pass, 49 red, 29 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
 
 1 name(s) not on the branch, not run.
 
@@ -297,6 +297,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_far_haggle_live | 070e4a28 | pass | 225 | 5.4 | 0 |
 | test_w_fix_trade_live | 070e4a28 | **FAIL** rc=1 | 2125 | 5.7 | 0 |
 | test_w_grain_run_live | 070e4a28 | **FAIL** rc=1 | 1515 | 5.5 | 0 |
+| test_w_haggle_live | 070e4a28 | **FAIL** rc=1 | 927 | 5.4 | 0 |
 | test_walk_round_live | 070e4a28 | pass | 317 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
@@ -867,6 +868,11 @@ FAIL VL5 the weather changes the pick: rain lines in the rain (3), none in the d
   [FAIL] [GR3] 0 measures are one line in the journal  -- 0
   [FAIL] [GR2] the next day some of it is back, not all  -- 20
   [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:11 (+28h11), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:21 (+28h21), card { "title": "Vela\'s Stall", "body": "“I know what I am asking for grain.”", "notice": "", "choices": [{ "id": "buy:cloth", "text": "Buy Cloth fo
+```
+
+**test_w_haggle_live** @ 070e4a28 (rc=1, 927 s)
+```
+  [FAIL] [HG0] he stands at a kept stall  -- d36196 07:39 (+1h39)
 ```
 
 test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
