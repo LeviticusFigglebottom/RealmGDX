@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 18 to come, 02:14 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 17 to come, 02:17 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | test_journey_experiences | PASS | 0 | 211 | 0 | 0 |
 | test_n_battle_rest_e2e | PASS | 0 | 152 | 0 | 0 |
 | test_n_rv_words_e2e | PASS | 0 | 499 | 0 | 1 |
+| test_n_tavern_e2e | PASS | 0 | 284 | 0 | 1 |
 | test_n_waking_e2e | PASS | 0 | 360 | 0 | 0 |
 | test_n_weave_e2e | PASS | 0 | 404 | 0 | 1 |
 | test_play_clock | PASS | 0 | 47 | 0 | 0 |
@@ -222,6 +223,11 @@ test_n_battle_rest_e2e: 8 passed, 0 failed
 ```
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 == 22 passed, 0 failed ==
+```
+
+**test_n_tavern_e2e** (rc=0, 284 s)
+```
+test_n_tavern_e2e: 13 passed, 0 failed
 ```
 
 **test_n_waking_e2e** (rc=0, 360 s)
