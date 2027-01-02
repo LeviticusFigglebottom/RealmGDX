@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 8 to come, 03:22 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 7 to come, 03:32 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_sk_schools_live | PASS | 0 | 294 | 0 | 1 |
 | test_story_play_below | PASS | 0 | 1571 | 0 | 1 |
 | test_story_play_crown | PASS | 0 | 879 | 0 | 0 |
+| test_story_play_faith | **FAIL** | 1 | 1970 | 0 | 1 |
 | test_story_play_past | PASS | 0 | 894 | 0 | 1 |
 | test_town_home_journey | PASS | 0 | 230 | 0 | 1 |
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
@@ -276,6 +277,13 @@ PASS P7 0 SCRIPT ERROR  [[]]
 **test_story_play_crown** (rc=0, 879 s)
 ```
   STEP 45 [d9 07:00 3546 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (lives on, day 1 after the ending) => HUD said '[@interact] Ask for a bed for the night'; clock +960 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (2-1). The watch pays up to hal | goal 'Halafell, north of here: somebody cuts the nets there, every night.' | prompt '[@interact] Look at the bed'
+PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**test_story_play_faith** (rc=1, 1970 s)
+```
+  STEP 42 [d9 07:00 3494 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (nothing on screen to follow) => HUD said '[@interact] Ask for a bed for the night'; clock +1440 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
+FAIL P2 the line ends as it was played, and the journal settles it  [ending=church (of ["fraud", "absorbed"]) journal=completed]
 PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
