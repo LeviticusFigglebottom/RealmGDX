@@ -1,5 +1,10 @@
-# Result 0102_idle_2b-checks_gt3 (FINAL, 14:28 UTC, by GT3)
+# Result 0102_idle_2b-checks_gt3 (FINAL, 14:29 UTC, by GT3)
 - branch: claude/project-thread-j29d3b @ 8660ad21e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**In short: nothing red comes from Cloud E's two fixes.**
+- **data_tools: all 116 checks green on 8660ad21eb**, 114 in the whole run and two by themselves afterwards. The table's red is GT3's own fault, not the branch's: GT3 had laid a trimmed copy of a test into its tree while data_tools ran, and test_list_guard rightly named that file as standing in no list. With the copy taken away both of its checks pass (7 passed; 1726 rows, 0 findings). The whole took 2596 s on this machine, beside another job for most of it.
+- **test_leaving_asks without its row LA9: green, 10 of 10.** With LA9 it is red and hangs, as known (below). At its end it leaves 1 CanvasItem and 3 objects behind; not looked into.
+- **test_leaving_early: LE3 and LE6 red, as on 2b before the fixes** (below).
 
 **Not asked for.** The newest preview head: 2b (c8fdc7b2) with Cloud E's two fixes, the typed counter in game/core/workers_end.gd and the counts in DIALOGUE.md. Asked here: data_tools, which was still running on GitHub, and the two suites on leaving the game, which use the changed line.
 
