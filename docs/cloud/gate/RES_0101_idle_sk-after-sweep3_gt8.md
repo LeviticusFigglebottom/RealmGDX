@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 35 to come, 01:32 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 34 to come, 01:34 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_journey_experiences | PASS | 0 | 211 | 0 | 0 |
 | test_play_clock | PASS | 0 | 47 | 0 | 0 |
 | test_sk_magic_bodies_keys | PASS | 0 | 76 | 0 | 0 |
+| test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
 | test_ws3_valley_talk_live | **FAIL** | 1 | 132 | 0 | 2 |
 
 **test_card_keeps_keys** (rc=0, 48 s)
@@ -23,6 +24,11 @@
 
 **test_sk_magic_bodies_keys** (rc=0, 76 s)
 ```
+```
+
+**test_vault_crypt_walk** (rc=0, 101 s)
+```
+SUMMARY test_vault_crypt_walk: 3 passed, 0 failed
 ```
 
 **test_ws3_valley_talk_live** (rc=1, 132 s)
