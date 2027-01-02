@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 33 to come, 16:44 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 32 to come, 16:46 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,6 +15,7 @@
 | test_n_time_e2e | PASS | 0 | 307 | 0 | 1 |
 | test_n_wish_house_e2e | PASS | 0 | 311 | 0 | 1 |
 | test_n_wishes | PASS | 0 | 65 | 0 | 0 |
+| test_n_wishes_e2e | PASS | 0 | 605 | 0 | 1 |
 | test_no_read_back | PASS | 0 | 167 | 0 | 3 |
 | test_noble_dynasties_integrated | PASS | 0 | 61 | 0 | 0 |
 | test_notables_integrated | PASS | 0 | 50 | 0 | 0 |
@@ -81,6 +82,11 @@ N_EVENING_E2E_SUMMARY: passed=7 failed=0
 **test_n_wishes** (rc=0, 65 s)
 ```
 test_n_wishes: 11 passed, 0 failed
+```
+
+**test_n_wishes_e2e** (rc=0, 605 s)
+```
+N_EVENING_E2E_SUMMARY: passed=10 failed=0
 ```
 
 **test_no_read_back** (rc=0, 167 s)
