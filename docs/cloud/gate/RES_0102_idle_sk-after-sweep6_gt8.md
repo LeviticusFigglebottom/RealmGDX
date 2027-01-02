@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 64 to come, 12:20 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 62 to come, 12:28 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,8 @@
 | test_big_foe_camera | PASS | 0 | 65 | 0 | 0 |
 | test_carters | **FAIL** | 1 | 220 | 0 | 0 |
 | test_crag_camp | PASS | 0 | 179 | 0 | 1 |
+| test_db_judge | PASS | 0 | 145 | 0 | 0 |
+| test_db_mouths | PASS | 0 | 254 | 0 | 0 |
 
 **test_any_sword** (rc=0, 289 s)
 ```
@@ -49,9 +51,48 @@ PASS CC8 no SCRIPT ERROR  [0 []]
 test_crag_camp: 9/9 passed
 ```
 
+**test_db_judge** (rc=0, 145 s)
+```
+test_db_judge: 12 passed, 0 failed
+```
+
+**test_db_mouths** (rc=0, 254 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 the table has every entrance, size, tier and variant (34 ids)
+  [PASS] MO1 and is of today's pieces, whatever land and people they stand among (else run tools/bake_mouths.gd)
+  [PASS] F1 planted: a row one voxel out is caught
+  [PASS] MO7 of 88 kinds of place 19 promise an inside, and each has its mouth into its own kind
+  [PASS] F7 planted: a kind without the tag is caught
+  [PASS] F7 planted: a crypt whose row says mine is caught
+  [PASS] MO9 each of the fifteen stands in one of sixty countries (planted: a kind no land offers is missed) -- ["no_such_place"]
+  [PASS] MO2 48 mouths know what lies below them
+  [PASS] F2 planted: a mouth of another kind than its dungeon is caught
+  [PASS] MO3 48 mouths, each with the piece of its own place
+  [PASS] MO4 48 ways in are walked from the mouth to the foot of the stair
+  [PASS] F3 planted: land left uncut over a stair is caught
+  [PASS] F4 planted: a stair with its floor out is caught
+  [PASS] F5 planted: a mouth said to be at its forecourt only leaves him without a key at the foot of 12 stairs
+  [PASS] MO5 the prompt is at the mouth and at the foot of the stair, not on the road
+  [PASS] MO6 9 states of a place, each seen at its mouth
+  [PASS] F6 planted: a crate in the way in, and a thing nobody has drawn, are caught
+  [PASS] MO6 they change with the place, and are taken down when he is far -- [0, 2, 4, 4], wanted [0, 2, 4, 4], left 0
+  [PASS] MO10 hers is a roost laid out for her, no older one and no other kind
+  [PASS] MO10 the land about her mouth: { "burnt_tree": 18, "burnt_snag": 9, "herd_bones": 7, "burnt_fence": 4 }, the same at every visit -- []
+  [PASS] MO10 planted: where all is water nothing stands
+  [PASS] MO8 1 bodies hold their mouth, each where its row says, in 20 seeds -- { "cliff_dwellings": 0.0 }
+  [PASS] F8 planted: a row a metre off its hook is caught
+  [PASS] MO8 a country laid out before has the entrance piece there still
+  [PASS] MO8 1 of 1 stand in a country, no piece in them, the way out leads out -- []
+SUMMARY: 25/25 PASS, 0 FAIL
+```
+
 **Taken by GT8, 11:58 UTC: test_any_sword, test_arms_worn, test_bed_at_the_bar, test_big_foe_camera, test_carters, test_crag_camp, test_db_judge, test_db_mouths, test_door_parking, test_envoys, test_errands, test_errands_by_screen, test_evening_by_mouse, test_every_aim_has_a_place, test_first_descent, test_first_page, test_foe_ford, test_followups, test_gear_through_play, test_grain_carts, test_grammar_fixes, test_hamlet_book, test_hand_grip, test_hud_layout, test_hurt_on_the_way, test_inn_town, test_item_loop, test_killing_in_the_hall, test_launcher, test_life_home_country, test_life_inheritance, test_lord_roofs, test_m_realm_watch, test_monster_forms, test_mouse_business, test_near_things, test_old_lairs, test_orientation_line, test_own_past, test_person_foe, test_place_moments, test_place_word, test_player_words, test_pleas_play, test_prop_solids, test_quests_integrated, test_road_killed_country, test_sk_magic_soaked, test_sk_perks_felt, test_sk_teachers_live, test_spear_stands, test_story_ends_by_keys, test_story_engine, test_take_over_anyone, test_takeover_anyone, test_talk_face, test_ten_screens_host, test_tight_camera, test_town_home_walls, test_town_talk, test_ui_strings, test_viewmodel_coverage, test_war_small_matter, test_we_open_sky_journey, test_we_way_meets_e2e, test_weapon_fit, test_wild_arts, test_worn_tools, test_yard_lessons_near, test_your_place.** What is not named here is free.
 
 The sixth part of GT8's idle work on SK's join 070e4a28, behind every request: the suites of CI's list that no page of this join named at 12:10 UTC on 2 January (looked up on the live pages, GT6's sweep among them).
 
 **Reds, one by one:**
+
+**test_carters RED in one row of 8, CA7 "somebody of the town brings him the word": the test's, and the same on the named head 66d7fd8655; green on MQ's 4708d2d3.** The word is there ("They held. All 14 measures of yours came to Halidor."), and nobody sets out with it: `OneVoice.may` lets nobody of the town come to a newcomer for two days while Wilkin's matter is neither taken up nor refused (`OneVoice.held`), and this hero has never seen Marta. With `OneVoice.planted_crowd = true` before the wait the messenger comes and CA7 is green. For QUESTS to weigh: here the word is the end of his own errand, and it waits behind the same rule as a stranger's quarrel.
 
