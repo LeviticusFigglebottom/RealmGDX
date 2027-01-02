@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 07:56 UTC, 11 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 08:00 UTC, 10 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28, key4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 228 pass, 46 not green; SCRIPT ERROR 776
+- 229 pass, 46 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -342,6 +342,7 @@
 | probe: test_talk_named, the key mended | - | RED (exit 1) | 405 | 5.7 | 0 | 2 | key4 |
 | probe: test_key_as_told, the key mended | - | RED (exit 4) | 469 | 5.4 | 0 | 2 | key4 |
 | probe: test_z_e_rule, the key mended | - | PASS | 314 | 5.2 | 0 | - | key4 |
+| probe: talk_named in the village | - | PASS | 438 | 5.7 | 0 | 2 | key4 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -754,4 +755,14 @@ probe: test_key_as_told, the key mended, the failing lines:
   [FAIL] [KT5d] PLANTED FAULT: without the screen's word the press is his  [bout false]
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_to_the_crag, test_toast_whole, test_told_once, test_town_dead, test_town_duties, probe: talk_named in the village
+probe: talk_named in the village, the lines asked for:
+```
+PROBE TN1: named talk:orin_forge Orin Hartley; reaches true; candidates [["orin_forge", 2.0, (3.55, 3.259167, 9.87)], ["marta_quillfeather", 0.8, (3.55, 3.259167, 8.67)]]; talk open false; screen [@interact] Talk to Orin Hartley
+PROBE TN1: use [@interact] Talk to Marta Quillfeather, as read talk:orin_forge
+PROBE TN1: after the key open true with orin_forge
+PROBE TN5: named settlement_talk:settlement_hamlet_1_p13 Gisla of Fenarstead; reaches true; candidates [["settlement_hamlet_1_p13", 2.0, (20.0, -2.498, 662.0)], ["settlement_hamlet_1_p18", 3.94, (21.99097, -2.5, 656.5955)], ["settlement_hamlet_1_p7", 0.8, (20.0, -2.498, 660.8)]]; talk open false; screen [@interact] Talk to Gisla of Fenarstead
+PROBE TN5: use [@interact] Talk to Wat Goodenough, as read settlement_talk:settlement_hamlet_1_p13
+PROBE TN5: after the key open true with settlement_hamlet_1_p13
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_to_the_crag, test_toast_whole, test_told_once, test_town_dead, test_town_duties
