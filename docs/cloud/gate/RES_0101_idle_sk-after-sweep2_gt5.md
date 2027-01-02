@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 03:44 UTC, by GT5; 39 of 61)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 03:46 UTC, by GT5; 40 of 61)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -43,12 +43,19 @@
 | test_town_inn_bed | PASS | 378 | 5.4 | 0 | 1 |
 | test_town_matters | PASS | 59 | 3.6 | 0 | 0 |
 | test_town_penance | PASS | 404 | 5.4 | 0 | 0 |
+| test_toll_takers_strike | **red** (exit 1) | 1679 | 5.8 | 1 | 1 |
 
-Still to come: test_sk_street_eyes_again, test_toll_takers_strike, test_town_pride, test_town_talk_names, test_two_countries, test_valley_cold_site, test_valley_crime_chain, test_valley_extended_wiring_save, test_valley_ground, test_valley_life_hook, test_valley_matter_perf, test_valley_quest_board, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
+Still to come: test_sk_street_eyes_again, test_town_pride, test_town_talk_names, test_two_countries, test_valley_cold_site, test_valley_crime_chain, test_valley_extended_wiring_save, test_valley_ground, test_valley_life_hook, test_valley_matter_perf, test_valley_quest_board, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
 
 ### test_sk_street_eyes: failing lines
 ```
 FAIL SE3 Flame beside them: they start back  [["maelis_coin", 2.60192275047302, 11.4946603775024, { "mood": "", "back": [], "fled": [], "look": [], "said": [], "cast": [true, true, "harm"] }]]
+```
+
+### test_toll_takers_strike: failing lines
+```
+FAIL TT1 walking the road, two toll-takers wait ahead (seed 0)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
 ```
 
 ## Notes
