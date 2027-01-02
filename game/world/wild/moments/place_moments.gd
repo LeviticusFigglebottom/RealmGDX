@@ -153,6 +153,9 @@ func tick(p_lv: Node, dt: float) -> void:
 	if st.gen != _gen:                                       # another state was loaded: what stood of the old one goes
 		_gen = st.gen
 		clear()
+	for id: String in live.keys():                           # the world was laid anew (a load, another land) and took them along
+		if not is_instance_valid((live[id] as PlaceMoment).node) or not is_instance_valid((live[id] as PlaceMoment).folks):
+			drop(id)
 	_acc += dt
 	var at := a.global_position
 	if _acc >= LOOK_S:
