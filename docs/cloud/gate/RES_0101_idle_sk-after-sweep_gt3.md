@@ -1,7 +1,5 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 1 to come, 12:14 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 12:16 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_fauna_life.on_66d7fd8655.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **FINAL for GT3, 2 January, 12:00 UTC: 559 suites, 482 GREEN at the first verdict; every red is explained below.**
 
@@ -15,7 +13,8 @@
 5. W: at the lines before his own besieged town the card says Ulodor, not Belorgard (country_war).
 6. QUESTS: may Juta speak unasked in the beggar's first morning? Two instructions meet (own_life_beggar).
 7. WORLDGEN: a smith_stock in the middle of a forge yard (quarters); number 5 has it right.
-8. Developer's switch only: save and leave after a trip (continue_there).
+8. Y: words between stars in the moments' lines may not be spoken or captioned (said_gestures).
+9. Developer's switch only: save and leave after a trip (continue_there).
 
 **Mends that are not in the tip (Z):** NATURE's field walls where their collision is, 2e5b5608d5 (field_wall); ROOMS' d139848cf4 of 29 December (rooms_kinds_1, _2).
 
@@ -24,9 +23,10 @@
 - DUNGEONS: a skeleton on the brink does nothing to him in the water, since bb2f7dfaf9 (barrow_no_standstill); or the test picks another skeleton.
 - W, CT: a few doors give "Trade with ..." and not the house's own card (town_near_places).
 - SK: nobody speaks of his rotted hand face to face (sk_magic_marks). X, T: Vespera never joins (life_friends). QUESTS: one of two hints of the first line is not told (orientation_card_moves_on).
+- WORLDGEN, SLOPES: the land's warmth is 1.8 C off the planner's table (fauna_life, the same five rows).
 - ROOMS, QUESTS: can a saved journey that still has the old Flagon go in by its door? (martas_room)
 
-**Red on the tip, not run on 66d7fd8655:** INTERFACE: over a fallen man the keys stand on his own things (body_and_chest_pages). W: after a day on the walls the journal does not say that the town holds (siege_newcomer, twice). WORLDGEN, SLOPES: the warmth is 1.8 C off the planner's (fauna_life). Y: words between stars may not be spoken (said_gestures).
+**Red on the tip, in suites that 66d7fd8655 does not have:** INTERFACE: over a fallen man the keys stand on his own things (body_and_chest_pages). W: after a day on the walls the journal does not say that the town holds (siege_newcomer, twice).
 
 **To do at the batch's end:** bake the shipped caches (all miss on this tip); raise the count of settings to 50 in three tests (m6_integrated, l10n_string_table, config_validator_and_calendar_hud); raise the mods' limit of 1024 files (data_packs).
 
@@ -243,7 +243,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 
 **test_backlog_pois_integrated RED in P9 alone (36 of 37): old,** red on 86ae5988, 75c42e4c and 32988dd2 as well: the lint for var_to_bytes finds it in a test script of the same folder, test_dg_bodies_steep.gd:49.
 
-500 pass, 107 not; SCRIPT ERROR lines 58; leaks at exit: test_ai_round_three, test_aim_clear, test_aim_clear.on_66d7fd8655, test_arrival_truth, test_bank_and_collector, test_biome_fauna, test_bodies_one_a_look, test_border_walk, test_border_walk_1, test_border_walk_3.again, test_bout_and_guard, test_bow_on_his_back, test_collector_absent, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_kept, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_crime_seen, test_curfew_country, test_days_pass, test_db_loot_reach, test_db_posts_e2e, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_errand_met, test_every_card, test_every_place_page, test_every_place_page.on_66d7fd8655, test_fix_forge, test_free_cities, test_gauge_depth, test_getting_on, test_grounded_props, test_kin_greets, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_companions, test_life_factions, test_life_friends, test_life_friends.on_66d7fd8655, test_life_house_outside, test_life_lock_purse, test_life_skills, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_magic_on_the_fallen, test_mornings_upstairs.again, test_mouse_every_page.on_66d7fd8655, test_n_country_family_e2e, test_n_fights_e2e, test_n_fix_barrel_dog, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_n_own_bar, test_near_miss, test_orientation_card_moves_on.on_66d7fd8655, test_own_life_beggar, test_own_life_beggar.on_66d7fd8655, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pages_after_load, test_place_book, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_q6_morning_errand, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sit_in_inns, test_sk_acts, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_text_fit_largest, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle
+500 pass, 108 not; SCRIPT ERROR lines 58; leaks at exit: test_ai_round_three, test_aim_clear, test_aim_clear.on_66d7fd8655, test_arrival_truth, test_bank_and_collector, test_biome_fauna, test_bodies_one_a_look, test_border_walk, test_border_walk_1, test_border_walk_3.again, test_bout_and_guard, test_bow_on_his_back, test_collector_absent, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_kept, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_crime_seen, test_curfew_country, test_days_pass, test_db_loot_reach, test_db_posts_e2e, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_errand_met, test_every_card, test_every_place_page, test_every_place_page.on_66d7fd8655, test_fix_forge, test_free_cities, test_gauge_depth, test_getting_on, test_grounded_props, test_kin_greets, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_companions, test_life_factions, test_life_friends, test_life_friends.on_66d7fd8655, test_life_house_outside, test_life_lock_purse, test_life_skills, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_magic_on_the_fallen, test_mornings_upstairs.again, test_mouse_every_page.on_66d7fd8655, test_n_country_family_e2e, test_n_fights_e2e, test_n_fix_barrel_dog, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_n_own_bar, test_near_miss, test_orientation_card_moves_on.on_66d7fd8655, test_own_life_beggar, test_own_life_beggar.on_66d7fd8655, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pages_after_load, test_place_book, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_q6_morning_errand, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sit_in_inns, test_sk_acts, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_text_fit_largest, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -518,6 +518,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_far_words | PASS | 205 | 3.5 | 2 |
 | test_fauna_ecology_integrated | **red** | 62 | 3.6 | 2 |
 | test_fauna_life | **red** | 206 | 4.4 | 2 |
+| test_fauna_life.on_66d7fd8655 | **red** | 114 | 4.0 | 0 |
 | test_feelings | PASS | 46 | 3.6 | 2 |
 | test_festivals_integrated | PASS | 80 | 3.7 | 2 |
 | test_field_wall | **red** | 56 | 3.6 | 1 |
@@ -1237,6 +1238,16 @@ test_fauna_ecology_integrated:
 ```
 
 test_fauna_life:
+```
+FAIL highland_cattle drinks at the edge, not in it
+FAIL frozen: the warmth is the planner's own, 1.801 C off at most
+FAIL this frozen region is one that was given a savanna (else choose another seed for this row)
+FAIL planted: beasts that do not ask are found on ground too cold for them (0 herds)
+FAIL warm: the warmth is the planner's own, 1.801 C off at most
+FAUNA LIFE: FAILED (1975 passed, 5 failed)
+```
+
+test_fauna_life.on_66d7fd8655:
 ```
 FAIL highland_cattle drinks at the edge, not in it
 FAIL frozen: the warmth is the planner's own, 1.801 C off at most
