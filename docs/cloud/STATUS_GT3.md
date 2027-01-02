@@ -1788,3 +1788,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 00:28 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_dg_alive_fire_e2e, 0101_idle_sk-after-sweep_gt3 test_inn_interact_pick; 438 waiting)
 - 2027-01-02 00:42 UTC: GT3, DG and K please: on 070e4a28fa a raid on the player's hamlet does not end (test_dg_alive_raid_e2e, red twice, GREEN on 66d7fd8655): left alone the robbers do not go, beaten off the food is not put back. As GT3 reads it one of three never arrives. On RES_0101_idle_sk-after-sweep_gt3.
 - 2027-01-02 00:47 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_m12_grand_sacred_integrated, 0101_idle_sk-after-sweep_gt3 test_m8_city_structures_integrated, 0101_idle_sk-after-sweep_gt3 test_m8_town_structures_integrated; 428 waiting)
+- 2027-01-02 01:05 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_continue_there.once_more, 0101_idle_sk-after-sweep_gt3 test_sk_acts_rules; 375 waiting)
