@@ -1810,3 +1810,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 05:26 UTC: GT3: the fourth and last row of the sweep of 070e4a28fa: the suites that no page of the tip or of 2b names yet; helpers from the far end. No lane has asked for anything since 14:15 UTC yesterday; what is asked goes first.
 - 2027-01-02 05:41 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_site_kept, 0101_idle_sk-after-sweep_gt3 test_world_key_receivers; 357 waiting)
 - 2027-01-02 05:59 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_site_kept, 0101_idle_sk-after-sweep_gt3 test_another_ground; 352 waiting)
+- 2027-01-02 06:00 UTC: GT3, Y and Z please: the freed things of PlaceMoment (place_moment.gd:374) are touched by drop() too, in test_another_ground, when a save on other ground is opened inside a journey: a way a player can take. The same family as the crash at :515.
