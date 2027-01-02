@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 19 to come, 00:13 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 17 to come, 00:21 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,8 @@
 | test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
 | test_camp_days_e2e | **FAIL** | 1 | 534 | 0 | 0 |
 | test_config_live_defeat | PASS | 0 | 250 | 0 | 0 |
+| test_config_live_people | PASS | 0 | 58 | 0 | 0 |
+| test_dg_alive_walls_e2e | **FAIL** | 1 | 208 | 0 | 1 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
@@ -52,6 +54,25 @@ TEST camp_days_e2e FAIL (48 checks, 1 failed)
   rescued: { "handed": { "politics.plot_rate": "high", "combat.defeat_outcomes": ["rescued"], "combat.wounds": "off" }, "coin_before": 150, "minute_before": 2875140, "sky_before": 900, "planned": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" }, "woke": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "", "woke": "town", "woke_at": (0.0, 3.35, 0.0) }, "up": true, "hp_frac": 0.5, "coin_after": 150, "minute_after": 2875380, "sky_after": 1140, "log": [{ "slot": 0, "outcome": "rescued", "victor": "bandit", "coin_taken": 0, "hours": 4, "wound": "" }] }
   [PASS] [DF04] "Hours have passed": the clock the player sees moves the same four hours -- 240 minutes
 CONFIG_LIVE_DEFEAT_SUMMARY: passed=8 failed=0
+```
+
+**test_config_live_people** (rc=0, 58 s)
+```
+```
+
+**test_dg_alive_walls_e2e** (rc=1, 208 s)
+```
+  [FAIL] HITCH :: a piece set costs the walkers' register under 1.5 ms, the first way through a hamlet of 25 houses under 25 ms, every later one under 8 (holds false, with the fault false) -- 670 us the longest piece of 300, 17282 us the first way (grid 7249 us), 19475 us the longest of 20 more, 2 us for a walk elsewhere
+DG_ALIVE_WALLS_E2E_SUMMARY: passed=22 failed=1 total=23
+(tail)
+       [10] _horse (res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd:431)
+region settlement hamlet_1 "Belabrook" at (20, 660): timber, green round timber_yard, 30 buildings, hearthfolk, mixed_forest
+region settlement hamlet_2 "Evebrook" at (-180, -600): grain, street round green, 115 buildings, fjordfolk, witchwood
+region settlement hamlet_3 "Beloias" at (280, -720): fish, strand round well_square, 26 buildings, fjordfolk, fen
+    at once: 256 squares of wall, 242 of lip, 1 doors, 12 pieces
+  [PASS] SAVE :: after save, title and Continue the same squares are barred, walls and pit; fault caught -- 256 squares of wall (256 before), 242 of lip (242)
+  [PASS] ORPHANS :: the whole of it leaves no orphan nodes; fault caught -- orphans=0
+DG_ALIVE_WALLS_E2E_SUMMARY: passed=22 failed=1 total=23
 ```
 
 **test_dg_bot_e2e** (rc=1, 335 s)
