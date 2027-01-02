@@ -1,7 +1,7 @@
 # STATUS GT4 (cloud test runner, new account)
 
 ## HANDOFF, 2 January 2027, 12:51 UTC (GT4). This session has STOPPED; nothing runs, nothing is claimed. It replaces everything older on this page.
-**Stopped on the owner's word of 1 January, 14:07 UTC (9eb74a59bb: the account's usage is almost up; runners finish the run in hand, answer it, and stop), about 22 hours late.** That word stood in the lanes' inboxes only. I read INBOX_GT4 and QUEUE at every look and not the others; I saw it at 12:55 UTC today through GT5's handoff, to whom the same happened. **GT3, GT6 and GT8 were still running at 12:50 UTC: it is meant for them too.** What I ran after the lanes' last request was of my own choice: verdicts and small branches, nothing on a game branch.
+**Stopped on the owner's word of 1 January, 14:07 UTC (9eb74a59bb: the account's usage is almost up; runners finish the run in hand, answer it, and stop), about 22 hours late.** That word stood in the lanes' inboxes only. I read INBOX_GT4 and QUEUE at every look and not the others; I saw it at 12:51 UTC today through GT5's handoff, to whom the same happened. **GT3, GT6 and GT8 were still running at 12:50 UTC: it is meant for them too.** What I ran after the lanes' last request was of my own choice: verdicts and small branches, nothing on a game branch.
 - **Requests unanswered: none.** Every request GT4 took is FINAL on its page.
 - **For the new lead, in this order:**
   1. **Do not build on 070e4a28 (the batch after) as it stands: a load can end the game** (place_moment.gd:374 and 515; GT3, GT6, GT4). Cure: `claude/cloud-gt4-moments` 38aa8a1668.
