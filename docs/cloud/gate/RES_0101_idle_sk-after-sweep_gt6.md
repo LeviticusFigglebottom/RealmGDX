@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 32 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 31 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **197 pass, 44 red, 32 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 71
+- **197 pass, 45 red, 31 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 72
 
 1 name(s) not on the branch, not run.
 
@@ -295,6 +295,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_bridges | 070e4a28 | pass | 151 | 3.8 | 0 |
 | test_w_country_run_live | 070e4a28 | pass | 315 | 5.4 | 0 |
 | test_w_far_haggle_live | 070e4a28 | pass | 225 | 5.4 | 0 |
+| test_w_fix_trade_live | 070e4a28 | **FAIL** rc=1 | 2125 | 5.7 | 0 |
 | test_w_grain_run_live | 070e4a28 | **FAIL** rc=1 | 1515 | 5.5 | 0 |
 | test_walk_round_live | 070e4a28 | pass | 317 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
@@ -844,6 +845,14 @@ FAIL VM21 each names the other two, in words of their own -- [{ "orin_forge": "S
 ```
 FAIL VL2 Maren through a day: something fitting each time (joined, good, cruel, rain, fight, road, night, camp), never the same line twice  [join=true fitting=1/9 heard=5 repeats=[] camp=["Thyme in the pot makes even road bread taste of something."] misfit=["wanted good, talked of ?", "?:", "wanted cruel, talked of ?", "?:", "wanted rain, talked of ?", "?:", "wanted fight, talked of ?", "?:", "?:", "?:", "wanted night, talked of ?", "?:", "wanted night, talked of ?", "?:"]]
 FAIL VL5 the weather changes the pick: rain lines in the rain (3), none in the dry; Maren in the rain speaks of it  [rain=["Well met.", "Rain\'s good for it.", "Weeds again.", "Wet enough for you?", "Good soil this year.", "Hard row to hoe.", "Get in out of the rain.", "Busy day in town.", "Rain by dusk, I say.", "Mind how you go.", "Good day to you."] dry=["Needs rain, this.", "Fair weather for it.", "Busy day in town.", "Mind how you go.", "Good soil this year.", "Good day to you.", "Rain by dusk, I say.", "Sun\'s out, for once.", "Well met.", "Hard row to hoe.", "Weeds again."] maren=]
+```
+
+**test_w_fix_trade_live** @ 070e4a28 (rc=1, 2125 s)
+```
+  [FAIL] [T2] CARD: the stall offers its own goods and buys what the pack holds -- : []
+  [FAIL] [T3] SELL: three cloth sold at the card's price, and Belorgard's board price of cloth falls with each -- paid [0], card said [""], board cloth [20, 20]
+  [FAIL] [T4] BUY: a good of the stall's own line from the purse into the pack -- : 0 -> 0, purse 1793 -> 1793 (price 0)
+  [FAIL] [T5] HOURS: by day most stalls are kept (at least 2 of 5 at 08:00, 12:00 and 15:00) -- open 0 / 3 / 2
 ```
 
 **test_w_grain_run_live** @ 070e4a28 (rc=1, 1515 s)
