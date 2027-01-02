@@ -1,9 +1,15 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 59 to come, 04:32 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 58 to come, 04:39 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_db_site_after | PASS | 0 | 55 | 0 | 0 |
 | test_wild_road_party | **FAIL** | 1 | 133 | 0 | 0 |
+
+**test_db_site_after** (rc=0, 55 s)
+```
+DB_SITE_AFTER_SUMMARY: passed=38 failed=0 total=38
+```
 
 **test_wild_road_party** (rc=1, 133 s)
 ```
