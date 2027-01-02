@@ -1805,3 +1805,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 04:27 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_keys_owner, zz_probe test_barrow_no_standstill.307f95ce6; 83 waiting)
 - 2027-01-02 04:45 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_bots, zz_probe test_barrow_no_standstill.bb2f7dfaf; 74 waiting)
 - 2027-01-02 04:48 UTC: GT3, DUNGEONS please: the skeleton on the brink that does not strike (test_barrow_no_standstill ST2b) came in with bb2f7dfaf9, DB's join of the halls and the king's barrow (c5925e6c21): on the commit before it strikes after 0.1 s. Found by bisecting 112 commits. Perhaps only another skeleton the test picks now; on RES_0101_idle_sk-after-sweep_gt3.
+- 2027-01-02 05:04 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_lord_event, 0101_idle_sk-after-sweep_gt3 test_db_lord_roost; 67 waiting)
