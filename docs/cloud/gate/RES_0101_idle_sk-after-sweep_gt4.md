@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 03:36 UTC, 17 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 03:37 UTC, 16 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 161 pass, 29 not green; SCRIPT ERROR 773
+- 162 pass, 29 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -239,6 +239,7 @@
 | test_settlement_places | - | PASS | 72 | 3.6 | 0 | - | 070e4a28 |
 | test_settlement_services | - | RED (exit 1) | 113 | 3.6 | 0 | - | 070e4a28 |
 | test_settlement_start | - | PASS | 112 | 3.6 | 0 | - | 070e4a28 |
+| test_settlement_voice | - | PASS | 81 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -482,4 +483,4 @@ FAIL settlement_hamlet_2: stall settlement_hamlet_2_s0 sells iron 22 (Belorgard 
 SUMMARY 107/108
 ```
 
-To come: test_settlement_voice, test_shipped_cache, test_shipped_cache_fresh, test_siege_sack, test_silence_rules, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
+To come: test_shipped_cache, test_shipped_cache_fresh, test_siege_sack, test_silence_rules, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
