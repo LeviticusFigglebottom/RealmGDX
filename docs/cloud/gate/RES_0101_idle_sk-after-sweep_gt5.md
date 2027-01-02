@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 02:12 UTC, by GT5; 141 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 02:12 UTC, by GT5; 142 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -145,8 +145,9 @@
 | test_journey_forecast | **red** (exit 1) | 360 | 7.5 | 0 | 2 |
 | test_keys_come_back_b | PASS | 234 | 6.1 | 0 | 0 |
 | test_keys_come_back_over_2 | PASS | 248 | 6.1 | 0 | 0 |
+| test_keys_come_back_pairs_2 | PASS | 246 | 6.0 | 0 | 0 |
 
-Still to come: test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
