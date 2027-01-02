@@ -1,9 +1,12 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 12:33 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 15:58 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
+- **15:58 UTC, 2 January: part 6 is through (70 suites, 59 green), part 7 is running** (51 suites, the last of CI's list without a result on SK's join; RES_0102_idle_sk-after-sweep7_gt8). New and for the GAME:
+  8. **A grain errand for another town shows no mark and no reason while the roads are open** (QUESTS; quest_where.gd:62; test_every_aim_has_a_place AP1, page of part 6).
+  New for the TESTS: in a life taken over the heir (`own_life_caller`) opens a talk of his own accord, and a test that waits for somebody else stands still behind it. Shut it and test_war_small_matter is green whole and the embassy of test_envoys too. A new journey has no separate inn any more: `REALM_ROOMS=0` for a test of it.
 - **12:33 UTC, 2 January: part 5 is through (50 suites, 33 green, one red the game's: number 7 below), part 6 is running** (70 suites of CI's list that no page of the join named; RES_0102_idle_sk-after-sweep6_gt8). Why tests go red on this join, each proved with its switch or cure on the pages of parts 4 to 6:
   - a stall opens its window without a card: `ValleyDeedsPresenter.stall_straight = false`;
   - Belorgard's inn answers at the Flagon's bar, its old door is silent: `TownLife.planted = "two_bars"`;
