@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 33 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 34 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **155 pass, 31 red, 33 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
+- **155 pass, 31 red, 34 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
 
 1 name(s) not on the branch, not run.
 
@@ -45,6 +45,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_site_content SC1, 8 of 2352 dungeon plans fall short: OLD,** the same eight by size and kind as on 86ae5988 (seven lack a ring, in the smugglers' coves, one a hidden thing). Nothing new.
 - **test_sk_magic_places MP2, 5 of 6 (green on c51d725a and since):** the prompt says "[@interact] Kneel at the wayside shrine" and E opens the card of the HEALER instead (dress, teach:medicine), who stands there. **02:42 UTC: a copy that waits six frames more before the key is green:** words, target and key all say the shrine, with Edyth 2.0 m beside him, and E opens the shrine's card. So it is a matter of the first frames after he turns to it, or of her just coming by. **03:12 UTC: pressed at once it is green as well.** So red once in three runs, and the key does not do this as a rule. What opened in the red run was Edyth's talk with `scene:keep:ways_ask_magic` in it; she stands 2.0 m off in every run. It looks as if the press fell together with her beginning to speak (not seen, I could not make it happen again). For X and INTERFACE, if it is met in play: a neighbour's word can take the key away under another thing's prompt.
 - **test_valley_town_voices TV3, 17 of 18: OLD** (batch 9, 86ae5988; GT4 has the cause): the town has four lines to shout at a fire, the row wants five. One line more in `town.bark.fire.here` would cure it, and be heard.
+- **test_n_cards_e2e, 12 rows red of one kind (green on 6cde8006):** from 15:10 to past 20:48 the HUD has NO word and the key does nothing at any of the six places of work (the strip, the goat pen, the mill race, the quarry, the hunting ground, the buyer); an hour later, in the night, the words are back. Before it, the boat is hired and rowed without fault. A copy asks what holds the key back.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
