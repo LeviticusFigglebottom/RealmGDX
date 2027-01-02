@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 03:39 UTC, 13 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 03:39 UTC, 12 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 164 pass, 30 not green; SCRIPT ERROR 773
+- 164 pass, 31 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -243,6 +243,7 @@
 | test_shipped_cache | - | RED (exit 1) | 52 | 3.7 | 0 | - | 070e4a28 |
 | test_siege_sack | - | PASS | 41 | 3.5 | 0 | - | 070e4a28 |
 | test_silence_rules | - | PASS | 55 | 3.5 | 0 | - | 070e4a28 |
+| test_shipped_cache_fresh | - | RED (exit 1) | 112 | 4.9 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -494,4 +495,10 @@ test_shipped_cache, the failing lines:
 PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=5 failed=3 total=8
 ```
 
-To come: test_shipped_cache_fresh, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
+test_shipped_cache_fresh, the failing lines:
+```
+  [FAIL] [SF02] the rebaked files equal the shipped ones -- 20 files; STALE, rebake with tools/ci/shipped_cache_check.sh --write: craft_0e282be5ee19ba292d030805.bin shipped but no longer made, craft_15b48b3608a0794f5cb027f2.bin shipped but no longer made, craft_19ee126908c240785d985ae0.bin made but not shipped, craft_26733c6b8aae0c71049aac89.bin made but not shipped, craft_2b6f601fc3254dd96ecbd519.bin shipped but no longer made, craft_2e2ed2d162007684728ff75a.bin made but not shipped, craft_32f82a3f16ec2dc15ed50802.bin shipped but no longer made, craft_3b8e7726853dc34689b3d234.bin shipped but 
+PROD_PERF_SHIPPED_CACHE_FRESH_SUMMARY: passed=1 failed=1 total=2
+```
+
+To come: test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
