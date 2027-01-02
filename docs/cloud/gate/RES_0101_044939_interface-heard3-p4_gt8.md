@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 2 to come, 00:15 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 00:21 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_n_angling_e2e | PASS | 0 | 274 | 0 | 1 |
+| test_n_siege_look_e2e | PASS | 0 | 137 | 0 | 0 |
 | test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
 | test_old_deeds_live | **FAIL** | 1 | 140 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
@@ -16,6 +17,7 @@
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
+| test_we_sickness_journey | **FAIL** | 1 | 395 | 0 | 1 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
 
 **test_at_ease** (rc=0, 267 s)
@@ -67,6 +69,13 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
 **test_n_angling_e2e** (rc=0, 274 s)
 ```
 test_n_angling_e2e: 8 passed, 0 failed
+```
+
+**test_n_siege_look_e2e** (rc=0, 137 s)
+```
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+== 24 passed, 0 failed ==
+SUMMARY 24/24
 ```
 
 **test_n_wading_e2e** (rc=1, 101 s)
@@ -303,6 +312,15 @@ FAIL WJ3 and the card says so  [: The windmill | [Leave] | A post-mill on a rise
 FAIL WJ4 F9 over the change of season: the autumn's mill, voxel for voxel
 PASS WJ7 no SCRIPT ERROR; never through the floor  [0 []]
 WE PLACES JOURNEY: 11/14 passed
+```
+
+**test_we_sickness_journey** (rc=1, 395 s)
+```
+FAIL SJ4 they step back and say so  [[1, []]]
+FAIL SJ5 after F9 he is as sick as he was  [["symptomatic", ""]]
+FAIL SJ5 the same people sick, and no second telling  [[{ "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "216172782113783844": 2000 }]]
+FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 on a plain day, card []]
+WE SICKNESS JOURNEY: 26/30 passed
 ```
 
 **test_wild_evenings_journey_probe** (rc=0, 602 s)
