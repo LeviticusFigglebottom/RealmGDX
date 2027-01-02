@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 08:23 UTC, 22 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 08:24 UTC, 21 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28, key4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 235 pass, 48 not green; SCRIPT ERROR 776
+- 236 pass, 48 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -353,6 +353,7 @@
 | test_told_once | - | PASS | 513 | 5.6 | 0 | 2 | 070e4a28 |
 | test_town_dead | - | PASS | 339 | 5.2 | 0 | - | 070e4a28 |
 | test_town_duties | - | PASS | 120 | 3.6 | 0 | - | 070e4a28 |
+| probe: talk_named, Humard | - | PASS | 401 | 5.7 | 0 | 2 | key4 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -790,4 +791,16 @@ probe: test_talk_named mended, run 3, the failing lines:
 SUMMARY 0/0
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord, probe: talk_named, Humard
+probe: talk_named, Humard, the lines asked for:
+```
+PROBE can: ["orin_forge", "marta_quillfeather", "wendel_marsh", "odile_vane", "ser_aldric", "torwald_reed", "garren_pike", "lyra_fenwick", "rowan_ash", "edyth_barrow", "pip", "tobble"]
+PROBE TN1: named talk:orin_forge Orin Hartley; reaches true; candidates [["orin_forge", 2.0, (3.55, 3.259167, 9.87)], ["marta_quillfeather", 0.8, (3.55, 3.259167, 8.67)]]; talk open false; screen [@interact] Talk to Orin Hartley
+PROBE TN1: use [@interact] Talk to Marta Quillfeather, as read talk:orin_forge
+PROBE TN1: after the key open true with orin_forge
+PROBE can: ["settlement_hamlet_1_p5", "settlement_hamlet_1_p7", "settlement_hamlet_1_p9", "settlement_hamlet_1_p6", "settlement_hamlet_1_p13", "settlement_hamlet_1_p3", "settlement_hamlet_1_p2", "settlement_hamlet_1_p18", "settlement_hamlet_1_p1", "settlement_hamlet_1_p63", "settlement_hamlet_1_p50", "settlement_hamlet_1_p4", "settlement_hamlet_1_p69", "settlement_hamlet_1_p43", "settlement_hamlet_1_p10", "settlement_hamlet_1_p0", "settlement_hamlet_1_p19", "settlement_hamlet_1_p20", "settlement_hamlet_1_p16", "settlement_hamlet_1_p66", "settlement_hamlet_1_p74", "settlement_hamlet_1_p38", "settlement_hamlet_1_p25", "settlement_hamlet_1_p61", "settlement_hamlet_1_p70", "settlement_hamlet_1_p29", "settlement_hamlet_1_p73", "settlement_hamlet_1_p56"]
+PROBE TN5: named settlement_talk:settlement_hamlet_1_p5 Humard Goodenough; reaches true; candidates [["settlement_hamlet_1_p5", 2.0, (20.0, -2.498, 662.0)], ["settlement_hamlet_1_p7", 4.73, (23.13461, -2.5, 656.4596)], ["settlement_hamlet_1_p56", 0.8, (20.0, -2.498, 660.8)]]; talk open false; screen [@interact] Talk to Humard Goodenough
+PROBE TN5: use [@interact] Talk to Brano Millcroft, as read settlement_talk:settlement_hamlet_1_p5
+PROBE TN5: after the key open true with settlement_hamlet_1_p5
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord
