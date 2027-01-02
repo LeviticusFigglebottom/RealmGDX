@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 11:33 UTC, 6 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 11:41 UTC, 5 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28, night; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 291 pass, 49 not green; SCRIPT ERROR 776
+- 291 pass, 50 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -426,6 +426,7 @@
 | test_directional_live | --fixed-fps 60 | PASS | 43 | 3.5 | 0 | - | 070e4a28 |
 | test_dg_ways_ground_e2e | - | PASS | 345 | 5.5 | 0 | - | 070e4a28 |
 | probe: test_siege_town, the four cures | - | RED (exit 1) | 679 | 5.6 | 0 | - | night |
+| probe: test_siege_host, the four cures | - | RED (exit 1) | 525 | 5.0 | 0 | - | night |
 
 test_journey_continuity, the failing lines:
 ```
@@ -834,4 +835,9 @@ probe: test_siege_town, the four cures, the failing lines:
 FAIL [TOWN] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 3, Chronicle 3, shortage 0.30)
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, probe: test_siege_host, the four cures, probe: test_war_march, the four cures
+probe: test_siege_host, the four cures, the failing lines:
+```
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 42, Chronicle 48, shortage 0.60)
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, probe: test_war_march, the four cures
