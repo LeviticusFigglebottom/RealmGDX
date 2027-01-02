@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 30 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 29 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **198 pass, 49 red, 30 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
+- **199 pass, 49 red, 29 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
 
 1 name(s) not on the branch, not run.
 
@@ -309,6 +309,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_grain_run_live_gt6copy (asks_for_the_card) | 070e4a28 | **FAIL** rc=1 | 1314 | 5.5 | 0 |
 | test_w_fix_trade_live (with_my_two_cures) | 89d74a0f | pass | 1210 | 5.7 | 0 |
 | test_w_grain_run_live (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 538 | 5.6 | 0 |
+| test_w_grain_run_live_gt6copy (cures_and_by_day) | 89d74a0f | pass | 439 | 5.4 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1044,4 +1045,20 @@ test_w_grain_run_live_gt6copy (asks_for_the_card) @ 070e4a28, lines asked for:
   [FAIL] [GR3] 0 measures are one line in the journal  -- 0
   [FAIL] [GR2] the next day some of it is back, not all  -- 20
   [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:08 (+28h08), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:18 (+28h18), card { "title": "Vela\'s Stall", "body": "“I know what I am asking for grain.”", "notice": "", "choices": [{ "id": "buy:cloth", "text": "Buy Cloth fo
+```
+
+test_w_grain_run_live_gt6copy (cures_and_by_day) @ 89d74a0f, lines asked for:
+```
+GT6 clock at the first stall: d36196 06:01 (+0h01)
+GT6 and now: d36196 15:03 (+9h03)
+  [PASS] [GR0] he stands at a stall with its card open
+  [PASS] [GR1] the price rises as he buys, and the card names it  -- 3 -> 5 over 20 measures; '3 copper a measure; 20 left today.'
+  [PASS] [GR2] the stall sells out for the day and says so  -- 20 of 60; { "id": "buy_grain", "text": "Buy Grain for 5 cp", "on": false, "hint": "Sold out. More comes at dawn." }
+  [PASS] [GR3] 20 measures are one line in the journal  -- 1
+  [PASS] [GR2] the next day some of it is back, not all  -- 10
+  [PASS] [GR6] the fire is in the stalls' price at once  -- 48
+  [PASS] [GR7] only grain is wanted so: cloth and luxury, dear in any year, sell as before  -- cloth 8413, luxury 13013
+  [PASS] [GR5] the granary burnt, the town is in want, and buying for it has no day's bound  -- buy 48 sell 31
+  [PASS] [GR4] burning the granary is no trade: less than an honest day  -- bought 30 for 123; sold 30, the purse +268 since the fire, 300 owed yet: -155. not jailed
+  [PASS] [GR8] going quietly into the cell leaves him no more than the fine does (cloud X, ValleyLaw.hold_back_bread)  -- cell -155, fine -155
 ```
