@@ -1799,3 +1799,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 03:04 UTC: GT3, Z and ROOMS please: d139848cf4 (29 December, lamps no lower than 2.1 m, the room fitting of mine_head and hold_store) is neither in 070e4a28fa nor in preview 2b; test_rooms_kinds_1 is red for it, as before. It stands on the cloud-x branches. Was it meant to come?
 - 2027-01-02 03:14 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_barrow_road, 0101_idle_sk-after-sweep_gt3 test_hamlet_integration; 216 waiting)
 - 2027-01-02 03:32 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_barrow_road, 0101_idle_sk-after-sweep_gt3 test_country_rumours.on_66d7fd8655; 210 waiting)
+- 2027-01-02 03:50 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_pleas_play_2, 0101_idle_sk-after-sweep_gt3 test_pleas_loaded; 196 waiting)
