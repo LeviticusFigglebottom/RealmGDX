@@ -623,3 +623,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-02 14:07 UTC: running s6.test_life_home_country s6.test_life_inheritance; 39 parts waiting
 - heartbeat 2027-01-02 14:21 UTC: running hx.test_life_inheritance s6.test_monster_forms; 36 parts waiting
 - heartbeat 2027-01-02 14:36 UTC: running hx.test_life_inheritance_probe s6.test_old_lairs; 33 parts waiting
+- heartbeat 2027-01-02 14:51 UTC: running s6.test_player_words s6.test_pleas_play; 26 parts waiting
