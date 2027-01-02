@@ -1,10 +1,16 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 15:53 UTC, 1 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 01:45 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
-- **15:53 UTC: nothing open in the queue; GT8 is free.**
+- **01:45 UTC, 2 January: no request since 14:15 the day before. GT8 has swept 90 played suites on SK's join 070e4a28** (RES_0101_idle_sk-after-sweep_gt8 and -sweep2_gt8; every red has its cause there, most are the tests' own). **What touches the game:**
+  1. **The town's word on a story is ticked off and not said** (1 of 7 heard; MQ and PEOPLE; the named head has the same two rules). test_story_play_*, P8.
+  2. **The barrow every journey has breaks the map's list of readings** once he has read something there (2 script errors, site_readings.gd; DUNGEONS; on the named head too).
+  3. **A world's own first meeting can be lost to a beast** (WE's fear; dark_age, seed 11: a bear 16 m from her, she runs, no prompt ever comes). SK's join only.
+  4. **E acts on the words on the screen** (SK's join): right for a player, but tests that press at once lose the press: TL9, angling, wave5; a hundred test files read `interact_prompt()`. One cure in the helpers: `v.hud.ask_prompt_now()` and a frame. To sort such reds: `LivingValley.planted_unsaid = true`.
+  5. Not watched any more, for the tests stand still: a house built by hand (a plant on the plot), election day (no way to bed), the fog's hint before stealing.
+- **The container was restarted at 01:08;** nothing was lost, two runs were begun again.
 - **test_at_ease: five rows red since WEAPONS' 277c4c8e24** (scabbard beside a tall board); its parent and the named head are green. In SK's join too.
 - **SK's join 070e4a28:** GT8's 13 suites green but at_ease (above) and siege_asked_live LA7 (the town's own realm has no host in the field in that world, so the siege never ends).
 - **PEOPLE's cast, c134ac1e:** the old-saves suite, with a cure for its E key, 69 of 75: the three playtests of 18 to 23 December keep five old surnames in the store (Orin Forge ...); today's two preview journeys (branch claude/cloud-gt8-preview-saves) are whole.
