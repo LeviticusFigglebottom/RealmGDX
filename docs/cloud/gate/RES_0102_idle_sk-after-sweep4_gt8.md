@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 5 to come, 06:17 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 4 to come, 06:18 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -49,6 +49,7 @@
 | test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
 | test_we_settlement_sky | **FAIL** | 0 | 70 | 2 | 1 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
+| test_we_underfoot | PASS | 0 | 133 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 145 | 0 | 0 |
 | test_weather_acts | PASS | 0 | 42 | 0 | 0 |
 | test_weather_carry | PASS | 0 | 40 | 0 | 0 |
@@ -718,6 +719,11 @@ PASS SS4 seed 4: it has passed: everybody where they would have been  []
 
 **test_we_start_season** (rc=0, 46 s)
 ```
+```
+
+**test_we_underfoot** (rc=0, 133 s)
+```
+RESULT test_we_underfoot: 16 of 16 passed
 ```
 
 **test_we_water_unit** (rc=0, 145 s)
