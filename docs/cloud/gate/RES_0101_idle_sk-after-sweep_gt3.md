@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 78 to come, 04:39 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 75 to come, 04:44 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_aim_clear, test_anim_events, test_audit11_fixes, test_backlog_pois_integrated, test_barrow_by_world, test_barrow_halls, test_barrow_keeps_him, test_beast_lairs, test_biome_fauna, test_blood, test_bodies_one_a_look, test_border_walk, test_bow_draw, test_bow_in_play, test_brawl_cost, test_built_waters, test_campcraft_hearth_integrated, test_caption_places, test_caravans_integrated, test_card_numbers, test_cartography_integrated, test_character_creator, test_colour_not_alone, test_combat_brains, test_combat_feel_integrated, test_combat_rules, test_config_live_combat, test_config_validator_and_calendar_hud, test_controls_remap_page, test_country_ahead, test_country_holds, test_country_kept, test_creatures, test_crime_chain, test_crime_notice, test_ct_bodies, test_data_packs, test_db_archer, test_db_barrow_king, test_db_barrow_traps, test_db_boss_bodies, test_db_bots, test_db_by_the_door, test_db_loot_reach, test_db_loot_roller, test_db_lord_event, test_db_lord_roost, test_db_lord_ship, test_db_low_foes, test_db_own, test_db_posts_e2e, test_deed_sounds, test_dg_cellar_e2e, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live, test_drop_words, test_dungeon_polish_integrated, test_dungeon_roost, test_dungeon_roster, test_earth_ground, test_elbows, test_enemy_telegraph, test_every_place_stands, test_far_view_and_vote, test_far_water, test_fear_acts, test_fight_by_keys, test_first_rules, test_fix_defeat, test_folk_voices, test_gate_roads_clear, test_gear_between_ticks, test_ground_shortcuts, test_grounded_props, test_hamlet_resident_lod, test_hand_line, test_herds_unseen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_aim_clear, test_anim_events, test_audit11_fixes, test_backlog_pois_integrated, test_barrow_halls, test_barrow_keeps_him, test_beast_lairs, test_biome_fauna, test_blood, test_bodies_one_a_look, test_border_walk, test_bow_draw, test_bow_in_play, test_brawl_cost, test_built_waters, test_campcraft_hearth_integrated, test_caption_places, test_caravans_integrated, test_card_numbers, test_cartography_integrated, test_character_creator, test_colour_not_alone, test_combat_brains, test_combat_rules, test_config_live_combat, test_config_validator_and_calendar_hud, test_controls_remap_page, test_country_ahead, test_country_holds, test_country_kept, test_crime_chain, test_crime_notice, test_ct_bodies, test_data_packs, test_db_archer, test_db_barrow_king, test_db_barrow_traps, test_db_boss_bodies, test_db_bots, test_db_by_the_door, test_db_loot_reach, test_db_loot_roller, test_db_lord_event, test_db_lord_roost, test_db_lord_ship, test_db_low_foes, test_db_own, test_db_posts_e2e, test_deed_sounds, test_dg_cellar_e2e, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live, test_drop_words, test_dungeon_polish_integrated, test_dungeon_roost, test_dungeon_roster, test_earth_ground, test_elbows, test_enemy_telegraph, test_every_place_stands, test_far_view_and_vote, test_far_water, test_fear_acts, test_fight_by_keys, test_first_rules, test_fix_defeat, test_folk_voices, test_gate_roads_clear, test_gear_between_ticks, test_ground_shortcuts, test_grounded_props, test_hamlet_resident_lod, test_hand_line, test_herds_unseen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -136,7 +136,9 @@ The novice's way back takes 10 to 46 s; BR4's red is the last fall alone, after 
 
 **test_onward_villages RED in VW2.a and VW2.b (24 of 26), for Y/WILD; a journey to other villages with the DEVELOPER's switch.** Nobody of the home town is met there ("met []"), so what the row is named for holds. It also wants as many people to stand in the village as at home, and no mount's prompt there; one of these two no longer holds, and the row does not print which. On 66d7fd8655 the same two rows are red, so the batch after did not bring it.
 
-316 pass, 66 not; SCRIPT ERROR lines 53; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_1, test_border_walk_3.again, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_days_pass, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_every_card, test_free_cities, test_gauge_depth, test_getting_on, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_near_miss, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+**test_creatures RED in 16 rows of 1531, all from seven creatures, for CREATURES:** bone_coyote, charcoal_outlaws, dust_devil, giant_scorpion, harpy_flock, satyr_band, vrykolakas. Each fails BUILD and MIRROR (something in the middle stands 0.6 to 27 voxels off centre), none is baked from its present data (BAKED, `tools/creatures/bake_creatures.gd`), and a pot of the charcoal burners hangs 257 mm in the ground at rest. The other 201 kinds are in order. No bake of these seven is in the tree. wilds.json's `since` names all seven for country 6, a number no journey has yet, so a player should not meet those.
+
+318 pass, 67 not; SCRIPT ERROR lines 53; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_1, test_border_walk_3.again, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_days_pass, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_every_card, test_free_cities, test_gauge_depth, test_getting_on, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_near_miss, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -164,6 +166,7 @@ The novice's way back takes 10 to 46 s; BR4's red is the last fall alone, after 
 | test_band_view_asks | PASS | 61 | 3.6 | 1 |
 | test_bank_and_collector | PASS | 1062 | 5.6 | 1 |
 | test_bare_foes_aim | **red** | 242 | 4.8 | 2 |
+| test_barrow_by_world | PASS | 79 | 4.0 | 2 |
 | test_barrow_no_standstill | **red** | 137 | 4.8 | 1 |
 | test_barrow_no_standstill.on_66d7fd8655 | **red** | 129 | 4.5 | 1 |
 | test_barrow_no_standstill.once_more | **red** | 143 | 4.9 | 1 |
@@ -209,6 +212,7 @@ The novice's way back takes 10 to 46 s; BR4's red is the last fall alone, after 
 | test_collision_stream_alone | PASS | 55 | 3.6 | 1 |
 | test_combat_blow_order | PASS | 150 | 4.8 | 1 |
 | test_combat_feedback_vfx | PASS | 2 | 0 | 1 |
+| test_combat_feel_integrated | PASS | 47 | 3.6 | 2 |
 | test_combat_impact_feel | PASS | 48 | 3.7 | 1 |
 | test_combat_live_rules | PASS | 194 | 4.8 | 1 |
 | test_combat_profiles | PASS | 53 | 3.6 | 2 |
@@ -259,6 +263,7 @@ The novice's way back takes 10 to 46 s; BR4's red is the last fall alone, after 
 | test_creator_pregens | PASS | 53 | 3.4 | 2 |
 | test_creator_rules | PASS | 48 | 3.4 | 2 |
 | test_creature_model_turns | PASS | 59 | 3.7 | 1 |
+| test_creatures | **red** | 299 | 3.7 | 1 |
 | test_crown_kept | PASS | 103 | 3.6 | 1 |
 | test_culinary_integrated | PASS | 67 | 3.7 | 2 |
 | test_culture_forms | PASS | 146 | 3.6 | 1 |
@@ -681,6 +686,26 @@ test_creator_journey.on_66d7fd8655:
 ```
 CHECK FAIL CJ04 the tie has a partner in the settlement Marta Quillfeather
 TEST creator_journey FAIL (28 checks, 1 failed)
+```
+
+test_creatures:
+```
+  [FAIL] BUILD :: bone_coyote builds - 4892 triangles, 31 bones, atlas 256, 13 clips, 1.11 m high
+  [FAIL] MIRROR :: bone_coyote: left and right are one shape reflected - 67 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 1.2000 voxels
+  [FAIL] BUILD :: charcoal_outlaws builds - 12908 triangles, 21 bones, atlas 576, 12 clips, 1.93 m high
+  [FAIL] MIRROR :: charcoal_outlaws: left and right are one shape reflected - 17 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 1.6184 voxels
+  [FAIL] FLOOR :: charcoal_outlaws: no part of it is in the ground - lowest -257.1 mm ["rest: pot1 257 mm"]
+  [FAIL] BUILD :: dust_devil builds - 13060 triangles, 18 bones, atlas 576, 13 clips, 3.61 m high
+  [FAIL] MIRROR :: dust_devil: left and right are one shape reflected - 3 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 27.2585 voxels
+  [FAIL] BUILD :: giant_scorpion builds - 44492 triangles, 50 bones, atlas 608, 13 clips, 1.14 m high
+  [FAIL] MIRROR :: giant_scorpion: left and right are one shape reflected - 117 pairs, worst vertex 0.00000, joint 1.07703, middle parts off centre 9.8968 voxels
+  [FAIL] BUILD :: harpy_flock builds - 5060 triangles, 33 bones, atlas 576, 14 clips, 1.54 m high
+  [FAIL] MIRROR :: harpy_flock: left and right are one shape reflected - 60 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 6.9626 voxels
+  [FAIL] BUILD :: satyr_band builds - 10560 triangles, 24 bones, atlas 384, 12 clips, 1.81 m high
+  [FAIL] MIRROR :: satyr_band: left and right are one shape reflected - 84 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 0.5819 voxels
+  [FAIL] BUILD :: vrykolakas builds - 7404 triangles, 19 bones, atlas 480, 16 clips, 1.70 m high
+  [FAIL] MIRROR :: vrykolakas: left and right are one shape reflected - 34 pairs, worst vertex 0.00000, joint 0.00000, middle parts off centre 8.4116 voxels
+  [FAIL] BAKED :: every creature is baked from its present data - 208 kinds, stale ["bone_coyote", "charcoal_outlaws", "dust_devil", "giant_scorpion", "harpy_flock", "satyr_band", "vrykolakas"] (run tools/creatures/bake_creatures.gd)
 ```
 
 test_curfew_country:
