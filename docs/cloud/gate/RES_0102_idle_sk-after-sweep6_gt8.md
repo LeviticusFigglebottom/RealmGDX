@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 25 to come, 14:56 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 24 to come, 14:59 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -46,6 +46,7 @@
 | test_place_moments | PASS | 0 | 250 | 0 | 1 |
 | test_place_word | PASS | 0 | 45 | 0 | 0 |
 | test_player_words | PASS | 0 | 171 | 0 | 1 |
+| test_pleas_play | PASS | 0 | 401 | 0 | 1 |
 | test_prop_solids | PASS | 0 | 45 | 0 | 0 |
 | test_quests_integrated | PASS | 0 | 90 | 0 | 1 |
 
@@ -342,6 +343,12 @@ test_place_word: 7/7 passed
 **test_player_words** (rc=0, 171 s)
 ```
 PLAYER WORDS SUMMARY: passed=11 failed=0
+```
+
+**test_pleas_play** (rc=0, 401 s)
+```
+PASS PP5 0 SCRIPT ERROR -- []
+PLEAS PLAY: 7/7 passed
 ```
 
 **test_prop_solids** (rc=0, 45 s)
