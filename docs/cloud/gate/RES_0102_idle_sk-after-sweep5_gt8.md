@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 25 to come, 08:40 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 24 to come, 08:42 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,6 +27,7 @@
 | test_sk_finesse | PASS | 0 | 416 | 0 | 1 |
 | test_sk_magic_tutor | PASS | 0 | 509 | 0 | 1 |
 | test_sk_presence | **FAIL** | 1 | 221 | 0 | 1 |
+| test_sk_wits | PASS | 0 | 525 | 0 | 2 |
 | test_stall_window | PASS | 0 | 131 | 0 | 0 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -155,6 +156,11 @@ SK FINESSE: 12/12 passed
 FAIL PRES1 E in front of a resident opens talk; pressing Charm raises charm XP  [npc 72057594037927938 pressed false xp 181.0 -> 181.0 try {  }]
 FAIL PRES3 the live chance of Charm (DialogueService.attitude_p) rises by 8 in a hundred, and the next Charm in talk rolls against it  [p 0.447 -> 0.527 (want 0.527); next talk npc 72057594037927938 rolled p -9.000 expect 0.527]
 SK PRESENCE: 13/15 passed
+```
+
+**test_sk_wits** (rc=0, 525 s)
+```
+SK WITS: 13/13 passed
 ```
 
 **test_stall_window** (rc=0, 131 s)
