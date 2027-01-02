@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:25 UTC, by GT5; 53 of 55)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:29 UTC, by GT5; 54 of 55)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -57,8 +57,9 @@
 | test_valley_saddle | PASS | 336 | 5.5 | 0 | 2 |
 | test_valley_town_voices | **red** (exit 1) | 86 | 3.6 | 0 | 0 |
 | test_valley_site_dungeon_mount | PASS | 437 | 6.8 | 0 | 3 |
+| test_sk_street_eyes_again | **red** (exit 1) | 271 | 5.1 | 0 | 1 |
 
-Still to come: test_sk_street_eyes_again, test_villains_hear_journey
+Still to come: test_villains_hear_journey
 
 ### test_sk_street_eyes: failing lines
 ```
@@ -94,6 +95,11 @@ ERROR: Invalid Task ID
 ```
 CHECK FAIL TV3 passers-by bark about the fire (4 of 4 barks in 6 hours) [["town.bark.fire.here", "Buckets! Quick!"], ["town.bark.fire.here", "Wet the roofs!"], ["town.bark.fire.here", "It\'s spreading!"], ["town.bark.fire.here", "Fire! Buckets!"]]
 TEST valley_town_voices FAIL (18 checks, 1 failed)
+```
+
+### test_sk_street_eyes_again: failing lines
+```
+FAIL SE3 Flame beside them: they start back  [["marta_quillfeather", 2.60192179679871, 3.34866213798523, { "mood": "licensed", "back": ["marta_quillfeather"], "fled": [], "look": [], "said": [], "cast": [true, true, "charged"] }]]
 ```
 
 ## Notes
