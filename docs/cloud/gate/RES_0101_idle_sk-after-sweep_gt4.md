@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 11:50 UTC, 3 to come)
-- branch: claude/cloud-sk-after; run on 070e4a28, night; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 293 pass, 50 not green; SCRIPT ERROR 776
+- branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 292 pass, 48 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -30,7 +30,7 @@
 (Of the last helping ten had been run by GT3 meanwhile; they are its.)
 
 **Reds, one by one:**
-- **The credit for the line below belongs to GT6 first:** it found the same cause on 1 January (RES_0101_094651_sk-after-c_gt6, which I had not read) and tried another cure: `OwnLifeFacts.rows` and `first_keys` kept for the Chronicle's minute; with it eight war suites lose their reds. The two go together: mine makes the look itself cheap, GT6's keeping of `rows` would also take away the half second when the talk opens. test_siege_town and test_siege_host run here now with mine alone.
+- **The credit for the line below belongs to GT6 first:** it found the same cause on 1 January (RES_0101_094651_sk-after-c_gt6, which I had not read) and tried another cure: `OwnLifeFacts.rows` and `first_keys` kept for the Chronicle's minute; with it eight war suites lose their reds. The two go together: mine makes the look itself cheap, GT6's keeping of `rows` would also take away the half second when the talk opens. **11:50 UTC, with mine alone (`claude/cloud-gt4-night-cures`): test_siege_host 20 of 21 in 525 s (GT6's two: 20 of 21 in 604 s; as it stands 17 in 2160 s), test_siege_town 17 of 18 in 679 s, test_war_march 27 of 27 in 482 s.** What is red in the two sieges is the row AFTER alone, the price of bread, which is no matter of slowness (GT6 reads it as the row's: the council's relief takes an eighth off).
 - **test_war_lose, red twice on 070e4a28: the game's, and not only in battle; proven, with a cure, for PEOPLE and X. In every chosen life the game runs at 4 to 7 frames a second from his waking until he has been spoken to.** `TalkScenes.first_words` is asked several times a second for everybody who might speak first, and each time it made the whole opening page (`_said`), though the scene gives its `call` itself. For `own_life` that page is ValleyOwnLife's facts: who he is, how the house stands, what presses, the matter; each reads the Chronicle's settlements, realms and all its notables anew (`Facts.rows`, about 90 ms once), twice over, since `own_life_after` has the same speaker. In the battle 1.05 s for every look, 1046 of 1050 ms of it these two scenes; the battle itself costs 0.13 ms a tick. Measured here, headless, in the eight seconds after waking (test_own_life): noble 3.9 frames a second, beggar 5.6, ruler 7.0. **Cure: branch `claude/cloud-gt4-first-words` 49383b25fe, one function: the page is made only when the scene gives no call.** With it: noble 27.4, beggar 38.1, ruler 20.8; `first_keys` in the battle 1046 -> 22 ms; the battle is lost in time and the peace bought (test_war_lose green to its end), test_talk_scenes PASS, test_own_life PASS for the three lives test_orientation_live PASS; test_own_life_unasked red in OU2 with and without the cure, see its own line. Left over, small: the page itself still costs about half a second once, when the talk opens; `Facts.rows` read once for all its sentences would take that away.
 - **test_war_preset_cities, red twice on 070e4a28 in four rows: ENVOY and TERMS are the same slowness, proven:** with the cure of the line above both are green, and the peace after them too (the envoy was still on his way when the suite stopped waiting). Left are BEGIN and PACT, the suite's: the world of its seed gives this ruler a seat in the capital and no neighbour bound by a pact.
 - **test_own_life_unasked OU2, for QUESTS and X: the suite's, by what it prints.** It waits beside Marta and counts any talk that opens as hers; what opened is the ruler's own caller ("Emeric, my liege, of your own court."), who has come to him since own_life. Count only talks whose speaker is the one asked for, or hear the caller first. The other six green.
@@ -425,10 +425,7 @@
 | test_directional_hud | --fixed-fps 60 | PASS | 112 | 4.9 | 0 | - | 070e4a28 |
 | test_directional_live | --fixed-fps 60 | PASS | 43 | 3.5 | 0 | - | 070e4a28 |
 | test_dg_ways_ground_e2e | - | PASS | 345 | 5.5 | 0 | - | 070e4a28 |
-| probe: test_siege_town, the four cures | - | RED (exit 1) | 679 | 5.6 | 0 | - | night |
-| probe: test_siege_host, the four cures | - | RED (exit 1) | 525 | 5.0 | 0 | - | night |
 | test_site_puzzles_by_hand, PH6, seed 10 | - | PASS | 1407 | 4.8 | 0 | - | 070e4a28 |
-| probe: test_war_march, the four cures | - | PASS | 482 | 5.4 | 0 | - | night |
 
 test_journey_continuity, the failing lines:
 ```
@@ -830,16 +827,6 @@ test_overhaul_p6b_live_combat, the failing lines:
 ```
   [FAIL] [P6B-03] Live 4-slot weapon switching updates RigActor stances & single-pass ViewModel with 0 SubViewports -- archs=["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"] stances=["shield_guard", "heavy_2h", "bow_draw", "staff_channel"] subviewports=1
 PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
-```
-
-probe: test_siege_town, the four cures, the failing lines:
-```
-FAIL [TOWN] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 3, Chronicle 3, shortage 0.30)
-```
-
-probe: test_siege_host, the four cures, the failing lines:
-```
-FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 42, Chronicle 48, shortage 0.60)
 ```
 
 To come: test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close
