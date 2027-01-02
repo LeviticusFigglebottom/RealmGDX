@@ -886,3 +886,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 
 ### 2 January, 12:42 UTC, a correction of mine, for INTERFACE and the lead: the map's pins
 I wrote that `claude/cloud-gt4-map-pins` (and the fourth commit of `claude/cloud-gt4-night-cures`) lets the player see what somebody marks on his map. **It does not.** The journey's pins have not been drawn at all since 24 December (b9eb40a850), whatever the page holds; and drawn as they are they would be too many, since nobody ever takes one away. The commit does no harm and can stay or go. What is to be decided stands at test_region_places in RES_0101_idle_sk-after-sweep_gt4. The other three commits stand as told.
+- heartbeat 2027-01-02 12:36 UTC (running: nothing; 0 waiting)
