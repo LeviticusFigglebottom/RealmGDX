@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:18 UTC, by GT5; 51 of 61)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:20 UTC, by GT5; 52 of 61)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -55,8 +55,9 @@
 | test_valley_quest_board | PASS | 60 | 3.6 | 0 | 0 |
 | test_valley_cold_site | **no end** (cut at 1800 s) | 1800 | 3.7 | 0 | 0 |
 | test_valley_saddle | PASS | 336 | 5.5 | 0 | 2 |
+| test_valley_town_voices | **red** (exit 1) | 86 | 3.6 | 0 | 0 |
 
-Still to come: test_sk_street_eyes_again, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
+Still to come: test_sk_street_eyes_again, test_valley_site_dungeon_mount, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
 
 ### test_sk_street_eyes: failing lines
 ```
@@ -86,6 +87,12 @@ ERROR: Invalid Task ID
    at: is_task_completed (core/object/worker_thread_pool.cpp:397)
    GDScript backtrace (most recent call first):
        [0] _end (res://scenes/valley/tests/test_valley_cold_site.gd:41)
+```
+
+### test_valley_town_voices: failing lines
+```
+CHECK FAIL TV3 passers-by bark about the fire (4 of 4 barks in 6 hours) [["town.bark.fire.here", "Buckets! Quick!"], ["town.bark.fire.here", "Wet the roofs!"], ["town.bark.fire.here", "It\'s spreading!"], ["town.bark.fire.here", "Fire! Buckets!"]]
+TEST valley_town_voices FAIL (18 checks, 1 failed)
 ```
 
 ## Notes
