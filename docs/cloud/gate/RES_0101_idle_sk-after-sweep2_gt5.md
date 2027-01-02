@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:29 UTC, by GT5; 54 of 55)
+# Result 0101_idle_sk-after-sweep2_gt5 (FINAL, 04:38 UTC, by GT5; 55 of 55)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -58,8 +58,9 @@
 | test_valley_town_voices | **red** (exit 1) | 86 | 3.6 | 0 | 0 |
 | test_valley_site_dungeon_mount | PASS | 437 | 6.8 | 0 | 3 |
 | test_sk_street_eyes_again | **red** (exit 1) | 271 | 5.1 | 0 | 1 |
+| test_villains_hear_journey | PASS | 1081 | 5.3 | 0 | 2 |
 
-Still to come: test_villains_hear_journey
+
 
 ### test_sk_street_eyes: failing lines
 ```
