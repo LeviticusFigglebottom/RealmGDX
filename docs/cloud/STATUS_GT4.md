@@ -829,3 +829,4 @@ Until whoever waits for him has spoken, the game makes their whole opening page 
 - heartbeat 2027-01-02 02:41 UTC (running: 0101_idle_sk-after-sweep_gt4 test_wild_country_nests,0101_idle_sk-after-sweep_gt4 test_wild_scenic_lands; 20 waiting)
 - heartbeat 2027-01-02 02:59 UTC (running: 0101_idle_sk-after-sweep_gt4 test_wild_scenic_stand,0101_idle_sk-after-sweep_gt4 test_ws8_valley_dungeon_combat; 37 waiting)
 - heartbeat 2027-01-02 03:17 UTC (running: 0101_idle_sk-after-sweep_gt4 probe scenic_stand, the saddle, again,0101_idle_sk-after-sweep_gt4 test_yard_dark_age; 31 waiting)
+- heartbeat 2027-01-02 03:35 UTC (running: 0101_idle_sk-after-sweep_gt4 test_settlement_services,0101_idle_sk-after-sweep_gt4 test_settlement_start; 17 waiting)
