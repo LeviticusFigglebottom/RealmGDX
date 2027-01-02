@@ -855,3 +855,14 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - heartbeat 2027-01-02 08:42 UTC (running: 0101_idle_sk-after-sweep_gt4 test_story_anchor_reach,0101_idle_sk-after-sweep_gt4 test_story_bots; 12 waiting)
 - heartbeat 2027-01-02 09:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_story_bots,0101_idle_sk-after-sweep_gt4 test_story_lines; 9 waiting)
 - heartbeat 2027-01-02 09:18 UTC (running: 0101_idle_sk-after-sweep_gt4 test_place_bodies_stand,0101_idle_sk-after-sweep_gt4 test_place_moments_dens; 22 waiting)
+
+### HANDOFF, 2 January, 09:35 UTC (adds to the one of 1 January, 17:07)
+- **No request open.** Running: idle sweep 0101_idle_sk-after-sweep_gt4 on 070e4a28, in helpings from the far end of GT3's list; every red is read at the top of that page. Then seeds 8 to 12 of test_site_puzzles_by_hand.
+- **Five small things of mine to take or leave, each tried on 070e4a28 (the first on 2b), none merged anywhere:**
+  1. `claude/cloud-gt4-2b-cures` 63c80351bd: the story stands still after a death; GL0.
+  2. `claude/cloud-gt4-first-words` 49383b25fe: **a chosen life begins at 4 to 7 frames a second** and ruler's suites run out of their time. One function.
+  3. `claude/cloud-gt4-moments` 38aa8a1668: **a load can end the game** (a place's moment reaches for freed things). Eight lines.
+  4. `claude/cloud-gt4-key`: the key does nothing when somebody steps between; Belorgard cured, villages mostly.
+  5. In words on the page: RS9 to RS11 of test_ruler_save (one line), test_plot_won and test_plot_rope with seed 23, three suites that still sleep in the old inn (own_week, life_journey, market_day).
+- **Before a build:** the shipped caches are stale (`tools/ci/shipped_cache_check.sh --write` on its last head).
+- For the lanes, from the night: thin roofs of rock have holes (test_we_shelter, NATURE); `claude/prod-rooms-shell` is in no join (ROOMS); one seal without its clue (s6_site_7, DUNGEONS); "rank" of the waterhole and the weir (test_place_materials, NATURE).
