@@ -867,3 +867,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - **Before a build:** the shipped caches are stale (`tools/ci/shipped_cache_check.sh --write` on its last head).
 - For the lanes, from the night: thin roofs of rock have holes (test_we_shelter, NATURE); `claude/prod-rooms-shell` is in no join (ROOMS); one seal without its clue (s6_site_7, DUNGEONS); "rank" of the waterhole and the weir (test_place_materials, NATURE).
 - heartbeat 2027-01-02 09:36 UTC (running: 0101_idle_sk-after-sweep_gt4 test_press_every_button,0101_idle_sk-after-sweep_gt4 test_region_close; 13 waiting)
+- heartbeat 2027-01-02 09:54 UTC (running: 0101_idle_sk-after-sweep_gt4 probe test_map_country, pins mended,0101_idle_sk-after-sweep_gt4 test_rock_bars; 9 waiting)
