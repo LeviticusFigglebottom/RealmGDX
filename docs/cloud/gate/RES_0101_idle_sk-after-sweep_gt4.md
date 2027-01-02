@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 07:04 UTC, 14 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 210 pass, 42 not green; SCRIPT ERROR 776
+- 208 pass, 39 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -42,6 +42,7 @@
 - **test_site_puzzles_by_hand, seed 6: one place of the twelve, s6_site_7 (cult_shrine), for DUNGEONS; twice the same; printed.** The bot goes to the end with every lock open, but pz1, the seal of the builders in L2R05, stays unsolved: both its clues (age: 842 years; faction) lie in L2R00, and he never reads them (read: pz0/clue0, pz2/clue0, three lores, no pz1/clue0), so he waits for the answer for ever, and the two chests behind it (L2 reward 2 and 3, "the mechanism holds it") stay shut. Whether that clue stands where nobody gets at it, or only the bot passes it by, I have not seen; look at L2R00. Nobody is shut in: the way out is open and the old bolt is there. Its other eleven places and seeds 1 to 5 whole are green. (Seed 6 had been played to its fourth place only, on 30 December.)
 - **test_town_life_journey, 13 of 24, for T: the suite's; proven, 24 of 24 with REALM_TEST_AS_BEFORE=1.** It sleeps by the card "inn", and the Flagon's beds have been Marta's in the new hall since 31 December (the same as test_town_own_week); without the night everything after TJ5 falls.
 - **test_town_home_country HC3, 7 of 8, for CT: the first press of the key is sometimes lost; seen twice, the cause not found.** He stands in the room, the plate says "[@interact] Look round the room", he presses, and nothing is said; a moment later the same key says it at once. In the run two or three houses of five (b3, b4 and b23; the next time b3 and b24), so by the moment and not by the house. No card and no window is open then. Either the key goes to what was before him a few frames ago (the press comes six frames after he has walked against the wall), or it is swallowed after the card "go in". A player would press again. Green until 30 December.
+- **test_town_market_day MD3 and MD4a, 6 of 8, for T and CT: the same inn; 12 of 12 with REALM_TEST_AS_BEFORE=1.** The evening before the market the old inn's card said which traders come, and its bed brought the morning. Worth a look beside the test: does anybody in the new hall say who comes? If not, the player has lost that word. **So three suites wait for the new bed by now: test_town_own_week, test_town_life_journey, test_town_market_day.**
 - **test_journey_continuity.** JC15: old (known since 24 December, red with the country off too, the same kind of hash). JC07: the test's: whom he is tied to is one of the town's own people now (Sister Odile Vane, Marta Quillfeather), told by `partner_key` with `partner_id` 0 on purpose (journey_start.gd:207); the row still asks for a number that is not 0. Let it ask for the key or the name.
 - **test_m9_magic_combat_integrated: 89 of 89 green, then it dies at the end, "corrupted size vs. prev_size" (exit -6), every time. Cause proven, for AU:** `SoundBank.warm()` (called by `WorldAudioBridge.setup` for the deeds' sounds) starts a job on a worker, and only the bank's `_process` or `_exit_tree` fetches it. This test's bank never stands in the tree, so nobody does, and Godot leaves with a broken heap. With `_take_warm(true)` called, or the bank in the tree, it ends clean (a small script of mine, seven ways). **The game itself looks safe:** the valley's bank stands in the tree and waits on its way out. Cure for all cases: in SoundBank, `_notification(NOTIFICATION_PREDELETE)` waits for `_warm_task` too; or the test puts its bank in the tree. Besides, its line 399 frees the bank while it still calls: `queue_free()`.
 - **test_m_economy_live E1, 7 of 8 (iron): the test's, by the printed row and the code.** Iron is dear on the Chronicle's raw board, which the row asks (`view().prices(hub)`), and not on the town's own (`session.price_board`, by what its land bears, LandWorth), by which the game chooses its words; so the market rightly gives no reason for it. Let the row ask `want_behind(session.price_board(hub).goods, gid)`. Green on 8622dc8d of December.
@@ -304,16 +305,11 @@
 | test_site_puzzles_by_hand, PH6, seed 7 | - | PASS | 1447 | 4.7 | 0 | - | 070e4a28 |
 | test_town_home_country | - | RED (exit 1) | 283 | 6.3 | 0 | 2 | 070e4a28 |
 | test_town_life_journey | - | RED (exit 1) | 204 | 5.2 | 0 | - | 070e4a28 |
-| probe: puzzles_by_hand, s6_site_7 | - | RED (exit 1) | 397 | 4.4 | 0 | - | 070e4a28 |
 | test_town_model | - | PASS | 44 | 3.6 | 0 | - | 070e4a28 |
-| probe: town_life_journey, the inn as before | - | PASS | 182 | 5.0 | 0 | - | 070e4a28 |
 | test_town_market_day | - | RED (exit 1) | 486 | 5.2 | 0 | - | 070e4a28 |
-| probe: town_home_country, looking round | - | RED (exit 1) | 290 | 6.2 | 0 | 2 | 070e4a28 |
 | test_town_nav | - | PASS | 3 | 0 | 0 | - | 070e4a28 |
 | test_town_sizes | - | PASS | 52 | 3.6 | 0 | - | 070e4a28 |
-| probe: s6_site_7, what he knows | - | RED (exit 1) | 425 | 4.4 | 0 | - | 070e4a28 |
 | test_town_trade_rooms | - | PASS | 282 | 5.3 | 0 | - | 070e4a28 |
-| probe: town_market_day, the inn as before | - | PASS | 197 | 5.1 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -635,50 +631,11 @@ FAIL TJ18 a theft is caught: the keeper turns cold and the town's book has it  [
 TOWNLIFE JOURNEY: 13/24 passed
 ```
 
-probe: puzzles_by_hand, s6_site_7, the failing lines:
-```
-  [FAIL] PH7 6 locks: offered while shut, silent once open; 3 stairs back lead up and say so -- [["s6_site_7", "K02", "rises 0", "[@interact] Climb to level 2"], ["s6_site_7", "K01", "rises 0", "[@interact] Climb to level 1"]]
-  [FAIL] PH6 s6_site_7 cult_shrine: 4 puzzles, 23 rooms, 9 min -- ["pz1 history_seal L2 L2R05"] [] (74076 ms)
-SUMMARY: 24/26 PASS, 2 FAIL
-```
-
 test_town_market_day, the failing lines:
 ```
 FAIL MD3 the evening before (0.8 h, after 15 nights) the inn's card says who comes
 FAIL MD4a market day, 0.8 h: the three who were named stand on the cross, 4 m and more apart  [[]]
 TOWN MARKET DAY: 6/8 passed
-```
-
-probe: town_home_country, looking round, the failing lines:
-```
-FAIL HC3 the room is looked round  [["A well-off house, and they like you to notice. There are 5 of them under this roof, and the bench by the table is worn in as many places.", "A well-off house, and they like you to notice. There are 5 of them under this roof, and the bench by the table is worn in as many places."] ["settlement_hamlet_2_b3: \'[@interact] Look round the room\'", "settlement_hamlet_2_b24: \'[@interact] Look round the room\'"]]
-TOWN HOME COUNTRY: 7/8 passed
-```
-
-probe: town_home_country, looking round, the lines asked for:
-```
-PROBE settlement_hamlet_2_b3: said ; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Germa van Brakmere", "subtitle": "Somebody is in", "body": "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" Germa van Brakmere is still looking for a chair.", "facts": [{ "k": "Lives here", "v": "Germa van Brakmer
-PROBE 90 frames on: said , prompt [@interact] Look round the room; once more
-PROBE after the second key: said A well-off house, and they like you to notice. There are 5 o
-PROBE settlement_hamlet_2_b4: said A well-off house, and they like you to notice. There are 5 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Hilje van Zwanwold", "subtitle": "Somebody is in", "body": "Hilje van Zwanwold holds the door with a foot, the way people do who have been sold things. Then the foot moves.", "facts": [{ "k": "Lives here", "v": "Hilje van Zwanwold, Kla
-PROBE settlement_hamlet_2_b21: said A well-off house, and they like you to notice. There are 5 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Ytje van Nijmere", "subtitle": "Somebody is in", "body": "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" Ytje van Nijmere is still looking for a chair.", "facts": [{ "k": "Lives here", "v": "Ytje van Nijmere, Fok
-PROBE settlement_hamlet_2_b23: said A well-off house, and they like you to notice. There are 6 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Sjoukke ter Mosdijk", "subtitle": "Somebody is in", "body": "\"You are not from the tax? Good. Come in, then.\" Sjoukke ter Mosdijk looks up and down the street before shutting the door.", "facts": [{ "k": "Lives here", "v": "Sjoukke t
-PROBE settlement_hamlet_2_b24: said ; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Jana van Eendwerd", "subtitle": "Somebody is in", "body": "Jana van Eendwerd opens, looks at your boots, and decides they will do. \"In or out. The heat is not free.\"", "facts": [{ "k": "Lives here", "v": "Jana van Eendwerd, Ruurt van
-PROBE 90 frames on: said , prompt [@interact] Look round the room; once more
-PROBE after the second key: said A well-off house, and they like you to notice. There are 4 o
-```
-
-probe: s6_site_7, what he knows, the failing lines:
-```
-  [FAIL] PH7 6 locks: offered while shut, silent once open; 3 stairs back lead up and say so -- [["s6_site_7", "K02", "rises 0", "[@interact] Climb to level 2"], ["s6_site_7", "K01", "rises 0", "[@interact] Climb to level 1"]]
-  [FAIL] PH6 s6_site_7 cult_shrine: 4 puzzles, 23 rooms, 9 min -- ["pz1 history_seal L2 L2R05"] [] (75392 ms)
-SUMMARY: 24/26 PASS, 2 FAIL
-```
-
-probe: s6_site_7, what he knows, the lines asked for:
-```
-PROBE unsolved pz1: model seal, told false, clues [{ &"key": "puzzle.history_seal.clue.age", &"args": { &"years": 842 }, &"room": "L2R00", &"level": 2 }, { &"key": "puzzle.history_seal.clue.faction", &"args": { &"faction": "cult" }, &"room": "L2R00", &"level": 2 }]; read ["clue:cache:2:L2R04:scrapes", "clue:sec0:plan", "clue:sec0:tell", "clue:sec1:plan", "clue:sec1:tell", "lore:0", "lore:1", "lore:2", "pz0/clue0", "pz2/clue0", "shortcut"]; refused { "pz1": 43 }, learnt 43, known false
-PROBE notes: ["refused: L2 reward:3 (the_mechanism_holds_it) from L2R07", "refused: L2 reward:2 (the_mechanism_holds_it) from L2R05", "lock lock0 kind=key open=true key=true", "lock lock1 kind=key open=true key=true", "levels seen [0, 1, 2]; reached points [\"reward:1\", \"reward:5\", \"secret:sec1\", \"set_piece:L0R02\", \"trap:trap1\", \"trap:trap3\"]", "at level 0: grid rooms [\"L0R07\", \"L0R00\", \"L0R05\", \"L0R04\", \"L0R06\", \"L0R01\", \"L0R02\", \"L0R03\"]; peeked []; reached links [\"K00\", \"K01\", \"K03\"]; links [\"K00->{  }\", \"K01->{ &\\\"level\\\": 1, &\\\"room\\\": \\\"L1R01\\\", &\\\"link\\\": \\\"K01\\\" }\", \"K03->{  }\"]", "plan links [\"K00:-1->0 surface\", \"K01:0->1 stair\", \"K02:1->2 stair\", \"K03:2->0 rope\"]"]
 ```
 
 To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_towns_journey, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding
