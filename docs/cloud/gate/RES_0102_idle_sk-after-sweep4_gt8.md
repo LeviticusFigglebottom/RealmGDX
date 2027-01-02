@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 39 to come, 05:17 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 38 to come, 05:24 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | test_rumours_model | PASS | 0 | 42 | 0 | 0 |
 | test_save_scale_recovery_and_migration | PASS | 0 | 51 | 0 | 0 |
 | test_shot_as_drawn | PASS | 0 | 356 | 0 | 1 |
+| test_sk_magic_foes | PASS | 0 | 371 | 0 | 1 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
@@ -530,6 +531,10 @@ RUMOURS MODEL: 32/32 passed
 ```
 
 **test_shot_as_drawn** (rc=0, 356 s)
+```
+```
+
+**test_sk_magic_foes** (rc=0, 371 s)
 ```
 ```
 
