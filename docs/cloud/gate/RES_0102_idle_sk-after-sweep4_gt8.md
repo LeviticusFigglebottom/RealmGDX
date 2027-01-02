@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 55 to come, 04:44 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 54 to come, 04:47 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_config_menu_offer | PASS | 0 | 58 | 0 | 1 |
 | test_db_site_after | PASS | 0 | 55 | 0 | 0 |
 | test_save_scale_recovery_and_migration | PASS | 0 | 51 | 0 | 0 |
+| test_valley_soak | PASS | 0 | 206 | 0 | 2 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
 | test_wild_road_party | **FAIL** | 1 | 133 | 0 | 0 |
 
@@ -20,6 +21,11 @@ DB_SITE_AFTER_SUMMARY: passed=38 failed=0 total=38
 
 **test_save_scale_recovery_and_migration** (rc=0, 51 s)
 ```
+```
+
+**test_valley_soak** (rc=0, 206 s)
+```
+AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
 ```
 
 **test_wild_encounter_save** (rc=0, 645 s)
