@@ -1,11 +1,15 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
+Heartbeat: none any more. STOPPED 2027-01-02 06:15 UTC on the owner's word of 1 January; nothing runs.
+
+**This session has stopped, about sixteen hours late.** The word to hand off (9eb74a59bb, 1 January 14:07 UTC: the account's usage is almost up; runners finish the run in hand, answer it, and stop) stood in the lanes' inboxes with a line for the runners. I read only INBOX_GT5 and QUEUE and did not see it until 2 January 06:11 UTC. I answered the lanes' requests and then, from 15:40 UTC on 1 January, ran suites of my own choice on SK's batch-after tip. Nothing of that touched a game branch; it is verdicts only. **For whoever starts runners again: a word that stops everybody must stand in the runners' inboxes too.**
+
 **31 December, 17:50 UTC: GT5 started (new session).** Building the toolchain; takes requests whose name ends in -p4 first.
 
-## HANDOFF 1 January (kept current; the session still runs while the heartbeat below is fresh)
+## HANDOFF 1 January 2027, evening of this account (kept true to 2 January, the end of the session)
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`, the reasons under Notes there.
 
-**(a) Branch**: `claude/cloud-gt5-runner` 3961f7ad62, the tools as they run now; README, last section, says what is new. Not for merging.
+**(a) Branch**: `claude/cloud-gt5-runner` 57fe71b334, the tools as they run now; README, last section, says what is new. Not for merging.
 
 **(b) What came out on 1 January and decides something**
 | What | Commit | Result |
@@ -26,7 +30,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 5. CREATURES: the pack's hind ends in the tower's wall, FC9, 474 steps on d15eea2f (`0101_115627`).
 6. An imperial town's women bear their family's name twice ("Lutatinia Lutatinia"), seen on 9add78b0; no row asks for it (`0101_121009`).
 
-**(c2) The batch-after tip 070e4a28 (SK), my part of the sweep: 1 January 15:40 to 2 January 04:20 UTC** (pages `0101_idle_sk-after-nevergreen`, `-sweep`, `-sweep2`; every red is explained under Notes there)
+**(c2) The batch-after tip 070e4a28 (SK), my part of the sweep: 1 January 15:40 to 2 January 06:15 UTC** (pages `0101_idle_sk-after-nevergreen`, `-sweep`, `-sweep2`, `-sweep3`; every red is explained under Notes there)
 
 *The game, or to be looked at as the game:*
 1. **Two of six realms stand still for twenty years** (free_cities, dark_age), green until 30 December: test_journey_forecast JF2. W, PR.
@@ -36,16 +40,21 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 5. Seven autosaves keep 12.7 MB where 8 are allowed, filled once: test_save_memory M2, twice. Z.
 6. The Flame bolt from 9 m does not hit the post: test_sk_magic_seat MS2, twice. SK.
 7. TownStand (town_stand.gd:177) calls `closed_reason` on nothing where a valley has no surfaces; only stand-ins so far. W.
+8. A market row stands askew: seed 2, country 3, old_empire, Yrorwick (test_journey_countries). An old fault of the layout that the new history brings to light. WORLDGEN.
+9. The guided beginning's sentence in en_ui.json (`new_game.way.guided.line`) is still the old one, so the new one cannot be translated (test_l10n_pseudo_screens PS4; on a3292b54da too). QUESTS.
 
 *The tests, one cause each for several:*
 - **They sleep or wait at the Flagon and do not know its new hall:** town_crisis_matters, town_crisis_unrest, town_fair_day, town_feast (TF03), perhaps fair_on_its_feast. One cure in town_drive.gd. T.
 - **The plays' player can no longer earn at the smithy** ("Smithy" became "the forge" at his spot), runs out of coin and waits for weeks: story_play_wild, _wild_2, and it slows every great line. MQ.
 - **Two suites never end and stand in the CI list:** test_stalls_open always, test_valley_cold_site now and then. QUESTS, SK.
 - siege_journey: waits by the wall clock, and the town's own runner is out first. W.
+- test_leaving_asks: LA9 waits for the old pop-up and then the suite never ends; without LA9 it is green, 10 of 10. QUESTS.
+- test_life_betrayal BT8: looks for a greyed answer on the card's first page; it stands behind "Something else" now. X, PEOPLE.
+- test_living_clock Q4: asks for Amber Dusk at 18:00; the words go by the season's light now. WE, N.
 
 **(d) Traps**: in the runner's README. The chief ones: look with `clash.py` right after a claim; read the whole log before writing a cause; the hub's `seen.py` takes pages named 0101_ for the oldest since New Year.
 
-**(e) Who waits for me**: nobody by name. Requests older than 1 January's joins were dropped by the lead's word.
+**(e) Who waits for me**: nobody. No claim of mine is open, and no request of a lane stays unanswered at GT5.
 
 ## HANDOFF 30 December
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
@@ -75,7 +84,6 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 
 **(e) Who waits for me**: nobody.
 
-Heartbeat: 2027-01-02 06:03 UTC; running: test_leaving_asks test_leaving_asks_on_a3292b54; 4 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
