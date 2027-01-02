@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 27 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 26 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **202 pass, 52 red, 27 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
+- **202 pass, 53 red, 26 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
 
 1 name(s) not on the branch, not run.
 
@@ -317,6 +317,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_haggle_live (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 446 | 5.2 | 0 |
 | test_w_haggle_live_gt6copy (by_day) | 070e4a28 | **FAIL** rc=1 | 845 | 5.4 | 0 |
 | test_w_grain_run_live_gt6copy (by_day) | 070e4a28 | pass | 1126 | 5.4 | 0 |
+| test_w_haggle_live_gt6copy (what_the_deal_is) | 070e4a28 | **FAIL** rc=1 | 787 | 5.5 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1101,4 +1102,17 @@ test_w_haggle_live_gt6copy (by_day) @ 070e4a28, lines asked for:
 test_w_grain_run_live_gt6copy (by_day) @ 070e4a28, lines asked for:
 ```
 (none printed)
+```
+
+**test_w_haggle_live_gt6copy (what_the_deal_is)** @ 070e4a28 (rc=1, 787 s)
+```
+  [FAIL] [HG4] after F5 and F9 it still holds  -- 0.90 
+```
+
+test_w_haggle_live_gt6copy (what_the_deal_is) @ 070e4a28, lines asked for:
+```
+GT6 struck: d36196 15:13 (+9h13) ware tools_weapons, keeper 72057594037927940, for him 168, board 176, deals { "72057594037927940": { "day": 36196, "side": "buy", "bp": 9000 } }, risk {  }
+GT6 bought, before F5: d36196 15:13 (+9h13) ware tools_weapons, keeper 72057594037927940, for him 173, board 192, deals { "72057594037927940": { "day": 36196, "side": "buy", "bp": 9000 } }, risk {  }
+GT6 after F9: d36196 15:24 (+9h24) ware tools_weapons, keeper 72057594037927940, for him 173, board 192, deals { "72057594037927940": { "day": 36196, "side": "buy", "bp": 9000 } }, risk {  }
+  [FAIL] [HG4] after F5 and F9 it still holds  -- 0.90 
 ```
