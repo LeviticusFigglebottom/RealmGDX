@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 43 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 42 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **186 pass, 39 red, 43 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 63
+- **186 pass, 40 red, 42 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 63
 
 1 name(s) not on the branch, not run.
 
@@ -280,6 +280,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_n_cards_gt6stands (stands_still) | 070e4a28 | **FAIL** rc=1 | 341 | 5.2 | 0 |
 | test_valley_interact_pick | 070e4a28 | pass | 239 | 5.1 | 0 |
 | test_valley_life | 070e4a28 | pass | 319 | 5.2 | 0 |
+| test_valley_matters_3 | 070e4a28 | **FAIL** rc=1 | 309 | 5.1 | 0 |
 | test_walk_round_live | 070e4a28 | pass | 317 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
@@ -814,6 +815,11 @@ test_n_cards_gt6stands (stands_still) @ 070e4a28, lines asked for:
   [PASS] CD_PLANT :: the name-only prompt fails CD01's rule -- [@interact] The produce buyer
   [PASS] CD_PLANT :: a keeper with no hours leaves the night's hen on sale (CD06 catches it)
   [PASS] CD08 :: 0 script errors -- []
+```
+
+**test_valley_matters_3** @ 070e4a28 (rc=1, 309 s)
+```
+FAIL VM21 each names the other two, in words of their own -- [{ "orin_forge": "Shoes, hinges, plough irons. A sword now and then, but it\'s the hinges that feed me. Two tunes, that\'s all I have. One\'s for uphill. I want the guild seat on the council. Marta would sell it and Lyra would sleep in it. I\'d mend something. The book is read in 6 days.", "marta_quillfeather": "Don\'t know you. What do you want? Blast it, people always want to know how it is here. Nothing out there that a good dog can\'t smell, stranger. *Counts on their fingers*", "lyra_fenwick": "The watch. Long hours, wet boots, 
 ```
 
 test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
