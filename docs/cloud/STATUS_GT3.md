@@ -1831,3 +1831,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 10:34 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_creature_voices, 0101_idle_sk-after-sweep_gt3 test_book_head; 42 waiting)
 - 2027-01-02 10:53 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_data_packs, 0101_idle_sk-after-sweep_gt3 test_built_waters; 29 waiting)
 - 2027-01-02 11:11 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_aim_clear, 0101_idle_sk-after-sweep_gt3 test_db_own; 15 waiting)
+- 2027-01-02 11:20 UTC: GT3, WEAPONS and Z please: test_aim_clear is RED on 070e4a28fa and on 66d7fd8655 (so in preview 2b): with the javelin drawn, level or upwards, the hero's own body covers the one he aims at. Green on 32988dd258 of 30 December; GT3 is bisecting.
