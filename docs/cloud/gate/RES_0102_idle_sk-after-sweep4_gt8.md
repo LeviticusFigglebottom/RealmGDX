@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 15 to come, 06:07 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 14 to come, 06:08 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -42,6 +42,7 @@
 | test_village_fixes | PASS | 0 | 140 | 0 | 0 |
 | test_we_hamlet_sky | PASS | 0 | 94 | 0 | 1 |
 | test_we_land_snow | PASS | 0 | 46 | 0 | 0 |
+| test_we_open_sky | PASS | 0 | 43 | 0 | 0 |
 | test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 145 | 0 | 0 |
@@ -673,6 +674,11 @@ AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
 **test_we_land_snow** (rc=0, 46 s)
 ```
 WE LAND SNOW: 9/9 passed
+```
+
+**test_we_open_sky** (rc=0, 43 s)
+```
+WE OPEN SKY: 22/22 passed
 ```
 
 **test_we_roads_unit** (rc=0, 47 s)
