@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 9 to come, 00:47 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 9 to come, 00:48 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -316,4 +316,6 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_we_sickness_journey: unsteady, no fault of the save.** Red in the same four rows (SJ4; SJ5 twice, "after F9 he is as sick as he was"; SJ6) twice here and once on the named head; then, on that head with nothing added but prints, 30 of 30. The prints show F5 writing the file and F9 bringing the camp pox back whole (symptomatic, 45 hours). How I read the red runs: `_loaded` waits 2400 *frames* for the new Chronicle, and a headless run beside another game goes through them before the load is done; the row then looks at the man the test has just cured, and SJ6 follows from it. SJ4 (they step back and say so, 0 or 1 of them) hangs on who stands near him. Cure: wait by the clock (60 s), not by frames. On 29 and 30 December it was green.
 
 **test_dg_alive_walls_e2e RED in HITCH alone, a clock under load:** the longest of 20 later ways 19 ms, 8 allowed, with another game beside it; all else 22 of 23. I do not take it for more than that.
+
+**test_db_barrow_traps_e2e: 17 of 17, but with two script errors, and they are the game's, in the barrow every journey has (for DUNGEONS).** `SiteReadings.places` lists for the map what he has read in each place. For Belorgard's own barrow it takes `DbBarrow.plan_in(...)`, and that plan is a small one (`hosted`, one empty level; its keys by a probe: site_id, kind, seed, tier, words, mission ..., no "rooms", no "entry"). While he has read nothing there, `texts` turns back at once. As soon as he has found the ninth man (`clues_read: ["the_ninth:words"]`), opening the map's page sends that plan to `SiteLive.site`, and `SiteSecrets.plan_secrets` (site_secrets.gd:168, 'rooms') and `SitePuzzles.generate` (site_puzzles.gd:85, 'entry') break off. The empty answer is kept, so it comes once a run and the map goes on; what he read there is missing from the map's list. The file is on the named head 66d7fd8655 as well, unchanged. Cure: in `texts` turn back (or read the barrow's own words) when the plan has no "rooms".
 
