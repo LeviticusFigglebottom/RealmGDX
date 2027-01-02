@@ -1794,3 +1794,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 02:00 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_vault_journey, 0101_idle_sk-after-sweep_gt3 test_vault_interior_cut; 340 waiting)
 - 2027-01-02 02:19 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_country_fight, 0101_idle_sk-after-sweep_gt3 test_step_room; 329 waiting)
 - 2027-01-02 02:26 UTC: GT3, Z please: on 070e4a28fa there are 50 settings; test_m6_integrated (three rows) and test_l10n_string_table (G05) still count 49.
+- 2027-01-02 02:37 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_save_worst, 0101_idle_sk-after-sweep_gt3 test_take_seat_e2e; 316 waiting)
