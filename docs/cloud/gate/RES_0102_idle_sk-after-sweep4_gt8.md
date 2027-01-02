@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 32 to come, 05:35 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 31 to come, 05:37 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,7 @@
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
 | test_getting_down | PASS | 0 | 120 | 0 | 1 |
 | test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
+| test_pad_pages | **FAIL** | 1 | 126 | 0 | 1 |
 | test_realm_ledger | PASS | 0 | 45 | 0 | 1 |
 | test_riddle_memory | PASS | 0 | 154 | 0 | 0 |
 | test_roll_held | PASS | 0 | 99 | 0 | 0 |
@@ -80,6 +81,16 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
 **test_lord_sounds** (rc=0, 110 s)
 ```
 SUMMARY: 28 passed, 0 failed
+```
+
+**test_pad_pages** (rc=1, 126 s)
+```
+CHECK FAIL stall: X opens the card 
+CHECK FAIL worldline: Back then Y opens it from the hub 
+CHECK FAIL worldline: focus lands on the page (pad) /root/LivingValley/ValleyGear/ExchangeWindow/Window/Window/Column/Content/Columns/Middle/Acts/ActButton
+CHECK FAIL worldline: the right stick reads on (room 24) [0, 0]
+CHECK FAIL worldline: Down reads on 0
+TEST pad_pages FAIL (76 checks, 5 failed)
 ```
 
 **test_realm_ledger** (rc=0, 45 s)
