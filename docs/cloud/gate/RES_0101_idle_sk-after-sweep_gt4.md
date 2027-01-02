@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 06:49 UTC, 19 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 06:52 UTC, 18 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 206 pass, 40 not green; SCRIPT ERROR 776
+- 206 pass, 41 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -305,6 +305,7 @@
 | test_town_model | - | PASS | 44 | 3.6 | 0 | - | 070e4a28 |
 | probe: town_life_journey, the inn as before | - | PASS | 182 | 5.0 | 0 | - | 070e4a28 |
 | test_town_market_day | - | RED (exit 1) | 486 | 5.2 | 0 | - | 070e4a28 |
+| probe: town_home_country, looking round | - | RED (exit 1) | 290 | 6.2 | 0 | 2 | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -640,4 +641,23 @@ FAIL MD4a market day, 0.8 h: the three who were named stand on the cross, 4 m an
 TOWN MARKET DAY: 6/8 passed
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_nav, test_town_sizes, test_town_towns_journey, test_town_trade_rooms, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: town_home_country, looking round, probe: s6_site_7, what he knows
+probe: town_home_country, looking round, the failing lines:
+```
+FAIL HC3 the room is looked round  [["A well-off house, and they like you to notice. There are 5 of them under this roof, and the bench by the table is worn in as many places.", "A well-off house, and they like you to notice. There are 5 of them under this roof, and the bench by the table is worn in as many places."] ["settlement_hamlet_2_b3: \'[@interact] Look round the room\'", "settlement_hamlet_2_b24: \'[@interact] Look round the room\'"]]
+TOWN HOME COUNTRY: 7/8 passed
+```
+
+probe: town_home_country, looking round, the lines asked for:
+```
+PROBE settlement_hamlet_2_b3: said ; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Germa van Brakmere", "subtitle": "Somebody is in", "body": "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" Germa van Brakmere is still looking for a chair.", "facts": [{ "k": "Lives here", "v": "Germa van Brakmer
+PROBE 90 frames on: said , prompt [@interact] Look round the room; once more
+PROBE after the second key: said A well-off house, and they like you to notice. There are 5 o
+PROBE settlement_hamlet_2_b4: said A well-off house, and they like you to notice. There are 5 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Hilje van Zwanwold", "subtitle": "Somebody is in", "body": "Hilje van Zwanwold holds the door with a foot, the way people do who have been sold things. Then the foot moves.", "facts": [{ "k": "Lives here", "v": "Hilje van Zwanwold, Kla
+PROBE settlement_hamlet_2_b21: said A well-off house, and they like you to notice. There are 5 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Ytje van Nijmere", "subtitle": "Somebody is in", "body": "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" Ytje van Nijmere is still looking for a chair.", "facts": [{ "k": "Lives here", "v": "Ytje van Nijmere, Fok
+PROBE settlement_hamlet_2_b23: said A well-off house, and they like you to notice. There are 6 o; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Sjoukke ter Mosdijk", "subtitle": "Somebody is in", "body": "\"You are not from the tax? Good. Come in, then.\" Sjoukke ter Mosdijk looks up and down the street before shutting the door.", "facts": [{ "k": "Lives here", "v": "Sjoukke t
+PROBE settlement_hamlet_2_b24: said ; card open false, modal false, toast/hud <null>, prompt now [@interact] Look round the room, last_card { "title": "the house of Jana van Eendwerd", "subtitle": "Somebody is in", "body": "Jana van Eendwerd opens, looks at your boots, and decides they will do. \"In or out. The heat is not free.\"", "facts": [{ "k": "Lives here", "v": "Jana van Eendwerd, Ruurt van
+PROBE 90 frames on: said , prompt [@interact] Look round the room; once more
+PROBE after the second key: said A well-off house, and they like you to notice. There are 4 o
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_nav, test_town_sizes, test_town_towns_journey, test_town_trade_rooms, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: s6_site_7, what he knows
