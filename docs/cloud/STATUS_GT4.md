@@ -866,3 +866,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
   5. In words on the page: RS9 to RS11 of test_ruler_save (one line), test_plot_won and test_plot_rope with seed 23, three suites that still sleep in the old inn (own_week, life_journey, market_day).
 - **Before a build:** the shipped caches are stale (`tools/ci/shipped_cache_check.sh --write` on its last head).
 - For the lanes, from the night: thin roofs of rock have holes (test_we_shelter, NATURE); `claude/prod-rooms-shell` is in no join (ROOMS); one seal without its clue (s6_site_7, DUNGEONS); "rank" of the waterhole and the weir (test_place_materials, NATURE).
+- heartbeat 2027-01-02 09:36 UTC (running: 0101_idle_sk-after-sweep_gt4 test_press_every_button,0101_idle_sk-after-sweep_gt4 test_region_close; 13 waiting)
