@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 29 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 28 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **159 pass, 33 red, 29 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
+- **159 pass, 34 red, 28 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
 
 1 name(s) not on the branch, not run.
 
@@ -244,6 +244,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_overhaul_p1_ui_detox | 070e4a28 | pass | 60 | 3.8 | 0 |
 | test_owned_places | 070e4a28 | **FAIL** rc=1 | 536 | 5.5 | 0 |
 | test_n_cards_gt6copy (what_holds_the_key) | 070e4a28 | **FAIL** rc=1 | 279 | 5.0 | 0 |
+| test_n_cards_gt6stands (stands_still) | 070e4a28 | **FAIL** rc=1 | 341 | 5.2 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -689,4 +690,57 @@ GT6 fishing: fight '' modal false cands ["rehost:smithy:121.6", "rehost:campfire
 GT6 quarry: fight '' modal false cands ["rehost:smithy:159.4", "rehost:campfire:208.5", "rehost:quarry:5.9", "rehost:prop:sparring_ring:170.0", "rehost:prop:guild_strongbox:121.1", "rehost:prop:war_council_table:128.5"] use { "words": "[@interact] Talk to Edric Reeve, minstrel bound for Halarthas", "pick": { "id": "roadlife:390732038813", "pos": (12.15074, 11.75, -144.5857), "reach foes 1.19999873638153
 GT6 hunt: fight '' modal false cands ["rehost:smithy:75.0", "rehost:campfire:107.6", "rehost:quarry:238.7", "rehost:prop:sparring_ring:67.6", "rehost:prop:guild_strongbox:112.6", "rehost:prop:war_council_table:132.6"] use {  } foes 1.20278525352478
 GT6 buyer: fight '' modal false cands ["rehost:smithy:42.5", "rehost:campfire:106.0", "rehost:quarry:131.8", "rehost:prop:sparring_ring:68.6", "rehost:prop:guild_strongbox:34.8", "rehost:prop:war_council_table:27.7"] use {  } foes 1.20000171661377
+```
+
+**test_n_cards_gt6stands (stands_still)** @ 070e4a28 (rc=1, 341 s)
+```
+  [FAIL] CD05 :: before 20:00 the buyer's card opens with the buyer there -- d1996 20:03 here=false
+  [FAIL] CD05 :: the buyer's card closes by itself when she goes home -- d1996 20:50
+  [FAIL] CD05 :: and says so: 'The buyer has gone home; come back after six.'
+```
+
+test_n_cards_gt6stands (stands_still) @ 070e4a28, lines asked for:
+```
+  [PASS] CD02 :: New Journey's hero holds a weapon (what the rower must put away) -- weapon_r=true weapon_l=true actor.weapon=true family=blade
+  [PASS] CD01 :: Wade's post says what E does there -- [@interact] Hire a boat at Wade's Boats
+  [PASS] CD02 :: a skiff is hired at the post (card button) -- [1]
+  [PASS] CD02 :: aboard, the rower's hands hold no sword and no shield -- aboard=true weapon_r=false weapon_l=false actor.weapon=false family=
+  [PASS] CD02 :: a loadout re-sync at the oars leaves the hands empty -- weapon_r=false weapon_l=false actor.weapon=false family=
+  [PASS] CD02 :: ashore, the weapon (and shield) are in hand again -- aboard=false weapon_r=true weapon_l=true actor.weapon=true family=blade
+  [PASS] CD01 :: at field the prompt says what E does -- '[@interact] Rent the strip from the farmer' (name: 'The rented strip')
+  [PASS] CD01 :: at pen the prompt says what E does -- '[@interact] Buy hens and goats at the pen' (name: 'The goat pen gate')
+  [PASS] CD01 :: at fishing the prompt says what E does -- '[@interact] Buy a rod at the mill race' (name: 'The mill race')
+  [PASS] CD01 :: at quarry the prompt says what E does -- '[@interact] Buy a pick from the foreman' (name: 'The quarry face')
+  [PASS] CD01 :: at hunt the prompt says what E does -- '[@interact] Buy a bow from the warden' (name: 'The hunting ground')
+  [PASS] CD01 :: at buyer the prompt says what E does -- '[@interact] Sell your produce' (name: 'The produce buyer')
+  [PASS] CD01 :: the produce buyer's prompt by day is 'Sell your produce' -- [@interact] Sell your produce
+  [PASS] CD03 :: the till button says how long -- Turn the soil (1 hour)
+  [PASS] CD03 :: turning the strip moves the clock the button's hours -- d1996 15:19 -> d1996 16:19 (60 min) After 1 hour with the hoe, the strip lies turned and dark.
+  [PASS] CD03 :: a sow button says how long -- Sow Moonleaf Herb (10 for the seed, 30 minutes)
+  [PASS] CD03 :: sowing moves the clock the button's minutes -- 30 min You sow the strip with Moonleaf Herb. Keep it watered.
+  [PASS] CD03 :: turning and sowing one strip takes 1 h 30 min of the day, not a day (review: 09:07 to 20:49) -- d1996 15:19 -> d1996 16:49
+  [PASS] CD03 :: the water button says how long -- Water the strip from the ditch (15 minutes)
+  [PASS] CD03 :: the cast button says how long -- Lay a line and wait (20 minutes)
+  [PASS] CD03 :: a cast moves the clock the button's minutes -- 20 min
+  [PASS] CD03 :: every land choice that spends time has its minutes -- []
+  [PASS] CD04 :: the buyer's facts list only what is in the pack, and all of it -- listed ["meat_fish"], pack { "meat_fish": 1, "grain": 0, "cloth": 0, "stone": 0, "iron": 0, "luxury": 0, "timber": 0 }
+  [FAIL] CD05 :: before 20:00 the buyer's card opens with the buyer there -- d1996 20:03 here=false
+  [FAIL] CD05 :: the buyer's card closes by itself when she goes home -- d1996 20:50
+  [FAIL] CD05 :: and says so: 'The buyer has gone home; come back after six.'
+  [PASS] CD06 :: at night the buyer's prompt says she has gone and when she is back -- [@interact] Look over the buyer's empty stand (the buyer is back at six)
+  [PASS] CD06 :: the buyer's card at night: 'The buyer has gone home; come back after six.' and no sale -- The buyer has gone home; come back after six. | sell:meat_fish(off),ask(off),leave
+  [PASS] CD06 :: the farmer sells no hen at night: the button is off and says when he is back -- { "id": "buy:hen", "text": "Buy a hen (15)", "enabled": false, "hint": "The farmer is back at six" }
+  [PASS] CD06 :: pressing it does nothing
+  [PASS] CD06 :: the foreman sells no pick at night -- { "id": "buy:pick", "text": "Buy a quarry pick (30)", "enabled": false, "hint": "The foreman is back at six" }
+  [PASS] CD06 :: and the quarry's prompt says so -- [@interact] Look over the quarry face (the foreman is back at six)
+  [PASS] CD06 :: nothing was bought or sold at night: the purse and the pack are as they were -- 62 -> 62, { "meat_fish": 1, "grain": 0, "cloth": 0, "stone": 0, "iron": 0, "luxury": 0, "timber": 0 } -> { "meat_fish": 1, "grain": 0, "cloth": 0, "stone": 0, "iron": 0, "luxury": 0, "timber": 0 }
+  [PASS] CD06 :: the player's own work (a cast) goes on at night -- rod,cast,eat,salt,leave
+  [PASS] CD06 :: after the night (d1997 07:01) the buyer is back: 'Sell your produce' and a sale offered -- [@interact] Sell your produce | sell:meat_fish,ask,leave
+  [PASS] CD07 :: the law's lock-up is in the valley
+  [PASS] CD07 :: in the lock-up the prisoner's hands are empty (no sword, no shield) -- serving=true in_cell=true weapon_r=false weapon_l=false actor.weapon=false family=
+  [PASS] CD07 :: the lock-up door's prompt says what E does -- [@interact] Call the guard at the lock-up door
+  [PASS] CD07 :: the sentence sat out by the card, he walks out with his weapon in hand -- ids=["wait_hour", "wait_out", "earth_spoon"] serving=false weapon_r=true weapon_l=true actor.weapon=true family=blade
+  [PASS] CD_PLANT :: the name-only prompt fails CD01's rule -- [@interact] The produce buyer
+  [PASS] CD_PLANT :: a keeper with no hours leaves the night's hen on sale (CD06 catches it)
+  [PASS] CD08 :: 0 script errors -- []
 ```
