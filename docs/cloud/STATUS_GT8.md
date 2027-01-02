@@ -1,9 +1,14 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 17:19 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 19:55 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
+- **19:55 UTC, 2 January: part 7 is through (51 suites, 43 green; page RES_0102_idle_sk-after-sweep7_gt8). Every suite of CI's list now has a result on SK's join 070e4a28, by one runner or another.** New for the GAME beside 9 and 10 below:
+  11. The season's song can sing the Chronicle's ledger: "Kelunbrook is now tier 2." (theme.cpp:244, no words for it in `PeopleTies.news_words`; MQ or PEOPLE).
+  12. Laying the faces of steep rock takes up to 2.7 ms in one step, 2 allowed (SLOPES; small; on the named head too).
+  One more suite that wants GT4's cure in the join: test_plot_warned.
+  Running: 19 suites from outside CI's list, to see which could go into it (RES_0102_idle_sk-after-unlisted_gt8).
 - **15:58 UTC, 2 January: part 6 is through (70 suites, 59 green), part 7 is running** (51 suites, the last of CI's list without a result on SK's join; RES_0102_idle_sk-after-sweep7_gt8). New and for the GAME:
   8. **A grain errand for another town shows no mark and no reason while the roads are open** (QUESTS; quest_where.gd:62; test_every_aim_has_a_place AP1, page of part 6).
   9. **Lines on the screen are lost unread** (INTERFACE; on the named head too): what steps back from a full stack is dropped when more than five of the world's minutes have gone by, and that is about 7 seconds of play (`NEWS_MINUTES`, valley_hud.gd `_next_waiting`). Seen with the words on a mod that is off; proved with `ValleyHUD.planted_long_ago`. Page of part 7.
