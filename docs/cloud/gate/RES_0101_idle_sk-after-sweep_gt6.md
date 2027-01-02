@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 30 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 31 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **228 pass, 60 red, 30 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 84
+- **228 pass, 60 red, 31 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 84
 
 1 name(s) not on the branch, not run.
 
@@ -65,6 +65,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_war_brought, rc 1 after 1560 s:** **10:07 UTC, its reds are three different things, two of them proved.** (1) The slow frames: with the two cures the herald at least sets out and finds him. (2) The hour, the test's: a ruler's day begins at 06:01 now, in his own house before his chest, and the test declares war at once; with the cures AND the clock at three in the afternoon all ten rows of the herald, the card, the levy and the battle are green. (3) CALL, "one of the league can be attacked", is left either way: in the world it finds, the league has one member only, and the war on that one does not come about (by the test's own comment: who is bound to the other by a pact is not attacked). `WW.called_to_arms` should look for a league with one who can be; the world has very likely changed with the Chronicle since (read, not proved). So no fault of the war's here either.
 - **test_we_hamlet_sky_journey HJ3, 11 of 12, by one head:** after F5 and F9 in the cloudburst ten of ninety people are out, where eight were before and nine are allowed. Nobody at the well, the beasts under their roof, all else green. One run; no fault seen.
 - **test_z_leftovers ZL2, 3 of 4: KNOWN, the test's** (as on f20781d5): in the new hall Marta is greeted before a bed is offered, so at the bar the line stands at "ask" with both facts set; the row still wants the old door's order.
+- **test_every_place_stands (the first part) CRASHES THE GAME too, signal 11 after 255 s, at the very lines GT3 and GT4 have found** (PlaceMoment.gone, place_moment.gd:374, and `folks.clear()` at :515): so now all three parts, _b and _c (GT3) and this one. **For Y and Z: GT4 has a cure of eight lines, `claude/cloud-gt4-moments` 38aa8a1668,** it must be in before 070e4a28 goes anywhere. It is asked of this suite as well now. Preview 2b has no place_moment.gd and is not concerned.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
