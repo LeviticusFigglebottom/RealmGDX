@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 20 to come, 02:10 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 19 to come, 02:13 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | test_town_home_journey | PASS | 0 | 230 | 0 | 1 |
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
 | test_w_court_live | PASS | 0 | 256 | 0 | 0 |
+| test_w_lord_live | PASS | 0 | 772 | 0 | 1 |
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
 | test_ws3_hamlet_talk_live | PASS | 0 | 185 | 0 | 1 |
 | test_ws3_valley_talk_live | **FAIL** | 1 | 132 | 0 | 2 |
@@ -254,6 +255,11 @@ SUMMARY test_vault_crypt_walk: 3 passed, 0 failed
 **test_w_court_live** (rc=0, 256 s)
 ```
 W_COURT_SUMMARY: passed=22 failed=0 total=22
+```
+
+**test_w_lord_live** (rc=0, 772 s)
+```
+W_LORD_SUMMARY: passed=20 failed=0 total=20
 ```
 
 **test_w_place_trade_live** (rc=0, 259 s)
