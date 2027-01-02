@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 5 to come, 03:45 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 4 to come, 03:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | test_story_play_below | PASS | 0 | 1571 | 0 | 1 |
 | test_story_play_crown | PASS | 0 | 879 | 0 | 0 |
 | test_story_play_faith | **FAIL** | 1 | 1970 | 0 | 1 |
+| test_story_play_guilds | PASS | 0 | 1662 | 0 | 0 |
 | test_story_play_past | PASS | 0 | 894 | 0 | 1 |
 | test_town_home_journey | PASS | 0 | 230 | 0 | 1 |
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
@@ -295,6 +296,12 @@ PASS P7 0 SCRIPT ERROR  [[]]
 ```
   STEP 42 [d9 07:00 3494 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (nothing on screen to follow) => HUD said '[@interact] Ask for a bed for the night'; clock +1440 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
 FAIL P2 the line ends as it was played, and the journal settles it  [ending=church (of ["fraud", "absorbed"]) journal=completed]
+PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**test_story_play_guilds** (rc=0, 1662 s)
+```
+  STEP 42 [d9 07:00 3492 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (nothing on screen to follow) => HUD said '[@interact] Ask for a bed for the night'; clock +1440 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
 PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
