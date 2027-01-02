@@ -437,5 +437,5 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 - **J2 "the lamps burn in the gloom" (the join's):** the row wants lamp hour 18.5 to the letter; since the day's length follows the season it is `DayLight.clock_hour(18.5)`. Cure: compare with that. Green on the named head.
 - **J4 "asked about the weather" (red on the named head too):** the test looks for the question among the buttons of the first page; it stands behind "I have some questions" since the talk's menu. Cure: press `menu:questions` first (and `menu:more`), as for the teachers.
 
-**The second part of GT8's sweep is through: 40 suites, 29 green; 11 not**, of them one real fault of the game (the barrow's readings on the map, above, on the named head too), three by the join's new E rule and the tests' haste (angling, wave5; TL9 before), the rest the tests' own, known, parked or the clock.
+**The second part of GT8's sweep is through: 40 suites, 28 green; 12 not**, of them one real fault of the game (the barrow's readings on the map, above, on the named head too), two by the join's new E rule and the tests' haste (angling, wave5; TL9 was the first), the rest the tests' own, known, parked or the clock.
 
