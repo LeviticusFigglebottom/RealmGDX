@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 29 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 28 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **199 pass, 49 red, 29 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
+- **199 pass, 50 red, 28 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
 
 1 name(s) not on the branch, not run.
 
@@ -310,6 +310,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_fix_trade_live (with_my_two_cures) | 89d74a0f | pass | 1210 | 5.7 | 0 |
 | test_w_grain_run_live (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 538 | 5.6 | 0 |
 | test_w_grain_run_live_gt6copy (cures_and_by_day) | 89d74a0f | pass | 439 | 5.4 | 0 |
+| test_w_haggle_live (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 446 | 5.2 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1061,4 +1062,9 @@ GT6 and now: d36196 15:03 (+9h03)
   [PASS] [GR5] the granary burnt, the town is in want, and buying for it has no day's bound  -- buy 48 sell 31
   [PASS] [GR4] burning the granary is no trade: less than an honest day  -- bought 30 for 123; sold 30, the purse +268 since the fire, 300 owed yet: -155. not jailed
   [PASS] [GR8] going quietly into the cell leaves him no more than the fine does (cloud X, ValleyLaw.hold_back_bread)  -- cell -155, fine -155
+```
+
+**test_w_haggle_live (with_my_two_cures)** @ 89d74a0f (rc=1, 446 s)
+```
+  [FAIL] [HG0] he stands at a kept stall  -- d36196 07:35 (+1h35)
 ```
