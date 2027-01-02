@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:12 UTC, by GT5; 49 of 61)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:17 UTC, by GT5; 50 of 61)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -53,8 +53,9 @@
 | test_valley_life_hook | PASS | 146 | 4.8 | 0 | 0 |
 | test_valley_matter_perf | PASS | 137 | 3.7 | 0 | 0 |
 | test_valley_quest_board | PASS | 60 | 3.6 | 0 | 0 |
+| test_valley_cold_site | **no end** (cut at 1800 s) | 1800 | 3.7 | 0 | 0 |
 
-Still to come: test_sk_street_eyes_again, test_valley_cold_site, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
+Still to come: test_sk_street_eyes_again, test_valley_saddle, test_valley_site_dungeon_mount, test_valley_town_voices, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
 
 ### test_sk_street_eyes: failing lines
 ```
@@ -65,6 +66,25 @@ FAIL SE3 Flame beside them: they start back  [["maelis_coin", 2.60192275047302, 
 ```
 FAIL TT1 walking the road, two toll-takers wait ahead (seed 0)
 SCRIPT ERROR: Trying to assign invalid previously freed instance.
+```
+
+### test_valley_cold_site: failing lines
+```
+   at: is_task_completed (core/object/worker_thread_pool.cpp:397)
+   GDScript backtrace (most recent call first):
+       [0] _end (res://scenes/valley/tests/test_valley_cold_site.gd:41)
+ERROR: Invalid Task ID
+   at: is_task_completed (core/object/worker_thread_pool.cpp:397)
+   GDScript backtrace (most recent call first):
+       [0] _end (res://scenes/valley/tests/test_valley_cold_site.gd:41)
+ERROR: Invalid Task ID
+   at: is_task_completed (core/object/worker_thread_pool.cpp:397)
+   GDScript backtrace (most recent call first):
+       [0] _end (res://scenes/valley/tests/test_valley_cold_site.gd:41)
+ERROR: Invalid Task ID
+   at: is_task_completed (core/object/worker_thread_pool.cpp:397)
+   GDScript backtrace (most recent call first):
+       [0] _end (res://scenes/valley/tests/test_valley_cold_site.gd:41)
 ```
 
 ## Notes
