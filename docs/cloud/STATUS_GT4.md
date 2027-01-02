@@ -846,3 +846,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - heartbeat 2027-01-02 06:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 4,0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 5; 23 waiting)
 - heartbeat 2027-01-02 06:18 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 6,0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 7; 21 waiting)
 - heartbeat 2027-01-02 06:36 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 7,0101_idle_sk-after-sweep_gt4 test_town_home_country; 21 waiting)
+- heartbeat 2027-01-02 06:54 UTC (running: 0101_idle_sk-after-sweep_gt4 probe s6_site_7, what he knows,0101_idle_sk-after-sweep_gt4 test_town_towns_journey; 14 waiting)
