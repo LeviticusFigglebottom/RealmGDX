@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 20 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 19 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **207 pass, 56 red, 20 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 79
+- **207 pass, 57 red, 19 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 79
 
 1 name(s) not on the branch, not run.
 
@@ -329,6 +329,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_grain_run_live_gt6copy (by_day) | 070e4a28 | pass | 1126 | 5.4 | 0 |
 | test_w_haggle_live_gt6copy (what_the_deal_is) | 070e4a28 | **FAIL** rc=1 | 787 | 5.5 | 0 |
 | test_w_trade_felt_gt6copy (by_day) | 070e4a28 | pass | 767 | 5.6 | 0 |
+| test_war_brought (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 897 | 5.4 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1158,4 +1159,14 @@ test_w_trade_felt_gt6copy (by_day) @ 070e4a28, lines asked for:
   [PASS] [TF6] PLANTED FAULT: an economy that hears of no trade is caught  -- 1414 -> 1414
   [PASS] [TF2] the town's own price fell, and is lower a week on than in the same world without the sale  -- 0.80 -> 0.62; after a week 0.64 against 0.72
   [PASS] [TF5] and one merchant's load does not break the market  -- 0.64
+```
+
+**test_war_brought (with_my_two_cures)** @ 89d74a0f (rc=1, 897 s)
+```
+FAIL [CALL] one of the league can be attacked  ([{ "realm": 360287970189639682, "realm_name": "the Republic of Ashunbrook", "men": 54 }])
+FAIL [HERALD] war is declared: a herald is on the road, no card opens, and the news waits for his mouth  ([])
+FAIL [HERALD] after F9 he sets out again, finds the ruler, and is heard by the interact key  (prompt '[@interact] Hear the herald', set out 46 m off, alone true, opened by itself false, card '', state 'here', pending ["brought"])
+FAIL [BROUGHT] the herald's card: who comes, both hosts by number, and who stands beside him
+FAIL [BROUGHT] his levy is out already, and it is told what the war costs  ([])
+FAIL [HERALD] answered, he goes home, and has nothing more to say  (["brought here at (38.59805, 2.25, 33.12058)"])
 ```
