@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 4 to come, 06:18 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 4 to come, 06:20 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -802,4 +802,6 @@ Cure, tried on 66d7fd8655, 10 of 10 green: in the short way, before `if landscap
 				return basin
 ```
 Not measured: what those lines cost the short way in time (it goes through the list of pools at each asking). Whoever owns the water or that fast path may take it as it stands.
+
+**test_we_settlement_sky: green in every row, with two script errors, "Nonexistent 'int' constructor", town_life.gd:1515: the test's.** Since c7e9ccd7e9 (31 December; not in the named head, which has no error here) a townsman may speak of a rising in the land (town_riot.gd, `talk_line`), and that asks the valley for its `local_slot`. The suite's own `FakeValley` has none. Cure: `var local_slot := 0` in `FakeValley`. Not run with it. In the game the valley always has one.
 
