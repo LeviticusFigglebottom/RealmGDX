@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 43 to come, 13:45 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 43 to come, 13:51 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -232,4 +232,9 @@ The sixth part of GT8's idle work on SK's join 070e4a28, behind every request: t
 - AP1, "The Empty Sacks of Fenothas": *"Grain for Fenothas: buy grain at the market, and give it to the carters at the tithe granary, or bring it yourself"* has no mark and no reason, from the day it is taken (day 1) to the last (day 5). Seen: the quest is active, kind shortage, it wants grain, `roads_shut` is false. quest_where.gd:62 gives the granary for such a quest only when the roads are shut, and `why_none` has an answer only then too. So with the roads open a player is sent to the carters and nothing shows him where. The words name the granary in both cases; the mark could too (read, not tried).
 - AP3, "Fifty-Nine or Sixty" (ask Wendel his age): he has a mark, on Wendel himself. But from the third day Wendel is at his rows, 125 to 146 m out, and the line names no place; the row wants one beyond 110 m. A matter of words: "at his field".
 Why both were green on c3bf45a3 was not looked for; a shortage abroad or Wendel's days may simply have been others there.
+
+**test_envoys RED in eight rows of 17: two causes, both the tests', both seen.** Looked at on GT4's cured branch (claude/cloud-gt4-night-cures c46c1d07, the slow frames gone); there it is red in the same eight rows, in 850 s and not 1100.
+- EMBASSY, four rows: **the heir comes in between.** The ruler is a life taken over, and `own_life_caller` ("Thora, my liege. I come after you, so I get up early.") walks up to him and opens a talk by himself just as the envoy arrives. "Hear the envoy" still stands on the screen, the world offers nothing any more, and no key reaches the envoy until that talk is shut. In a copy that shuts it: green, 6 of 6. So every test that plays a life taken over and waits for somebody wants to hear or shut the caller first. He came after 224 days of the Chronicle that the test had run through, so he was still waiting then.
+  For PEOPLE or X to look at: for a moment the prompt of the envoy stays on the screen while a talk is open over it.
+- FRIEND (three rows) and MUSTER (one): nobody is left to attack the friend. In the world the test finds three realms are alive: his own, the friend's, and the Free City of Yruven, which has a pact with him; `foe` is 0. The world is another than it was; the test should look for one with a fourth realm (`WW.crown_where`), as GT6 says of test_war_brought's CALL.
 
