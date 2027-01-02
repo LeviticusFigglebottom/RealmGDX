@@ -1816,3 +1816,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 06:36 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_n_own_bar, 0101_idle_sk-after-sweep_gt3 test_martas_room; 280 waiting)
 - 2027-01-02 06:42 UTC: GT3, ROOMS and QUESTS please, one question: can a saved journey that still has the OLD Flagon (the room behind its door) go in by that door? test_martas_room, the only suite that sets the old rooms, stays outside on 070e4a28fa and on 66d7fd8655; green on cfab5336f of 31 December. If no journey has it any more, the suite can go.
 - 2027-01-02 06:54 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_life_permadeath, 0101_idle_sk-after-sweep_gt3 test_mouse_every_page; 274 waiting)
+- 2027-01-02 07:12 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_mouse_every_page.on_66d7fd8655, 0101_idle_sk-after-sweep_gt3 test_extra_screens; 247 waiting)
