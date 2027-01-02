@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (FINAL, 19:11 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (FINAL, 19:50 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -401,4 +401,11 @@ With seed 1 in place of 11 (in the list and in the branch): green, 2 of 2. Cure:
 
 **test_region_stream_cost RED in one row of 5, "every kind of step stays under about 2 ms, 99 times in 100": THE GAME'S (SLOPES), small, and on the named head too.** Three runs, two of them with nothing else on the box: join beside another game, join alone, head alone; each time the same step, `_step_rock_faces`, its 99th percentile in the bracket up to 2750 us (limit 2000), mean 0.42 to 0.43 ms, worst 4.5 to 7.2 ms. Everything else keeps its bounds (the pager's time a frame at the 99th percentile and at its worst, the memory, no error printed).
 The step came on 29 December (3b971d9d14, the faces of steep rock in beds). It hands all the triangles of a block's beds to the physics in one piece (`set_faces`, region_pager.gd:3921), where the ground beside it is laid in quarters. To cure: the same in pieces, or a limit of its own for this step (neither tried). On this box without a graphics card; on the owner's machine it may well stay under two.
+
+**test_region_line:** killed once for want of memory beside another suite (8.2 GB), green with the box to itself (1042 s).
+
+**Part 7 is through, 19:10 UTC, 2 January: 51 suites, 43 green, 8 not. With it every suite of CI's list has a result on SK's join 070e4a28, by one runner or another.**
+- The GAME'S, 5: pack_preset_off_e2e (lines lost unread, INTERFACE), map_country (a town's name jumps, INTERFACE, known), story_play_war (the town's word not said, MQ and PEOPLE, known), region_stream_cost (the rock faces' step, SLOPES, small), plot_warned (the slow frames of a life taken over, cured on GT4's branch).
+- The tests', 3: one_money_word, own_life_unasked, town_remembers.
+- Found beside them: the season's song sings "Kelunbrook is now tier 2."
 
