@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 32 to come, 14:39 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 32 to come, 14:43 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -323,4 +323,9 @@ Why both were green on c3bf45a3 was not looked for; a shortage abroad or Wendel'
 - FRIEND (three rows) and MUSTER (one): nobody is left to attack the friend. In the world the test finds three realms are alive: his own, the friend's, and the Free City of Yruven, which has a pact with him; `foe` is 0. The world is another than it was; the test should look for one with a fourth realm (`WW.crown_where`), as GT6 says of test_war_brought's CALL.
 
 **test_inn_town RED at its first row, IT1: the test's.** It goes in at the Flagon's old door to the inn that is a scene of its own; a new journey has the hall in the town itself, and that door says nothing. With `REALM_ROOMS=0` (the first rooms, as an older journey keeps them) it is green, 8 of 8 (163 s), and IT2, red on every page since 29 December, is green with it. So the suite still watches what older saves have, and wants that line in its head.
+
+**test_life_inheritance RED in nine rows of 18 in one run, green whole in the next on the same commit (18 of 18); green on the named head. Not steady.** All nine hang on one step: after the load he wants to sleep at the Flagon, and the bed at the bar is there only once Marta has welcomed him. The helper `LJ.meet_marta` tried four times and she did not ("Marta has not welcomed him"); no bed, no second day, no second gift, so Alden is not loyal and leaves nothing. In the second run her welcome came at the second try: at the first she was walking, and the key had nobody. In the red run "[@interact] Answer Marta Quillfeather" stood on the screen afterwards, so she had something to say all the same. Why four tries were not enough there was not seen.
+
+**test_mouse_business RED in one row of 59, MB7: the test's, the same on the named head.** It clicks the button "Farewell"; the talk's menu says "Goodbye" now. With that word it is green, 59 of 59.
+Both trees write some 2000 lines "ERROR: Condition det == 0 is true, affine_invert" in this suite (2005 and 2455): something in the pages stands at size nought. Not looked into.
 
