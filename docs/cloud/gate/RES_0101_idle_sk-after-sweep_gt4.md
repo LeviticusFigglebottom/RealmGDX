@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 09:30 UTC, 20 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 09:30 UTC, 19 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 248 pass, 45 not green; SCRIPT ERROR 776
+- 248 pass, 46 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -369,6 +369,7 @@
 | test_place_shortcuts | - | PASS | 138 | 4.8 | 0 | - | 070e4a28 |
 | test_place_works | - | PASS | 130 | 3.6 | 0 | - | 070e4a28 |
 | test_plea_book | - | PASS | 43 | 3.6 | 0 | - | 070e4a28 |
+| test_place_bodies_stand | - | RED (exit 1) | 1320 | 5.8 | 0 | 2 | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -734,4 +735,31 @@ test_take_over_lord, the failing lines:
 CHECK FAIL TA09 a lord to the evening ["Fulk of Ashorford", "my lord", 4]
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_place_bodies_stand, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_sk_acts
+test_place_bodies_stand, the failing lines:
+```
+FAIL BS0 every kind asked for has a place in this country  [11 of 77]
+FAIL BS3 wayshrine offer done at the thing, and seen  [0.7 m short, '[@interact] Take a light from the lamp' (his words: 'Leave an offering and trim the lamp (2 copper)') | The moon is nearly full. You make out the Tide-Drifter among the stars, and will know it again. | changed false]
+FAIL BS11 wayshrine at a trot the key reins in and asks; the next one sets him down  ['[@interact] Kneel at the wayside shrine' -> '', 0.0 m/s]
+FAIL BS11 waterfall_grotto at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the waterfall grotto', 0.0 m/s]
+FAIL BS9 waterfall_grotto from the saddle he reads where he is  ['']
+FAIL BS11 standing_stones at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the standing stones', 0.0 m/s]
+FAIL BS9 standing_stones from the saddle he reads where he is  ['']
+FAIL BS11 resonance_spire at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the resonance spire', 0.0 m/s]
+FAIL BS9 resonance_spire from the saddle he reads where he is  ['']
+FAIL BS4 resonance_spire its people keep their hours  [0 of 1 by day, 0 of 0 at 23:00]
+FAIL BS11 windmill at a trot the key reins in and asks; the next one sets him down  ['[@interact] Call at the windmill' -> '[@interact] Dismount at the windmill', 0.0 m/s]
+FAIL BS3 shepherd_hut fold done at the thing, and seen  [0.7 m short, '[@interact] Offer to bring the flock in' (his words: 'Help fold the flock (3 copper)') | She tells you where the wolves crossed last night and where the deer lie up. (Shepherd's eye: you know where to look: places near are on your map.) / after dark: She tells you where the wolves crossed last night and where the deer lie up. (Shepherd's eye: you know where to look: places near are on your map.) | changed false]
+FAIL BS5 shepherd_hut after a load it stands as it was left  [{ "mo_tale": 0, "did_gift": 2000 } a4ab5df6f26e09b5 | { "did_gift": 2000, "mo_tale": 0, "shelters": 8002 } a4ab5df6f26e09b5 | floor 10.250; its spec occupied { "did": { "gift": 0 }, "tended": false, "laid": false, "looted": false, "cleared": false } { "war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "autumn" } relief 3257326777 | occupied { "did": { "gift": 0 }, "tended": false, "laid": false, "looted": false, "cleared": false } { "war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "autum
+FAIL BS11 hermit_cottage at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the hermit's cottage', 0.0 m/s]
+FAIL BS9 hermit_cottage from the saddle he reads where he is  ['']
+FAIL BS11 witch_hut at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the witch's hut', 0.0 m/s]
+FAIL BS9 witch_hut from the saddle he reads where he is  ['']
+FAIL BS4 witch_hut its people keep their hours  [0 of 1 by day, 0 of 1 at 23:00]
+FAIL BS11 gallows_hill at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at gallows hill', 0.0 m/s]
+FAIL BS9 gallows_hill from the saddle he reads where he is  ['']
+FAIL BS11 battlefield at a trot the key reins in and asks; the next one sets him down  ['' -> '[@interact] Dismount at the old battlefield', 0.0 m/s]
+FAIL BS9 battlefield from the saddle he reads where he is  ['']
+test_place_bodies_stand: 88/110 passed
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_sk_acts
