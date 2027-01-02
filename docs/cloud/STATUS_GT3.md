@@ -1803,3 +1803,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 04:05 UTC: GT3, DUNGEONS and Z please: test_barrow_no_standstill ST2b is RED on 070e4a28fa and on 66d7fd8655 (so in preview 2b): he stands in the barrow's water, the skeleton on the brink neither strikes nor comes down for 12 s. Repaired on 22 December, come back since.
 - 2027-01-02 04:09 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_onward_villages; 160 waiting)
 - 2027-01-02 04:27 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_keys_owner, zz_probe test_barrow_no_standstill.307f95ce6; 83 waiting)
+- 2027-01-02 04:45 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_bots, zz_probe test_barrow_no_standstill.bb2f7dfaf; 74 waiting)
