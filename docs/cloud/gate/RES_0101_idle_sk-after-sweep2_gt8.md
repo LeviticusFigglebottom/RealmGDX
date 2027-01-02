@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 6 to come, 00:57 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 4 to come, 01:05 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,6 +16,7 @@
 | test_dg_alive_walls_e2e | **FAIL** | 1 | 208 | 0 | 1 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
+| test_dg_earth_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
 | test_hall_pages_by_keys | PASS | 0 | 85 | 0 | 0 |
@@ -28,6 +29,7 @@
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_n_siege_look_e2e | **FAIL** | 1 | 212 | 0 | 1 |
+| test_n_siege_look_e2e_probe | **FAIL** | 1 | 183 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_play_log | PASS | 0 | 202 | 0 | 0 |
@@ -38,7 +40,9 @@
 | test_town_tables_live | PASS | 0 | 681 | 0 | 1 |
 | test_w_craft_live | PASS | 0 | 232 | 0 | 1 |
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
+| test_we_country_e2e | PASS | 0 | 253 | 0 | 1 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
+| test_we_roads_e2e | PASS | 0 | 203 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
 | test_we_sickness_journey_oldkey | **FAIL** | 1 | 419 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
@@ -135,6 +139,11 @@ DG_WORKS_E2E_SUMMARY: passed=7 failed=3 total=10
 DG_COUNTRY_BUILD_SUMMARY: passed=35 failed=0 total=35
 ```
 
+**test_dg_earth_e2e** (rc=0, 326 s)
+```
+DG_EARTH_E2E_SUMMARY: passed=38 failed=0
+```
+
 **test_dg_hamlet_e2e** (rc=0, 326 s)
 ```
 DG_HAMLET_E2E: passed=32 failed=0
@@ -226,6 +235,14 @@ N_NEEDS_E2E_SUMMARY: passed=16 failed=0 total=16
 SUMMARY 23/24
 ```
 
+**test_n_siege_look_e2e_probe** (rc=1, 183 s)
+```
+  [FAIL] LIFT :: the siege is gone from the people's reasons; nobody hurries -- ["siege", "war", "story"]
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+== 23 passed, 1 failed ==
+SUMMARY 23/24
+```
+
 **test_old_deeds_live** (rc=1, 177 s)
 ```
 CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
@@ -304,9 +321,19 @@ SUMMARY 39/39
 SUMMARY 19/19
 ```
 
+**test_we_country_e2e** (rc=0, 253 s)
+```
+WE COUNTRY: 14/14 passed
+```
+
 **test_we_road_ahead_e2e** (rc=0, 326 s)
 ```
 WE ROAD AHEAD JOURNEY: 17/17 passed
+```
+
+**test_we_roads_e2e** (rc=0, 203 s)
+```
+WE ROADS: 21/21 passed
 ```
 
 **test_we_sickness_journey** (rc=1, 420 s)
