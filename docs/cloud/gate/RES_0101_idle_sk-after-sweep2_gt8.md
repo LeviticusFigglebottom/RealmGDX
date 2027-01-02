@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 22 to come, 00:04 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 20 to come, 00:06 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,8 +12,10 @@
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
 | test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
+| test_n_angling_e2e_mended | **FAIL** | 1 | 325 | 0 | 0 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
+| test_n_siege_look_e2e | **FAIL** | 1 | 212 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
@@ -99,6 +101,21 @@ TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
 test_n_angling_e2e: 3 passed, 5 failed
 ```
 
+**test_n_angling_e2e_mended** (rc=1, 325 s)
+```
+  [FAIL] AN03 :: a strike at once scares it; the pool keeps its fish -- The line goes out and the float settles.
+test_n_angling_e2e: 7 passed, 1 failed
+(tail)
+  [FAIL] AN03 :: a strike at once scares it; the pool keeps its fish -- The line goes out and the float settles.
+  [PASS] AN04 :: no strike: the worm is gone, the pool keeps its fish -- Too late. It has taken the worm and left you the hook.
+  [PASS] AN05 :: who watches the float lands more of them than who lays a line -- { "rod": 11, "cast": 5 }
+  [PASS] AN06 :: the millpond gives its own fish out of its own stock; in winter it is frozen, the race is not -- You strike, and it is on. You land Moonbeam Bream (1.4 kg). | pond at (-68.94235, -0.893389, 45.41473)
+  [PASS] AN07 :: the pond and the biggest fish go through the save; an old save finds the pond full -- 1590 g
+  refused: 
+  [PASS] WK06 :: 0 script errors
+test_n_angling_e2e: 7 passed, 1 failed
+```
+
 **test_n_land_e2e** (rc=0, 216 s)
 ```
 N_LAND_E2E_SUMMARY: passed=45 failed=0
@@ -107,6 +124,14 @@ N_LAND_E2E_SUMMARY: passed=45 failed=0
 **test_n_needs_e2e** (rc=0, 219 s)
 ```
 N_NEEDS_E2E_SUMMARY: passed=16 failed=0 total=16
+```
+
+**test_n_siege_look_e2e** (rc=1, 212 s)
+```
+  [FAIL] LIFT :: the siege is gone from the people's reasons; nobody hurries -- ["siege", "war", "story"]
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+== 23 passed, 1 failed ==
+SUMMARY 23/24
 ```
 
 **test_old_deeds_live** (rc=1, 177 s)
