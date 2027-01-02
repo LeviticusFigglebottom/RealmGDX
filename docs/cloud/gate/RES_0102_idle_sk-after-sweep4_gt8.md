@@ -1,9 +1,10 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 20 to come, 06:00 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 18 to come, 06:04 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_a_fight_won | PASS | 0 | 40 | 0 | 0 |
+| test_built_waters_weather | **FAIL** | 1 | 187 | 0 | 0 |
 | test_config_menu_offer | PASS | 0 | 58 | 0 | 1 |
 | test_db_barrow_refuge | PASS | 0 | 992 | 0 | 0 |
 | test_db_boss_duels | PASS | 0 | 708 | 0 | 0 |
@@ -39,6 +40,7 @@
 | test_village_fixes | PASS | 0 | 140 | 0 | 0 |
 | test_we_hamlet_sky | PASS | 0 | 94 | 0 | 1 |
 | test_we_land_snow | PASS | 0 | 46 | 0 | 0 |
+| test_we_roads_unit | PASS | 0 | 47 | 0 | 0 |
 | test_we_start_season | PASS | 0 | 46 | 0 | 0 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
@@ -46,6 +48,21 @@
 
 **test_a_fight_won** (rc=0, 40 s)
 ```
+```
+
+**test_built_waters_weather** (rc=1, 187 s)
+```
+FAIL W4 the thaw gives the water back  [frost 0.00, he stands 0.31 under it]
+BUILT WATERS WEATHER: 9/10 passed
+(tail)
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS W3 loaded, it is ice from the first frame  [frost 1.00 then 1.00]
+PASS W3 and he stands on it where he was  [(1.7, 3.812513, -7.0), ice at 3.81]
+FAIL W4 the thaw gives the water back  [frost 0.00, he stands 0.31 under it]
+PASS W4 he climbs out over the rim  [78 ticks, at (3.605243, 3.259344, -5.211923), ground 3.25]
+BUILT WATERS WEATHER: 9/10 passed
 ```
 
 **test_config_menu_offer** (rc=0, 58 s)
@@ -644,6 +661,10 @@ AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
 **test_we_land_snow** (rc=0, 46 s)
 ```
 WE LAND SNOW: 9/9 passed
+```
+
+**test_we_roads_unit** (rc=0, 47 s)
+```
 ```
 
 **test_we_start_season** (rc=0, 46 s)
