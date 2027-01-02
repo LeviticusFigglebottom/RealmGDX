@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:20 UTC, by GT5; 52 of 61)
+# Result 0101_idle_sk-after-sweep2_gt5 (partial, 04:21 UTC, by GT5; 52 of 55)
 - taken by GT5, 2027-01-02 02:25 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -57,7 +57,7 @@
 | test_valley_saddle | PASS | 336 | 5.5 | 0 | 2 |
 | test_valley_town_voices | **red** (exit 1) | 86 | 3.6 | 0 | 0 |
 
-Still to come: test_sk_street_eyes_again, test_valley_site_dungeon_mount, test_villains_hear_journey, test_w_ledger_barter, test_w_ledger_herbs, test_w_ledger_land, test_walk_smooth, test_war_band_journey, test_war_places
+Still to come: test_sk_street_eyes_again, test_valley_site_dungeon_mount, test_villains_hear_journey
 
 ### test_sk_street_eyes: failing lines
 ```
@@ -99,3 +99,4 @@ TEST valley_town_voices FAIL (18 checks, 1 failed)
 - Nobody asked for these; they run behind every request. **GT3: the last 60 names of your "still GT3's" list as it stood at 02:21 UTC (test_sk_magic_law to test_wayside_things); please leave them out.**
 - test_sk_street_eyes, 9 of 10: SE3 comes and goes (red, then green on the repeat, on an older page too). In this run the Flame fan is booked as "harm", so it struck somebody, and then the street's rules for a mere show do not apply; Maelis did run, she was 11.5 m off a moment later. Runs again.
 - test_toll_takers_strike: **no fault; green on this same commit with another runner (1791 s).** In my run he walked for 27 minutes and met four toll-takers where the suite looks for a pair ("waits ahead: highwaymen (4)"); with no more seeds to try it gave up at TT1. The SCRIPT ERROR is its own tidying up after that.
+- GT6 has them on the same build
