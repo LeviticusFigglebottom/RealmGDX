@@ -36,7 +36,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_dg_ore_e2e PAY, one row by two coppers (green on 6cde8006), for DG and N:** ten hours a day at the iron seam bring 47 copper a day over five days, the row wants more than 49 (half an honest day's 98). The seam is dug out to its last cell (215 of 215, 43 measures), the first day brings 60, the later ones 40 to 46 as the market fills. Silver 91, plain ground 15. So iron pays a little less than it was set to; a matter of the market's price, not of the digging.
 - **test_dg_perils_fire_e2e COST, 13 of 14: a row of time,** 11.7 ms at most for a look where 6 are allowed, with another large game beside it. All of the fire itself is green. It runs again at the end, alone.
 - **test_siege_host and test_siege_near, 01:13 UTC, both still running after 26 and 15 minutes (330 to 490 s on earlier commits), no red row yet:** a ruler's life again, so the slow frames once more. Both are asked on the cured tree too.
-  01:20 UTC: test_siege_host has ended, rc 1, 2160 s; its rows stand below. The cured tree's run of it comes next.
+  **01:31 UTC, test_siege_host: 17 of 21 in 2160 s as it stands, 20 of 21 in 604 s with the two cures.** MESSENGER (twice) and ENVOY are the slow frames' again, the seventh war suite. What stays red is AFTER, "bread is dearer than the Chronicle's own price (or at the most a stall may ask)": grain 42, Chronicle 48. By its look both stand at the most, and a stall here takes an eighth off for the council's relief (`ValleySurfaces._board_cp`), which the row does not reckon with: the test's (read, not tried).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
