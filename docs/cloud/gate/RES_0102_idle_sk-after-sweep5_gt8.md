@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 2 to come, 11:49 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 2 to come, 11:57 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -421,6 +421,10 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 
 **test_w_grain_run_live, test_w_fix_trade_live and test_w_haggle_live RED: the tests', and not by the stall's window. On this join a life taken over begins at first light, 06:00, and no longer at three in the afternoon** (`ValleyOwnLife.wake_hour`, main_menu.gd:1244; on the named head the merchant begins at 15:00). The keepers come at about eight, two of the five are away with the levy in this world, and the tests look for a kept stall at once; the grain run then sleeps "from evening to the next afternoon" by a fixed 1253 minutes and wakes at night.
 - test_w_grain_run_live, six rows red of nine: with the clock put to 15:00 before the first step it is green, 10 of 10 (497 s), the stall's window and all.
-- The other two run again so; their result follows here.
+- test_w_fix_trade_live: begun at 08:13 it is green, 10 of 10 (1131 s). test_w_trade_felt (TF0, before a shut stall at 06:15): begun at 15:12 it is green, 7 of 7.
+- test_w_haggle_live: by day 8 of 9. HG4 (0.95 struck, 0.90 after the load) is the test's: GT6 has measured that the save keeps the deal to the copper and that his own purchase moves the board between the two looks.
+- **GT6 found all of this before me (RES_0101_idle_sk-after-sweep_gt6, from 07:52 UTC), with the cure in two lines; my list had been made from an old copy of that page. These are second runs, and they agree.**
 - Every test that plays A Merchant's Life, or another life taken over, and reckons from the afternoon wants a look. test_w_fix_luxury_live (part 3) plays the same life: its days are other days than on the head by this too.
+
+**test_w_trading_days_live RED in TD1 and TD4: GT6 has it too and calls it the test's (beds at the Flagon's bar; green whole on 8fabf5d2).** In my run the beds fail elsewhere: he gets as far as Evebrook, and at The Ale Hall there the key is "[@interact] Trade with Hrafnvard Svartung" and no card of the house comes, ten evenings long. This copy of the test already asks at the Flagon's bar. So here it looks like a trader before the inn's door, or his window left open; not measured.
 
