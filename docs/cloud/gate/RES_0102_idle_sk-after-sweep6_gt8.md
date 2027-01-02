@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 54 to come, 13:00 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 53 to come, 13:19 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -19,6 +19,7 @@
 | test_every_aim_has_a_place | **FAIL** | 1 | 201 | 0 | 1 |
 | test_first_descent | PASS | 0 | 50 | 0 | 0 |
 | test_first_page | PASS | 0 | 48 | 0 | 1 |
+| test_foe_ford | PASS | 0 | 48 | 0 | 0 |
 
 **test_any_sword** (rc=0, 289 s)
 ```
@@ -150,6 +151,11 @@ SUMMARY 1/3
 ```
 ```
 
+**test_foe_ford** (rc=0, 48 s)
+```
+SUMMARY: 5/5 PASS, 0 FAIL
+```
+
 **Taken by GT8, 11:58 UTC: test_any_sword, test_arms_worn, test_bed_at_the_bar, test_big_foe_camera, test_carters, test_crag_camp, test_db_judge, test_db_mouths, test_door_parking, test_envoys, test_errands, test_errands_by_screen, test_evening_by_mouse, test_every_aim_has_a_place, test_first_descent, test_first_page, test_foe_ford, test_followups, test_gear_through_play, test_grain_carts, test_grammar_fixes, test_hamlet_book, test_hand_grip, test_hud_layout, test_hurt_on_the_way, test_inn_town, test_item_loop, test_killing_in_the_hall, test_launcher, test_life_home_country, test_life_inheritance, test_lord_roofs, test_m_realm_watch, test_monster_forms, test_mouse_business, test_near_things, test_old_lairs, test_orientation_line, test_own_past, test_person_foe, test_place_moments, test_place_word, test_player_words, test_pleas_play, test_prop_solids, test_quests_integrated, test_road_killed_country, test_sk_magic_soaked, test_sk_perks_felt, test_sk_teachers_live, test_spear_stands, test_story_ends_by_keys, test_story_engine, test_take_over_anyone, test_takeover_anyone, test_talk_face, test_ten_screens_host, test_tight_camera, test_town_home_walls, test_town_talk, test_ui_strings, test_viewmodel_coverage, test_war_small_matter, test_we_open_sky_journey, test_we_way_meets_e2e, test_weapon_fit, test_wild_arts, test_worn_tools, test_yard_lessons_near, test_your_place.** What is not named here is free.
 
 The sixth part of GT8's idle work on SK's join 070e4a28, behind every request: the suites of CI's list that no page of this join named at 12:10 UTC on 2 January (looked up on the live pages, GT6's sweep among them).
@@ -159,4 +165,9 @@ The sixth part of GT8's idle work on SK's join 070e4a28, behind every request: t
 **test_carters RED in one row of 8, CA7 "somebody of the town brings him the word": the test's, and the same on the named head 66d7fd8655; green on MQ's 4708d2d3.** The word is there ("They held. All 14 measures of yours came to Halidor."), and nobody sets out with it: `OneVoice.may` lets nobody of the town come to a newcomer for two days while Wilkin's matter is neither taken up nor refused (`OneVoice.held`), and this hero has never seen Marta. With `OneVoice.planted_crowd = true` before the wait the messenger comes and CA7 is green. For QUESTS to weigh: here the word is the end of his own errand, and it waits behind the same rule as a stranger's quarrel.
 
 **test_errands_by_screen RED, the errand "Grain for the granary" runs out: the test's.** The player who goes by the screen alone stands at "Trade at the stall", presses E, and the trade window opens; screen_errand.gd reads talks and cards and says "nothing opened". Here the switch (`stall_straight = false`) is NO cure: the card comes, he takes "Buy a measure of grain", and that row opens the same window; he carries nothing away in nine days. screen_errand.gd must learn the window (life_journey.gd has a hand for it, `StallHand`). It concerns every kind of errand it plays that buys something. Green on c8fdc7b2d and d99280f3.
+
+**test_every_aim_has_a_place RED in two rows of 3, AP1 and AP3, the same in two runs; green on c3bf45a3, an earlier state of this join. AP1 is THE GAME'S (QUESTS).** Seed 1, old_empire.
+- AP1, "The Empty Sacks of Fenothas": *"Grain for Fenothas: buy grain at the market, and give it to the carters at the tithe granary, or bring it yourself"* has no mark and no reason, from the day it is taken (day 1) to the last (day 5). Seen: the quest is active, kind shortage, it wants grain, `roads_shut` is false. quest_where.gd:62 gives the granary for such a quest only when the roads are shut, and `why_none` has an answer only then too. So with the roads open a player is sent to the carters and nothing shows him where. The words name the granary in both cases; the mark could too (read, not tried).
+- AP3, "Fifty-Nine or Sixty" (ask Wendel his age): he has a mark, on Wendel himself. But from the third day Wendel is at his rows, 125 to 146 m out, and the line names no place; the row wants one beyond 110 m. A matter of words: "at his field".
+Why both were green on c3bf45a3 was not looked for; a shortage abroad or Wendel's days may simply have been others there.
 
