@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 21 to come, 08:51 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 21 to come, 08:56 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -216,4 +216,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 **test_life_regard: stopped by me after 20 minutes (rc 143 or 124), RG3, RG3b, RG5 and RG4 red till then: known, the test's.** GT7 has settled it: RES_idle_0101_warden_gt7, two lines in the test, after which one row is left (RG12). He does not become a Warden at the hall, and the rows after that wait long for one. A whole run takes some 44 minutes. The cure is not in this join.
 
 **test_sk_presence RED in two rows of 15, PRES1 and PRES3: the test's.** It opens a talk with any townsman and presses Charm; since the talk's new menu (7aeca29141) Charm stands there only where something is at stake, so there is no row to press. With `TalkMenu.planted = "all"` before the charm part (the menu's own switch for tests) the suite is green, 15 of 15 (230 s). The skill itself works: it is learnt and its choice counts. Then nobody watches here that a player meets Charm at a stake; a better cure is a talk in which there is one.
+
+**test_text_fit_world_cards RED in one row at each of its four sizes, TC1 "pad X at a stall opens its card": the test's, the stall that opens its trade window without a card once more.** With `ValleyDeedsPresenter.stall_straight = false` at the head of `_stall` it is green, 944 rows, nothing cut. What the player sees at a stall now is the trade window; of the text-fit suites in tests/ui none names that window, so whether its words fit at the largest letters is, as far as I see, not watched there.
 
