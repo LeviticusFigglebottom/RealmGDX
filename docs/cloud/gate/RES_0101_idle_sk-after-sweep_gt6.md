@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 38 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 37 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **190 pass, 40 red, 38 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 65
+- **190 pass, 41 red, 37 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 66
 
 1 name(s) not on the branch, not run.
 
@@ -286,6 +286,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_valley_mounts | 070e4a28 | pass | 408 | 5.7 | 0 |
 | test_valley_named | 070e4a28 | pass | 283 | 5.4 | 0 |
 | test_valley_region_on | 070e4a28 | pass | 58 | 3.7 | 0 |
+| test_voice_lines | 070e4a28 | **FAIL** rc=1 | 189 | 5.1 | 0 |
 | test_walk_round_live | 070e4a28 | pass | 317 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
@@ -825,6 +826,12 @@ test_n_cards_gt6stands (stands_still) @ 070e4a28, lines asked for:
 **test_valley_matters_3** @ 070e4a28 (rc=1, 309 s)
 ```
 FAIL VM21 each names the other two, in words of their own -- [{ "orin_forge": "Shoes, hinges, plough irons. A sword now and then, but it\'s the hinges that feed me. Two tunes, that\'s all I have. One\'s for uphill. I want the guild seat on the council. Marta would sell it and Lyra would sleep in it. I\'d mend something. The book is read in 6 days.", "marta_quillfeather": "Don\'t know you. What do you want? Blast it, people always want to know how it is here. Nothing out there that a good dog can\'t smell, stranger. *Counts on their fingers*", "lyra_fenwick": "The watch. Long hours, wet boots, 
+```
+
+**test_voice_lines** @ 070e4a28 (rc=1, 189 s)
+```
+FAIL VL2 Maren through a day: something fitting each time (joined, good, cruel, rain, fight, road, night, camp), never the same line twice  [join=true fitting=1/9 heard=5 repeats=[] camp=["Thyme in the pot makes even road bread taste of something."] misfit=["wanted good, talked of ?", "?:", "wanted cruel, talked of ?", "?:", "wanted rain, talked of ?", "?:", "wanted fight, talked of ?", "?:", "?:", "?:", "wanted night, talked of ?", "?:", "wanted night, talked of ?", "?:"]]
+FAIL VL5 the weather changes the pick: rain lines in the rain (3), none in the dry; Maren in the rain speaks of it  [rain=["Well met.", "Rain\'s good for it.", "Weeds again.", "Wet enough for you?", "Good soil this year.", "Hard row to hoe.", "Get in out of the rain.", "Busy day in town.", "Rain by dusk, I say.", "Mind how you go.", "Good day to you."] dry=["Needs rain, this.", "Fair weather for it.", "Busy day in town.", "Mind how you go.", "Good soil this year.", "Good day to you.", "Rain by dusk, I say.", "Sun\'s out, for once.", "Well met.", "Hard row to hoe.", "Weeds again."] maren=]
 ```
 
 test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
