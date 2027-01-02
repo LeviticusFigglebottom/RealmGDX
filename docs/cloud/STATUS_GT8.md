@@ -569,3 +569,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-02 03:38 UTC: running sy.test_n_known_e2e sy.test_story_play_guilds; 5 parts waiting
 - heartbeat 2027-01-02 03:53 UTC: running sy.test_chroniclers_play sy.test_town_pride_journey; 2 parts waiting
 - heartbeat 2027-01-02 04:08 UTC: running sy.test_w_fix_luxury_live sy.test_w_one_ledger_journey; 0 parts waiting
+- heartbeat 2027-01-02 04:22 UTC: running sy.test_w_fix_luxury_live; 0 parts waiting
