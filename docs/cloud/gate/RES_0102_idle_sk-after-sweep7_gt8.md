@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 7 to come, 17:44 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 5 to come, 18:13 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -34,6 +34,7 @@
 | test_playable_wave2_wiring | PASS | 0 | 406 | 0 | 8 |
 | test_playable_wave3_wiring | PASS | 0 | 192 | 0 | 5 |
 | test_playable_wave4_wiring | PASS | 0 | 174 | 0 | 3 |
+| test_plot_warned | guard | 124 | 2700 | 0 | 0 |
 | test_polder_dykes_integrated | PASS | 0 | 85 | 0 | 0 |
 | test_post_m14_world_systems | PASS | 0 | 56 | 0 | 1 |
 | test_post_roads_integrated | PASS | 0 | 67 | 0 | 0 |
@@ -47,6 +48,7 @@
 | test_realm_enterprise_hub | PASS | 0 | 51 | 0 | 2 |
 | test_region_landforms | PASS | 0 | 164 | 0 | 0 |
 | test_region_lands | PASS | 0 | 198 | 0 | 0 |
+| test_region_site_out | PASS | 0 | 48 | 0 | 0 |
 
 **test_keys_come_back** (rc=0, 238 s)
 ```
@@ -230,6 +232,19 @@ TOWN CRISIS MATTERS: 10/10 passed
 === Wave 4 Summary: 29 passed, 0 failed (orphan_delta=0) ===
 ```
 
+**test_plot_warned** (rc=124, 2700 s)
+```
+(tail)
+  the world: old_empire, seed 4 (great)
+region settlement hamlet_1 "Queniaford" at (120, 560): grain, street round green, 61 buildings, fjordfolk, fen
+region settlement hamlet_2 "Rosenbrook" at (-560, -280): cloth, scatter round fold, 122 buildings, clanfolk, highland_moor
+region settlement hamlet_3 "Drailbrook" at (100, -600): timber, street round timber_yard, 31 buildings, fjordfolk, pine_upland
+[u_plot_warned] BOOT {"begin_button":true,"boot_ms":89250,"crown_button":true,"crown_card":"A Great Crown / The Empire of Bramaemere, under Wynn of Zanenholt / 36 towns, 30,708 people, 22,508 in the treasury. / Your strongest neighbour, the Duchy of Lorundor, can call out 120 men to your 766. The wa
+PASS [BOOT] Rule a Realm boots
+     { "alive": true, "captive": false, "outlaw": false, "standing": 3.5, "realm": 360287970189639681, "release_tick": -1, "sentence": "", "realm_name": "the Empire of Bramaemere", "ruler": 131746496399995675, "ruler_name": "Wynn of Zanenholt", "is_ruler": true, "legitimacy": 0.59603881835938, "cohe
+PASS [BOOT] he rules, there is a plot against him, and he has not heard of it
+```
+
 **test_polder_dykes_integrated** (rc=0, 85 s)
 ```
 === POLDER GATE SUMMARY: 31 passed, 0 failed (29895 ms) -> PASS ===
@@ -294,6 +309,12 @@ SUMMARY PASS 33/33
 **test_region_lands** (rc=0, 198 s)
 ```
 SUMMARY PASS (400 worlds)
+```
+
+**test_region_site_out** (rc=0, 48 s)
+```
+PASS RO1 what a load has freed is passed over, the rest is freed  [empty true, freed true]
+test_region_site_out: 2/2 passed
 ```
 
 **Taken by GT8, 15:54 UTC: test_keys_come_back, test_map_country, test_map_truth, test_n_family_unit, test_n_hound_e2e, test_n_household, test_n_household_e2e, test_n_household_home_e2e, test_n_light_hours, test_n_time_e2e, test_n_wish_house_e2e, test_n_wishes, test_n_wishes_e2e, test_no_read_back, test_noble_dynasties_integrated, test_notables_integrated, test_one_money_word, test_optics_integrated, test_overhaul_p3_pbr_foliage, test_own_life_unasked, test_pack_preset_off_e2e, test_pack_story_play, test_pageant_fireworks_integrated, test_papermill_vellum_integrated, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_plot_warned, test_polder_dykes_integrated, test_post_m14_world_systems, test_post_roads_integrated, test_presenter, test_qa_first_hour_and_save_fuzz_bot, test_r104_materials, test_realm_agrarian_hub, test_realm_artisans_hub, test_realm_civic_martial_hub, test_realm_court_spectacle_hub, test_realm_enterprise_hub, test_region_landforms, test_region_lands, test_region_line, test_region_site_out, test_region_stream_cost, test_region_valley_build, test_story_play_war, test_town_remembers.** What is not named here is free.
