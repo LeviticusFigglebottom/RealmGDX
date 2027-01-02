@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 3 to come, 01:07 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 3 to come, 01:10 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -241,6 +241,7 @@ SUMMARY 23/24
 (tail)
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
+== lane N item 26: a besieged town looks and acts besieged ==
 ```
 
 **test_old_deeds_live** (rc=1, 177 s)
@@ -390,4 +391,6 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_db_barrow_traps_e2e: 17 of 17, but with two script errors, and they are the game's, in the barrow every journey has (for DUNGEONS).** `SiteReadings.places` lists for the map what he has read in each place. For Belorgard's own barrow it takes `DbBarrow.plan_in(...)`, and that plan is a small one (`hosted`, one empty level; its keys by a probe: site_id, kind, seed, tier, words, mission ..., no "rooms", no "entry"). While he has read nothing there, `texts` turns back at once. As soon as he has found the ninth man (`clues_read: ["the_ninth:words"]`), opening the map's page sends that plan to `SiteLive.site`, and `SiteSecrets.plan_secrets` (site_secrets.gd:168, 'rooms') and `SitePuzzles.generate` (site_puzzles.gd:85, 'entry') break off. The empty answer is kept, so it comes once a run and the map goes on; what he read there is missing from the map's list. The file is on the named head 66d7fd8655 as well, unchanged. Cure: in `texts` turn back (or read the barrow's own words) when the plan has no "rooms".
 
 **test_camp_days_e2e RED in one row of 48, "W6: out to the Title and in by Continue", the same on the named head: the test does not get out of the journey; nothing of the camp is lost.** By a probe on 66d7fd8655: right after F5 a message stands on the screen; the first Esc takes that away and no menu comes (looked at for 5 s), the second Esc opens the pause menu; its main menu button then asks "Save and leave, Leave, Stay", and nobody answers. So he is still in the journey and there is no Continue to press. F5 and F9 in the same camp are green. Cure: Esc until the pause menu stands, then press `LeaveButton`. For INTERFACE to say: is it meant that a passing message swallows the first Esc?
+
+**test_known_land_journey RED at its first row: parked on purpose, no finding.** The CI list says so itself ("waits: it plays cloud U's map sheet, which is not bound while the interface lane's chart is the one map"). GT8 should not have picked it.
 
