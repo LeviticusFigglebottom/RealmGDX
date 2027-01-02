@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 00:53 UTC, by GT5; 118 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 00:54 UTC, by GT5; 119 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -122,6 +122,7 @@
 | test_enlist_miss | PASS | 541 | 5.4 | 0 | 0 |
 | test_enlist_peace | PASS | 632 | 5.5 | 0 | 1 |
 | test_enlist_serve | PASS | 633 | 5.7 | 0 | 1 |
+| test_siege_journey_where_tessa_stands | **red** (exit 3) | 846 | 4.7 | 0 | 0 |
 
 Still to come: test_enlist_walk, test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
@@ -472,6 +473,27 @@ FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
 ### test_siege_journey_who_holds_the_runner_2: failing lines
 ```
 FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '',  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
+FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
+```
+
+### test_siege_journey_where_tessa_stands: 11 lines
+```
+PROBE tessa_road at (-4.923536, 3.25, -11.10356), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 18.9
+PROBE tessa_road at (-1.635616, 3.25, -13.12016), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 20.8
+PROBE tessa_road at (-0.251927, 3.25, -13.96882), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 21.8
+PROBE tessa_road at (1.315068, 3.25, -14.92991), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 22.9
+PROBE tessa_road at (2.416723, 3.25, -15.60559), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 23.8
+PROBE tessa_road at (4.001839, 3.25, -16.57779), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 25.1
+PROBE tessa_road at (5.056408, 3.25, -17.22459), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 26.0
+PROBE tessa_road at (6.511452, 3.25, -18.11702), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 27.3
+PROBE tessa_road at (8.093541, 3.25, -19.08737), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 28.8
+PROBE tessa_road at (9.399247, 3.25, -19.88821), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 30.1
+PROBE tessa_road at (10.5031, 3.25, -20.56524), phase at, activity stall_front, seated false, age adult, goal (-20.6, -21.65), path 2 of 7 next (13.25, -22.25), held true, drawn false, in hall false, he at (-20.6, 3.063769, -21.65), apart 31.1
+```
+
+### test_siege_journey_where_tessa_stands: failing lines
+```
+FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 10:15. You can sit in the common room, or wait anywhere with the rest key. / Time / 10:15 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
 FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
 ```
 
