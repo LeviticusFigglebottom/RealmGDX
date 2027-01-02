@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 39 to come, 07:56 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 37 to come, 08:00 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,8 +12,10 @@
 | test_key_by_the_look | PASS | 0 | 345 | 0 | 1 |
 | test_life_bond | PASS | 0 | 409 | 0 | 2 |
 | test_life_family_home | PASS | 0 | 368 | 0 | 2 |
+| test_life_regard | no verdict (killed) | 143 | 1204 | 0 | 0 |
 | test_life_regard_station | PASS | 0 | 715 | 0 | 1 |
 | test_life_wanted | PASS | 0 | 246 | 0 | 2 |
+| test_map_stall | PASS | 0 | 206 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -67,6 +69,14 @@ LIFE BOND: 17/17 passed
 LIFE FAMILY HOME: 17/17 passed
 ```
 
+**test_life_regard** (rc=143, 1204 s)
+```
+FAIL RG3 joined: the news said once, then the same resident greets one he knows; nothing asked in the first hour  [news: They say you did right by us. I'd sooner hear it from you, but I'll take it. | brannoc: I know that face now. It took Belorgard a while, but it gets there.]
+FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
+FAIL RG5 the Flagon keeps a Warden's room at half, and says so at the door  [7, was 7; A room for the night is 7 copper. You will sleep until 07:00.]
+FAIL RG4 a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases  [news: There you are. I've heard your name twice this week, and neither time in a curse. | { "guard": "NOT OF THE POOL: Speak up. I\'ve time for people who\'ve done something.", "trader": "NOT OF THE POOL: A face I know. I\'ll skip the speech I give to strangers." } | brannoc: Back again? Good. We were running short of useful people. | sour harl_tenpenny: Say your piece. I've a pot on, and I like the pot.]
+```
+
 **test_life_regard_station** (rc=0, 715 s)
 ```
 ```
@@ -74,6 +84,11 @@ LIFE FAMILY HOME: 17/17 passed
 **test_life_wanted** (rc=0, 246 s)
 ```
 LIFE LAW: 9/9 passed
+```
+
+**test_map_stall** (rc=0, 206 s)
+```
+MAP STALL: 9/9 passed
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
@@ -88,4 +103,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 
 **test_key_as_told RED in five rows of 19. Four are the test's:** KT5c (2) and KT5d (2) put Ser Aldric before the hero and want a bout from the key; since he has his yard until evening the key opens his talk and the bout is a row of it (6c63377010). The talk left open then hides the forge's words. With an open talk counted as his answer, and shut again, all four are green. At its stall the suite found nothing wrong.
 **KT9 stays, red in both runs:** the words of a fighter who walks up come 213 and 226 ms after he is in reach; the row allows a tenth of a second and two of the longest frames (200 and 182). As I read it, the HUD now asks the world a piece a frame, five frames for the whole (valley_hud.gd), and that comes on top of the tenth of a second. Here, without a graphics card and beside another game, a frame is 33 to 50 ms; at 60 frames a second it would be some 80 ms more, not seen here. If that is meant so, the row wants five frames more.
+
+**test_life_regard: stopped by me after 20 minutes (rc 143 or 124), RG3, RG3b, RG5 and RG4 red till then: known, the test's.** GT7 has settled it: RES_idle_0101_warden_gt7, two lines in the test, after which one row is left (RG12). He does not become a Warden at the hall, and the rows after that wait long for one. A whole run takes some 44 minutes. The cure is not in this join.
 
