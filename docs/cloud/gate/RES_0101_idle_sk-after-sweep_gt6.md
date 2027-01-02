@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 20 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 19 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **207 pass, 55 red, 20 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 78
+- **207 pass, 56 red, 19 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 79
 
 1 name(s) not on the branch, not run.
 
@@ -310,6 +310,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_war_brought | 070e4a28 | **FAIL** rc=1 | 1560 | 5.7 | 0 |
 | test_wave8_inn_activities | 070e4a28 | pass | 92 | 5.6 | 0 |
 | test_wayside_journey | 070e4a28 | pass | 648 | 4.9 | 0 |
+| test_we_hamlet_sky_journey | 070e4a28 | **FAIL** rc=1 | 1682 | 5.9 | 0 |
 | test_we_has_it [--fixed-fps 60] | 070e4a28 | pass | 191 | 5.1 | 0 |
 | test_wild_nests | 070e4a28 | pass | 74 | 3.8 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
@@ -912,6 +913,11 @@ FAIL [HERALD] after F9 he sets out again, finds the ruler, and is heard by the i
 FAIL [BROUGHT] the herald's card: who comes, both hosts by number, and who stands beside him  (The chest at Orchard End / Belorgard / Leave / the Empire of Caelenwyn / An oak chest at the foot of the bed. / In the chest / - / Your purse / 4000 coin /  /  / 1. Put away 10 coin /  / ✕ Take out 10 coin /  / 3. Back /  / )
 FAIL [BROUGHT] his levy is out already, and it is told what the war costs  ([])
 FAIL [BROUGHT] at the march the league stands in his host  (own 0, league 54: [{ "t": 52124160, "slot": 0, "kind": "league", "text": "The banners of the Republic of Ashunbrook stand beside ours: 174 men in all." }])
+```
+
+**test_we_hamlet_sky_journey** @ 070e4a28 (rc=1, 1682 s)
+```
+FAIL HJ3 F5 and F9 in it: the same  [[10, 0], [1, 1], 15 beasts, 1 roofs, 0 herds without yet]
 ```
 
 test_place_asks_gt6copy (the_face_to_the_road) @ 070e4a28, lines asked for:
