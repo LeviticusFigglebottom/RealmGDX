@@ -16,6 +16,7 @@
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
+| test_journey_rules_page | PASS | 0 | 218 | 0 | 0 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
 | test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
 | test_n_angling_e2e_mended | **FAIL** | 1 | 325 | 0 | 0 |
@@ -123,6 +124,12 @@ DG_HAMLET_E2E: passed=32 failed=0
 **test_dg_ways_cell_e2e** (rc=0, 321 s)
 ```
 LIFE LAW: 17/17 passed
+```
+
+**test_journey_rules_page** (rc=0, 218 s)
+```
+RULES PAGE FIT: passed=30 failed=0 cut=0
+JOURNEY RULES: 8 passed, 0 failed
 ```
 
 **test_modkit_pack_e2e** (rc=1, 112 s)
