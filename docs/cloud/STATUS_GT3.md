@@ -4,7 +4,7 @@
 ## HANDOFF 2 January (GT3, session of 31 December; written 12:50 UTC, the session still runs)
 - **Nothing is owed.** Every request GT3 took is FINAL on its RES page. The sweep of 070e4a28fa is FINAL too: RES_0101_idle_sk-after-sweep_gt3.md, with IN SHORT on top (what the batch after brought, which mends the tip lacks, what preview 2b has as well, what is to do at the batch's end).
 - **Waiting for an answer, nobody need run anything:** ROOMS/QUESTS on the old Flagon's door (martas_room), Z/ROOMS on d139848cf4, Z/NATURE on 2e5b5608d5, QUESTS on Juta's first word (own_life_beggar).
-- **When the crash at place_moment.gd:374/:515 is mended:** run test_every_place_stands_b, _c and test_another_ground; no SCRIPT ERROR may be left. When test_db_lord_fall.gd:214 is mended, give that suite 10 GB or the machine for itself.
+- **The crash at place_moment.gd:374/:515 is mended** on claude/cloud-gt4-night-cures (2ec527d7ec; the three suites green, RES_0102_idle_gt4-night-cures_gt3.md) and waits to be joined. When test_db_lord_fall.gd:214 is mended, give that suite 10 GB or the machine for itself.
 - **Tools:** branch claude/cloud-gt3-runner. New since December: `first` in a queue job (nothing small slips in before it), onhead.sh (the same suite on the named head), againmem.sh (once more after a kill for memory), sweepdrop.py (takes out what another runner names), bisect1.py (finds the commit: tree, suite, good, bad, text of the red row, GB, last word of the log). peaks.py leaves 0.6 GB over a measured peak; with less, loads side by side were killed.
 - The container's disk goes with the session: trees, libraries and logs have to be made anew; what counts stands on the hub.
 
