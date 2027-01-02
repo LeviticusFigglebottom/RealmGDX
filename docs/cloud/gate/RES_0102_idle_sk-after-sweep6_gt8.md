@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 20 to come, 15:07 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 19 to come, 15:10 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -52,6 +52,7 @@
 | test_road_killed_country | PASS | 0 | 269 | 0 | 1 |
 | test_sk_magic_soaked | PASS | 0 | 273 | 0 | 1 |
 | test_sk_perks_felt | **FAIL** | 1 | 214 | 0 | 2 |
+| test_sk_teachers_live | **FAIL** | 1 | 465 | 0 | 1 |
 | test_spear_stands | PASS | 0 | 48 | 0 | 0 |
 
 All 2 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
@@ -388,6 +389,13 @@ PASS PF7 zero orphan nodes  [0]
 SK perks felt: 7/8 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_sk_teachers_live** (rc=1, 465 s)
+```
+FAIL TL2 once a day of one person, in his words; another still teaches; after dawn he does again  [[{ "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 1068 }, true, "\"Your arm\'s done for today, whatever you say. Come back tomorrow.\"", { "met": true, "row": "", "card": false, "at": 1078 }, false, "full", { "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 489 }, true]]
+FAIL TL6 every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away  [wrong [["charm", { "met": true, "row": "", "card": false, "at": 978 }, "\"First, stop looking at what you want. They can see you looking. Now, what is this worth? No. What is it worth to me?\""]]; ["smithing: orin_forge 11:12 (-19, 14)", "trade: maelis_coin 16:10 (12, -17)", "charm: marta_quillfeather 16:18 (-20, -23)", "medicine: edyth_barrow 16:29 (-23, 15)", "stewardship: rowan_ash 17:41 (-12, -26)", "scouting: lyra_fenwick 17:54 (38, 14)", "tactics: torwald_reed 18:10 (-22, -24)", "unarmed: garren_pike 18:18 (5, 4)", "leadership: ser_aldric 18:25 (-20, -16)", "roguery: dain_copper 18:28 (-25, -24)", "athletics: tessa_road 18:29 (-25, -25)", "riding: maud_harrow 18:46 (13, 43)"]; heir 0 -]
+SK teachers live: 9/11 checks passed
 ```
 
 **test_spear_stands** (rc=0, 48 s)
