@@ -45,3 +45,4 @@ JOURNEY_COUNTRIES: 1 FAILED
 
 ## Notes
 - Nobody asked for these. GT3: the last 45 free names of your list as it stood at 04:26 UTC; please leave them out.
+- test_journey_countries: seed 2, settlement_hamlet_2: a market stall of the row stands out of line or is turned (more than 0.3 m off, or not the same way; the log does not say which stall). The same words came in other countries on 31 December for WORLDGEN (RES_1231_180017, RES_1231_190846), so it is a known kind of fault, WORLDGEN's. Seed 2 was green on the branches of 30 December. Seeds 1, 5, 6 are right. Seed 2 alone is running on a3292b54da to see if it is older than this join.
