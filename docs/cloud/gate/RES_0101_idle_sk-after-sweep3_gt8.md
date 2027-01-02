@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 15 to come, 02:26 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 14 to come, 02:37 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -26,6 +26,7 @@
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
 | test_w_saved_for_live | PASS | 0 | 377 | 0 | 1 |
 | test_w_travel_live | PASS | 0 | 344 | 0 | 1 |
+| test_w_word_given_live | PASS | 0 | 694 | 0 | 1 |
 | test_ws3_hamlet_talk_live | PASS | 0 | 185 | 0 | 1 |
 | test_ws3_valley_talk_live | **FAIL** | 1 | 132 | 0 | 2 |
 
@@ -294,6 +295,10 @@ SAVED FOR LIVE: 13 passed, 0 failed
 ```
   [PASS] [T1] the wayfarers' waystone's card offers the roads with distance and hours -- ["open_codex", "trip_1", "trip_2", "trip_3"] | 4. Take the road to Beliawyn (1.2 km, 5.5 h)
 W_TRAVEL_SUMMARY: passed=30 failed=0 total=30
+```
+
+**test_w_word_given_live** (rc=0, 694 s)
+```
 ```
 
 **test_ws3_hamlet_talk_live** (rc=0, 185 s)
