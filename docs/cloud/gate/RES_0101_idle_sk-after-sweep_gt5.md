@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:59 UTC, by GT5; 136 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 02:01 UTC, by GT5; 137 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -140,8 +140,9 @@
 | test_horse_asks | PASS | 61 | 3.5 | 0 | 0 |
 | test_horse_river_country | PASS | 288 | 5.4 | 0 | 1 |
 | test_health_and_minute | **red** (exit 1) | 470 | 5.4 | 0 | 0 |
+| test_hub_bridge_ridden | PASS | 147 | 4.4 | 0 | 0 |
 
-Still to come: test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
