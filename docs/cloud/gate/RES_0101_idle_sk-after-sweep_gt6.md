@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 20 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 22 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **90 pass, 25 red, 20 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 35
+- **90 pass, 25 red, 22 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 35
 
 1 name(s) not on the branch, not run.
 
@@ -35,6 +35,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_n_roles_e2e RO6, one row: the TEST's, new since 30 December.** He sat by the fire till dusk and no bed was let by day, as the row says; but dusk came at 19.9 h and the row wants 18 to 19. Since 188f75d23b the wait card goes by the sun of the season. The row should ask the game for its dusk. Everything else, the meal, the bed and the first light, is green.
 - **test_dg_ore_e2e PAY, one row by two coppers (green on 6cde8006), for DG and N:** ten hours a day at the iron seam bring 47 copper a day over five days, the row wants more than 49 (half an honest day's 98). The seam is dug out to its last cell (215 of 215, 43 measures), the first day brings 60, the later ones 40 to 46 as the market fills. Silver 91, plain ground 15. So iron pays a little less than it was set to; a matter of the market's price, not of the digging.
 - **test_dg_perils_fire_e2e COST, 13 of 14: a row of time,** 11.7 ms at most for a look where 6 are allowed, with another large game beside it. All of the fire itself is green. It runs again at the end, alone.
+- **test_siege_host and test_siege_near, 01:13 UTC, both still running after 26 and 15 minutes (330 to 490 s on earlier commits), no red row yet:** a ruler's life again, so the slow frames once more. Both are asked on the cured tree too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
