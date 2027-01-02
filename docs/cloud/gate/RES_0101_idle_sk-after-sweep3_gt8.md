@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 16 to come, 02:19 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 16 to come, 02:24 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -315,4 +315,6 @@ The third part of GT8's idle work on SK's join 070e4a28, behind every request. P
 **Reds, one by one:**
 
 **test_ws3_valley_talk_live RED in one row of 11, L3 "a topic choice answers on the panel": the test's.** It presses `topic:smalltalk`, which the talk's menu has taken out on purpose (talk_menu.json: class "gone"). Cure: press a row that is offered, `menu:questions` and then the first question.
+
+**test_first_evening RED in one row of 11, FE03 "people come in": the join's other world, and a number in the row.** In the Shattered Provinces two groups come in on the first day here (Ysolly Applecroft and Simkin Collier from Gwynilmar; Piers Hillgate and Rosett Hugardson from Evormere), the row wants exactly one. On the named head it is one (Elly Applewhite from Yrilgard) and the suite is green. The code of the refugees is the same on both; the Chronicle's history is another, and two neighbouring towns are in trouble in it. Cure: `>= 1`, if two groups on a first evening are welcome; else let `RealmCollectors` hold the second one back, which is the lane's to say.
 
