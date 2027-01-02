@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 9 to come, 10:58 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 7 to come, 11:07 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -44,6 +44,8 @@
 | test_w_far_haggle_live | PASS | 0 | 165 | 0 | 1 |
 | test_w_fix_trade_live | **FAIL** | 1 | 1850 | 0 | 1 |
 | test_w_grain_run_live | **FAIL** | 1 | 1136 | 0 | 1 |
+| test_w_haggle_live | **FAIL** | 1 | 809 | 0 | 1 |
+| test_w_ledger_law | PASS | 0 | 368 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -319,6 +321,25 @@ W FIX TRADE: 6 passed, 4 failed
   [FAIL] [GR2] the next day some of it is back, not all  -- 20
   [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:10 (+28h10), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:20 (+28h20), card { "title": "Vela\'s Stall", "body": "“I know what I am asking for grain.”", "notice": "", "choices": [{ "id": "buy:cloth", "text": "Buy Cloth for 20 cp", "on": true, "hint": "18 left on the stall. Your purse holds 1500 cp." }, { "id": "buy_grain", "text": "Buy Grain for 42 cp", "on": true, "hint": "42 copper a measure; 48 left today." }, { "id": "buy:iron", "text": "Buy Iron for 33 cp", "on": true, "hint": "16 left on the stall. Your purse holds 1500 cp." }, { "id": "buy:luxury", "text": "Buy Luxury Goods for 104 cp", "on": true, "hint": "3 left on the stall. Your purse holds 1500 cp." }, { "id": "buy:meat_fish", "text": "Buy Meat and Fish for 8 cp", "on": true, "hint": "60 left on the stall, closed '', goal {  }
 W_GRAIN_RUN: 3 passed, 6 failed
+```
+
+**test_w_haggle_live** (rc=1, 809 s)
+```
+  [FAIL] [HG0] he stands at a kept stall  -- d36196 07:37 (+1h37)
+(tail)
+   travel:counting_house                        w_travel     at (19,-34)  [@interact] Step up to the counting house
+   travel:ferry_landing                         w_travel     at (-57,28)  [@interact] Hail the ferryman
+   villains:board:                              life         at (10,-22)  [@interact] Read the wanted notices
+   wayside:o:east_caravan_highroad:90:trace     life         at (90,1)  [@interact] Look at the burned camp
+  [PASS] [HG7] no struck price can be bought at and sold at on the spot for a gain  -- []
+  [FAIL] [HG0] he stands at a kept stall  -- d36196 07:37 (+1h37)
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_w_ledger_law** (rc=0, 368 s)
+```
+W LEDGER LAW: 14/14 passed
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
