@@ -6,6 +6,10 @@ Cloud E is a cloud thread working from the user's main channel. It never pushes 
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, a batch, the hub's CI or a lane branch.
 
+**Update Jan 2, for the new lead:** `claude/project-thread-j29d3b` is at `8660ad21eba34b193619dd20c1d44792e6f2ddad` = Z's preview head `claude/cloud-z-p4-2b` `c8fdc7b2` + two fixes that head fails on GitHub: the DIALOGUE.md counts (9 stale) and `var here: Array[int]` in `game/core/workers_end.gd` (op_lint). datalint and overhaul_checks pass on it; data_tools was still running when I wrote this.
+- Base new work on the preview head or newer; it holds the repair base `fed5ee5c`. `cloud-gt6-runner`, `cloud-gt3-runner` and `cloud-gt4-tools` lack it.
+- `cloud-gt4-map-pins` and `cloud-gt4-night-cures` add their own: the chronicle Windows DLLs need a rebuild on the PC (dll_lint D1), op_lint on `world/grammar/voxel_craft.gd::boundary_piece`, theme_lint T01 (a palette colour in `heard_mark.gd`, `scale_mark.gd`, `journal_screen.gd:833`, the rule `books` in `player_screens_host.gd`), and their own DIALOGUE counts.
+
 **Update Dec 27:** the fix is now `ddcd5457774277663ce3c831316707c1bcae273e` = `claude/fix-playtest3-logic` at `95fd850f` + the checks fix (ffmpeg for the audio gates, DIALOGUE.md counts, data_tools `timeout-minutes: 45`). Fast-forward of fix-playtest3-logic. Locally datalint 0 errors, doccounts 95 tagged 0 stale. On ccfab41f (the same fix on cloud-z-final) GitHub ran data_tools 110/112 in 2,327 s; the two left were test_list_guard, which 95fd850f fixes. Still red on fix-playtest3-logic, its own: l10n literal_lint L401, five new player-facing strings in game/scenes/inn/inn_bubble.gd:1174 and game/scenes/valley/valley_errand_talk.gd:192, 212, 217 (put them in game/ui/strings/en_ui.json).
 
 ### Branches (all pushed; full shas)
