@@ -1,5 +1,26 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (taken by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 59 to come, 04:32 UTC, by GT8)
+- branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_wild_road_party | **FAIL** | 1 | 133 | 0 | 0 |
+
+**test_wild_road_party** (rc=1, 133 s)
+```
+FAIL RP1 a trip from the waystone arrives to a road party standing  [[":no trip on the card: [\"pay\", \"refuse\", \"leave\"] (HUD \'\')"]]
+test_wild_road_party: 1/2 passed
+(tail)
+
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS RP0 New Journey through the wizard by clicks boots the valley (encounter rate 3)
+  [d1 15:10 +10m] (-41,8) Belorgard Village |  | (ten-minute mark) => doing:  | prompt '' | panel '' |  | slow 727 ms
+FAIL RP1 a trip from the waystone arrives to a road party standing  [[":no trip on the card: [\"pay\", \"refuse\", \"leave\"] (HUD \'\')"]]
+test_wild_road_party: 1/2 passed
+```
 
 **Taken by GT8, 2 January 04:29 UTC, 60 suites: test_wild_road_party, test_wild_encounter_save, test_db_site_after, test_save_scale_recovery_and_migration, test_config_menu_offer, test_valley_soak, test_shot_as_drawn, test_db_boss_duels, test_db_lord_halls, test_a_fight_won, test_flagon_first_minute, test_roll_held, test_roll_key, test_dodge_feet, test_lord_sounds, test_db_barrow_refuge, test_getting_down, test_dismount_hillside, test_rumours_model, test_riddle_memory, test_whole_notices, test_room_words, test_sk_magic_foes, test_sk_magic_core, test_sk_magic_town, test_realm_ledger, test_text_fit_in_world, test_valley_polish, test_pad_pages, test_town_givers, test_line_climb, test_hero_way, test_village_fixes, test_overhaul_p5_locomotion, test_in_the_air, test_village, test_m4_proof, test_we_land_snow, test_we_start_season, test_living_valley_integrated, test_we_hamlet_sky, test_built_waters_weather, test_we_roads_unit, test_orientation_save_and_multislot, test_we_water_unit, test_we_open_sky, test_we_road_ahead, test_weather_lands, test_step0_core, test_weather_turns, test_deed_frame, test_weather_carry, test_we_settlement_sky, test_weather_climate_integrated, test_we_underfoot, test_weather_acts, test_sit_by_key, test_key_as_told_country, test_life_curfew, test_vault_way_up.** What is not named here is free.
 
 The fourth part of GT8's idle work on SK's join 070e4a28, behind every request: CI suites of every kind that no page of this join names, the longest without a run first.
+
