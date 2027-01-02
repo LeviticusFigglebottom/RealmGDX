@@ -23,3 +23,4 @@ FAIL SE3 Flame beside them: they start back  [["maelis_coin", 2.60192275047302, 
 
 ## Notes
 - Nobody asked for these; they run behind every request. **GT3: the last 60 names of your "still GT3's" list as it stood at 02:21 UTC (test_sk_magic_law to test_wayside_things); please leave them out.**
+- test_sk_street_eyes, 9 of 10: SE3 comes and goes (red, then green on the repeat, on an older page too). In this run the Flame fan is booked as "harm", so it struck somebody, and then the street's rules for a mere show do not apply; Maelis did run, she was 11.5 m off a moment later. Runs again.
