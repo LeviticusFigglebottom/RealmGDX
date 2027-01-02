@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 26 to come, 05:56 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 23 to come, 05:57 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,8 +14,10 @@
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
 | test_getting_down | PASS | 0 | 120 | 0 | 1 |
 | test_hero_way | PASS | 0 | 128 | 0 | 0 |
+| test_in_the_air | PASS | 0 | 44 | 0 | 0 |
 | test_line_climb | PASS | 0 | 87 | 0 | 0 |
 | test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
+| test_m4_proof | PASS | 0 | 48 | 0 | 0 |
 | test_overhaul_p5_locomotion | PASS | 0 | 63 | 0 | 1 |
 | test_pad_pages | **FAIL** | 1 | 126 | 0 | 1 |
 | test_realm_ledger | PASS | 0 | 45 | 0 | 1 |
@@ -33,6 +35,7 @@
 | test_town_givers | **FAIL** | 1 | 280 | 1 | 1 |
 | test_valley_polish | **FAIL** | 1 | 259 | 0 | 10 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
+| test_village | PASS | 0 | 76 | 0 | 0 |
 | test_village_fixes | PASS | 0 | 140 | 0 | 0 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
@@ -87,6 +90,10 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
 ```
 ```
 
+**test_in_the_air** (rc=0, 44 s)
+```
+```
+
 **test_line_climb** (rc=0, 87 s)
 ```
 ```
@@ -94,6 +101,10 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
 **test_lord_sounds** (rc=0, 110 s)
 ```
 SUMMARY: 28 passed, 0 failed
+```
+
+**test_m4_proof** (rc=0, 48 s)
+```
 ```
 
 **test_overhaul_p5_locomotion** (rc=0, 63 s)
@@ -613,6 +624,10 @@ VALLEY_POLISH_SUITE FAIL passed=19 failed=2 total=21
 **test_valley_soak** (rc=0, 206 s)
 ```
 AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
+```
+
+**test_village** (rc=0, 76 s)
+```
 ```
 
 **test_village_fixes** (rc=0, 140 s)
