@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 30 to come, 14:48 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 29 to come, 14:51 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -41,6 +41,7 @@
 | test_near_things | PASS | 0 | 152 | 0 | 0 |
 | test_old_lairs | PASS | 0 | 160 | 0 | 0 |
 | test_orientation_line | PASS | 0 | 60 | 0 | 0 |
+| test_own_past | PASS | 0 | 733 | 0 | 0 |
 | test_person_foe | **FAIL** | 1 | 77 | 0 | 0 |
 | test_place_moments | PASS | 0 | 250 | 0 | 1 |
 
@@ -304,6 +305,10 @@ SUMMARY: 7/7 PASS, 0 FAIL
 ```
 ```
 
+**test_own_past** (rc=0, 733 s)
+```
+```
+
 **test_person_foe** (rc=1, 77 s)
 ```
 FAIL: PF8 the queen's chain and rope hang from her fists  (["hook 0.90: not in the fist"] { "chain 0.10": (0.268906, 0.02, -1.404818), "chain 0.55": (0.201063, 0.037085, 3.083673), "hook 0.20": (-0.700397, 1.538846, -0.41661), "hook 0.90": (0.0, 0.45, 2.6), "hook_stuck 0.50": (0.0, 0.45, 2.6), "swings_over 0.10": (-0.050581, 0.591077, 0.486182), "swings_over 0.90": (0.057929, 0.406701, 0.454437) })
@@ -351,4 +356,6 @@ Why both were green on c3bf45a3 was not looked for; a shortage abroad or Wendel'
 
 **test_mouse_business RED in one row of 59, MB7: the test's, the same on the named head.** It clicks the button "Farewell"; the talk's menu says "Goodbye" now. With that word it is green, 59 of 59.
 Both trees write some 2000 lines "ERROR: Condition det == 0 is true, affine_invert" in this suite (2005 and 2455): something in the pages stands at size nought. Not looked into.
+
+**test_person_foe RED in one row of 17, PF8 "the queen's chain and rope hang from her fists", "hook 0.90: not in the fist", steady (two runs); green on the named head: the test's.** 38878f31a8 (30 December, "the coil in the left, whirled and thrown with the right, out of the open hand"; in this join, not in the head) opens her right hand after the throw on purpose, and the row still asks for the rope in both fists at 0.90. GT11 saw the same numbers on 5b45e3f8. Cure (read, not run): at hook 0.9 ask for the left fist alone, as the row does for the chain.
 
