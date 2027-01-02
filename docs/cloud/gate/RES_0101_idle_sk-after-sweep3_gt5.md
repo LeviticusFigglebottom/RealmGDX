@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:53 UTC, by GT5; 43 of 48)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:54 UTC, by GT5; 44 of 48)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -47,8 +47,9 @@
 | test_life_captive | PASS | 329 | 5.2 | 0 | 2 |
 | test_life_dungeon_defeat | PASS | 396 | 6.5 | 0 | 2 |
 | test_life_sentence | PASS | 351 | 5.0 | 0 | 2 |
+| test_living_clock | **red** (exit 1) | 47 | 3.6 | 0 | 1 |
 
-Still to come: test_leaving_asks, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_leaving_asks, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
@@ -80,6 +81,12 @@ JOURNEY_COUNTRIES: 1 FAILED
 ### test_life_betrayal: failing lines
 ```
 FAIL BT8 she turns again; sorry is not said twice; the next day Bram names her  [gifts 2, sign true, shut false, second true 'Bram Ironheel: "Vespera asked me last night how heavy your purse was. I said I hadn't looked."' | [{ "kind": "sign", "n": 1, "cid": "comp_maren", "day": 1997, "how": "watch" }, { "kind": "sign", "n": 2, "cid": "comp_maren", "day": 1998, "how": "watch" }, { "kind": "turned", "cid": "comp_maren", "how": "watch", "coin": 0, "what": "theft" }, { "kind": "met_forgive", "cid": "comp_maren" }, { "kind": "sign", "n": 1, "cid": "comp_vespera", "day": 2003, "how": "purse" }, { "kind": "mended", "cid": "comp_vespera", "by": "grudge_talk" }, { "kind": "sign", "n": 1, "cid": "comp_vespera", "day": 2005, "how": "purse" }, { "kind": "sign", "n": 2, "cid": "comp_vespera", "day": 2006, "how": "purse" }]]
+```
+
+### test_living_clock: failing lines
+```
+  [FAIL][Q4] the sky clock starts at the snapshot's own hour: 18.000 (Blue Dusk), running
+  [FAIL][Q4] the sky clock starts at the snapshot's own hour: 18.000 (Blue Dusk), running
 ```
 
 ## Notes
