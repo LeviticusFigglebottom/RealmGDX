@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 01:16 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 01:19 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -23,6 +23,7 @@
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 395 | 0 | 1 |
 | test_we_sickness_journey_probe | PASS | 0 | 375 | 0 | 1 |
+| test_we_sight_journey | **FAIL** | 1 | 185 | 0 | 2 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
 
 **test_at_ease** (rc=0, 267 s)
@@ -370,6 +371,20 @@ WE SICKNESS JOURNEY: 26/30 passed
 **test_we_sickness_journey_probe** (rc=0, 375 s)
 ```
 WE SICKNESS JOURNEY: 30/30 passed
+```
+
+**test_we_sight_journey** (rc=1, 185 s)
+```
+  FAIL J4 asked about the weather, he says what truly comes  [clear -> { "state": "overcast", "in_hours": 4.0 }: Your coin's as round as anyone's, but it draws the watch. Be quick. New boots, or new here? The soldiers pass through twice a year, and each time they ask the way, stranger.]
+(tail)
+  ok   J6 a lantern lit by its key shows him to all  [0.62 -> 1.00]
+  ok   J6 put out, the dark hides him again  [0.62]
+  ok   J8 clear when he lay down, storm when he rose: they have long taken it in  [idling 0, children 0]
+  ok   J8 storm when he lay down, clear when he rose: they have long taken it in  [idling 7, children 2]
+  ok   J7 no script errors, no orphans  [[] orphans 0 of 0]
+test_we_sight_journey: 16/17
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_wild_evenings_journey_probe** (rc=0, 602 s)
