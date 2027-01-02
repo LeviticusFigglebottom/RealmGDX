@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:10 UTC, by GT5; 33 of 46)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:12 UTC, by GT5; 34 of 46)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -37,8 +37,9 @@
 | test_keys_owner | PASS | 250 | 6.2 | 0 | 0 |
 | test_kept_ground_newer | PASS | 352 | 5.5 | 0 | 0 |
 | test_journey_countries_seed2_on_a3292b54 | PASS | 93 | 3.5 | 0 | 0 |
+| test_keys_owner_valley | PASS | 162 | 4.9 | 0 | 0 |
 
-Still to come: test_keys_owner_valley, test_l10n_pseudo_screens, test_last_procession_live, test_laws_journey, test_leaving_asks, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_l10n_pseudo_screens, test_last_procession_live, test_laws_journey, test_leaving_asks, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_living_clock, test_living_clock_valley, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
