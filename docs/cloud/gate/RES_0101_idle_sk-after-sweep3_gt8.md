@@ -1,9 +1,10 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 4 to come, 03:49 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 3 to come, 03:54 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_card_keeps_keys | PASS | 0 | 48 | 0 | 0 |
+| test_chroniclers_play | PASS | 0 | 276 | 0 | 1 |
 | test_db_kinds_e2e | PASS | 0 | 161 | 0 | 0 |
 | test_db_mouths_walk | PASS | 0 | 282 | 0 | 0 |
 | test_delve_e2e | PASS | 0 | 318 | 0 | 1 |
@@ -42,6 +43,11 @@
 
 **test_card_keeps_keys** (rc=0, 48 s)
 ```
+```
+
+**test_chroniclers_play** (rc=0, 276 s)
+```
+CHRONICLERS PLAY: 9/9 passed
 ```
 
 **test_db_kinds_e2e** (rc=0, 161 s)
