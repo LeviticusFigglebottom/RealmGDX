@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 23:46 UTC (running: 0101_idle_sk-after-sweep_gt6 test_mouths_walked, 0101_idle_sk-after-sweep_gt6 test_n_cold_e2e; 2 suites waiting)
+Heartbeat: 2027-01-02 00:00 UTC (running: 0101_idle_sk-after-sweep_gt6 test_dg_hold_e2e, 0101_idle_sk-after-sweep_gt6 test_dg_ore_e2e; 5 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 ### HANDOFF GT6, 1 January 2027, 18:36 UTC (kept up to date while the session lives; for a reader who has nothing else)
