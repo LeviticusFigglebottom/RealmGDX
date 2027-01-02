@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 43 to come, 07:29 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 43 to come, 07:34 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -58,4 +58,11 @@ KEY AS TOLD: 14 passed, 5 failed
 The fifth part of GT8's idle work on SK's join 070e4a28, behind every request: the suites that have to do with a stall or its goods and that no page of this join names, because there a stall opens its trade window at once, without a card, and three suites were red by it in part 4. test_key_as_told with them.
 
 **Reds, one by one:**
+
+**test_city_hours RED in three rows of 46, CH3 at 19:00 and 19:30: THE GAME'S (NATURE), and proved to one commit: 46b6dc2882 "In a large city the bread line and the curfew find people in time".** The named head 66d7fd8655 is green (46 of 46). With that commit alone put on it, it is red in four rows, letter for letter those GT10 saw twice on 5a72338a (0101_133118_n-drill). With only its city_day.gd half it is green: it is the half in settlement_crowd.gd. What one sees: at seven in the evening the temple, the hospital, the alchemist, the tailor or the guard tower of a large city stand open with nobody in them; those who serve there are all on the street (temple: the priest on her way home).
+Cause, as I read it: `_prompt` counts the hour of going home under a curfew (here the realm's law) among the hours one is not late for, and `_plan` then sends him off for it ahead of time, out of a house that is still open.
+Half a cure, tried on the head with the commit: in `_prompt`, not for him whose hour before is `work` (`and String((a.spots[a.by_hour[posmod(h - 1, 24)]] as Dictionary)["kind"]) != "work"`). test_city_hours is then green, 46 of 46, but N's test_n_city_day loses one row (CD4: one other about at ten and three at eleven under the curfew). So under a curfew either the houses shut earlier or another minds them: that is N's to choose.
+
+**test_key_as_told RED in five rows of 19. Four are the test's:** KT5c (2) and KT5d (2) put Ser Aldric before the hero and want a bout from the key; since he has his yard until evening the key opens his talk and the bout is a row of it (6c63377010). The talk left open then hides the forge's words. With an open talk counted as his answer, and shut again, all four are green. At its stall the suite found nothing wrong.
+**KT9 stays, red in both runs:** the words of a fighter who walks up come 213 and 226 ms after he is in reach; the row allows a tenth of a second and two of the longest frames (200 and 182). As I read it, the HUD now asks the world a piece a frame, five frames for the whole (valley_hud.gd), and that comes on top of the tenth of a second. Here, without a graphics card and beside another game, a frame is 33 to 50 ms; at 60 frames a second it would be some 80 ms more, not seen here. If that is meant so, the row wants five frames more.
 
