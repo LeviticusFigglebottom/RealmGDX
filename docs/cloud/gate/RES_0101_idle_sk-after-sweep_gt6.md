@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 52 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 51 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **177 pass, 38 red, 52 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
+- **177 pass, 39 red, 51 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 59
 
 1 name(s) not on the branch, not run.
 
@@ -270,6 +270,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_parish | 070e4a28 | pass | 356 | 3.9 | 0 |
 | test_people_rules_r29 | 070e4a28 | pass | 76 | 3.7 | 0 |
 | test_person_acts [--fixed-fps 60] | 070e4a28 | pass | 74 | 3.8 | 0 |
+| test_place_asks | 070e4a28 | **FAIL** rc=1 | 268 | 3.9 | 0 |
 | test_n_cards_gt6copy (what_holds_the_key) | 070e4a28 | **FAIL** rc=1 | 279 | 5.0 | 0 |
 | test_n_cards_gt6stands (stands_still) | 070e4a28 | **FAIL** rc=1 | 341 | 5.2 | 0 |
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
@@ -718,6 +719,12 @@ SUMMARY 2 FAILED
 **test_pad_reach_in_world** @ 070e4a28 (rc=1, 251 s)
 ```
   FAIL: W2 hub / inventory: 32 controls, all reached by the pad (36 reached; exempt: ) UNREACHABLE: InventoryFrame/InventoryColumn/InventorySplit/WornColumn/WornRow/Places0/Socket_slot_legs '', InventoryFrame/InventoryColumn/InventorySplit/WornColumn/WornRow/Places0/Socket_slot_shirt '', InventoryFrame/InventoryColumn/InventorySplit/WornColumn/WornRow/Places0/Socket_slot_armour '', InventoryFrame/InventoryColumn/InventorySplit/WornColumn/WornRow/Places0/Socket_slot_coat '', InventoryFrame/InventoryColumn/InventorySplit/WornColumn/WornRow/Places0/Socket_slot_cloak '', InventoryFrame/InventoryCo
+```
+
+**test_place_asks** @ 070e4a28 (rc=1, 268 s)
+```
+FAIL PA3 120 bodies of 77 kinds lie as with every way asked in full [["bandit_camp", (653.2399, -180.6949), { "mid": (660.2399, -180.6949), "yaw": 4.71238898038469, "y": 46.7930564880371, "fall": 2.92868870780505, "clear": true }, { "mid": (648.2901, -185.6447), "yaw": 0.78539816339745, "y": 46.3099784851074, "fall": 2.02812713771972, "clear": true }], ["battlefield", (-13.63841, 46.7961), { "mid": (-17.83841, 46.7961), "yaw": 4.71238898038469, "y": 2.53680206253821, "fall": 1.04026179323603, "clear": true }, { "mid": (-21.3014, 46.10727), "yaw": 1.17809724509617, "y": 2.54561910116247, "fall"
+PLACE ASKS: FAIL (1)
 ```
 
 **test_n_cards_gt6copy (what_holds_the_key)** @ 070e4a28 (rc=1, 279 s)
