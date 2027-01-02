@@ -371,6 +371,11 @@ func get_thing(name: String) -> Node3D:
 
 func gone(name: String) -> void:
 	if _things.has(name):
+		if not is_instance_valid(_things[name]):         # the land was laid anew under it and took it along
+			_things.erase(name)
+			_made.erase(name)
+			_many.erase(name)
+			return
 		var n: Node3D = _things[name]
 		for b: CollisionObject3D in n.find_children("*", "CollisionObject3D", true, false):
 			b.collision_layer = 0                    # now, not when it is freed: what is set down next is not to stand on it
