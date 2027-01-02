@@ -863,6 +863,7 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
   2. `claude/cloud-gt4-first-words` 49383b25fe: **a chosen life begins at 4 to 7 frames a second** and ruler's suites run out of their time. One function.
   3. `claude/cloud-gt4-moments` 38aa8a1668: **a load can end the game** (a place's moment reaches for freed things). Eight lines.
   4. `claude/cloud-gt4-key`: the key does nothing when somebody steps between; Belorgard cured, villages mostly.
+     And `claude/cloud-gt4-map-pins` 271887ae8b: what somebody marks on his map is there when he opens it (now only after his next change of place).
   5. In words on the page: RS9 to RS11 of test_ruler_save (one line), test_plot_won and test_plot_rope with seed 23, three suites that still sleep in the old inn (own_week, life_journey, market_day).
 - **Before a build:** the shipped caches are stale (`tools/ci/shipped_cache_check.sh --write` on its last head).
 - For the lanes, from the night: thin roofs of rock have holes (test_we_shelter, NATURE); `claude/prod-rooms-shell` is in no join (ROOMS); one seal without its clue (s6_site_7, DUNGEONS); "rank" of the waterhole and the weir (test_place_materials, NATURE).
