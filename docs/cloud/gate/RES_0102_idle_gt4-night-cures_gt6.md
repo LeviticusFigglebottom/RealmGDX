@@ -6,6 +6,8 @@ taken by GT6, 2 January: test_war_preset_frontier, test_war_preset_dark, test_wa
 
 Not asked for. GT6 had found eight suites of SK's join 070e4a28 red by the slow frames of a life taken over and green with a trial cure of its own, which keeps two answers for a minute. **GT4's cure is the better one: one function, `TalkScenes.first_words`, on a branch that can be taken as it is, with the cure of the crash and of the key beside it.** So the suites red there are asked on that branch: if they are green, it is GT4's branch that should go in, and GT6's trial can be forgotten.
 
+**13:16 UTC, so far as it should be:** war_preset_frontier (407 s), war_preset_dark (500 s against 1250) and war_preset_wide (682 s against 1329) are green whole. test_siege_host 20 of 21 in 580 s against 2160: messenger and envoy are back; the one row left is the price of bread, the test's (see the sweep's page), the same as with GT6's own trial.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_preset_frontier | c46c1d07 | pass | 407 | 5.2 | 0 |
