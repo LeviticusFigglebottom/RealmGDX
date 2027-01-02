@@ -49,7 +49,7 @@ static func wait_for_all() -> void:
 
 static func _all_stand(n: int, high: bool, until: int) -> bool:
 	var m := Mutex.new()
-	var here := [0]
+	var here: Array[int] = [0]
 	var g := WorkerThreadPool.add_group_task(func(_i: int) -> void:
 		m.lock()
 		here[0] += 1
