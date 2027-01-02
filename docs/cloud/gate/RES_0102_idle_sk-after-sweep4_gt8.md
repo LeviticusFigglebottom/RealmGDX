@@ -1,10 +1,11 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 38 to come, 05:24 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 37 to come, 05:25 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_a_fight_won | PASS | 0 | 40 | 0 | 0 |
 | test_config_menu_offer | PASS | 0 | 58 | 0 | 1 |
+| test_db_barrow_refuge | PASS | 0 | 992 | 0 | 0 |
 | test_db_boss_duels | PASS | 0 | 708 | 0 | 0 |
 | test_db_lord_halls | PASS | 0 | 524 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 55 | 0 | 0 |
@@ -32,6 +33,11 @@
 
 **test_config_menu_offer** (rc=0, 58 s)
 ```
+```
+
+**test_db_barrow_refuge** (rc=0, 992 s)
+```
+SUMMARY: 17 PASS, 0 FAIL
 ```
 
 **test_db_boss_duels** (rc=0, 708 s)
