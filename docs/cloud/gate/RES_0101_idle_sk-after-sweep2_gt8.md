@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 9 to come, 00:48 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 8 to come, 00:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_accessibility_live_reach | PASS | 0 | 164 | 0 | 0 |
 | test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
 | test_camp_days_e2e | **FAIL** | 1 | 534 | 0 | 0 |
+| test_config_live_camera | PASS | 0 | 149 | 0 | 0 |
 | test_config_live_defeat | PASS | 0 | 250 | 0 | 0 |
 | test_config_live_people | PASS | 0 | 58 | 0 | 0 |
 | test_controls_remap_journey | PASS | 0 | 206 | 0 | 0 |
@@ -61,6 +62,11 @@ TEST camp_days_e2e FAIL (48 checks, 1 failed)
        [8] _unhandled_input (res://scenes/valley/living_valley.gd:4857)
 CHECK FAIL W6: out to the Title and in by Continue: the same life [{ "goods": "[{ \"id\": \"smoked_meat\", \"name\": \"smoked meat\", \"qty\": 1.0 }, { \"id\": \"flint\", \"name\": \"knapped flint cores\", \"qty\": 6.0 }, { \"id\": \"obsidian\", \"name\": \"obsidian blades & spears\", \"qty\": 2.0 }
 TEST camp_days_e2e FAIL (48 checks, 1 failed)
+```
+
+**test_config_live_camera** (rc=0, 149 s)
+```
+CONFIG_LIVE_CAMERA_SUMMARY: passed=7 failed=0
 ```
 
 **test_config_live_defeat** (rc=0, 250 s)
