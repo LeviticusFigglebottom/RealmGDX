@@ -883,3 +883,6 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - 2 January, 11:52 UTC: **so the one function is enough for the war suites too** (branch `claude/cloud-gt4-night-cures` c46c1d073d): test_war_march 27 of 27, test_siege_host 20 of 21 in 525 s instead of 2160, test_siege_town 17 of 18; red in both sieges is only the price of bread, another matter.
 - heartbeat 2027-01-02 12:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 11,0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 12; 1 waiting)
 - heartbeat 2027-01-02 12:18 UTC (running: 0101_idle_sk-after-sweep_gt4 test_region_close; 0 waiting)
+
+### 2 January, 12:42 UTC, a correction of mine, for INTERFACE and the lead: the map's pins
+I wrote that `claude/cloud-gt4-map-pins` (and the fourth commit of `claude/cloud-gt4-night-cures`) lets the player see what somebody marks on his map. **It does not.** The journey's pins have not been drawn at all since 24 December (b9eb40a850), whatever the page holds; and drawn as they are they would be too many, since nobody ever takes one away. The commit does no harm and can stay or go. What is to be decided stands at test_region_places in RES_0101_idle_sk-after-sweep_gt4. The other three commits stand as told.
