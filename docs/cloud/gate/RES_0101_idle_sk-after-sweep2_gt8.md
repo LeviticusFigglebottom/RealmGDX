@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 1 to come, 01:15 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (FINAL, 01:26 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -48,6 +48,8 @@
 | test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
 | test_we_sickness_journey_oldkey | **FAIL** | 1 | 419 | 0 | 1 |
 | test_we_sight_journey | **FAIL** | 1 | 170 | 1 | 1 |
+| test_we_sight_journey_oldkey | **FAIL** | 1 | 193 | 1 | 2 |
+| test_we_sight_journey_probe | **FAIL** | 1 | 188 | 1 | 2 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
 
 **test_accessibility_live_reach** (rc=0, 164 s)
@@ -379,6 +381,22 @@ SCRIPT ERROR: Cannot call method 'get' on a null value.
   FAIL J7 no script errors, no orphans  [["res://scenes/valley/tests/test_we_sight_journey.gd:158 _j1_theft: Cannot call method \'get\' on a null value. "] orphans 0 of 0]
 ```
 
+**test_we_sight_journey_oldkey** (rc=1, 193 s)
+```
+SCRIPT ERROR: Cannot call method 'get' on a null value.
+  FAIL J2 the lamps burn in the gloom
+  FAIL J4 asked about the weather, he says what truly comes  [clear -> { "state": "overcast", "in_hours": 4.0 }: Don't mind me, I'm only thinking. New boots, or new here? Maud of Nororias sits in our own hall and rules more towns than I could name. The bread costs the same, stranger.]
+  FAIL J7 no script errors, no orphans  [["res://scenes/valley/tests/test_we_sight_journey_oldkey.gd:159 _j1_theft: Cannot call method \'get\' on a null value. "] orphans 0 of 0]
+```
+
+**test_we_sight_journey_probe** (rc=1, 188 s)
+```
+SCRIPT ERROR: Cannot call method 'get' on a null value.
+  FAIL J2 the lamps burn in the gloom
+  FAIL J4 asked about the weather, he says what truly comes  [clear -> { "state": "overcast", "in_hours": 4.0 }: Don't mind me, I'm only thinking. New boots, or new here? Maud of Nororias sits in our own hall and rules more towns than I could name. The bread costs the same, stranger.]
+  FAIL J7 no script errors, no orphans  [["res://scenes/valley/tests/test_we_sight_journey_probe.gd:165 _j1_theft: Cannot call method \'get\' on a null value. "] orphans 0 of 0]
+```
+
 **test_wild_hunt_journey** (rc=0, 526 s)
 ```
 test_wild_hunt_journey: 13/13 passed
@@ -413,4 +431,11 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_n_siege_look_e2e RED in one row of 24, LIFT "the siege is gone from the people's reasons; nobody hurries" (twice; green on the named head): the world has changed under the test, the people are right.** By a probe the Chronicle of this join lays a real siege to the test's town (Wilowyn: `besieged: true`, and a foreign host stands on the very spot). The test's `siege lift` at the console ends the game's own siege only; the Chronicle's goes on, `update_town_pressure` reads it, so "siege" stays among the town's reasons and whoever is out hurries (1.6). Flags, stalls, watch and market all come back. Cure: pick a seed whose town no host besieges, or lift the Chronicle's siege as well.
 
 **test_playable_wave5_integrated RED in four rows of 36 (W5-19, 21, 22: he walks up to a thing, E, and nothing is written; W5-36 follows from them): again the join's key rule and a test's haste, proved.** The same suite with `LivingValley.planted_unsaid = true` (E acts by the world alone, as before) is 36 of 36. It presses in the same instant as he arrives, while the screen still shows the words of the place before. Cure as for the fishing: let the helper ask `v.hud.ask_prompt_now()` and wait a frame before E.
+
+**test_we_sight_journey RED in three rows, three causes, none a fault of the game that I can see.**
+- **J1 and J7 (the join's):** E at a stall opens the trade window now, at once; the test reads the old card (`interaction_card`, null by a probe) and breaks off with its only script error. So the hint "the fog is thick" before stealing is **not tested any more**: whoever mends the row should look whether the window's way to steal still says it. Green on the named head.
+- **J2 "the lamps burn in the gloom" (the join's):** the row wants lamp hour 18.5 to the letter; since the day's length follows the season it is `DayLight.clock_hour(18.5)`. Cure: compare with that. Green on the named head.
+- **J4 "asked about the weather" (red on the named head too):** the test looks for the question among the buttons of the first page; it stands behind "I have some questions" since the talk's menu. Cure: press `menu:questions` first (and `menu:more`), as for the teachers.
+
+**The second part of GT8's sweep is through: 40 suites, 29 green; 11 not**, of them one real fault of the game (the barrow's readings on the map, above, on the named head too), three by the join's new E rule and the tests' haste (angling, wave5; TL9 before), the rest the tests' own, known, parked or the clock.
 
