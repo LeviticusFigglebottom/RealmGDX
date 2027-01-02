@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 20 to come, 09:00 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 19 to come, 09:17 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,6 +32,7 @@
 | test_taken_by_the_watch | **FAIL** | 1 | 731 | 0 | 0 |
 | test_text_fit_world_cards | **FAIL** | 4 | 325 | 0 | 1 |
 | test_theme_data | PASS | 0 | 45 | 0 | 0 |
+| test_town_every_house | **FAIL** | 1 | 1774 | 0 | 1 |
 | test_town_life_journey | **FAIL** | 1 | 199 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -199,6 +200,13 @@ TEXT_FIT_IN_WORLD_CARDS_SUMMARY: passed=934 failed=4 cut=0
 **test_theme_data** (rc=0, 45 s)
 ```
 test_theme_data: 60/60 passed
+```
+
+**test_town_every_house** (rc=1, 1774 s)
+```
+FAIL EHa2 Draamere: every one of 47 doors has its keeper and its words  [["The Sahani Bequest (library): no card: \'[@interact] Trade with Sahani Karo-piko\'"]]
+FAIL EHa4 Draamere: what was not used was shut all day by its hours or the rest day  [["bakery 04-14", "cooper 07-18"]; unexplained ["The Sign of the Peel", "The Tight Hoop"]]
+TOWN EVERY HOUSE: 13/15 passed
 ```
 
 **test_town_life_journey** (rc=1, 199 s)
