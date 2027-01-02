@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 02:28 UTC, 28 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 02:31 UTC, 27 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 127 pass, 24 not green; SCRIPT ERROR 773
+- 128 pass, 24 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -193,6 +193,7 @@
 | probe: test_plot_won in world 23 | - | PASS | 848 | 5.6 | 0 | - | 070e4a28 |
 | test_wide_bodies | - | PASS | 528 | 4.1 | 0 | - | 070e4a28 |
 | test_wide_journey | - | PASS | 450 | 5.6 | 0 | - | 070e4a28 |
+| test_wild_country_data | - | PASS | 145 | 3.7 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -397,4 +398,4 @@ test_we_shelter, the failing lines:
 FAIL SH3 body and world agree at the dry spots  [[3558, ["frozen_ship/11: 2 of 4", "glass_garden/3: 2 of 8", "glass_garden/11: 3 of 12", "glass_garden/27: 3 of 4", "mushroom_hollow/3: 3 of 26", "mushroom_hollow/27: 10 of 40", "oracle_cave/3: 9 of 28", "oracle_cave/11: 13 of 40", "oracle_cave/27: 8 of 40", "peat_cuttings/3: 5 of 13", "peat_cuttings/11: 4 of 15", "peat_cuttings/27: 2 of 15", "slot_canyon/3: 11 of 22", "slot_canyon/11: 6 of 25", "slot_canyon/27: 15 of 31", "spore_shrine/3: 14 of 40", "spore_shrine/11: 11 of 40", "spore_shrine/27: 5 of 40", "tor/3: 3 of 14", "tor/11: 3 of 18", "to
 ```
 
-To come: test_wild_country_data, test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour, probe: test_plot_rope in world 23
+To come: test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour, probe: test_plot_rope in world 23
