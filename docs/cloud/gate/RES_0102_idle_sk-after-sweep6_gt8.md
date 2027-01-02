@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 12 to come, 15:20 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 11 to come, 15:21 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -61,6 +61,7 @@
 | test_talk_face | PASS | 0 | 62 | 0 | 0 |
 | test_ten_screens_host | PASS | 0 | 70 | 0 | 0 |
 | test_tight_camera | PASS | 0 | 117 | 0 | 0 |
+| test_town_talk | PASS | 0 | 59 | 0 | 0 |
 
 All 3 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -440,6 +441,10 @@ TEN SCREENS & HUD SUITE: PASS (20/20 passed, failed=0, 19479 ms)
 ```
 
 **test_tight_camera** (rc=0, 117 s)
+```
+```
+
+**test_town_talk** (rc=0, 59 s)
 ```
 ```
 
