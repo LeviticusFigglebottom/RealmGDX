@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 04:55 UTC, by GT5; 20 of 45)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 04:57 UTC, by GT5; 21 of 45)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -24,8 +24,9 @@
 | test_land_of | PASS | 55 | 3.6 | 0 | 0 |
 | test_land_words_once | PASS | 56 | 3.6 | 0 | 0 |
 | test_lands_asked | PASS | 55 | 3.6 | 0 | 2 |
+| test_lay_work | PASS | 105 | 3.6 | 0 | 0 |
 
-Still to come: test_journey_countries, test_kept_ground, test_kept_ground_newer, test_keys_owner, test_keys_owner_valley, test_l10n_pseudo_screens, test_last_procession_live, test_laws_journey, test_lay_work, test_leaving_asks, test_ledge, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_light_temper, test_living_clock, test_living_clock_valley, test_load_paths, test_m10_second_theme_gate, test_m4_proof_live_clock, test_m_deeds_live, test_made_ahead, test_map_rim, test_map_wide
+Still to come: test_journey_countries, test_kept_ground, test_kept_ground_newer, test_keys_owner, test_keys_owner_valley, test_l10n_pseudo_screens, test_last_procession_live, test_laws_journey, test_leaving_asks, test_ledge, test_life_betrayal, test_life_captive, test_life_dungeon_defeat, test_life_sentence, test_light_temper, test_living_clock, test_living_clock_valley, test_load_paths, test_m10_second_theme_gate, test_m4_proof_live_clock, test_m_deeds_live, test_made_ahead, test_map_rim, test_map_wide
 
 ## Notes
 - Nobody asked for these. GT3: the last 45 free names of your list as it stood at 04:26 UTC; please leave them out.
