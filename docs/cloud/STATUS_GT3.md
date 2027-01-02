@@ -1819,3 +1819,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 07:12 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_mouse_every_page.on_66d7fd8655, 0101_idle_sk-after-sweep_gt3 test_extra_screens; 247 waiting)
 - 2027-01-02 07:20 UTC: GT3, INTERFACE please: test_hub_window_rule is RED on 070e4a28fa (the tabs jump when he turns to the map), GREEN on 66d7fd8655; red already on f1b8d51e5d, the book's head in one row. Perhaps the pad's lost places in the hub come from there too.
 - 2027-01-02 07:31 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_lord_sluice, 0101_idle_sk-after-sweep_gt3 test_cloak_statures, 0101_idle_sk-after-sweep_gt3 test_ride_smooth; 216 waiting)
+- 2027-01-02 07:49 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_place_bodies_walk, 0101_idle_sk-after-sweep_gt3 test_place_bodies, 0101_idle_sk-after-sweep_gt3 test_finished_houses; 204 waiting)
