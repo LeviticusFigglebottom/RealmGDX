@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 56 to come, 12:59 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 54 to come, 13:00 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,7 +16,9 @@
 | test_errands | PASS | 0 | 55 | 0 | 0 |
 | test_errands_by_screen | **FAIL** | 1 | 371 | 0 | 1 |
 | test_evening_by_mouse | PASS | 0 | 409 | 0 | 1 |
+| test_every_aim_has_a_place | **FAIL** | 1 | 201 | 0 | 1 |
 | test_first_descent | PASS | 0 | 50 | 0 | 0 |
+| test_first_page | PASS | 0 | 48 | 0 | 1 |
 
 **test_any_sword** (rc=0, 289 s)
 ```
@@ -133,7 +135,18 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 EVENING IN THE HALL: 16/16 passed
 ```
 
+**test_every_aim_has_a_place** (rc=1, 201 s)
+```
+FAIL AP1 23 tasks, each with its mark or its reason  [{ "relieve_shortage | The Empty Sacks of Fenothas": ["Grain for Fenothas: buy grain at the market, and give it to the carters at the tithe granary, or bring it yourself: that is worth more.", 5] }]
+FAIL AP3 an aim out of town says where  [{ "errand | Fifty-Nine or Sixty": "Ask Wendel how old he is, for the levy roll. Then tell Rowan what to write." }]
+SUMMARY 1/3
+```
+
 **test_first_descent** (rc=0, 50 s)
+```
+```
+
+**test_first_page** (rc=0, 48 s)
 ```
 ```
 
