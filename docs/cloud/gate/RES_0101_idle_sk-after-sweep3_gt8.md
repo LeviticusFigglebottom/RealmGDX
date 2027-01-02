@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (FINAL, 05:55 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (FINAL, 07:27 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -423,4 +423,12 @@ The third part of GT8's idle work on SK's join 070e4a28, behind every request. P
 **test_story_play_faith RED in one row, P2 "the line ends as it was played": it ends well, by another ending, because he is out of money.** The path "truth" wants the saint unmasked or taken in by the old priest. For the second he must help with the soup at the third step, which costs 20 coppers; his purse holds 3, so the row is not offered, he takes `find`, and at the granary only church, chains and doors are left: "The New Church". Everything else is green to the end (P0 to P11). Why he is poor: the Faith's first lead stands on the map on **day 25** here, on day 12 on MQ's 4e459ee3 (green, 1 January), and he sleeps at the Flagon every night until then. Cure for the test: give him a purse, or let "church" count when `soup` was not to be had. For MQ to look at: is it meant that a great line comes only after three and a half weeks when the first line is left lying?
 
 **test_w_fix_luxury_live: stopped by the clock (2700 s), with L2, L3 and L4 red; green on the named head 66d7fd8655 (859 s). Not explained yet, and not steady.** L2 and L3: the line of the trip to Halungard was not on the card he read at the waystone; L4: on the first day nothing was bought there, on the second and third the prices rise as they should (83, 98; 120, 139, 157). L1, L5, L6 and L7 are green, L8 and L9 were not reached. A second run, as far as L3 and with the card printed: both green; the bridge-warden steps up first (4 coppers), is paid, and the second press brings the trips. So what stood there in the first run is not known; a whole run with every card printed and a longer clock is queued behind part 4. The time: each look round a town takes 185 to 229 s here beside another game.
+
+**test_w_fix_luxury_live, the whole run, 07:20 UTC, 2 January (every card printed, 5400 s allowed): 3056 s, L4 and L9 red, the rest green, L8 too.** 
+- L2, L3: green now, and green in the run before; red only in the first run. What stood at the waystone then was not seen.
+- L4: no fault of the stall. On the first day Halungard asks 84 for a luxury and Belorgard pays 59, so the test's trader rightly buys none, and the row wants a purchase on that day. On days 2 and 3 he buys and each costs more than the one before (83, 98; 120, 139, 157). On the named head the first day's price at home was 138. Cure for the test: judge L4 on the first day on which he buys.
+- L9: here the best good to carry is luxury (63 here, 113 there), on the head it was meat & fish. No stall gave him any at eight in the morning. In the three days' run the test waits up to four hours for a keeper, in L9 it does not. That this is why he got none is my reading, not seen.
+- The time: 3056 s against 859 on the head. The two looks round the towns took 246 and 169 s here and 97 and 93 there, on a box with another game beside both; the rest of the difference was not looked into. With CI's own limit this suite will not end on the join.
+
+**Part 3 is through: 40 suites, each red with its note above.**
 
