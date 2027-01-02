@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 32 to come, 16:46 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 31 to come, 16:48 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -22,6 +22,7 @@
 | test_one_money_word | **FAIL** | 1 | 47 | 0 | 0 |
 | test_optics_integrated | PASS | 0 | 65 | 0 | 0 |
 | test_overhaul_p3_pbr_foliage | PASS | 0 | 1 | 0 | 1 |
+| test_own_life_unasked | **FAIL** | 1 | 233 | 0 | 0 |
 
 **test_keys_come_back** (rc=0, 238 s)
 ```
@@ -123,6 +124,21 @@ ONE MONEY WORD: 1 failed
 **test_overhaul_p3_pbr_foliage** (rc=0, 1 s)
 ```
 === PHASE 3 SUMMARY: 34 passed, 0 failed (448 ms) -> PASS ===
+```
+
+**test_own_life_unasked** (rc=1, 233 s)
+```
+CHECK FAIL OU2 nobody of the first line calls to him { "marta_quillfeather opens": [{ "who": -1057090827, "text": "Emeric, my liege, of your own court.", "kind": "scene" }, { "who": -1057090827, "text": "The treasury of the Empire of Osuric stands at 52476, and your own purse at 4000 coppers. Orchard End is dry. Bramble is at Harrow\'s Stable, and there\'s an iron rapier and a heater shield by your bed.", "kind": "scene" }, { "who": -1057090827, "text": "The sworn of the Empire of Osuric speak well of you, when they think nobody carries it.", "kind": "scene" }, { "who": -1057090827, "text": "The square has one thing in its mouth this morning, my liege. It is nailed over the plate of the column, for all to read. Those who can read have gone quiet. Ask Goodman Tull, on the green. They\'ll give it 3 days, no more.", "kind": "scene" }] }
+TEST take_over_anyone FAIL (7 checks, 1 failed)
+(tail)
+CHECK ok   a journey as somebody of the town (rule) { "id": 72057594037928230, "name": "Fulk of Ashorford", "role": "ruler", "role_word": "ruler", "age": 34, "leanings": "loyal", "office": 0, "spouse": 130076831960091218, "sex": "m", "station": "rule" }
+CHECK ok   OU1 no road, no card, no aim (New Journey's road: ) ["waiting", "", "", [], []]
+CHECK FAIL OU2 nobody of the first line calls to him { "marta_quillfeather opens": [{ "who": -1057090827, "text": "Emeric, my liege, of your own court.", "kind": "scene" }, { "who": -1057090827, "text": "The treasury of the Empire of Osuric stands at 52476, and your own purse at 4000 coppers. Orchar
+CHECK ok   OU3 her usual talk, and one row to ask what ails her [["scene:keep:ways_marta", "scene:keep:wilkin_neighbour", "matters:claim", "errand:ask", "topic:rumours", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:prices", "topic:reasons", "topic:town", "fla
+CHECK ok   OU3 asked, she tells it, and he may say that he goes [["scene:row:who", "scene:row:bed", "farewell"], { "at_flagon": 1, "heard": 1, "spoke": 1, "yes": 1 }, "active", "Ask Ser Aldric about the crag."]
+CHECK ok   OU4 the open world: she calls to no newcomer either { "wilkin": true }
+CHECK ok   OU4 planted: on the guided road she calls to a stranger, and never to a neighbour [{ "marta_quillfeather": true, "wilkin": true }, false]
+TEST take_over_anyone FAIL (7 checks, 1 failed)
 ```
 
 **Taken by GT8, 15:54 UTC: test_keys_come_back, test_map_country, test_map_truth, test_n_family_unit, test_n_hound_e2e, test_n_household, test_n_household_e2e, test_n_household_home_e2e, test_n_light_hours, test_n_time_e2e, test_n_wish_house_e2e, test_n_wishes, test_n_wishes_e2e, test_no_read_back, test_noble_dynasties_integrated, test_notables_integrated, test_one_money_word, test_optics_integrated, test_overhaul_p3_pbr_foliage, test_own_life_unasked, test_pack_preset_off_e2e, test_pack_story_play, test_pageant_fireworks_integrated, test_papermill_vellum_integrated, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_plot_warned, test_polder_dykes_integrated, test_post_m14_world_systems, test_post_roads_integrated, test_presenter, test_qa_first_hour_and_save_fuzz_bot, test_r104_materials, test_realm_agrarian_hub, test_realm_artisans_hub, test_realm_civic_martial_hub, test_realm_court_spectacle_hub, test_realm_enterprise_hub, test_region_landforms, test_region_lands, test_region_line, test_region_site_out, test_region_stream_cost, test_region_valley_build, test_story_play_war, test_town_remembers.** What is not named here is free.
