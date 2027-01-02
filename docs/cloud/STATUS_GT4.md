@@ -843,3 +843,4 @@ Until whoever waits for him has spoken, the game makes their whole opening page 
 
 ### 2 January, 05:50 UTC, for Y and the lead: the moments' crash, cured and tried
 What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands_c ends the engine, signal 11) also comes by a plain load of a save from another country (test_region_switch). Cure, eight lines on 070e4a28: `claude/cloud-gt4-moments` 38aa8a1668; the three suites concerned are green with it. So there are now three small branches of mine to take or leave: `claude/cloud-gt4-first-words` 49383b25fe (slow chosen lives), `claude/cloud-gt4-moments` 38aa8a1668 (this), `claude/cloud-gt4-2b-cures` 63c80351bd (the story after a death; GL0).
+- heartbeat 2027-01-02 06:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 4,0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 5; 23 waiting)
