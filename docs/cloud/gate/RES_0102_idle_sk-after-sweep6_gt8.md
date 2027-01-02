@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 19 to come, 15:10 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 19 to come, 15:11 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -432,4 +432,6 @@ Both trees write some 2000 lines "ERROR: Condition det == 0 is true, affine_inve
 **test_person_foe RED in one row of 17, PF8 "the queen's chain and rope hang from her fists", "hook 0.90: not in the fist", steady (two runs); green on the named head: the test's.** 38878f31a8 (30 December, "the coil in the left, whirled and thrown with the right, out of the open hand"; in this join, not in the head) opens her right hand after the throw on purpose, and the row still asks for the rope in both fists at 0.90. GT11 saw the same numbers on 5b45e3f8. Cure (read, not run): at hook 0.9 ask for the left fist alone, as the row does for the chain.
 
 **test_sk_perks_felt RED in one row of 8, PF1: known, the test's (STATUS_SK, point 2).** The wall it finds first (2.23 m) everybody climbs now, the perk shows in time and wind: here 50 ticks and no wind with it, 88 and 6.1 without. SK wants the test to look for a wall he cannot climb without the perk. (The suite does not exist on the named head.)
+
+**test_sk_teachers_live RED in two rows of 11, TL2 and TL6, for Marta and her charm alone: known, the test's.** The same two rows as on PEOPLE's tree of 1 January; the cause and the cure, proved there, stand in RES_0101_071721_people-five-b-p4_gt8 (one press of `menu:more` is missing in `_ask`: her lesson stands on the second page of questions). The cure is not in this join. Not run anew here with it.
 
