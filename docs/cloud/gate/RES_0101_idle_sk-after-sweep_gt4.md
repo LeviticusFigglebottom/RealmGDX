@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 02:18 UTC, 31 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 02:19 UTC, 30 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 126 pass, 25 not green; SCRIPT ERROR 773
+- 126 pass, 26 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -191,6 +191,7 @@
 | test_we_sight | - | PASS | 46 | 3.7 | 0 | - | 070e4a28 |
 | probe: we_shelter, spot by spot | kinds=oracle_cave,tor,spore_shrine,peat_cuttings,glass_garden,slot_canyon table | RED (exit 1) | 68 | 3.6 | 0 | - | 070e4a28 |
 | test_we_snow_seen | - | PASS | 200 | 5.4 | 0 | - | 070e4a28 |
+| probe: we_shelter, what hangs there | kinds=oracle_cave,tor,slot_canyon,frozen_ship,waterfall_grotto,glass_garden table | RED (exit 1) | 72 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -470,4 +471,85 @@ probe: we_shelter, spot by spot, the failing lines:
 FAIL SH3 body and world agree at the dry spots  [[420, ["oracle_cave/3: 9 of 28", "oracle_cave/11: 13 of 40", "oracle_cave/27: 8 of 40", "tor/3: 3 of 14", "tor/11: 3 of 18", "tor/27: 4 of 15", "spore_shrine/3: 14 of 40", "spore_shrine/11: 11 of 40", "spore_shrine/27: 5 of 40", "peat_cuttings/3: 5 of 13", "peat_cuttings/11: 4 of 15", "peat_cuttings/27: 2 of 15", "glass_garden/3: 2 of 8", "glass_garden/11: 3 of 12", "glass_garden/27: 3 of 4", "slot_canyon/3: 11 of 22", "slot_canyon/11: 6 of 25", "slot_canyon/27: 15 of 31"]]]
 ```
 
-To come: test_wide_bodies, test_wide_journey, test_wild_country_data, test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour, probe: test_plot_won in world 23, probe: we_shelter, what hangs there
+probe: we_shelter, what hangs there, the failing lines:
+```
+FAIL SH3 body and world agree at the dry spots  [[273, ["oracle_cave/3: 9 of 28", "oracle_cave/11: 13 of 40", "oracle_cave/27: 8 of 40", "tor/3: 3 of 14", "tor/11: 3 of 18", "tor/27: 4 of 15", "slot_canyon/3: 11 of 22", "slot_canyon/11: 6 of 25", "slot_canyon/27: 15 of 31", "frozen_ship/11: 2 of 4", "waterfall_grotto/11: 3 of 3", "glass_garden/3: 2 of 8", "glass_garden/11: 3 of 12", "glass_garden/27: 3 of 4"]]]
+```
+
+probe: we_shelter, what hangs there, the lines asked for:
+```
+PROBE oracle_cave/3 at (0.75, 0.175, -1.25): first from his knees up / first from the sky down, * open over his head: ["2.55/2.83", "-/-*", "1.93/2.91", "-/-*", "2.39/3.00"]
+PROBE oracle_cave/3 at (0.75, 0.175, -2.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "2.55/2.95", "1.96/2.49", "2.46/2.91", "-/-*"]
+PROBE oracle_cave/3 at (2.75, 0.175, -3.75): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "2.46/3.28", "2.53/3.20", "-/-*"]
+PROBE oracle_cave/3 at (1.25, 0.175, -5.25): first from his knees up / first from the sky down, * open over his head: ["2.51/2.66", "-/-*", "1.86/3.01", "2.11/2.87", "-/-*"]
+PROBE oracle_cave/3 at (2.25, 0.175, -4.25): first from his knees up / first from the sky down, * open over his head: ["2.63/2.97", "-/-*", "2.23/3.15", "2.39/3.31", "-/-*"]
+PROBE oracle_cave/3 at (3.25, 0.175, -3.75): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "2.57/2.90", "-/-*"]
+PROBE oracle_cave/3 at (1.75, 0.175, -4.75): first from his knees up / first from the sky down, * open over his head: ["2.83/2.95", "-/-*", "2.17/2.82", "2.22/2.95", "-/-*"]
+PROBE oracle_cave/3 at (4.25, 0.175, -4.75): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "-/-*", "3.08/-"]
+PROBE oracle_cave/3 at (1.75, 0.175, -8.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/0.20*", "2.08/2.82", "-/-*", "-/-*"]
+PROBE oracle_cave/11 at (-0.25, 0.175, -1.75): first from his knees up / first from the sky down, * open over his head: ["-/0.28*", "-/0.05*", "1.53/1.53*", "-/0.26*", "-/0.29*"]
+PROBE oracle_cave/11 at (-0.25, 0.175, -2.25): first from his knees up / first from the sky down, * open over his head: ["-/0.30*", "-/0.05*", "3.11/3.11", "-/0.28*", "2.27/3.35"]
+PROBE oracle_cave/11 at (0.25, 0.175, -2.75): first from his knees up / first from the sky down, * open over his head: ["-/0.08*", "-/0.04*", "2.33/3.39", "-/0.04*", "2.28/3.57"]
+PROBE oracle_cave/11 at (0.75, 0.175, -3.25): first from his knees up / first from the sky down, * open over his head: ["2.58/3.43", "-/0.04*", "2.21/3.86", "-/0.04*", "2.18/4.22"]
+PROBE oracle_cave/11 at (3.75, 0.175, -4.25): first from his knees up / first from the sky down, * open over his head: ["-/0.04*", "-/0.06*", "-/0.03*", "2.26/3.14", "-/0.02*"]
+PROBE oracle_cave/11 at (0.25, 0.175, -1.75): first from his knees up / first from the sky down, * open over his head: ["-/0.03*", "-/0.03*", "-/0.13*", "-/0.03*", "-/0.03*"]
+PROBE oracle_cave/11 at (2.25, 0.175, -4.25): first from his knees up / first from the sky down, * open over his head: ["-/0.01*", "2.87/3.31", "2.83/3.53", "2.72/3.44", "-/0.00*"]
+PROBE oracle_cave/11 at (2.25, 0.175, -4.75): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/0.01*", "-/0.01*", "3.47/3.68"]
+PROBE oracle_cave/11 at (3.25, 0.175, -4.25): first from his knees up / first from the sky down, * open over his head: ["2.81/3.29", "-/0.03*", "2.84/3.29", "2.47/3.40", "-/0.01*"]
+PROBE oracle_cave/11 at (2.75, 0.175, -4.75): first from his knees up / first from the sky down, * open over his head: ["3.83/3.95", "-/0.00*", "-/-*", "3.30/3.30", "3.40/3.64"]
+PROBE oracle_cave/11 at (3.25, 0.175, -4.75): first from his knees up / first from the sky down, * open over his head: ["-/0.01*", "-/0.01*", "3.30/3.36", "-/0.02*", "-/-*"]
+PROBE oracle_cave/11 at (3.25, 0.175, -5.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.08/3.20", "3.45/3.67", "-/-*", "-/-*"]
+PROBE oracle_cave/27 at (-0.75, 0.175, -1.75): first from his knees up / first from the sky down, * open over his head: ["2.47/2.78", "-/0.05*", "2.90/2.90", "-/0.26*", "2.19/3.45"]
+PROBE oracle_cave/27 at (0.75, 0.175, -1.75): first from his knees up / first from the sky down, * open over his head: ["-/0.19*", "0.62/2.83", "-/0.04*", "-/0.23*", "2.61/3.45"]
+PROBE tor/3 at (4.5, 0.05, 6.0): first from his knees up / first from the sky down, * open over his head: ["2.10/2.39", "-/-*", "2.09/2.41", "-/-*", "2.04/2.54"]
+PROBE tor/3 at (3.5, 0.05, 4.5): first from his knees up / first from the sky down, * open over his head: ["2.06/2.49", "2.03/2.55", "-/-*", "2.04/2.54", "-/-*"]
+PROBE tor/11 at (-3.5, 0.05, 4.5): first from his knees up / first from the sky down, * open over his head: ["2.10/2.38", "-/-*", "2.06/2.49", "2.06/2.47", "-/-*"]
+PROBE tor/11 at (-5.0, 0.05, 6.0): first from his knees up / first from the sky down, * open over his head: ["2.10/2.38", "2.08/2.43", "-/-*", "-/-*", "2.03/2.53"]
+PROBE tor/27 at (-3.5, 0.05, 4.5): first from his knees up / first from the sky down, * open over his head: ["2.10/2.39", "-/-*", "2.05/2.51", "2.06/2.46", "-/-*"]
+PROBE tor/27 at (-4.5, 0.05, 6.0): first from his knees up / first from the sky down, * open over his head: ["2.09/2.40", "2.06/2.44", "-/-*", "-/-*", "2.03/2.54"]
+PROBE slot_canyon/3 at (3.25, 0.05, -0.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "5.01/5.95", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (3.25, 0.05, -1.125): first from his knees up / first from the sky down, * open over his head: ["6.45/6.45", "5.22/6.45", "-/-*", "-/-*", "6.45/6.45"]
+PROBE slot_canyon/3 at (3.25, 0.05, -0.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "4.79/5.81", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (2.75, 0.05, -2.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "3.16/5.13", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (0.25, 0.05, 2.875): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "3.48/3.48", "-/-*", "3.46/3.46"]
+PROBE slot_canyon/3 at (3.25, 0.05, 0.375): first from his knees up / first from the sky down, * open over his head: ["-/-*", "4.66/5.77", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (2.75, 0.05, -3.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "3.41/5.17", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (2.75, 0.05, -3.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "6.47/6.92", "3.74/5.09", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (2.75, 0.05, -4.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "6.38/7.03", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/3 at (0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["3.87/4.15", "2.32/4.04", "-/-*", "-/-*", "3.19/5.32"]
+PROBE slot_canyon/3 at (-0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.81/4.10", "-/-*", "-/-*", "4.07/5.20"]
+PROBE slot_canyon/11 at (-1.75, 0.05, -4.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "4.45/4.45", "-/-*", "4.45/4.45", "-/-*"]
+PROBE slot_canyon/11 at (-0.25, 0.05, 5.375): first from his knees up / first from the sky down, * open over his head: ["-/-*", "5.70/6.34", "3.34/3.81", "-/-*", "-/-*"]
+PROBE slot_canyon/11 at (-0.25, 0.05, 5.875): first from his knees up / first from the sky down, * open over his head: ["3.26/4.45", "2.70/6.13", "3.05/3.85", "-/-*", "-/-*"]
+PROBE slot_canyon/11 at (0.25, 0.05, 7.375): first from his knees up / first from the sky down, * open over his head: ["5.59/6.15", "4.95/6.66", "-/-*", "-/-*", "5.52/6.35"]
+PROBE slot_canyon/11 at (0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["-/-*", "5.15/6.57", "-/-*", "-/-*", "5.62/6.05"]
+PROBE slot_canyon/11 at (-0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["3.95/4.07", "-/-*", "2.20/4.08", "-/-*", "3.95/3.95"]
+PROBE slot_canyon/27 at (-0.25, 0.05, 6.875): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (0.25, 0.05, 6.875): first from his knees up / first from the sky down, * open over his head: ["4.07/4.20", "3.03/4.20", "-/-*", "4.07/4.20", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -6.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.28/4.16", "5.09/6.72", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -6.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.26/4.25", "5.31/6.55", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (0.25, 0.05, 7.375): first from his knees up / first from the sky down, * open over his head: ["4.07/4.20", "2.67/4.20", "-/-*", "-/-*", "4.07/4.20"]
+PROBE slot_canyon/27 at (-0.25, 0.05, 7.375): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "3.20/3.84", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -7.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.28/4.28", "5.65/6.95", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -7.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.40/4.29", "6.82/6.95", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -8.125): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.76/4.19", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-2.75, 0.05, -8.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.20/4.52", "-/-*", "3.53/4.54", "-/-*"]
+PROBE slot_canyon/27 at (-3.25, 0.05, -8.625): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["3.70/3.95", "2.51/3.71", "3.62/3.87", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-0.25, 0.05, 7.875): first from his knees up / first from the sky down, * open over his head: ["3.58/3.84", "3.66/3.92", "3.50/3.76", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (0.25, 0.05, 8.375): first from his knees up / first from the sky down, * open over his head: ["-/-*", "2.57/3.68", "-/-*", "-/-*", "-/-*"]
+PROBE slot_canyon/27 at (-0.25, 0.05, 8.375): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "-/-*", "-/-*"]
+PROBE frozen_ship/11 at (-10.25, 0.05, -3.75): first from his knees up / first from the sky down, * open over his head: ["3.45/4.10", "2.53/2.53", "-/-*", "2.40/3.00", "-/-*"]
+PROBE frozen_ship/11 at (11.25, 0.05, -2.75): first from his knees up / first from the sky down, * open over his head: ["-/-*", "3.93/3.93", "2.21/2.69", "-/-*", "3.89/3.89"]
+PROBE waterfall_grotto/11 at (0.25, 0.675, -3.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "1.80/2.40", "-/-*", "-/-*", "0.45/2.52"]
+PROBE waterfall_grotto/11 at (-0.25, 0.675, -3.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "2.20/-", "0.57/0.57*"]
+PROBE waterfall_grotto/11 at (-0.75, 0.675, -3.25): first from his knees up / first from the sky down, * open over his head: ["-/-*", "-/-*", "-/-*", "-/-*", "0.45/0.58*"]
+PROBE glass_garden/3 at (-0.75, 0.05, -1.25): first from his knees up / first from the sky down, * open over his head: ["4.09/4.17", "-/-*", "3.54/3.69", "4.16/4.31", "-/-*"]
+PROBE glass_garden/3 at (-0.25, 0.05, -0.25): first from his knees up / first from the sky down, * open over his head: ["4.67/4.74", "-/-*", "4.35/4.45", "-/-*", "4.73/4.88"]
+PROBE glass_garden/11 at (-1.75, 0.05, -1.25): first from his knees up / first from the sky down, * open over his head: ["6.08/6.14", "-/-*", "5.63/5.73", "6.15/6.29", "-/-*"]
+PROBE glass_garden/27 at (0.25, 0.05, 0.25): first from his knees up / first from the sky down, * open over his head: ["3.97/4.03", "3.60/3.70", "-/-*", "4.05/4.19", "-/0.07*"]
+PROBE glass_garden/27 at (0.75, 0.05, -0.75): first from his knees up / first from the sky down, * open over his head: ["3.49/3.56", "3.14/3.29", "-/-*", "3.50/3.55", "-/-*"]
+PROBE glass_garden/27 at (-0.25, 0.05, 0.75): first from his knees up / first from the sky down, * open over his head: ["4.46/4.58", "4.20/4.34", "4.65/4.74", "-/-*", "-/-*"]
+```
+
+To come: test_wide_bodies, test_wide_journey, test_wild_country_data, test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour, probe: test_plot_won in world 23
