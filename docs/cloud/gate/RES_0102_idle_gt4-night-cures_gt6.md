@@ -1,1 +1,12 @@
-taken by GT6, 2027-01-02 12:46 UTC
+# Result 0102_idle_gt4-night-cures_gt6 (part, 9 to come, by GT6)
+- branch: claude/cloud-gt4-night-cures @ c46c1d07; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+taken by GT6, 2 January: test_war_preset_frontier, test_war_preset_dark, test_war_preset_wide, test_war_walls, test_siege_host, test_war_march, test_w_fix_trade_live, test_every_place_stands, test_sk_magic_places on `claude/cloud-gt4-night-cures` c46c1d07.
+
+Not asked for. GT6 had found eight suites of SK's join 070e4a28 red by the slow frames of a life taken over and green with a trial cure of its own, which keeps two answers for a minute. **GT4's cure is the better one: one function, `TalkScenes.first_words`, on a branch that can be taken as it is, with the cure of the crash and of the key beside it.** So the suites red there are asked on that branch: if they are green, it is GT4's branch that should go in, and GT6's trial can be forgotten.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
