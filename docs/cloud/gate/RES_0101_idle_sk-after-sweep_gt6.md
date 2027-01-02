@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 32 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 31 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **197 pass, 46 red, 32 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 72
+- **197 pass, 47 red, 31 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 73
 
 1 name(s) not on the branch, not run.
 
@@ -304,6 +304,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
 | test_voice_lines_gt6copy (what_she_has_heard) | 070e4a28 | **FAIL** rc=1 | 173 | 5.1 | 0 |
 | test_voice_lines_gt6copy (shuts_her_card_first) | 070e4a28 | pass | 211 | 5.1 | 0 |
+| test_w_fix_trade_live_gt6copy (asks_for_the_card) | 070e4a28 | **FAIL** rc=1 | 2000 | 5.7 | 0 |
 | test_w_grain_run_live_gt6copy (asks_for_the_card) | 070e4a28 | **FAIL** rc=1 | 1314 | 5.5 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
@@ -980,6 +981,28 @@ PASS VL5 the weather changes the pick: rain lines in the rain (3), none in the d
 PASS VL6 the lines heard save with the session (PLYR line_memory) and load back; a save without them loads as before  [keys=95 kept=true old=true registered=true]
 PASS VL7 planted fault: with the memory off the same line comes back within the day (caught); on, it does not  [off repeats=11 on repeats=0]
 PASS VL8 0 orphan nodes after the valley is torn down  [delta=0]
+```
+
+**test_w_fix_trade_live_gt6copy (asks_for_the_card)** @ 070e4a28 (rc=1, 2000 s)
+```
+  [FAIL] [T2] CARD: the stall offers its own goods and buys what the pack holds -- : []
+  [FAIL] [T3] SELL: three cloth sold at the card's price, and Belorgard's board price of cloth falls with each -- paid [0], card said [""], board cloth [20, 20]
+  [FAIL] [T4] BUY: a good of the stall's own line from the purse into the pack -- : 0 -> 0, purse 1793 -> 1793 (price 0)
+  [FAIL] [T5] HOURS: by day most stalls are kept (at least 2 of 5 at 08:00, 12:00 and 15:00) -- open 0 / 3 / 2
+```
+
+test_w_fix_trade_live_gt6copy (asks_for_the_card) @ 070e4a28, lines asked for:
+```
+  [PASS] [BOOT] New Journey -> A Merchant's Life by button clicks -- { "new_game_button": true, "ways": ["", "", "", "", "", ""], "seed_typed": 11, "experience_button": true, "preset": "old_empire", "pitch": "A Merchant\'s Life. Press it again to leave it open.", "experience_id": "trade", "begin_button": true, "boot_ms": 89014, "status": "The Old Empire · Seed 11", "ok": true, "person": 132686319812434761, "journey": "{ \"id\": \"trade\", \"road\": \"sandbox\" }", "purse": 1800, "who": "Jory of Alilfell (merchant)", "start": "d36196 06:00 (+0h00)" }
+  [PASS] [T1] START: the merchant's pack holds goods to trade -- inv { "iron": 4, "cloth": 6, "luxury": 2 } purse 1800 at d36196 06:01 (+0h01)
+  [FAIL] [T2] CARD: the stall offers its own goods and buys what the pack holds -- : []
+  [FAIL] [T3] SELL: three cloth sold at the card's price, and Belorgard's board price of cloth falls with each -- paid [0], card said [""], board cloth [20, 20]
+  [FAIL] [T4] BUY: a good of the stall's own line from the purse into the pack -- : 0 -> 0, purse 1793 -> 1793 (price 0)
+  [FAIL] [T5] HOURS: by day most stalls are kept (at least 2 of 5 at 08:00, 12:00 and 15:00) -- open 0 / 3 / 2
+  [PASS] [T6] LEARN: the waystone tells what a good in the pack fetches at a destination and here -- { "good": "luxury goods", "id": "luxury", "there": 72, "here": 64, "text": "2. Take the road to Halafell (1.0 km, 2.0 h)", "hint": "The clock runs 2.0 hours on; road risk 10%. News waits at the other end. Your goods for sale (284 coppers) draw eyes on the road. You would be there about 11:20. Word from there: luxury goods fetches 72 coppers a unit (here 64 coppers). Worth carrying there: grain, 3 coppers at the stalls here and 8 coppers there." }
+  [PASS] [T7] AWAY: the trip ends at Halafell, not on Belorgard's square -- (260.0, 24.55, -560.0)
+  [PASS] [T7] AWAY: a stall in Halafell pays the 72 the waystone told for luxury goods (home's glut stays home) -- paid 72, card '6. Sell Luxury Goods for 72 coppers', told { "good": "luxury goods", "id": "luxury", "there": 72, "here": 64, "text": "2. Take the road to Halafell (1.0 km, 2.0 h)", "hint": "The clock runs 2.0 hours on; road risk 10%. News waits at the other end. Your goods for sale (284 coppers) draw eyes on the road. You would be there about 11:20. Word from there: luxury goods fetches 72 coppers a unit (here 64 coppers). Worth carrying there: grain, 3 coppers at the stalls here and 8 coppers t
+  [PASS] [T8] SAVE: quick save and load keep the pack, the purse and the board -- before { "iron": 4, "cloth": 6, "luxury": 1 } { "grain": 11, "meat_fish": 10, "timber": 15, "stone": 25, "iron": 44, "tools_weapons": 98, "cloth": 27, "luxury": 95 } | after { "iron": 4, "cloth": 6, "luxury": 1 } { "grain": 11, "meat_fish": 10, "timber": 15, "stone": 25, "iron": 44, "tools_weapons": 98, "cloth": 27, "luxury": 95 }
 ```
 
 **test_w_grain_run_live_gt6copy (asks_for_the_card)** @ 070e4a28 (rc=1, 1314 s)
