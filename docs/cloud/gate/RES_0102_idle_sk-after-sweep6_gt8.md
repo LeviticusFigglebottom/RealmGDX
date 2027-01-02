@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 42 to come, 13:55 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 42 to come, 13:58 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -242,4 +242,6 @@ Why both were green on c3bf45a3 was not looked for; a shortage abroad or Wendel'
 - EMBASSY, four rows: **the heir comes in between.** The ruler is a life taken over, and `own_life_caller` ("Thora, my liege. I come after you, so I get up early.") walks up to him and opens a talk by himself just as the envoy arrives. "Hear the envoy" still stands on the screen, the world offers nothing any more, and no key reaches the envoy until that talk is shut. In a copy that shuts it: green, 6 of 6. So every test that plays a life taken over and waits for somebody wants to hear or shut the caller first. He came after 224 days of the Chronicle that the test had run through, so he was still waiting then.
   For PEOPLE or X to look at: for a moment the prompt of the envoy stays on the screen while a talk is open over it.
 - FRIEND (three rows) and MUSTER (one): nobody is left to attack the friend. In the world the test finds three realms are alive: his own, the friend's, and the Free City of Yruven, which has a pact with him; `foe` is 0. The world is another than it was; the test should look for one with a fourth realm (`WW.crown_where`), as GT6 says of test_war_brought's CALL.
+
+**test_inn_town RED at its first row, IT1: the test's.** It goes in at the Flagon's old door to the inn that is a scene of its own; a new journey has the hall in the town itself, and that door says nothing. With `REALM_ROOMS=0` (the first rooms, as an older journey keeps them) it is green, 8 of 8 (163 s), and IT2, red on every page since 29 December, is green with it. So the suite still watches what older saves have, and wants that line in its head.
 
