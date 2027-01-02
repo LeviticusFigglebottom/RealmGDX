@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 2 to come, 01:15 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 01:16 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,6 +16,7 @@
 | test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
 | test_old_deeds_live | **FAIL** | 1 | 140 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
+| test_playable_wave5_integrated | PASS | 0 | 187 | 0 | 3 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
@@ -318,6 +319,16 @@ SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 
   [FAIL] PD2 with it an abandoned mine may be one: [""]
   [FAIL] DK1 the region places a site of a kind looked for (-, -, slot -1)
 SUMMARY: 3/5 PASS, 2 FAIL
+```
+
+**test_playable_wave5_integrated** (rc=0, 187 s)
+```
+  [PASS] W5-25 All 14 Craftworks & Arts pillar subsystems execute live via `pillar <id>` with valid state_hash — passed=14/14 failed=[]
+  [PASS] W5-26 First 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-27 Remaining 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-28 All 12 Wayfaring, Seas & Spectacle pillar subsystems execute live via `pillar <id>` — passed=12/12 failed=[]
+  [PASS] W5-29 All 18 Wave 3/4 Institutions & Living-World subsystems execute live via `pillar <id>` — passed=18/18 failed=[]
+=== Wave 5 Summary: 36 passed, 0 failed (orphan_delta=0, codex=945, subsystems=79) ===
 ```
 
 **test_town_election_day** (rc=1, 197 s)
