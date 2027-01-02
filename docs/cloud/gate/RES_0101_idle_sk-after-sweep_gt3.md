@@ -1,7 +1,9 @@
-# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 11:58 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 2 to come, 12:13 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**FINAL for GT3, 2 January, 12:00 UTC: 559 suites, 482 GREEN at the first verdict; every red is explained below.** (The javelin is still being bisected.)
+**Still GT3's, running or waiting: test_fauna_life.on_66d7fd8655, test_said_gestures.on_66d7fd8655.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**FINAL for GT3, 2 January, 12:00 UTC: 559 suites, 482 GREEN at the first verdict; every red is explained below.**
 
 ## In short (GT3's part; each is told whole further down)
 
@@ -18,7 +20,7 @@
 **Mends that are not in the tip (Z):** NATURE's field walls where their collision is, 2e5b5608d5 (field_wall); ROOMS' d139848cf4 of 29 December (rooms_kinds_1, _2).
 
 **In preview 2b too (red on 66d7fd8655 as well), a player can meet it:**
-- WEAPONS: with the javelin drawn, level or upwards, his own body covers the target (aim_clear; being bisected).
+- WEAPONS: with the javelin drawn, level or upwards, his own body covers the target, since f86e951499 (aim_clear).
 - DUNGEONS: a skeleton on the brink does nothing to him in the water, since bb2f7dfaf9 (barrow_no_standstill); or the test picks another skeleton.
 - W, CT: a few doors give "Trade with ..." and not the house's own card (town_near_places).
 - SK: nobody speaks of his rotted hand face to face (sk_magic_marks). X, T: Vespera never joins (life_friends). QUESTS: one of two hints of the first line is not told (orientation_card_moves_on).
@@ -237,7 +239,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 - four rows, `identity.blank_pack_*`: **the game has outgrown a limit of the mods.** data/packs/registries.json:6 allows a pack 1024 data files; the game has 1185 open ones now, so the test's pack that lies over all of them is refused ("more than 1024 data files"). On 66d7fd8655 it is so too, with 1047 files. No mod of ordinary size meets it. Raise the limit, or let the test lay fewer.
 - `cache.no_pack_still_hits_the_shipped_files`: for the default inn no shipped cache is found (inn=''), so that room would be built anew where it is asked for. This one is the batch after's: on 66d7fd8655 it is green (569 of 573). The name of every shipped cache (17 craft, and dungeon, field, terrain) holds the key of the generators' data (shipped_cache: file_name), so on this tip ALL of them miss, and everything is made anew at the first start. They are always baked on a batch's last head (9826e72a17 for the one before), so this is the reminder and not a fault: **bake them before the next preview.**
 
-**test_aim_clear RED in four rows (47 of 51) on this tip AND on 66d7fd8655, so in preview 2b, for WEAPONS/MOTION:** with the javelin drawn at somebody 15 m off, level or 15 degrees up, his own body stands before the target, at full draw (AC1) and in 41 of 41 looks until the throw is there (AC2); the crosshair itself is right (0.0 degrees). Downwards it is clear. Green on 32988dd258 (30 December). GT3 bisects the 192 commits between.
+**test_aim_clear RED in four rows (47 of 51) on this tip AND on 66d7fd8655, so in preview 2b, for WEAPONS/MOTION:** with the javelin drawn at somebody 15 m off, level or 15 degrees up, his own body stands before the target, at full draw (AC1) and in 41 of 41 looks until the throw is there (AC2); the crosshair itself is right (0.0 degrees). Downwards it is clear. Green on 32988dd258 (30 December). **Where it came in, by nine runs over the 192 commits between: f86e951499 (30 December, "Batch 11: CREATURES' beasts", 3a7d33c097).** On 700c24c30f, the commit before it, the javelin is clear in every direction. That join brought the lens for big foes and with it HeroFraming ("the whole man with ground under his feet, his head about the middle"), which player_controller.gd:2132 leaves out only where the profile is `aim`. Read, not proved: if the drawn javelin does not count as `aim` there, the new framing lifts him into the line to his mark.
 
 **test_backlog_pois_integrated RED in P9 alone (36 of 37): old,** red on 86ae5988, 75c42e4c and 32988dd2 as well: the lint for var_to_bytes finds it in a test script of the same folder, test_dg_bodies_steep.gd:49.
 
