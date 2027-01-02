@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 17 to come, 09:51 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 17 to come, 09:54 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -277,4 +277,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 **test_town_every_house RED in two rows, EHa2 and EHa4, both in Draamere (seed 3); the other places green. Not run on the head** (1774 s here).
 - EHa2: at the door of the Sahani Bequest (library) the key is "Trade with Sahani Karo-piko", the keeper's own trade, and the house's card did not come, one door of 47; at another hour that day the same house was used (15:41). It looks like the kind I measured on 30 December (RES_1230_idle_z-r29-full_gt8, a stall before a door in Keliawyn), but I have not measured it here.
 - EHa4: the bakery (04 to 14) and the cooper (07 to 18) were never used though open for part of the time he walked about. Not looked into.
+
+**test_town_market_day RED in MD3 and MD4a (the rest not reached): the test's, the same silent door of Belorgard's inn.** It reads at the inn who comes to the market. With `TownLife.planted = "two_bars"` it is green, 12 of 12 (189 s). Better: ask at the Flagon's bar. Every test that goes to Belorgard's inn by its door wants this.
 
