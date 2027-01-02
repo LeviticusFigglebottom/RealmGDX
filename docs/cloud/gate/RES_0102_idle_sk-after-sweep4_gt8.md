@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 30 to come, 05:40 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 30 to come, 05:50 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -630,4 +630,12 @@ The fourth part of GT8's idle work on SK's join 070e4a28, behind every request: 
 **Reds, one by one:**
 
 **test_wild_road_party RED in RP1: known, the test's (GT7, RES_0101_idle_z-2b_gt7, the same words on 2b).** At the waystone the realm's man steps up to him (pay, refuse, leave) before the card of the trips; `LifeJourney.answer_official` in `_trip` would answer him.
+
+**test_valley_polish RED in two rows of 21, both the same on the named head 66d7fd8655, letter for letter: not the join's.**
+- AUDIO cove_swim (no dip under): old, red on every page that names the suite since 30 December.
+- AUTOSAVE manual_quicksave_and_quickload: the test's. It was green on f1b8d51e (GT10), so it is newer than that. The load is right: straight after it the active town is the saved one (Fenunmere, ...820). But the test saves in the same call in which he steps out of the barrow, at (-14, 135), on Belorgard's own ground, while the session still says Fenunmere; within two frames of the load `follow_place` looks where he stands and says Belorgard (...809), as it should. Cure: two or three frames between `action_toggle_dungeon()` and the save, and compare with the town it says then. Which commit brought the row out was not looked for.
+
+**test_pad_pages RED in five rows of 76, all from one: the test's, and the join's new way at a stall.** X at a kept stall now opens the trade window at once (`ValleyDeedsPresenter.stall_straight`), the row waits for the card; the window then stays open, and the four rows of the Worldline after it fail behind it. With `ValleyDeedsPresenter.stall_straight = false` as the first line of `_cards` the suite is green, 90 of 90 (128 s), the theft and the arrest too. That switch is the smallest cure; that a pad walks down the window itself to the theft is then watched by nobody in this suite.
+
+**test_town_givers RED in one row of 17, GV5, with a script error: the test's, the same new way at a stall.** The timber is bought (350 to 330), handed over and paid (364). Then `_buy` asks `v.hud_orchestrator.interaction_card.is_open()` (line 272), and there is no card, since the stall opened the window without one: it breaks off and "bought" is false. Cure: ask for null first. Not run again with the cure.
 
