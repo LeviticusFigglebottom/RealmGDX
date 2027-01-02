@@ -870,3 +870,6 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - heartbeat 2027-01-02 09:36 UTC (running: 0101_idle_sk-after-sweep_gt4 test_press_every_button,0101_idle_sk-after-sweep_gt4 test_region_close; 13 waiting)
 - heartbeat 2027-01-02 09:54 UTC (running: 0101_idle_sk-after-sweep_gt4 probe test_map_country, pins mended,0101_idle_sk-after-sweep_gt4 test_rock_bars; 9 waiting)
 - heartbeat 2027-01-02 10:12 UTC (running: 0101_idle_sk-after-sweep_gt4 probe test_talk_named, the four together,0101_idle_sk-after-sweep_gt4 probe test_region_places, the four together; 25 waiting)
+
+### 2 January, 10:32 UTC, for the lead and whoever joins next: one branch with the night's four cures
+`claude/cloud-gt4-night-cures` **c46c1d073d** = 070e4a28 and four small commits: a chosen life no longer begins at 4 to 7 frames a second; a load no longer ends the game by a place's moment; the key goes to whom he read when somebody steps between; what somebody marks on his map is there when he opens it. Together green: test_war_lose, test_region_switch, test_talk_named, test_region_places, test_first_evening_keys, test_own_life, test_every_script_loads. Causes and numbers: top of RES_0101_idle_sk-after-sweep_gt4. (The story's stillness after a death and GL0 are on `claude/cloud-gt4-2b-cures`, which stands on 2b.)
