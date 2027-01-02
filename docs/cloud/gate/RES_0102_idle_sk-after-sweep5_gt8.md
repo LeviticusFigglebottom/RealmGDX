@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 45 to come, 07:09 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 44 to come, 07:21 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_country_errand | PASS | 0 | 562 | 0 | 1 |
 | test_crime_notice | PASS | 0 | 42 | 0 | 0 |
 | test_fix_crime | PASS | 0 | 287 | 0 | 2 |
+| test_key_as_told | **FAIL** | 5 | 438 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -35,6 +36,16 @@ CRIME NOTICE: 5/5 passed
 **test_fix_crime** (rc=0, 287 s)
 ```
 FIX CRIME: 14/14 passed
+```
+
+**test_key_as_told** (rc=5, 438 s)
+```
+  [FAIL] [KT5c] a fighter steps into reach between two askings: his words come up with the press, and it is his  [[screen empty, bout, his words up] [true, false, true]]
+  [FAIL] [KT5c] PLANTED FAULT: a bout begins under an empty screen  [[true, false, false]]
+  [FAIL] [KT5d] somebody steps before the forge whose words stand there: the press is the forge's  [words false, bout false, the forge's card false]
+  [FAIL] [KT5d] PLANTED FAULT: without the screen's word the press is his  [bout false]
+  [FAIL] [KT9] a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so when he leaves  [ms late { "in": 213, "out": 22 }, longest frame 50 ms, hero moved 0.00 m, on his post true]
+KEY AS TOLD: 14 passed, 5 failed
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
