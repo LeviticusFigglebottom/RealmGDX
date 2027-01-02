@@ -27,3 +27,4 @@ Traps: a suite that starts a second game (test_region_close) needs 10 GB and lea
 ## 1 January, night
 - `probe.py REQ SUITE LABEL KEEP < [(old, new), ...]`: a printing copy of a suite, run first and by the runner. `unprobe.py REQ`: all its rows and files go again. Never clear them by a pattern: the repository has `*_probe.gd` of its own. `again.py REQ SUITE [PRIO]`: a red suite once more.
 - A suite slower than before? Print `Performance.TIME_PROCESS`, then call `_process` of every node once with a stopwatch, by script: that found two nodes of a second each in one run (TalkScenes, RES_0101_idle_sk-after-sweep_gt4).
+- `helping.py N`: N more suites from the far end of another runner's common list; `handover.py REQBASE`: gives up what others have named from mine; `red1.py "commit words" < text`: one more red, read, on top of the page's list (the page's name stands in the script).
