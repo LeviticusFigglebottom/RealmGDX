@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 03:28 UTC, 25 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 03:31 UTC, 24 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 155 pass, 28 not green; SCRIPT ERROR 773
+- 156 pass, 28 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -230,6 +230,7 @@
 | test_ruler_save | - | RED (exit 1) | 241 | 5.2 | 0 | - | 070e4a28 |
 | test_s_site_dungeon_reach | - | PASS | 280 | 6.9 | 0 | 2 | 070e4a28 |
 | test_saddle_pass | --fixed-fps 60 | PASS | 100 | 3.6 | 0 | - | 070e4a28 |
+| probe: ruler_save, the child has grown | - | PASS | 219 | 5.2 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -467,4 +468,20 @@ CHECK FAIL RS10: a succession by right, in the annals with both names []
 CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
 ```
 
-To come: test_seat_told, test_seat_ways, test_settled_line, test_settlement_animals, test_settlement_places, test_settlement_services, test_settlement_start, test_settlement_voice, test_shipped_cache, test_shipped_cache_fresh, test_siege_sack, test_silence_rules, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys, probe: ruler_save, the child has grown
+probe: ruler_save, the child has grown, the lines asked for:
+```
+CHECK ok   the valley's realm has a ruler to take over 72057594037927937
+CHECK ok   RS1: saved before any decree, no DIRV record 
+CHECK ok   RS2: a decree stands (Edda of Loriwick raises the taxes of the Empire of Norunric. Content: Edda wants a quiet reign.) { "ok": true, "directive": "raise_taxes", "event_id": 648518346341351689, "text": "Edda of Loriwick raises the taxes of the Empire of Norunric. Content: Edda wants a quiet reign.", "place": 216172782113783823, "realm": { "faction": 360287970189639681, "name": "the Empire of Norunric", "alive": true, "treasury": 54856.9402008057, "tax_rate": 0.03060913085938, "army": 0, "army_troops": 0, "wars": 0, "cohesion": 0.84809875488281, "legitimacy": 0.72030639648438, "capital": 216172782113783823, "capital_walls": 1, "directive": { "kind": 1, "kind_token": "raise_taxes", "issuer": 72057594037927937, "issuer_name": "Edda of Loriwick", "since": 1039141, "until": 1298341, "target": 0, "days_left": 180 }, "directives": [{ "kind": 1, "kind_token": "raise_taxes", "issuer": 72057594037927937, "issuer_name": "Edda of Loriwick", "since": 1039141, "until": 1298341, "target": 0, "days_left": 180 }], "fame": 0.0, "min_fame": 1.0, "officer": true, "station": true, "rank": 5 } }
+CHECK ok   RS3: saved with the decree in it 
+CHECK ok   RS4: loaded, and the decree stands as it was ["", [{ "faction": 360287970189639681, "realm_name": "the Empire of Norunric", "kind": 1, "kind_token": "raise_taxes", "issuer": 72057594037927937, "issuer_name": "Edda of Loriwick", "since": 1039141, "until": 1298341, "event": 648518346341351689, "days_left": 180, "target": 0, "target_name": "" }], [{ "faction": 360287970189639681, "realm_name": "the Empire of Norunric", "kind": 1, "kind_token": "raise_taxes", "issuer": 72057594037927937, "issuer_name": "Edda of Loriwick", "since": 1039141, "until": 1298341, "event": 648518346341351689, "days_left": 180, "target": 0, "target_name": "" }]]
+CHECK ok   RS5: the journey's own save holds it too 
+CHECK ok   RS6: saved again after the load 
+CHECK ok   RS7: saved while the word of a deed is on the road [true, "", ["KNOB", "PERS", "HOUS", "SETL", "BLDG", "PROV", "FCTN", "PRTY", "SITE", "EVNT", "INFO", "RELN", "SITU", "ANML", "PSLT", "DIRV", "NEWS", "TDAY", "RWTH", "SCHD", "JRNL", "KEYF", "VOXD", "BUBL", "LDGR", "PLYR", "QDIR", "DUNG", "GATH", "LAIR", "NOTB", "CRIM", "PROG", "TRVL", "ECON", "RSCH"]]
+CHECK ok   RS8: and loaded 
+CHECK ok   RS9: the realm's ruler is the heir by name ["", "Edda of Loriwick", "Wren Hearthbrook", "Wren Hearthbrook"]
+CHECK ok   RS10: a succession by right, in the annals with both names [{ "index": 269, "id": 648518346341351694, "tick": 1039202, "date": "y  2 m01", "kind": 3, "text": "CROWN     Wren Hearthbrook succeeds Edda of Loriwick in the Empire of Norunric", "importance": 0.69999694824219, "place": 216172782113783823, "x": 35399, "z": 62172, "secret": false, "actors": [{ "id": 360287970189639681, "role": 2, "type": 5 }, { "id": 72057594037927937, "role": 3, "type": 1 }, { "id": 72057594037928223, "role": 1, "type": 1 }], "realms": [360287970189639681], "home": 216172782113783823, "payload0": 0, "payload1": 0, "subkind": 0 }]
+CHECK ok   RS11: saved, loaded, and the heir rules ["", ""]
+```
+
+To come: test_seat_told, test_seat_ways, test_settled_line, test_settlement_animals, test_settlement_places, test_settlement_services, test_settlement_start, test_settlement_voice, test_shipped_cache, test_shipped_cache_fresh, test_siege_sack, test_silence_rules, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
