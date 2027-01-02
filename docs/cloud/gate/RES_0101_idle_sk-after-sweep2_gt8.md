@@ -1,12 +1,14 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 17 to come, 00:21 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 14 to come, 00:28 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_accessibility_live_reach | PASS | 0 | 164 | 0 | 0 |
 | test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
 | test_camp_days_e2e | **FAIL** | 1 | 534 | 0 | 0 |
 | test_config_live_defeat | PASS | 0 | 250 | 0 | 0 |
 | test_config_live_people | PASS | 0 | 58 | 0 | 0 |
+| test_db_barrow_traps_e2e | **FAIL** | 0 | 287 | 2 | 0 |
 | test_dg_alive_walls_e2e | **FAIL** | 1 | 208 | 0 | 1 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
@@ -20,6 +22,7 @@
 | test_n_siege_look_e2e | **FAIL** | 1 | 212 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
+| test_play_log | PASS | 0 | 202 | 0 | 0 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
 | test_road_days | PASS | 0 | 135 | 0 | 0 |
 | test_sellsword_muster_journey | PASS | 0 | 365 | 0 | 0 |
@@ -29,6 +32,11 @@
 | test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
 | test_we_sickness_journey_oldkey | **FAIL** | 1 | 419 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
+
+**test_accessibility_live_reach** (rc=0, 164 s)
+```
+ACCESSIBILITY_LIVE_REACH_SUMMARY: passed=26 failed=0
+```
 
 **test_b5_second_theme_journey** (rc=0, 128 s)
 ```
@@ -58,6 +66,13 @@ CONFIG_LIVE_DEFEAT_SUMMARY: passed=8 failed=0
 
 **test_config_live_people** (rc=0, 58 s)
 ```
+```
+
+**test_db_barrow_traps_e2e** (rc=0, 287 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'rooms' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'entry' on a base object of type 'Dictionary'.
+SUMMARY: 17/17 PASS, 0 FAIL
 ```
 
 **test_dg_alive_walls_e2e** (rc=1, 208 s)
@@ -184,6 +199,11 @@ CHECK ok   still the same day, so the two looks can be compared
 CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
 CHECK ok   no script errors 
 TEST old_deeds_live FAIL (17 checks, 1 failed)
+```
+
+**test_play_log** (rc=0, 202 s)
+```
+PLAY LOG: 17 passed, 0 failed
 ```
 
 **test_plot_live** (rc=0, 151 s)
