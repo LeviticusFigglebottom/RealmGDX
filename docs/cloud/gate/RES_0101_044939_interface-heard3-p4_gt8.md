@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 3 to come, 05:40 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 05:50 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -17,10 +17,12 @@
 | test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
 | test_old_deeds_live | **FAIL** | 1 | 140 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
+| test_pad_pages_probe | PASS | 0 | 128 | 0 | 1 |
 | test_playable_wave5_integrated | PASS | 0 | 187 | 0 | 3 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
 | test_valley_polish | **FAIL** | 1 | 215 | 0 | 9 |
+| test_valley_polish_probe | **FAIL** | 1 | 236 | 0 | 10 |
 | test_w_fix_luxury_live | PASS | 0 | 859 | 0 | 0 |
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
@@ -332,6 +334,10 @@ SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 
 SUMMARY: 3/5 PASS, 2 FAIL
 ```
 
+**test_pad_pages_probe** (rc=0, 128 s)
+```
+```
+
 **test_playable_wave5_integrated** (rc=0, 187 s)
 ```
   [PASS] W5-25 All 14 Craftworks & Arts pillar subsystems execute live via `pillar <id>` with valid state_hash — passed=14/14 failed=[]
@@ -355,6 +361,13 @@ TOWN ELECTION DAY: 2/5 passed
 ```
 
 **test_valley_polish** (rc=1, 215 s)
+```
+  [FAIL] AUDIO :: cove_swim_splash_submerge_dip_and_surface_clear — dip_under=false dip_surf=false cats=[&"water_enter", &"swim_stroke"]
+  [FAIL] AUTOSAVE :: manual_quicksave_and_quickload_alongside_autosaves — file=quick.rlmsav sid 216172782113783820->216172782113783831->216172782113783809
+VALLEY_POLISH_SUITE FAIL passed=19 failed=2 total=21
+```
+
+**test_valley_polish_probe** (rc=1, 236 s)
 ```
   [FAIL] AUDIO :: cove_swim_splash_submerge_dip_and_surface_clear — dip_under=false dip_surf=false cats=[&"water_enter", &"swim_stroke"]
   [FAIL] AUTOSAVE :: manual_quicksave_and_quickload_alongside_autosaves — file=quick.rlmsav sid 216172782113783820->216172782113783831->216172782113783809
