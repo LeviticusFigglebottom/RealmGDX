@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 31 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 30 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **228 pass, 59 red, 31 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 84
+- **228 pass, 60 red, 30 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 84
 
 1 name(s) not on the branch, not run.
 
@@ -356,6 +356,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_earth_ground | 070e4a28 | pass | 72 | 3.9 | 0 |
 | test_elbows | 070e4a28 | pass | 139 | 3.9 | 0 |
 | test_enemy_telegraph | 070e4a28 | pass | 64 | 3.9 | 0 |
+| test_every_place_stands | 070e4a28 | **FAIL** rc=-6 | 255 | 5.1 | 1 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1221,4 +1222,10 @@ PASS [BROUGHT] his levy is out already, and it is told what the war costs  ([{ "
 PASS [HERALD] answered, he goes home, and has nothing more to say  (["brought leaving at (33.74956, 2.25, 34.79158)"])
 PASS [BROUGHT] at the march the league stands in his host  (own 120, league 54: [{ "t": 52124160, "slot": 0, "kind": "league", "text": "The banners of the Republic of Ashunbrook stand beside ours: 174 men in all." }])
 PASS [BROUGHT] and the hosts meet: a battle told, or one at his own door  ([{ "t": 52124280, "slot": 0, "kind": "battle", "text": "News of the battle: the host of the Free City of Yruven was beaten by the Empire of Caelenwyn. Ours now 96 men, theirs 502. The war stands at 0 won, 1 lost." }])
+```
+
+**test_every_place_stands** @ 070e4a28 (rc=-6, 255 s)
+```
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+handle_crash: Program crashed with signal 11
 ```
