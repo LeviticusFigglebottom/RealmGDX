@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 14 to come, 00:28 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 12 to come, 00:34 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,8 @@
 | test_camp_days_e2e | **FAIL** | 1 | 534 | 0 | 0 |
 | test_config_live_defeat | PASS | 0 | 250 | 0 | 0 |
 | test_config_live_people | PASS | 0 | 58 | 0 | 0 |
+| test_controls_remap_journey | PASS | 0 | 206 | 0 | 0 |
+| test_day_clock | PASS | 0 | 53 | 0 | 1 |
 | test_db_barrow_traps_e2e | **FAIL** | 0 | 287 | 2 | 0 |
 | test_dg_alive_walls_e2e | **FAIL** | 1 | 208 | 0 | 1 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
@@ -66,6 +68,16 @@ CONFIG_LIVE_DEFEAT_SUMMARY: passed=8 failed=0
 
 **test_config_live_people** (rc=0, 58 s)
 ```
+```
+
+**test_controls_remap_journey** (rc=0, 206 s)
+```
+CONTROLS_REMAP_JOURNEY_SUMMARY: passed=32 failed=0
+```
+
+**test_day_clock** (rc=0, 53 s)
+```
+DAY_CLOCK_SUMMARY: passed=23 failed=0 total=23
 ```
 
 **test_db_barrow_traps_e2e** (rc=0, 287 s)
@@ -273,4 +285,8 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_n_angling_e2e RED in five rows of eight (the strike lands no fish), green 8 of 8 on the named head: the join's new key rule and the test's haste; for a player it is a tenth of a second.** On this join E does what the words *on the screen* said when he pressed (`press_interact`, `_use_said`), and the screen asks for its words about ten times a second. The test reads what the world offers (`v.interact_prompt()`), sees "Strike!" and presses in the same instant; the screen still says "Draw the line in", so the press is dropped. With a copy that reads the screen (`v.hud.prompt_text()`) 7 of 8 are green, the fish is landed, the pond and the save are right; AN03 is left, which means to press before any words have changed, and wants a wait of its own. He has 0.95 s to strike, so at most a tenth of it is lost to him. (The same rule is behind TL9, RES_0101_131355.)
 
 **For whoever keeps the tests' helpers: a hundred test files read `interact_prompt()`; where E follows at once they can fail on this join in the same way.** One cure for all: before the key goes down, the helper asks `v.hud.ask_prompt_now()` and lets a frame pass, or waits until the screen says what the world offers.
+
+**test_we_sickness_journey: unsteady, no fault of the save.** Red in the same four rows (SJ4; SJ5 twice, "after F9 he is as sick as he was"; SJ6) twice here and once on the named head; then, on that head with nothing added but prints, 30 of 30. The prints show F5 writing the file and F9 bringing the camp pox back whole (symptomatic, 45 hours). How I read the red runs: `_loaded` waits 2400 *frames* for the new Chronicle, and a headless run beside another game goes through them before the load is done; the row then looks at the man the test has just cured, and SJ6 follows from it. SJ4 (they step back and say so, 0 or 1 of them) hangs on who stands near him. Cure: wait by the clock (60 s), not by frames. On 29 and 30 December it was green.
+
+**test_dg_alive_walls_e2e RED in HITCH alone, a clock under load:** the longest of 20 later ways 19 ms, 8 allowed, with another game beside it; all else 22 of 23. I do not take it for more than that.
 
