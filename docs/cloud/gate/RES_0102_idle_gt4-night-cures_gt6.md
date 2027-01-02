@@ -1,6 +1,6 @@
-# Result 0102_idle_gt4-night-cures_gt6 (part, 2 to come, by GT6)
+# Result 0102_idle_gt4-night-cures_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-gt4-night-cures @ c46c1d07; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **7 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6, 2 January: test_war_preset_frontier, test_war_preset_dark, test_war_preset_wide, test_war_walls, test_siege_host, test_war_march, test_w_fix_trade_live, test_every_place_stands, test_sk_magic_places on `claude/cloud-gt4-night-cures` c46c1d07.
 
@@ -17,6 +17,7 @@ Not asked for. GT6 had found eight suites of SK's join 070e4a28 red by the slow 
 | test_siege_host | c46c1d07 | **FAIL** rc=1 | 580 | 5.2 | 0 |
 | test_war_march | c46c1d07 | pass | 568 | 5.8 | 0 |
 | test_every_place_stands | c46c1d07 | pass | 428 | 5.6 | 0 |
+| test_sk_magic_places | c46c1d07 | pass | 219 | 5.4 | 0 |
 
 **test_siege_host** @ c46c1d07 (rc=1, 580 s)
 ```
