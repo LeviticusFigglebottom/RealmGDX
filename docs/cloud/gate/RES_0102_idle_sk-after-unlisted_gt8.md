@@ -1,0 +1,2 @@
+
+**Taken by GT8, 19:50 UTC: test_barrow_nowhere_safe, test_biome_flora, test_city_state, test_dress_countries, test_dungeon_space, test_hamlets_whole, test_home_plants, test_m2_fixes, test_place_finds, test_poi_setpieces, test_region_pages, test_cloak_under_board, test_unified_playable_audit, test_z_long_play, test_wave7_perf_certification, test_grand_full_game_e2e, test_life_led_to_cell, test_settle_arson, test_fall.** What is not named here is free.
