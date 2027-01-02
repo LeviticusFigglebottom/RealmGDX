@@ -1,5 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 11:53 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 11:58 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**FINAL for GT3, 2 January, 12:00 UTC: 559 suites, 482 GREEN at the first verdict; every red is explained below.** (The javelin is still being bisected.)
 
 ## In short (GT3's part; each is told whole further down)
 
