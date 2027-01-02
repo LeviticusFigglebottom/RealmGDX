@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 3 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **253 pass, 63 red, 3 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 91
+- **254 pass, 63 red, 2 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 91
 
 1 name(s) not on the branch, not run.
 
@@ -385,6 +385,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_kin_greets | 070e4a28 | pass | 414 | 5.5 | 0 |
 | test_kin_greets_2 | 070e4a28 | pass | 516 | 5.5 | 0 |
 | test_kin_greets_refused | 070e4a28 | pass | 838 | 5.6 | 0 |
+| test_kin_greets_ruler | 070e4a28 | pass | 2231 | 6.1 | 0 |
 | test_law_abroad | 070e4a28 | pass | 404 | 5.5 | 0 |
 | test_life_house_inside | 070e4a28 | pass | 360 | 5.5 | 0 |
 | test_loot_by_hand | 070e4a28 | pass | 217 | 4.9 | 0 |
