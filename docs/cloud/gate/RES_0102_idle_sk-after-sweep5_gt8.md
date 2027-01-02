@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 3 to come, 11:47 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 2 to come, 11:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -49,6 +49,7 @@
 | test_w_no_money_loop | PASS | 0 | 131 | 0 | 0 |
 | test_w_own_trade_live | PASS | 0 | 473 | 0 | 1 |
 | test_w_trade_felt | **FAIL** | 1 | 370 | 0 | 1 |
+| test_w_trading_days_live | **FAIL** | 1 | 489 | 0 | 1 |
 | test_w_watch_comes | PASS | 0 | 198 | 0 | 0 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -368,6 +369,13 @@ W_OWN_TRADE: 12 passed, 0 failed
   [FAIL] [TF0] he stands at a kept stall  -- d36196 06:15 (+0h15)
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_w_trading_days_live** (rc=1, 489 s)
+```
+  [FAIL] [TD1] every evening a bed, and never an empty purse -- 0 beds, least 150
+  [FAIL] [TD4] more than one place, more than one good -- ["Evebrook"]; [&"iron", &"timber", &"meat_fish"]
+TRADING DAYS: 2 passed, 2 failed
 ```
 
 **test_w_watch_comes** (rc=0, 198 s)
