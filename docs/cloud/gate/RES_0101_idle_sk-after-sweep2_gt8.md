@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 11 to come, 00:43 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 10 to come, 00:45 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,6 +16,7 @@
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
+| test_hall_pages_by_keys | PASS | 0 | 85 | 0 | 0 |
 | test_journey_rules_page | PASS | 0 | 218 | 0 | 0 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
 | test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
@@ -125,6 +126,11 @@ DG_HAMLET_E2E: passed=32 failed=0
 **test_dg_ways_cell_e2e** (rc=0, 321 s)
 ```
 LIFE LAW: 17/17 passed
+```
+
+**test_hall_pages_by_keys** (rc=0, 85 s)
+```
+HALL PAGES BY KEYS: 40 passed, 0 failed
 ```
 
 **test_journey_rules_page** (rc=0, 218 s)
