@@ -1790,7 +1790,11 @@ func _chart_says() -> Dictionary:
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
 func _bind_chart(page: MapScreen) -> void:
-	page.set_chart_source(func(sites: Array) -> Dictionary: return ChartSource.read(self, local_slot, sites) if world != null and session != null else {})
+	page.set_chart_source(func(sites: Array) -> Dictionary:
+		if world == null or session == null:
+			return {}
+		page.take_world_pins(_map_world_pins())      # a pin somebody lays while he plays is there when he opens the map, not only after his next journey
+		return ChartSource.read(self, local_slot, sites))
 	page.way_source = _way_of
 	if not page.has_meta(&"chart_bound"):
 		page.set_meta(&"chart_bound", true)
