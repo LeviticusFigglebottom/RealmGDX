@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 05:50 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 05:55 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | test_valley_polish | **FAIL** | 1 | 215 | 0 | 9 |
 | test_valley_polish_probe | **FAIL** | 1 | 236 | 0 | 10 |
 | test_w_fix_luxury_live | PASS | 0 | 859 | 0 | 0 |
+| test_w_fix_luxury_live_probe | PASS | 0 | 875 | 0 | 0 |
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 395 | 0 | 1 |
@@ -377,6 +378,11 @@ VALLEY_POLISH_SUITE FAIL passed=19 failed=2 total=21
 **test_w_fix_luxury_live** (rc=0, 859 s)
 ```
 W FIX LUXURY: 10 passed, 0 failed
+```
+
+**test_w_fix_luxury_live_probe** (rc=0, 875 s)
+```
+W FIX LUXURY: 4 passed, 0 failed
 ```
 
 **test_w_fix_ruler_live** (rc=0, 384 s)
