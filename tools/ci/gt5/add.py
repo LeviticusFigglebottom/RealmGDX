@@ -9,7 +9,7 @@ br=re.search(r'branch: (\S+)',q)[1]; c=o.get('commit') or re.search(r'commit: (\
 R='/home/user/RealmGDX'; c=subprocess.check_output(['git','-C',R,'rev-parse',c],text=True).strip()
 files=subprocess.check_output(['git','-C',R,'ls-tree','-r','--name-only',c,'game'],text=True).split()
 mem=dict((k,float(v)) for k,v in (x.split(':') for x in o.get('mem','').split(',') if x)); mem={'test_region_close':5.5,'test_region_valley_build':11,'test_overhaul_p4_valley_world':5.5,'test_draw_call_count':6,'test_nature':5,**mem}
-labels=[]
+labels=[]; VAL=False
 for i,n in enumerate(names):
     base,_,args=n.partition(' -- '); lab=(n if not args else base+'_'+re.sub(r'\W+','_',args))+o.get('suffix','')
     if base=='data_tools': cmd='bash tools/ci/data_tools_ci.sh'; to=2400
@@ -18,10 +18,10 @@ for i,n in enumerate(names):
     else:
         p=[f for f in files if f.endswith('/'+base+'.gd')]
         if not p: print('NOT FOUND',base); continue
-        src=subprocess.check_output(['git','-C',R,'show',c+':'+p[0]],text=True)[:6000]; fx=re.search(r'--fixed-fps \d+(?=[^\n]*'+re.escape(base)+r'\.gd)',src); fx=' '+fx[0] if fx else ''
+        src=subprocess.check_output(['git','-C',R,'show',c+':'+p[0]],text=True); VAL=bool(re.search('living_valley|life_journey|story_play_lib|town_drive|LivingValley|qa_play',src)); src=src[:6000]; fx=re.search(r'--fixed-fps \d+(?=[^\n]*'+re.escape(base)+r'\.gd)',src); fx=' '+fx[0] if fx else ''
         cmd=f'exec $G --headless{fx} --path game --script res://{p[0][5:]}'+(f' -- {args}' if args else ''); to=int(o.get('timeout',1500))
     labels.append(lab)
-    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.4 if re.search('_live|followups|greets|teachers|errand|first_half|matters|one_truth|own_past|hurt_on|bout|as_told|test_life_|test_w_|country|take_over|lord|killing|errands|inn|flagon|town_|play|journey|e2e|valley|walked|evening|day|mouse|text_fit|pointer|page|pad_|keys|goal|hamlet|talk|villages|p6b',base) else 3.9),alone=base in o.get('alone','').split(','),drain=1)
+    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.4 if VAL or re.search('enlist|crown|siege|_war_|magic_seat|story_|_live|followups|greets|teachers|errand|first_half|matters|one_truth|own_past|hurt_on|bout|as_told|test_life_|test_w_|country|take_over|lord|killing|errands|inn|flagon|town_|play|journey|e2e|valley|walked|evening|day|mouse|text_fit|pointer|page|pad_|keys|goal|hamlet|talk|villages|p6b',base) else 3.9),alone=base in o.get('alone','').split(','),drain=1)
     if 'lines' in o: j['lines']=o['lines']
     if 'env' in o: j['cmd']='export '+o['env']+'; '+j['cmd']
     if base=='op_lint': j['lines']='op_lint'; j['mem']=1
