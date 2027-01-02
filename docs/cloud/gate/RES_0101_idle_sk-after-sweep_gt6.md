@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 21 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 20 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **237 pass, 61 red, 21 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 88
+- **237 pass, 62 red, 20 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 89
 
 1 name(s) not on the branch, not run.
 
@@ -367,6 +367,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_first_morning | 070e4a28 | pass | 221 | 5.3 | 0 |
 | test_first_rules | 070e4a28 | pass | 86 | 3.8 | 0 |
 | test_fix_companions | 070e4a28 | pass | 325 | 5.3 | 0 |
+| test_fix_defeat | 070e4a28 | **FAIL** rc=1 | 612 | 5.5 | 0 |
 | test_flagon_door | 070e4a28 | pass | 167 | 6.6 | 0 |
 | test_every_place_stands (GT4s_cure) | 38aa8a16 | pass | 748 | 5.6 | 0 |
 
@@ -1245,4 +1246,10 @@ handle_crash: Program crashed with signal 11
 **test_first_look** @ 070e4a28 (rc=1, 354 s)
 ```
   [FAIL] [FL11] the talk panel fits its words -- ["1600x900 1 words 3 choices: 606x190", "BAD 1600x900 1 words 9 choices: 948x273", "BAD 1600x900 1 words 12 choices: 948x302", "1600x900 82 words 4 choices: 766x257", "1600x900 82 words 9 choices: 1100x273", "2133x900 1 words 3 choices: 606x190", "BAD 2133x900 1 words 9 choices: 948x273", "BAD 2133x900 1 words 12 choices: 948x302", "2133x900 82 words 4 choices: 766x257", "2133x900 82 words 9 choices: 1100x273", "900x900 1 words 3 choices: 606x190", "BAD 900x900 1 words 9 choices: 836x273", "BAD 900x900 1 words 12 choices: 836x302", "900x900 82 w
+```
+
+**test_fix_defeat** @ 070e4a28 (rc=1, 612 s)
+```
+FAIL DW7 by day the pack leaves him alone, 20 s at its den  [seq 2, minute 1320 of the day, wary false, lies low false, hp 50, grace 0.0, he 174 m from the den, wolves ["patrol  163 m", "patrol  182 m", "patrol  185 m"]]
+FAIL DW1 the pack downs him (standing still at the den)  [seq 2, minute 1380 of the day, wary false, lies low false, hp 50, grace 0.0, he 146 m from the den, wolves ["patrol  136 m", "patrol  155 m", "patrol  159 m"]]
 ```
