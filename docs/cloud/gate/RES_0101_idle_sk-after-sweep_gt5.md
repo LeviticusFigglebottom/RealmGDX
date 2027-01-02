@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:06 UTC, by GT5; 121 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:36 UTC, by GT5; 122 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -125,8 +125,9 @@
 | test_siege_journey_where_tessa_stands | **red** (exit 3) | 846 | 4.7 | 0 | 0 |
 | test_enlist_walk | PASS | 508 | 5.2 | 0 | 1 |
 | test_failed_quick_load_keeps_band | **red** (exit 1) | 278 | 5.0 | 0 | 0 |
+| test_fair_on_its_feast | **no end** (cut at 1800 s) | 1800 | 6.2 | 0 | 0 |
 
-Still to come: test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_esc_hamlet_inn, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
@@ -507,6 +508,25 @@ FAIL FQ4 F9 on a truncated quick save fails, says so, and the war band of 0 is a
 FAIL FQ5 F9 on a quick save with a damaged chunk fails, says so, and the war band of 0 is as it was  [toast 'The saved journey could not be opened.', band 0 -> 0]
 FAIL FQ7 with the good file back F9 restores the band of two  [band 0]
 FAILED QUICK LOAD: 5/10 passed
+```
+
+### test_fair_on_its_feast: failing lines
+```
+ValleyWorld arrival: a plant stands at (-356.64, 20.10, -422.81); set down beside it at (-357.01, 20.05, -422.16)
+ValleyWorld arrival: a plant stands at (-356.56, 20.10, -422.72); set down beside it at (-356.94, 20.05, -422.07)
+ValleyWorld arrival: a plant stands at (-356.48, 20.10, -422.64); set down beside it at (-356.86, 20.05, -421.99)
+ValleyWorld arrival: a plant stands at (-356.40, 20.10, -422.55); set down beside it at (-357.05, 20.05, -422.17)
+ValleyWorld arrival: a plant stands at (-356.33, 20.10, -422.46); set down beside it at (-355.58, 20.05, -422.46)
+ValleyWorld arrival: a plant stands at (-356.25, 20.10, -422.38); set down beside it at (-355.50, 20.05, -422.38)
+ValleyWorld arrival: a plant stands at (-356.17, 20.10, -422.29); set down beside it at (-355.42, 20.05, -422.29)
+ValleyWorld arrival: a plant stands at (-356.09, 20.10, -422.20); set down beside it at (-355.34, 20.05, -422.20)
+ValleyWorld arrival: a plant stands at (-356.01, 20.10, -422.12); set down beside it at (-355.26, 20.05, -422.12)
+ValleyWorld arrival: a plant stands at (-355.94, 20.10, -422.03); set down beside it at (-355.19, 20.05, -422.03)
+ValleyWorld arrival: a plant stands at (-355.86, 20.10, -421.94); set down beside it at (-355.11, 20.05, -421.94)
+ValleyWorld arrival: a plant stands at (-355.78, 20.10, -421.86); set down beside it at (-355.03, 20.05, -421.86)
+ValleyWorld arrival: a plant stands at (-355.70, 20.10, -421.77); set down beside it at (-354.95, 20.05, -421.77)
+ValleyWorld arrival: a plant stands at (-355.62, 20.10, -421.68); set down beside it at (-354.87, 20.05, -421.68)
+ValleyWorld arrival: a plant stands at (-355.54, 20.10, -421.60); set down beside it at (-354.79, 20.05, -421.60)
 ```
 
 ## Notes
