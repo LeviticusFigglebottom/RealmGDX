@@ -4422,12 +4422,16 @@ func action_context_interact(on_screen: Variant = null) -> void:
 	# One rule (key_use): E does what the HUD's words say, and nothing where it shows none. Another system's words on
 	# the HUD (lane N's family, the war band, horses: their own key handler had the press) are not ours to act on.
 	var u := key_use()
+	if u.has("pick"):                     # whom he read is settled first: else somebody who steps between makes the key do nothing
+		var whom := _as_read(u["pick"], named, read)
+		if whom != u["pick"]:
+			u = {"words": pick_words(whom), "pick": whom}
 	if on_screen is String and not (hud != null and hud.prompt_is_manual()):
 		u = _use_said(u, String(on_screen))
 	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
 	if u.has("pick"):
-		use_interact_target(_as_read(u["pick"], named, read))
+		use_interact_target(u["pick"])
 		return
 	match u["act"] as StringName:
 		&"barrow":
