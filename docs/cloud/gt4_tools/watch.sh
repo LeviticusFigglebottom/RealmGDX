@@ -33,6 +33,6 @@ PY
     git -C $R ls-tree --name-only $H docs/cloud/gate/ | grep REQ_ | sort > now_req; comm -13 seen_req now_req | grep -E 'REQ_' | sed 's/^/NEW /'; cp now_req seen_req
     i=$(git -C $R log -1 --format=%h $H -- docs/cloud/INBOX_GT4.md docs/cloud/gate/QUEUE.md); [ "$i" != "$(cat seen_inbox)" ] && { echo "INBOX/QUEUE changed $i"; echo $i > seen_inbox; }
   fi
-  if [ "$(($(wc -l < jobs.jsonl)-$(cat results.jsonl drop.jsonl 2>/dev/null | wc -l)))" -le 3 ]; then [ -z "$low" ] && echo "FEW JOBS LEFT"; low=1; else low=; fi
+  if [ "$(grep -oP 'waiting \K\d+' state || echo 9)" -le 3 ]; then [ -z "$low" ] && echo "FEW JOBS LEFT"; low=1; else low=; fi
   sleep 20
 done
