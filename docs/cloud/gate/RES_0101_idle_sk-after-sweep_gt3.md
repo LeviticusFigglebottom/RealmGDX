@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 11 to come, 00:21 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 10 to come, 00:22 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_continue_there.once_more, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_continue_there.once_more, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -75,7 +75,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 
 **test_continue_there RED in CT4 (two rows) on this tip, GREEN on 66d7fd8655.** CT4 is the trip to the next village with the DEVELOPER's switch: after it "Save and leave" does not bring him to the title, and after Continue he stands in the right place but the keys do nothing. Without the switch (CT3: save, leave, continue) all is green, so a player does not meet it. Run once more.
 
-196 pass, 32 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_1, test_border_walk_3.again, test_country_elders, test_country_horse, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+197 pass, 32 not; SCRIPT ERROR lines 49; leaks at exit: test_arrival_truth, test_bank_and_collector, test_border_walk_1, test_border_walk_3.again, test_country_elders, test_country_horse, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -184,6 +184,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_db_secret_search | PASS | 98 | 4.0 | 2 |
 | test_db_senses | PASS | 130 | 3.8 | 1 |
 | test_defeat_order | PASS | 2 | 0 | 2 |
+| test_dg_hamlet_unit | PASS | 61 | 3.6 | 1 |
 | test_distilleries_integrated | PASS | 68 | 3.7 | 2 |
 | test_doll_rests | PASS | 69 | 3.6 | 1 |
 | test_door_burn | PASS | 118 | 3.6 | 1 |
