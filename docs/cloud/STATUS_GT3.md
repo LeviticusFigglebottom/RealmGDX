@@ -1808,3 +1808,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 05:04 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_lord_event, 0101_idle_sk-after-sweep_gt3 test_db_lord_roost; 67 waiting)
 - 2027-01-02 05:22 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_grounded_props, 0101_idle_sk-after-sweep_gt3 test_biome_fauna; 60 waiting)
 - 2027-01-02 05:26 UTC: GT3: the fourth and last row of the sweep of 070e4a28fa: the suites that no page of the tip or of 2b names yet; helpers from the far end. No lane has asked for anything since 14:15 UTC yesterday; what is asked goes first.
+- 2027-01-02 05:41 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_site_kept, 0101_idle_sk-after-sweep_gt3 test_world_key_receivers; 357 waiting)
