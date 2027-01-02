@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 34 to come, 05:30 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 32 to come, 05:35 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -25,6 +25,8 @@
 | test_sk_magic_core | PASS | 0 | 335 | 0 | 0 |
 | test_sk_magic_foes | PASS | 0 | 371 | 0 | 1 |
 | test_sk_magic_town | PASS | 0 | 312 | 0 | 1 |
+| test_text_fit_in_world | PASS | 0 | 289 | 0 | 1 |
+| test_valley_polish | **FAIL** | 1 | 259 | 0 | 10 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
 | test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
@@ -558,6 +560,18 @@ RUMOURS MODEL: 32/32 passed
 
 **test_sk_magic_town** (rc=0, 312 s)
 ```
+```
+
+**test_text_fit_in_world** (rc=0, 289 s)
+```
+TEXT_FIT_IN_WORLD_SUMMARY: passed=239 failed=0 cut=0
+```
+
+**test_valley_polish** (rc=1, 259 s)
+```
+  [FAIL] AUDIO :: cove_swim_splash_submerge_dip_and_surface_clear — dip_under=false dip_surf=false cats=[&"water_enter", &"swim_stroke"]
+  [FAIL] AUTOSAVE :: manual_quicksave_and_quickload_alongside_autosaves — file=quick.rlmsav sid 216172782113783820->216172782113783831->216172782113783809
+VALLEY_POLISH_SUITE FAIL passed=19 failed=2 total=21
 ```
 
 **test_valley_soak** (rc=0, 206 s)
