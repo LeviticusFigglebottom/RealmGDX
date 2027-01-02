@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 03:55 UTC, 38 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 03:56 UTC, 37 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 168 pass, 31 not green; SCRIPT ERROR 773
+- 169 pass, 31 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -251,6 +251,7 @@
 | test_site_dungeon_story | - | PASS | 158 | 3.6 | 0 | - | 070e4a28 |
 | test_site_level_ahead | - | PASS | 227 | 5.6 | 0 | - | 070e4a28 |
 | test_site_puzzles | - | PASS | 238 | 3.6 | 0 | - | 070e4a28 |
+| test_site_dungeon_plan | - | PASS | 1034 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -508,4 +509,4 @@ test_shipped_cache_fresh, the failing lines:
 PROD_PERF_SHIPPED_CACHE_FRESH_SUMMARY: passed=1 failed=1 total=2
 ```
 
-To come: test_site_dungeon_plan, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys, test_pleas_play_2, test_plot_cell, test_plot_thread, test_plot_warned, test_pointer_rule, test_post_rail, test_pressed_home, test_quarter_edge, test_quest_slice, test_quest_sync_place, test_quickload_lets_go, test_read_once, test_realm_laws, test_region_entrances, test_region_lay, test_region_plan, test_region_sites, test_region_switch, test_relaxed_no_cost, test_review_empty_state_refresh, test_ride_smooth_144, test_road_breaks, test_road_life_model, test_road_meet, test_road_quiet, test_rock_body, test_rock_in_country, test_room_sight, test_rooms_audit, test_rooms_kinds_3
+To come: test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys, test_pleas_play_2, test_plot_cell, test_plot_thread, test_plot_warned, test_pointer_rule, test_post_rail, test_pressed_home, test_quarter_edge, test_quest_slice, test_quest_sync_place, test_quickload_lets_go, test_read_once, test_realm_laws, test_region_entrances, test_region_lay, test_region_plan, test_region_sites, test_region_switch, test_relaxed_no_cost, test_review_empty_state_refresh, test_ride_smooth_144, test_road_breaks, test_road_life_model, test_road_meet, test_road_quiet, test_rock_body, test_rock_in_country, test_room_sight, test_rooms_audit, test_rooms_kinds_3
