@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 28 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 27 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **201 pass, 52 red, 28 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
+- **202 pass, 52 red, 27 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 74
 
 1 name(s) not on the branch, not run.
 
@@ -316,6 +316,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_grain_run_live_gt6copy (cures_and_by_day) | 89d74a0f | pass | 439 | 5.4 | 0 |
 | test_w_haggle_live (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 446 | 5.2 | 0 |
 | test_w_haggle_live_gt6copy (by_day) | 070e4a28 | **FAIL** rc=1 | 845 | 5.4 | 0 |
+| test_w_grain_run_live_gt6copy (by_day) | 070e4a28 | pass | 1126 | 5.4 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1095,4 +1096,9 @@ test_w_haggle_live_gt6copy (by_day) @ 070e4a28, lines asked for:
   [PASS] [HG5] insults end it: a dearer day, and he thinks less of him  -- 1.05, opinion 0 -> -30
   [PASS] [HG6] the next day everything is as before  -- 1.00
   [PASS] [HG9] one deal of a thing and three goods passes whole in the valley  -- { "whole": true, "had": [24, 6, 0, 3632], "has": [0, 36, 30, 2557], "net": -1075, "error": "", "stock": [388, 582] }
+```
+
+test_w_grain_run_live_gt6copy (by_day) @ 070e4a28, lines asked for:
+```
+(none printed)
 ```
