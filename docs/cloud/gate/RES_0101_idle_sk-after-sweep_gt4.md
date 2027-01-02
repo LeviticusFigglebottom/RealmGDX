@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 03:18 UTC, 32 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 151 pass, 26 not green; SCRIPT ERROR 773
+- 149 pass, 26 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -25,6 +25,7 @@
 - **test_we_shelter SH3, 21 of 22, for NATURE (poi_crag) and WE: the game's, measured with rays. The rounded rock has holes where the recipe has a thin roof.** Green on 30 December (d0cadecd, fa7c85d3), red since 31 December (099aba2da) and here, in eight kinds of 46: oracle_cave, slot_canyon, tor, glass_garden and frozen_ship lose roof; spore_shrine, peat_cuttings and some of glass_garden and tor lose walls only (by rays two or more walls fewer than by voxels). At a spot in the cave of seed 3 that the voxels call roofed on all sides, rays up from his knees meet rock 2.0 to 2.6 m over him on one side and nothing at all a third of a metre beside it: (0.75, -1.25), (2.75, -3.75), (3.25, -3.75), (4.25, -4.75). What is left of the roof there is 0.2 to 1.0 m thick, 0.3 m in most places; so a roof thinner than that is rounded away (PoiCrag's faces; whether the drawn surface has the same holes I did not see, there is no picture here). For the player: in the oracle's cave and under the tor's overhang it rains on him at spots the game offers as dry ("wait here until it has gone by" goes by the voxels' promise). Cure to try: keep a roof at least 0.5 m thick before rounding, or let the dry spots be asked of the rounded faces. All else green (fires, wet and cold, waiting, cost 80 ms).
 - **test_plot_won, for U: the suite's; proven, 28 of 28 with U_PLOT_SEED=23.** `town_where` tries the seed it is given (528) and then 1 to 20, and none of these has a plot with four sworn now, so it goes on with seed 0 and has no plot to play. I counted the Old Empire's worlds 1 to 60 on this tree: 7 have a plot against the newcomer's ruler that lasts two weeks (10, 18, 23, 26, 29, 30, 48), and one alone, 23, has four or more (six). So begin at 23, or let `town_where` look on to 60; and a search that finds nothing should say so and fail at once, not after 17 minutes. For WORLDGEN or PR to know: one world in nine has such a plot at the journey's beginning.
 - **test_ws5c_one_purse, 23 of 24, for INTERFACE: the suite's, by what it prints.** The row wants the button's text to be "Pay the fine (160 coppers)" to the letter; a card's choices carry their number now: "1. Pay the fine (160 coppers)". `ends_with` instead of `==` in line 174. The fine, the purse, the warrant, the theft and the grain are all green. (Green on 30 December, 1230_154047_people.)
+- **test_wild_scenic_stand, 85 of 93, for Y: the old, unsteady red (GT9 and GT10 know it); the key itself is sound.** Here answering_hollow (down false), then horse_poles, sky_drum and scarecrow_wedding (up false). These places alone (Y_SCENIC_ONLY), twice, all with the key's words and her pace printed: green every time, and each press did what the plate said (2.4 to 3.4 m/s: "Rein in", she stands, "Dismount", he is down). **A likely cause, by the code, not proven:** the row reads her pace (`going`, over 1.0 m/s) and presses a little later; she is running out, and if she falls under 1.0 between the two, the first E sets him down and the second puts him up again: "still up" though nothing is wrong. In both printed runs she came to the drum at 0.94 and 0.97, so the line is often near. Cure: wait until she stands, or press the second time only if he still sits. Why she did not take him at three places late in the long run I could not see; after eight nights and a hitch of 15.8 s there, not in the short one.
 - **test_journey_continuity.** JC15: old (known since 24 December, red with the country off too, the same kind of hash). JC07: the test's: whom he is tied to is one of the town's own people now (Sister Odile Vane, Marta Quillfeather), told by `partner_key` with `partner_id` 0 on purpose (journey_start.gd:207); the row still asks for a number that is not 0. Let it ask for the key or the name.
 - **test_m9_magic_combat_integrated: 89 of 89 green, then it dies at the end, "corrupted size vs. prev_size" (exit -6), every time. Cause proven, for AU:** `SoundBank.warm()` (called by `WorldAudioBridge.setup` for the deeds' sounds) starts a job on a worker, and only the bank's `_process` or `_exit_tree` fetches it. This test's bank never stands in the tree, so nobody does, and Godot leaves with a broken heap. With `_take_warm(true)` called, or the bank in the tree, it ends clean (a small script of mine, seven ways). **The game itself looks safe:** the valley's bank stands in the tree and waits on its way out. Cure for all cases: in SoundBank, `_notification(NOTIFICATION_PREDELETE)` waits for `_warm_task` too; or the test puts its bank in the tree. Besides, its line 399 frees the bank while it still calls: `queue_free()`.
 - **test_m_economy_live E1, 7 of 8 (iron): the test's, by the printed row and the code.** Iron is dear on the Chronicle's raw board, which the row asks (`view().prices(hub)`), and not on the town's own (`session.price_board`, by what its land bears, LandWorth), by which the game chooses its words; so the market rightly gives no reason for it. Let the row ask `want_behind(session.price_board(hub).goods, gid)`. Green on 8622dc8d of December.
@@ -220,8 +221,6 @@
 | test_wild_scenic_stand | - | RED (exit 1) | 1504 | 5.9 | 0 | 2 | 070e4a28 |
 | test_ws8c_lurk_lock | - | PASS | 61 | 4.0 | 0 | - | 070e4a28 |
 | test_yard_animals | - | PASS | 116 | 4.8 | 0 | - | 070e4a28 |
-| probe: scenic_stand, the saddle | - | PASS | 493 | 5.5 | 0 | 2 | 070e4a28 |
-| probe: scenic_stand, the saddle, again | - | PASS | 506 | 5.7 | 0 | 2 | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -442,56 +441,6 @@ FAIL ST3 scarecrow_wedding in the saddle  [up false, rode to 2.8 m, down true, '
 FAIL ST5 scarecrow_wedding after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2002, \"clear_head\": 1998, \"downs_claim\": 1999, \"fey_luck\": 1998, \"glass_chime\": 2001, \"light_feet\": 1996, \"patience\": 2003, \"quiet_dead\": 2003, \"small_wish\": 1999, \"warm_bones\": 2001, \"safe_passage\": 2004, \"storm_sense\": 2005, \"fair_meeting\": 2005 }", "used": "[\"sc:scarecrow_wedding|toast\", \"wc:sc:sky_drum:245_393|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2002, \"cl
 FAIL ST8 a horse gets up to three in four at the least  [["bell_field", "chamois_stair", "letter_trees", "rose_window", "tuning_field", "echo_saw", "hay_cathedral"]]
 test_wild_scenic_stand: 85/93 passed
-```
-
-probe: scenic_stand, the saddle, the lines asked for:
-```
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 20000, "owed": 0, "day": 1996, "fed": 1996, "told": 0, "nag": -1 }, card , cam (-922.1897, 55.08432, 796.5266)
-PROBE mount: up true, key says [@interact] Dismount, she 1.0 m off, hour 2875140
-PROBE down: speed 2.37, going true, says [@interact] Rein in at the hollow that answers, rein false
-PROBE down: after the key: speed 2.18, mounted true, rein true, says [@interact] Rein in at the hollow that answers
-PROBE down: 70 frames on: speed 0.00, mounted true, rein false, says [@interact] Dismount at the hollow that answers
-  answering_hollow: '[@interact] Rein in at the hollow that answers' at a walk or more, then he is down
-PASS ST3 answering_hollow in the saddle  [up true, rode to 1.3 m, down true, '[@interact] Call out into the hollow']
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 19975, "owed": 0, "day": 1996, "fed": 1996, "told": 0, "nag": -1 }, card , cam (417.3505, 25.00007, 229.5482)
-PROBE mount: up true, key says [@interact] Dismount, she 0.9 m off, hour 2875680
-PROBE down: speed 0.00, going false, says [@interact] Dismount at the row of poles where horses waited, rein false
-PROBE down: after the key: speed 0.00, mounted false, rein false, says [@interact] Stand by the empty poles
-PROBE down: 70 frames on: speed 0.00, mounted false, rein false, says [@interact] Mount Bramble
-  horse_poles: '[@interact] Dismount at the row of poles where horses waited' at a stand, then he is down
-PASS ST3 horse_poles in the saddle  [up true, rode to 0.2 m, down true, '[@interact] Stand by the empty poles']
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 19952, "owed": 0, "day": 1997, "fed": 1997, "told": 0, "nag": -1 }, card , cam (276.8553, 22.71123, 424.5852)
-PROBE mount: up true, key says [@interact] Dismount, she 1.0 m off, hour 2877060
-PROBE down: speed 0.94, going false, says [@interact] Dismount at the drum left out for the thunder, rein false
-PROBE down: after the key: speed 0.00, mounted false, rein false, says 
-PROBE down: 70 frames on: speed 0.00, mounted false, rein false, says [@interact] Mount Bramble
-  sky_drum: '[@interact] Dismount at the drum left out for the thunder' at a stand, then he is down
-PASS ST3 sky_drum in the saddle  [up true, rode to 1.2 m, down true, '[@interact] Lay your hand on the drum']
-```
-
-probe: scenic_stand, the saddle, again, the lines asked for:
-```
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 20000, "owed": 0, "day": 1996, "fed": 1996, "told": 0, "nag": -1 }, card , cam (-922.1897, 55.08432, 796.5266)
-PROBE mount: up true, key says [@interact] Dismount, she 1.0 m off, hour 2875140
-PROBE down: speed 3.40, going true, says [@interact] Rein in at the hollow that answers, rein false
-PROBE down: after the key: speed 3.13, mounted true, rein true, says [@interact] Rein in at the hollow that answers
-PROBE down: 70 frames on: speed 0.00, mounted true, rein false, says [@interact] Dismount at the hollow that answers
-  answering_hollow: '[@interact] Rein in at the hollow that answers' at a walk or more, then he is down
-PASS ST3 answering_hollow in the saddle  [up true, rode to 0.4 m, down true, '[@interact] Call out into the hollow']
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 19975, "owed": 0, "day": 1997, "fed": 1997, "told": 0, "nag": -1 }, card , cam (417.3505, 25.00007, 229.5482)
-PROBE mount: up true, key says [@interact] Dismount, she 1.0 m off, hour 2875680
-PROBE down: speed 0.00, going false, says [@interact] Dismount at the row of poles where horses waited, rein false
-PROBE down: after the key: speed 0.00, mounted false, rein false, says [@interact] Stand by the empty poles
-PROBE down: 70 frames on: speed 0.00, mounted false, rein false, says [@interact] Mount Bramble
-  horse_poles: '[@interact] Dismount at the row of poles where horses waited' at a stand, then he is down
-PASS ST3 horse_poles in the saddle  [up true, rode to 0.5 m, down true, '[@interact] Stand by the empty poles']
-PROBE mount: key says [@interact] Mount Bramble, she is 1.5 m off, mode idle, keep { "belly": 100, "shoes": 19952, "owed": 0, "day": 1997, "fed": 1997, "told": 0, "nag": -1 }, card , cam (276.8553, 22.71123, 424.5852)
-PROBE mount: up true, key says [@interact] Dismount, she 0.9 m off, hour 2877060
-PROBE down: speed 0.97, going false, says [@interact] Dismount at the drum left out for the thunder, rein false
-PROBE down: after the key: speed 0.00, mounted false, rein false, says 
-PROBE down: 70 frames on: speed 0.00, mounted false, rein false, says [@interact] Mount Bramble
-  sky_drum: '[@interact] Dismount at the drum left out for the thunder' at a stand, then he is down
-PASS ST3 sky_drum in the saddle  [up true, rode to 1.4 m, down true, '[@interact] Lay your hand on the drum']
 ```
 
 To come: test_yard_dark_age, test_z_opening_hour, test_rooms_kinds_4, test_roost_beast, test_round_walls, test_ruler_save, test_s_site_dungeon_reach, test_saddle_pass, test_seat_told, test_seat_ways, test_settled_line, test_settlement_animals, test_settlement_places, test_settlement_services, test_settlement_start, test_settlement_voice, test_shipped_cache, test_shipped_cache_fresh, test_siege_sack, test_silence_rules, test_sit_full_house, test_site_dungeon_plan, test_site_dungeon_story, test_site_level_ahead, test_site_puzzles, test_site_puzzles_by_hand, test_sk_bars, test_sk_bodies, test_sk_heavy_word, test_sk_magic_binding, test_sk_magic_binding_rules, test_sk_magic_foes_keys
