@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 33 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 32 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **197 pass, 45 red, 33 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 72
+- **197 pass, 46 red, 32 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 72
 
 1 name(s) not on the branch, not run.
 
@@ -304,6 +304,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
 | test_voice_lines_gt6copy (what_she_has_heard) | 070e4a28 | **FAIL** rc=1 | 173 | 5.1 | 0 |
 | test_voice_lines_gt6copy (shuts_her_card_first) | 070e4a28 | pass | 211 | 5.1 | 0 |
+| test_w_grain_run_live_gt6copy (asks_for_the_card) | 070e4a28 | **FAIL** rc=1 | 1314 | 5.5 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -979,4 +980,27 @@ PASS VL5 the weather changes the pick: rain lines in the rain (3), none in the d
 PASS VL6 the lines heard save with the session (PLYR line_memory) and load back; a save without them loads as before  [keys=95 kept=true old=true registered=true]
 PASS VL7 planted fault: with the memory off the same line comes back within the day (caught); on, it does not  [off repeats=11 on repeats=0]
 PASS VL8 0 orphan nodes after the valley is torn down  [delta=0]
+```
+
+**test_w_grain_run_live_gt6copy (asks_for_the_card)** @ 070e4a28 (rc=1, 1314 s)
+```
+  [FAIL] [GR0] he stands at a stall with its card open
+  [FAIL] [GR1] the price rises as he buys, and the card names it  -- 3 -> 3 over 0 measures; ''
+  [FAIL] [GR2] the stall sells out for the day and says so  -- 0 of 60; {  }
+  [FAIL] [GR3] 0 measures are one line in the journal  -- 0
+  [FAIL] [GR2] the next day some of it is back, not all  -- 20
+  [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:10 (+28h10), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:20 (+28h20), card { "title": "Vela\'s Stall", "body": "Mistress Vela Ashcombe looks up from the wares. Coin and goods lie within easy reach.\nDeals in grain, iron
+```
+
+test_w_grain_run_live_gt6copy (asks_for_the_card) @ 070e4a28, lines asked for:
+```
+  [FAIL] [GR0] he stands at a stall with its card open
+  [FAIL] [GR1] the price rises as he buys, and the card names it  -- 3 -> 3 over 0 measures; ''
+  [FAIL] [GR2] the stall sells out for the day and says so  -- 0 of 60; {  }
+  [FAIL] [GR3] 0 measures are one line in the journal  -- 0
+  [FAIL] [GR2] the next day some of it is back, not all  -- 20
+  [PASS] [GR6] the fire is in the stalls' price at once  -- 42
+  [PASS] [GR7] only grain is wanted so: cloth and luxury, dear in any year, sell as before  -- cloth 8413, luxury 13013
+  [PASS] [GR5] the granary burnt, the town is in want, and buying for it has no day's bound  -- buy 42 sell 26
+  [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:10 (+28h10), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:20 (+28h20), card { "title": "Vela\'s Stall", "body": "Mistress Vela Ashcombe looks up from the wares. Coin and goods lie within easy reach.\nDeals in grain, iron, tools & weapons, meat & fish, cloth, luxury goods, timber, stone.\nWith the levy: Broker Dain Holloway and Caravaner Tessa Merrow. The stalls that are still kept sell what the empty ones held.\n\"I know what I am asking for grain,\" says Vela. \"There is next to none in the town, and folk are goi", "notice": ": ", "choices": [{ "id": "buy_grain", "text": "1. Buy a measure of grain", "on": true, "hint": "42 copper a measure; 48 left today." }, { "id": "buy:iron", "text": "2. Buy Iron for 33 coppers", "on": true, "hint": "16 left on the stall. Your p, closed '', goal {  }
 ```
