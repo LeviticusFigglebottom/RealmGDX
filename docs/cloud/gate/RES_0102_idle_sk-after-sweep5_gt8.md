@@ -841,7 +841,7 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 
 **test_walk_smooth RED in two rows of 465, "hamlet@60 rows" and "hamlet@144 rows, no measurement came back": my box's, no fault.** The suite starts a second game for each measurement; beside another suite there was no room, and the kernel killed it twice. That part alone with room: green, 52 of 52, all three rates. The suite wants some 8 GB.
 
-**Part 5 is through, 12:55 UTC, 2 January: 50 suites, 33 green, 17 not.**
+**Part 5 is through, 12:33 UTC, 2 January: 50 suites, 33 green, 17 not.**
 - The GAME'S, 1: test_city_hours (NATURE's 46b6dc2882).
 - My box's, 1: test_walk_smooth.
 - The tests', 11: key_as_told (its KT9 stays open), life_regard (GT7's cure), sk_presence, text_fit_world_cards, town_life_journey, town_market_day, taken_by_the_watch (read from the code and a probe, no cured run), w_fix_trade_live, w_grain_run_live, w_haggle_live, w_trade_felt.
