@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 31 to come, 14:44 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 30 to come, 14:48 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -42,6 +42,7 @@
 | test_old_lairs | PASS | 0 | 160 | 0 | 0 |
 | test_orientation_line | PASS | 0 | 60 | 0 | 0 |
 | test_person_foe | **FAIL** | 1 | 77 | 0 | 0 |
+| test_place_moments | PASS | 0 | 250 | 0 | 1 |
 
 All 1 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -316,6 +317,12 @@ PASS: PF3d asked for again he comes again, and goes
 PASS: PF5 jaws before, flank beside  (ahead 8.4 m, beside 1.18 m, a man 0.30 m)
 PASS: PF6 young, grown and ancient, and none through the roof  (["ancient", "young", "grown"], 3.8 m under 5 m)
 SUMMARY: 16/17 PASS, 1 FAIL
+```
+
+**test_place_moments** (rc=0, 250 s)
+```
+PASS PM8 no SCRIPT ERROR  [0 []]
+test_place_moments: 14/14 passed
 ```
 
 **Taken by GT8, 11:58 UTC: test_any_sword, test_arms_worn, test_bed_at_the_bar, test_big_foe_camera, test_carters, test_crag_camp, test_db_judge, test_db_mouths, test_door_parking, test_envoys, test_errands, test_errands_by_screen, test_evening_by_mouse, test_every_aim_has_a_place, test_first_descent, test_first_page, test_foe_ford, test_followups, test_gear_through_play, test_grain_carts, test_grammar_fixes, test_hamlet_book, test_hand_grip, test_hud_layout, test_hurt_on_the_way, test_inn_town, test_item_loop, test_killing_in_the_hall, test_launcher, test_life_home_country, test_life_inheritance, test_lord_roofs, test_m_realm_watch, test_monster_forms, test_mouse_business, test_near_things, test_old_lairs, test_orientation_line, test_own_past, test_person_foe, test_place_moments, test_place_word, test_player_words, test_pleas_play, test_prop_solids, test_quests_integrated, test_road_killed_country, test_sk_magic_soaked, test_sk_perks_felt, test_sk_teachers_live, test_spear_stands, test_story_ends_by_keys, test_story_engine, test_take_over_anyone, test_takeover_anyone, test_talk_face, test_ten_screens_host, test_tight_camera, test_town_home_walls, test_town_talk, test_ui_strings, test_viewmodel_coverage, test_war_small_matter, test_we_open_sky_journey, test_we_way_meets_e2e, test_weapon_fit, test_wild_arts, test_worn_tools, test_yard_lessons_near, test_your_place.** What is not named here is free.
