@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 34 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 33 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **194 pass, 43 red, 34 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 69
+- **195 pass, 43 red, 33 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 70
 
 1 name(s) not on the branch, not run.
 
@@ -298,6 +298,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_place_asks_gt6copy (the_face_to_the_road) | 070e4a28 | pass | 183 | 3.8 | 0 |
 | test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
 | test_voice_lines_gt6copy (what_she_has_heard) | 070e4a28 | **FAIL** rc=1 | 173 | 5.1 | 0 |
+| test_voice_lines_gt6copy (shuts_her_card_first) | 070e4a28 | pass | 211 | 5.1 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -914,4 +915,45 @@ GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": 
 GT6 talk comp_maren: target comp:card:comp_maren, 1.1 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
 GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
 GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+```
+
+test_voice_lines_gt6copy (shuts_her_card_first) @ 070e4a28, lines asked for:
+```
+PASS VL0 New Journey: the session has one LineMemory and the valley's people speak through it  [day 1996]
+PASS VL1 every pool met more than once a day has four lines or more (companions six); a planted pool of one is caught  [thin={  } symbols=251 planted caught=["ambient.by_activity.watch_patrol", "companion.comp_maren.rain"]]
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [], approval 25
+GT6 deed { "ok": true, "player_slot": 0, "deed_kind": "help_poor", "reactions": [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "note": "" }], "newly_loyal": [], "warned": [], "walkouts": [], "repeats": [], "party_size": 1 }
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 54
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["talk", "gear", "follow", "hold", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+PASS VL2 Maren through a day: something fitting each time (joined, good, cruel, rain, fight, road, night, camp), never the same line twice  [join=true fitting=9/9 heard=13 repeats=[] camp=["Drink something warm before you sleep."] misfit=[]]
+PASS VL3 travellers on the roads: lines by who they are and where they are bound (4 places), none twice in the day  [groups=12 lines=20 repeats=[] places=["the mill", "the east towns", "town", "the watchtower"]]
+PASS VL4 by a guard and townsfolk through a day: 87 lines heard, none twice in a day; spent, they say nothing (207 times)  [asked=288 ambient=81 town=6 repeats=[] town repeats=[]]
+PASS VL5 the weather changes the pick: rain lines in the rain (3), none in the dry; Maren in the rain speaks of it  [rain=["Well met.", "Rain\'s good for it.", "Weeds again.", "Wet enough for you?", "Good soil this year.", "Hard row to hoe.", "Get in out of the rain.", "Busy day in town.", "Rain by dusk, I say.", "Mind how you go.", "Good day to you."] dry=["Needs rain, this.", "Fair weather for it.", "Busy day in town.", "Mind how you go.", "Good soil this year.", "Good day to you.", "Rain by dusk, I say.", "Sun\'s out, for once.", "Well met.", "Hard row to hoe.", "Weeds again."] maren=You'll catch a chill. Here, take my shawl.]
+PASS VL6 the lines heard save with the session (PLYR line_memory) and load back; a save without them loads as before  [keys=95 kept=true old=true registered=true]
+PASS VL7 planted fault: with the memory off the same line comes back within the day (caught); on, it does not  [off repeats=11 on repeats=0]
+PASS VL8 0 orphan nodes after the valley is torn down  [delta=0]
 ```
