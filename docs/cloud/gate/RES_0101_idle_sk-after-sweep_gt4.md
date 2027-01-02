@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 02:02 UTC, 36 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 02:02 UTC, 35 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 121 pass, 22 not green; SCRIPT ERROR 773
+- 122 pass, 22 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -182,6 +182,7 @@
 | test_review_spell_refusal_text | - | PASS | 41 | 3.6 | 0 | - | 070e4a28 |
 | test_waystone_stones | - | PASS | 134 | 4.8 | 0 | - | 070e4a28 |
 | probe: worlds with a plot, from seed 1 | - | PASS | 85 | 3.6 | 0 | - | 070e4a28 |
+| probe: worlds with a plot, from seed 31 | - | PASS | 89 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -402,4 +403,39 @@ PROBE seed 30: plot at first true with 1, two weeks on true with 1
 PROBE of 30 worlds from 1: 6 have a plot that lasts, 1 with four sworn
 ```
 
-To come: test_we_country_sky, test_we_horse_unit, test_we_roof_every_km, test_we_shelter, test_we_sight, test_we_snow_seen, test_wide_bodies, test_wide_journey, test_wild_country_data, test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour, probe: worlds with a plot, from seed 31
+probe: worlds with a plot, from seed 31, the lines asked for:
+```
+PROBE seed 31: plot at first false with 0, two weeks on false with 0
+PROBE seed 32: plot at first false with 0, two weeks on false with 0
+PROBE seed 33: plot at first false with 0, two weeks on false with 0
+PROBE seed 34: plot at first false with 0, two weeks on false with 0
+PROBE seed 35: plot at first false with 0, two weeks on false with 0
+PROBE seed 36: plot at first false with 0, two weeks on false with 0
+PROBE seed 37: plot at first false with 0, two weeks on false with 0
+PROBE seed 38: plot at first false with 0, two weeks on false with 0
+PROBE seed 39: plot at first false with 0, two weeks on false with 0
+PROBE seed 40: plot at first false with 0, two weeks on false with 0
+PROBE seed 41: plot at first false with 0, two weeks on false with 0
+PROBE seed 42: plot at first false with 0, two weeks on false with 0
+PROBE seed 43: plot at first false with 0, two weeks on false with 0
+PROBE seed 44: plot at first false with 0, two weeks on false with 0
+PROBE seed 45: plot at first false with 0, two weeks on false with 0
+PROBE seed 46: plot at first false with 0, two weeks on false with 0
+PROBE seed 47: plot at first false with 0, two weeks on false with 0
+PROBE seed 48: plot at first true with 1, two weeks on true with 1
+PROBE seed 49: plot at first false with 0, two weeks on false with 0
+PROBE seed 50: plot at first false with 0, two weeks on false with 0
+PROBE seed 51: plot at first false with 0, two weeks on false with 0
+PROBE seed 52: plot at first false with 0, two weeks on false with 0
+PROBE seed 53: plot at first false with 0, two weeks on false with 0
+PROBE seed 54: plot at first false with 0, two weeks on false with 0
+PROBE seed 55: plot at first false with 0, two weeks on false with 0
+PROBE seed 56: plot at first false with 0, two weeks on false with 0
+PROBE seed 57: plot at first false with 0, two weeks on false with 0
+PROBE seed 58: plot at first false with 0, two weeks on false with 0
+PROBE seed 59: plot at first false with 0, two weeks on false with 0
+PROBE seed 60: plot at first false with 0, two weeks on false with 0
+PROBE of 30 worlds from 31: 1 have a plot that lasts, 0 with four sworn
+```
+
+To come: test_we_country_sky, test_we_horse_unit, test_we_roof_every_km, test_we_shelter, test_we_sight, test_we_snow_seen, test_wide_bodies, test_wide_journey, test_wild_country_data, test_wild_country_encounters, test_wild_country_nests, test_wild_director, test_wild_evenings, test_wild_monsters, test_wild_scenic_lands, test_wild_scenic_stand, test_wind_mercy_lock, test_witness_rule, test_work_free_notch, test_worker_readback, test_world_audio_bridge, test_world_furnished_inn, test_ws3_bribe_kept, test_ws3_dialogue_s09, test_ws5c_one_purse, test_ws7_economy, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_species_hooks, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock, test_yard_animals, test_yard_dark_age, test_z_opening_hour
