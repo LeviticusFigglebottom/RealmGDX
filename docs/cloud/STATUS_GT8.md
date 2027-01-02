@@ -1,10 +1,18 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 07:40 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 13:00 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
-- **06:45 UTC, 2 January: four parts of the sweep on SK's join 070e4a28 are through, 190 suites** (RES_0101_idle_sk-after-sweep, -sweep2, -sweep3, RES_0102_idle_sk-after-sweep4). test_w_fix_luxury_live has run whole since: its two reds are the test's (page of sweep3). Part 5 (50 suites that have to do with a stall) is running. New and for the GAME, beside the list of 01:25 below:
+- **13:00 UTC, 2 January: part 5 is through (50 suites, 33 green, one red the game's: number 7 below), part 6 is running** (70 suites of CI's list that no page of the join named; RES_0102_idle_sk-after-sweep6_gt8). Why tests go red on this join, each proved with its switch or cure on the pages of parts 4 to 6:
+  - a stall opens its window without a card: `ValleyDeedsPresenter.stall_straight = false`;
+  - Belorgard's inn answers at the Flagon's bar, its old door is silent: `TownLife.planted = "two_bars"`;
+  - a life taken over begins at 06:00, not at 15:00: put the clock on before the first stall (GT6 found it first);
+  - Charm and its like stand in a talk only at a stake: `TalkMenu.planted = "all"`;
+  - the town leaves a newcomer alone for two days: `OneVoice.planted_crowd = true`;
+  - somebody comes and begins a talk, and the test stands still behind it: two suites, who comes is not known.
+  GT6 sweeps the same commit: look at RES_0101_idle_sk-after-sweep_gt6 on the live hub before choosing suites.
+- **06:45 UTC, 2 January: four parts of the sweep on SK's join 070e4a28 are through, 190 suites** (RES_0101_idle_sk-after-sweep, -sweep2, -sweep3, RES_0102_idle_sk-after-sweep4). test_w_fix_luxury_live has run whole since: its two reds are the test's (page of sweep3).  New and for the GAME, beside the list of 01:25 below:
   6. **Nobody is in the water in Belorgard's fountain any more**, on the named head 66d7fd8655 too: 8126f7c5a2 (27 December, perf) gave `ValleyWorld.query_water_y` a short way that does not ask the built basins. Four lines cure it, tried, test_built_waters_weather 10 of 10 (the lines are on the page of part 4; their cost in time was not measured).
   7. **In a large city open houses stand empty at seven in the evening** (temple, hospital, tower), NATURE's 46b6dc2882, proved by that commit alone on the named head; half a cure on RES_0102_idle_sk-after-sweep5_gt8. Also in claude/cloud-n-drill.
   For the TESTS on that join: a stall opens its trade window at once, without a card. Red by it: test_pad_pages, test_town_givers, test_key_as_told_country, each with its cure on the page of part 4.
