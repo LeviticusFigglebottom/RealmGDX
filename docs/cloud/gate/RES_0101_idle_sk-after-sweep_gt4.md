@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 11:15 UTC, 9 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 11:16 UTC, 8 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 286 pass, 48 not green; SCRIPT ERROR 776
+- 287 pass, 48 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -419,6 +419,7 @@
 | test_db_low_foes | - | PASS | 61 | 3.6 | 0 | - | 070e4a28 |
 | test_db_own | - | PASS | 171 | 5.2 | 0 | - | 070e4a28 |
 | test_db_loot_reach | - | PASS | 282 | 6.6 | 0 | 2 | 070e4a28 |
+| test_deed_sounds | - | PASS | 47 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -822,4 +823,4 @@ test_overhaul_p6b_live_combat, the failing lines:
 PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_db_posts_e2e, test_deed_sounds, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live
+To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_db_posts_e2e, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live
