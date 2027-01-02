@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt5 (partial, 05:56 UTC, by GT5; 45 of 49)
+# Result 0101_idle_sk-after-sweep3_gt5 (partial, 06:05 UTC, by GT5; 46 of 49)
 - taken by GT5, 2027-01-02 04:23 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -49,8 +49,9 @@
 | test_life_sentence | PASS | 351 | 5.0 | 0 | 2 |
 | test_living_clock | **red** (exit 1) | 47 | 3.6 | 0 | 1 |
 | test_living_clock_valley | PASS | 99 | 4.8 | 0 | 1 |
+| test_leaving_asks | **no end** (cut at 1800 s) | 1800 | 4.8 | 0 | 0 |
 
-Still to come: test_leaving_asks_on_a3292b54, test_leaving_asks, test_m4_proof_live_clock, test_m_deeds_live
+Still to come: test_leaving_asks_on_a3292b54, test_m4_proof_live_clock, test_m_deeds_live
 
 ### test_journey_countries: failing lines
 ```
@@ -88,6 +89,11 @@ FAIL BT8 she turns again; sorry is not said twice; the next day Bram names her  
 ```
   [FAIL][Q4] the sky clock starts at the snapshot's own hour: 18.000 (Blue Dusk), running
   [FAIL][Q4] the sky clock starts at the snapshot's own hour: 18.000 (Blue Dusk), running
+```
+
+### test_leaving_asks: failing lines
+```
+  [FAIL] LA9 :: nothing is told in a fight; after it he is, and Esc puts it away -- [true, true, false]
 ```
 
 ## Notes
