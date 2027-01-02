@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 52 to come, 13:20 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 51 to come, 13:30 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_first_page | PASS | 0 | 48 | 0 | 1 |
 | test_foe_ford | PASS | 0 | 48 | 0 | 0 |
 | test_followups | PASS | 0 | 83 | 0 | 0 |
+| test_gear_through_play | PASS | 0 | 64 | 0 | 0 |
 
 **test_any_sword** (rc=0, 289 s)
 ```
@@ -158,6 +159,10 @@ SUMMARY: 5/5 PASS, 0 FAIL
 ```
 
 **test_followups** (rc=0, 83 s)
+```
+```
+
+**test_gear_through_play** (rc=0, 64 s)
 ```
 ```
 
