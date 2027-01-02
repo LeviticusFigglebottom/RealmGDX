@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 04:40 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 04:56 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | test_playable_wave5_integrated | PASS | 0 | 187 | 0 | 3 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
+| test_w_fix_luxury_live | PASS | 0 | 859 | 0 | 0 |
 | test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 395 | 0 | 1 |
@@ -350,6 +351,11 @@ TOWN ELECTION DAY: 2/5 passed
 
 **test_trade_window** (rc=0, 51 s)
 ```
+```
+
+**test_w_fix_luxury_live** (rc=0, 859 s)
+```
+W FIX LUXURY: 10 passed, 0 failed
 ```
 
 **test_w_fix_ruler_live** (rc=0, 384 s)
