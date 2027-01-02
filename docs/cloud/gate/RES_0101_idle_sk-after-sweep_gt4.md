@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 06:37 UTC, 21 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 06:41 UTC, 20 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 204 pass, 37 not green; SCRIPT ERROR 776
+- 204 pass, 38 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -300,6 +300,7 @@
 | test_site_puzzles_by_hand, PH6, seed 6 | - | RED (exit 1) | 1279 | 4.6 | 0 | - | 070e4a28 |
 | test_site_puzzles_by_hand, PH6, seed 7 | - | PASS | 1447 | 4.7 | 0 | - | 070e4a28 |
 | test_town_home_country | - | RED (exit 1) | 283 | 6.3 | 0 | 2 | 070e4a28 |
+| test_town_life_journey | - | RED (exit 1) | 204 | 5.2 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -605,4 +606,20 @@ FAIL HC3 the room is looked round  [["A well-off house, and they like you to not
 TOWN HOME COUNTRY: 7/8 passed
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_life_journey, test_town_market_day, test_town_model, test_town_nav, test_town_sizes, test_town_towns_journey, test_town_trade_rooms, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: puzzles_by_hand, s6_site_7
+test_town_life_journey, the failing lines:
+```
+FAIL TJ5a the inn's first page has a row for a bed, shut by day with the reason  [[]]
+FAIL TJ5b "A bed for the night" shows the beds and nothing else  [["stake", "call:high", "call:low", "call:seven", "call:duel", "cards", "sleight", "leave"]]
+FAIL TJ5c he wakes in his bed and not on the price list: You wake in The Sunken Flagon, warm and dry. Marta is already up, and wants to know if you slept. The sky is grey.
+FAIL TJ5 a night's sleep: the player wakes at 20.0 h  [the inn's bed]
+FAIL TJ6 at first light the shop is open  [[@interact] Cobb and Daughters (shut: opens at 07:00)]
+FAIL TJ7 the keeper greets the player; buy, sell, haggle, odd job  [["act:haggle", "act:gossip", "act:odd_job", "act:break_in", "board:trade", "own:buy:valley:general_shop", "own:lease:valley:general_shop", "own:found:valley", "pride:home", "stand:take:valley", "leave"] | The door is barred. Cobb and Daughters opens at 07:00.]
+FAIL TJ8 buying a loaf of trail bread: the purse pays 5, the shelf has one fewer  [150 -> 150 coin, 6 -> 6 on the shelf | []]
+FAIL TJ10 a haggle is lost and the card says so
+FAIL TJ12 an odd job pays and the keeper warms to the player  [150 -> 150 coin, friendship 0 -> 0 | ]
+FAIL TJ17 every business in Belorgard is walked to, opened and used (3 of 7)  [["stable", "temple", "guard_tower"] of ["general_shop", "inn", "smith", "bakery", "stable", "temple", "guard_tower"]]
+FAIL TJ18 a theft is caught: the keeper turns cold and the town's book has it  [ | friendship 0 -> 0]
+TOWNLIFE JOURNEY: 13/24 passed
+```
+
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_market_day, test_town_model, test_town_nav, test_town_sizes, test_town_towns_journey, test_town_trade_rooms, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: puzzles_by_hand, s6_site_7
