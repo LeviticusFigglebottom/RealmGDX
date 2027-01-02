@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 10 to come, 00:45 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 9 to come, 00:47 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_controls_remap_journey | PASS | 0 | 206 | 0 | 0 |
 | test_day_clock | PASS | 0 | 53 | 0 | 1 |
 | test_db_barrow_traps_e2e | **FAIL** | 0 | 287 | 2 | 0 |
+| test_db_barrow_traps_e2e_probe | **FAIL** | 0 | 229 | 2 | 0 |
 | test_dg_alive_walls_e2e | **FAIL** | 1 | 208 | 0 | 1 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
@@ -84,6 +85,13 @@ DAY_CLOCK_SUMMARY: passed=23 failed=0 total=23
 ```
 
 **test_db_barrow_traps_e2e** (rc=0, 287 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'rooms' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'entry' on a base object of type 'Dictionary'.
+SUMMARY: 17/17 PASS, 0 FAIL
+```
+
+**test_db_barrow_traps_e2e_probe** (rc=0, 229 s)
 ```
 SCRIPT ERROR: Invalid access to property or key 'rooms' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'entry' on a base object of type 'Dictionary'.
