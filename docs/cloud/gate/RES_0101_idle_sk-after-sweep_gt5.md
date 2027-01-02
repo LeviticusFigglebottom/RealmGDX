@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 00:31 UTC, by GT5; 114 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 00:31 UTC, by GT5; 115 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -118,8 +118,9 @@
 | test_siege_journey_who_holds_the_runner | **no end** (cut at 1500 s) | 1500 | 5.1 | 1 | 0 |
 | test_esc_takes_the_top | PASS | 352 | 6.1 | 0 | 0 |
 | test_siege_journey_who_holds_the_runner_2 | **red** (exit 3) | 850 | 4.7 | 0 | 0 |
+| test_enlist_frontier | PASS | 580 | 5.4 | 0 | 0 |
 
-Still to come: test_enlist_frontier, test_enlist_miss, test_enlist_peace, test_enlist_serve, test_enlist_walk, test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_enlist_miss, test_enlist_peace, test_enlist_serve, test_enlist_walk, test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
