@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 17 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 16 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **209 pass, 57 red, 17 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 81
+- **209 pass, 58 red, 16 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 81
 
 1 name(s) not on the branch, not run.
 
@@ -332,6 +332,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_w_haggle_live_gt6copy (what_the_deal_is) | 070e4a28 | **FAIL** rc=1 | 787 | 5.5 | 0 |
 | test_w_trade_felt_gt6copy (by_day) | 070e4a28 | pass | 767 | 5.6 | 0 |
 | test_war_brought (with_my_two_cures) | 89d74a0f | **FAIL** rc=1 | 897 | 5.4 | 0 |
+| test_war_brought_gt6copy (cures_and_15_oclock) | 89d74a0f | **FAIL** rc=1 | 883 | 5.6 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -1171,4 +1172,25 @@ FAIL [HERALD] after F9 he sets out again, finds the ruler, and is heard by the i
 FAIL [BROUGHT] the herald's card: who comes, both hosts by number, and who stands beside him
 FAIL [BROUGHT] his levy is out already, and it is told what the war costs  ([])
 FAIL [HERALD] answered, he goes home, and has nothing more to say  (["brought here at (38.59805, 2.25, 33.12058)"])
+```
+
+**test_war_brought_gt6copy (cures_and_15_oclock)** @ 89d74a0f (rc=1, 883 s)
+```
+FAIL [CALL] one of the league can be attacked  ([{ "realm": 360287970189639682, "realm_name": "the Republic of Ashunbrook", "men": 54 }])
+```
+
+test_war_brought_gt6copy (cures_and_15_oclock) @ 89d74a0f, lines asked for:
+```
+PASS [CALL] the small realms are leagued against the great one  ({ "realm": 360287970189639681, "name": "the Empire of Caelenwyn", "target": 216172782113783813, "bound": [{ "realm": 360287970189639682, "realm_name": "the Republic of Ashunbrook", "men": 54 }] })
+FAIL [CALL] one of the league can be attacked  ([{ "realm": 360287970189639682, "realm_name": "the Republic of Ashunbrook", "men": 54 }])
+GT6 before: minute of the day 361, in his room/house [@interact] Open your chest
+GT6 now: minute of the day 902
+PASS [HERALD] war is declared: a herald is on the road, no card opens, and the news waits for his mouth  (["brought coming at (36.45162, 2.75, -12.64178)"])
+PASS [LATE] a herald nobody hears for three hours: his card opens by itself, and nothing is lost  (after 4 h, card 'brought', ["brought leaving at (-14.49405, 3.0, -16.64407)"])
+PASS [HERALD] after F9 he sets out again, finds the ruler, and is heard by the interact key  (prompt '[@interact] Hear the herald', set out 44 m off, alone true, opened by itself false, card 'brought', state 'here', pending [])
+PASS [BROUGHT] the herald's card: who comes, both hosts by number, and who stands beside him  (War is brought to you / the Empire of Caelenwyn / Leave / the Empire of Caelenwyn / The herald reads it out before you: the Empire of Caelenwyn makes war on your realm. Your levy stands to arms tonight, and both hosts march at 08:00. You can march with your men (the muster rail by the training yard), or wait here for word. "The last peace was a bad one, and Juta of Wilaebrook will not keep it," the herald says. It is said of Juta of Wilaebrook that anger rules before the council does. The Republic of Ashunbrook will stand with you. / Our host / 120 men / the Empire of Caelenwyn / 590 men / the Republic of Ashunbrook / 54 men /  /  / 1. To arms / Your host goes out to meet them in the morning / )
+PASS [BROUGHT] his levy is out already, and it is told what the war costs  ([{ "t": 52123141, "slot": 0, "kind": "declared", "text": "The Empire of Caelenwyn declares war on the Free City of Yruven. Your levy is called out at Belorgard: 120 men, and they come with 590. They march in the morning (08:00); the war costs 120 coin a day while it lasts. \"The last peace was a bad one, and Juta of Wilaebrook will not keep it,\" the herald says. It is said of Juta of Wilaebrook t)
+PASS [HERALD] answered, he goes home, and has nothing more to say  (["brought leaving at (33.74956, 2.25, 34.79158)"])
+PASS [BROUGHT] at the march the league stands in his host  (own 120, league 54: [{ "t": 52124160, "slot": 0, "kind": "league", "text": "The banners of the Republic of Ashunbrook stand beside ours: 174 men in all." }])
+PASS [BROUGHT] and the hosts meet: a battle told, or one at his own door  ([{ "t": 52124280, "slot": 0, "kind": "battle", "text": "News of the battle: the host of the Free City of Yruven was beaten by the Empire of Caelenwyn. Ours now 96 men, theirs 502. The war stands at 0 won, 1 lost." }])
 ```
