@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (FINAL, 06:32 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (FINAL, 06:35 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -830,4 +830,8 @@ Cure, tried on 66d7fd8655, 10 of 10 green: in the short way, before `if landscap
 Not measured: what those lines cost the short way in time (it goes through the list of pools at each asking). Whoever owns the water or that fast path may take it as it stands.
 
 **test_we_settlement_sky: green in every row, with two script errors, "Nonexistent 'int' constructor", town_life.gd:1515: the test's.** Since c7e9ccd7e9 (31 December; not in the named head, which has no error here) a townsman may speak of a rising in the land (town_riot.gd, `talk_line`), and that asks the valley for its `local_slot`. The suite's own `FakeValley` has none. Cure: `var local_slot := 0` in `FakeValley`. Not run with it. In the game the valley always has one.
+
+**test_key_as_told_country RED in KC3, KC3b and KC4: the test's, again the join's new way at a stall.** At the first stall ("Trade with Ulf of Bramostead") E opens the trade window at once. The test's `_state` does not know that window and says nothing changed, its `_clear` does not shut it, and under it every later place is silent: bed, mouth, wild place, people. So KC2's 486 silent spots were mostly no proof either. With `is_exchange_open()` in `_state` and the window shut in `_clear` the suite is green, 6 of 6 (290 s). Both functions stand in test_key_as_told.gd, so that suite, which GT8 has not run on this join, wants the same two lines.
+
+**Part 4 is through, 06:40 UTC, 2 January: 60 suites, 54 green, 6 red** (one of the green ones with two script errors of the test's own). Of the six: one is the GAME'S and older than the join (the fountain of Belorgard is no water to a body, test_built_waters_weather); three come from the stall that opens its window without a card (pad_pages, town_givers, key_as_told_country) and are the tests'; valley_polish and wild_road_party are red off the join too and the tests'.
 
