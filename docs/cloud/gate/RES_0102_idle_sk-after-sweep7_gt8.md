@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 1 to come, 18:42 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 1 to come, 18:53 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -393,4 +393,7 @@ With seed 1 in place of 11 (in the list and in the branch): green, 2 of 2. Cure:
 **Found beside it, THE GAME'S words (MQ or PEOPLE, whoever has the songs): in seed 1, old_empire, the season's song sings the Chronicle's ledger.** "Here is a true thing, sing it with me. **Kelunbrook is now tier 2.** It's all that I know and it's all that I'll say ..." The line is theme.cpp:244, EK_TIER_CHANGE ("%s is now tier %lld"); `ValleyStories.season_song` takes it as it stands through `PeopleTies.news_words`, which cuts the tag and has no words for a town that grows. No row catches it: TR2 asks only that the songs differ. To cure: a sentence for that kind, or leave it out of `_year_song` (neither tried). Whoever else tells events through `news_words` says it in the same words.
 
 **test_story_play_war RED in P8 alone ("the town says something of it"), every other row green to the end: THE GAME'S, known; number 1 on GT8's list.** The engine ticks the town's word on a story off when it is offered, and the talk's menu then puts it by for something more pressing (RES_0101_idle_sk-after-sweep_gt8, with the count: 1 of 7 heard). Here he heard one line in all, on day 4, and that of another tale (the barrow). With below_2, crown_2 and GT4's on 2b it is now the third play on this join that ends so. Not probed anew.
+
+**test_region_stream_cost RED in one row of 5, "every kind of step stays under about 2 ms, 99 times in 100": THE GAME'S (SLOPES), small, and on the named head too.** Three runs, two of them with nothing else on the box: join beside another game, join alone, head alone; each time the same step, `_step_rock_faces`, its 99th percentile in the bracket up to 2750 us (limit 2000), mean 0.42 to 0.43 ms, worst 4.5 to 7.2 ms. Everything else keeps its bounds (the pager's time a frame at the 99th percentile and at its worst, the memory, no error printed).
+The step came on 29 December (3b971d9d14, the faces of steep rock in beds). It hands all the triangles of a block's beds to the physics in one piece (`set_faces`, region_pager.gd:3921), where the ground beside it is laid in quarters. To cure: the same in pieces, or a limit of its own for this step (neither tried). On this box without a graphics card; on the owner's machine it may well stay under two.
 
