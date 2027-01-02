@@ -881,3 +881,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 - heartbeat 2027-01-02 11:24 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 10,0101_idle_sk-after-sweep_gt4 probe test_siege_town, the four cures; 5 waiting)
 - heartbeat 2027-01-02 11:42 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 10,0101_idle_sk-after-sweep_gt4 probe test_war_march, the four cures; 3 waiting)
 - 2 January, 11:52 UTC: **so the one function is enough for the war suites too** (branch `claude/cloud-gt4-night-cures` c46c1d073d): test_war_march 27 of 27, test_siege_host 20 of 21 in 525 s instead of 2160, test_siege_town 17 of 18; red in both sieges is only the price of bread, another matter.
+- heartbeat 2027-01-02 12:00 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 11,0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 12; 1 waiting)
