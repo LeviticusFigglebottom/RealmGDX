@@ -1790,3 +1790,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 00:47 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_m12_grand_sacred_integrated, 0101_idle_sk-after-sweep_gt3 test_m8_city_structures_integrated, 0101_idle_sk-after-sweep_gt3 test_m8_town_structures_integrated; 428 waiting)
 - 2027-01-02 01:05 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_continue_there.once_more, 0101_idle_sk-after-sweep_gt3 test_sk_acts_rules; 375 waiting)
 - 2027-01-02 01:23 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_sk_magic_marks.on_66d7fd8655, 0101_idle_sk-after-sweep_gt3 test_river_fall; 361 waiting)
+- 2027-01-02 01:42 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_region_safety.alone; 350 waiting)
