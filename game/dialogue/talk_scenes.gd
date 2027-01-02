@@ -216,9 +216,11 @@ func first_words(slot: int, person_key: String) -> Dictionary:
 	var f: Dictionary = doc(id).get("speaks_first", {}) if id != "" else {}
 	if f.is_empty():
 		return {}
-	var node := String(_state(slot, id).get("node", "start"))
-	var says := _said(slot, id, ((doc(id)["nodes"] as Dictionary)[node] as Dictionary).get("says", []))
-	var call := _filled(slot, id, String(f.get("call", ""))) if String(f.get("call", "")) != "" else (first_sentence(says[0]) if not says.is_empty() else "")
+	var call := _filled(slot, id, String(f.get("call", "")))
+	if String(f.get("call", "")) == "":      # only then is the page asked for: this is asked several times a second, and a page's facts may read the whole Chronicle
+		var node := String(_state(slot, id).get("node", "start"))
+		var says := _said(slot, id, ((doc(id)["nodes"] as Dictionary)[node] as Dictionary).get("says", []))
+		call = first_sentence(says[0]) if not says.is_empty() else ""
 	return {"scene": id, "call": call, "how": String(f.get("how", HOWS[0])), "within_m": float(f.get("within_m", WITHIN_M)), "opens_m": float(f.get("opens_m", OPENS_M))} if call != "" else {}
 
 
