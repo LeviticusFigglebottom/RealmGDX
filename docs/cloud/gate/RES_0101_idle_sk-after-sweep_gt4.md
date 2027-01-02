@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 07:39 UTC, 13 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 07:40 UTC, 15 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 224 pass, 44 not green; SCRIPT ERROR 776
+- 225 pass, 44 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -336,6 +336,7 @@
 | probe: town_home_country, the words on the screen | - | PASS | 300 | 6.1 | 0 | 2 | 070e4a28 |
 | test_text_fit_inn_talk | - | RED (exit 1) | 74 | 5.5 | 0 | - | 070e4a28 |
 | probe: talk_named, who is in reach | - | RED (exit 1) | 387 | 6.1 | 0 | 2 | 070e4a28 |
+| test_text_fit_largest | - | PASS | 99 | 3.7 | 0 | 2 | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -716,4 +717,4 @@ PROBE TN1: screen [@interact] Talk to Orin Hartley; use { "words": "[@interact] 
 PROBE TN5: screen [@interact] Talk to Humard Goodenough; use { "words": "[@interact] Talk to Wat Goodenough", "pick": { "id": "settlement_talk:settlement_hamlet_1_p7", "kind": "settlement_talk", "key": "settlement_hamlet_1_p7", "name": "Wat Goodenough", "pos": (20.0, -2.498, 660.8), "reach": 2.8, "fixed": false, "bias_deg": 0.0, "distance_m": 0.79998779296875; candidates [["rehost:smithy", "[@interact] See the farrier", true], ["rehost:campfire", "[@interact] Sit by the travellers\' fire", true], ["rehost:quarry", "[@interact] Look over the old quarry", true], ["rehost:prop:sparring_ring", "[@interact] Practise at the pell", true], ["rehost:prop:guild_strongbox", "[@interact] Try the practice strongbox", true], ["rehost:prop:war_council_table", "[@interact] Study the map table: the band, decrees and plots", true], ["rehost:prop:hunters_trailhead", "[@interact] Read the spoor post", true], ["rehost:prop:herbalist_glade", "[@interact] Tend the herb beds", true], ["rehost:prop:hunters_blind", "[@interact] Watch from the hunter\'s blind", true], ["rehost:prop:road_patrol", "[@interact] Speak with the road watch", true], ["rehost:prop:wandering_minstrel", "[@interact] Hear the minstrel", true], ["rehost:waystone:grand_guild_post", "[@interact] Read the guild 
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_text_fit_largest, test_to_the_crag, test_toast_whole, test_told_once, test_town_dead, test_town_duties, probe: town_home_country, the screen alone, probe: town_home_country, the screen alone (2)
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_to_the_crag, test_toast_whole, test_told_once, test_town_dead, test_town_duties, probe: town_home_country, the screen alone, probe: town_home_country, the screen alone (2), probe: test_talk_named, the key mended, probe: test_key_as_told, the key mended, probe: test_z_e_rule, the key mended
