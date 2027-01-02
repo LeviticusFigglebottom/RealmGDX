@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 3 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **105 pass, 29 red, 3 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 38
+- **105 pass, 29 red, 4 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 38
 
 1 name(s) not on the branch, not run.
 
@@ -39,6 +39,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
   **01:31 UTC, test_siege_host: 17 of 21 in 2160 s as it stands, 20 of 21 in 604 s with the two cures.** MESSENGER (twice) and ENVOY are the slow frames' again, the seventh war suite. What stays red is AFTER, "bread is dearer than the Chronicle's own price (or at the most a stall may ask)": grain 42, Chronicle 48. By its look both stand at the most, and a stall here takes an eighth off for the council's relief (`ValleySurfaces._board_cp`), which the row does not reckon with: the test's (read, not tried).
   **test_siege_near: green both ways, 1390 s as it stands, 437 s with the cures.**
 - **test_site_content SC1, 8 of 2352 dungeon plans fall short: OLD,** the same eight by size and kind as on 86ae5988 (seven lack a ring, in the smugglers' coves, one a hidden thing). Nothing new.
+- **test_sk_magic_places MP2, 5 of 6 (green on c51d725a and since):** the prompt says "[@interact] Kneel at the wayside shrine" and E opens the card of the HEALER instead (dress, teach:medicine), who stands there. If that holds, it is a player's trouble: the key does not do what the words say. Run again, and a copy says who stands where in the frames before.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
