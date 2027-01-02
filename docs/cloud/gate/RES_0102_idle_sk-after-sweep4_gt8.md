@@ -24,3 +24,7 @@ test_wild_road_party: 1/2 passed
 
 The fourth part of GT8's idle work on SK's join 070e4a28, behind every request: CI suites of every kind that no page of this join names, the longest without a run first.
 
+**Reds, one by one:**
+
+**test_wild_road_party RED in RP1: known, the test's (GT7, RES_0101_idle_z-2b_gt7, the same words on 2b).** At the waystone the realm's man steps up to him (pay, refuse, leave) before the card of the trips; `LifeJourney.answer_official` in `_trip` would answer him.
+
