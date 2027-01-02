@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 15 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 14 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **145 pass, 29 red, 15 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 48
+- **145 pass, 30 red, 14 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 48
 
 1 name(s) not on the branch, not run.
 
@@ -217,6 +217,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_valley_quest_board | 070e4a28 | pass | 80 | 3.8 | 0 |
 | test_valley_saddle | 070e4a28 | pass | 524 | 5.6 | 0 |
 | test_valley_site_dungeon_mount | 070e4a28 | pass | 562 | 7.1 | 0 |
+| test_valley_town_voices | 070e4a28 | **FAIL** rc=1 | 98 | 3.8 | 0 |
 | test_vault_warden_body | 070e4a28 | pass | 68 | 3.9 | 0 |
 | test_war_places | 070e4a28 | pass | 60 | 3.8 | 0 |
 | test_sk_magic_places_gt6copy (at_once) | 070e4a28 | pass | 319 | 5.3 | 0 |
@@ -604,6 +605,12 @@ GT6 before: hud '[@interact] Kneel at the wayside shrine' target { "id": "places
 GT6 before: hud '[@interact] Kneel at the wayside shrine' target { "id": "places:wp:wayshrine", "pos": (88.0, 4.335026, -14.4), "reach": 8.0, "fixed": true, "everyday": false, "kind": "life", "provider": "places", "distance_m": 3.40000104904175, "angle_deg": 28.072 near ["edyth_barrow 2.0 m phase at"]
 GT6 before: hud '[@interact] Kneel at the wayside shrine' target { "id": "places:wp:wayshrine", "pos": (88.0, 4.335026, -14.4), "reach": 8.0, "fixed": true, "everyday": false, "kind": "life", "provider": "places", "distance_m": 3.40000104904175, "angle_deg": 28.072 near ["edyth_barrow 2.0 m phase at"]
 GT6 after E: hud '[@interact] Kneel at the wayside shrine' target { "id": "places:wp:wayshrine", "pos": (88.0, 4.335026, -14.4), "reach": 8.0, "fixed": true, "everyday": false, "kind": "life", "provider": "places", "distance_m": 3.40000104904175, "angle_deg": 28.072 near ["edyth_barrow 2.0 m phase at"] card ["offer", "pray", "stars", "magic_vigil:sanctity", "leave"]
+```
+
+**test_valley_town_voices** @ 070e4a28 (rc=1, 98 s)
+```
+CHECK FAIL TV3 passers-by bark about the fire (4 of 4 barks in 6 hours) [["town.bark.fire.here", "Buckets! Quick!"], ["town.bark.fire.here", "Wet the roofs!"], ["town.bark.fire.here", "It\'s spreading!"], ["town.bark.fire.here", "Fire! Buckets!"]]
+TEST valley_town_voices FAIL (18 checks, 1 failed)
 ```
 
 test_sk_magic_places_gt6copy (at_once) @ 070e4a28, lines asked for:
