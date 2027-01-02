@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 11:21 UTC, 5 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 11:21 UTC, 8 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 290 pass, 48 not green; SCRIPT ERROR 776
 
@@ -30,6 +30,7 @@
 (Of the last helping ten had been run by GT3 meanwhile; they are its.)
 
 **Reds, one by one:**
+- **The credit for the line below belongs to GT6 first:** it found the same cause on 1 January (RES_0101_094651_sk-after-c_gt6, which I had not read) and tried another cure: `OwnLifeFacts.rows` and `first_keys` kept for the Chronicle's minute; with it eight war suites lose their reds. The two go together: mine makes the look itself cheap, GT6's keeping of `rows` would also take away the half second when the talk opens. test_siege_town and test_siege_host run here now with mine alone.
 - **test_war_lose, red twice on 070e4a28: the game's, and not only in battle; proven, with a cure, for PEOPLE and X. In every chosen life the game runs at 4 to 7 frames a second from his waking until he has been spoken to.** `TalkScenes.first_words` is asked several times a second for everybody who might speak first, and each time it made the whole opening page (`_said`), though the scene gives its `call` itself. For `own_life` that page is ValleyOwnLife's facts: who he is, how the house stands, what presses, the matter; each reads the Chronicle's settlements, realms and all its notables anew (`Facts.rows`, about 90 ms once), twice over, since `own_life_after` has the same speaker. In the battle 1.05 s for every look, 1046 of 1050 ms of it these two scenes; the battle itself costs 0.13 ms a tick. Measured here, headless, in the eight seconds after waking (test_own_life): noble 3.9 frames a second, beggar 5.6, ruler 7.0. **Cure: branch `claude/cloud-gt4-first-words` 49383b25fe, one function: the page is made only when the scene gives no call.** With it: noble 27.4, beggar 38.1, ruler 20.8; `first_keys` in the battle 1046 -> 22 ms; the battle is lost in time and the peace bought (test_war_lose green to its end), test_talk_scenes PASS, test_own_life PASS for the three lives test_orientation_live PASS; test_own_life_unasked red in OU2 with and without the cure, see its own line. Left over, small: the page itself still costs about half a second once, when the talk opens; `Facts.rows` read once for all its sentences would take that away.
 - **test_war_preset_cities, red twice on 070e4a28 in four rows: ENVOY and TERMS are the same slowness, proven:** with the cure of the line above both are green, and the peace after them too (the envoy was still on his way when the suite stopped waiting). Left are BEGIN and PACT, the suite's: the world of its seed gives this ruler a seat in the capital and no neighbour bound by a pact.
 - **test_own_life_unasked OU2, for QUESTS and X: the suite's, by what it prints.** It waits beside Marta and counts any talk that opens as hers; what opened is the ruler's own caller ("Emeric, my liege, of your own court."), who has come to him since own_life. Count only talks whose speaker is the one asked for, or hear the caller first. The other six green.
@@ -826,4 +827,4 @@ test_overhaul_p6b_live_combat, the failing lines:
 PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_dg_ways_ground_e2e
+To come: test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_dg_ways_ground_e2e, probe: test_siege_town, the four cures, probe: test_siege_host, the four cures, probe: test_war_march, the four cures
