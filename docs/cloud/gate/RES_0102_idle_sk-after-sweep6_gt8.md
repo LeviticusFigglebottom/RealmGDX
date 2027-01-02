@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 18 to come, 15:11 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 17 to come, 15:16 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -54,6 +54,7 @@
 | test_sk_perks_felt | **FAIL** | 1 | 214 | 0 | 2 |
 | test_sk_teachers_live | **FAIL** | 1 | 465 | 0 | 1 |
 | test_spear_stands | PASS | 0 | 48 | 0 | 0 |
+| test_story_ends_by_keys | PASS | 0 | 615 | 0 | 0 |
 | test_story_engine | PASS | 0 | 54 | 0 | 1 |
 
 All 2 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
@@ -401,6 +402,11 @@ SK teachers live: 9/11 checks passed
 
 **test_spear_stands** (rc=0, 48 s)
 ```
+```
+
+**test_story_ends_by_keys** (rc=0, 615 s)
+```
+  WAY crown.passed: the world's: ruler_changed
 ```
 
 **test_story_engine** (rc=0, 54 s)
