@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 29 to come, 01:45 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 27 to come, 01:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,9 +10,11 @@
 | test_n_weave_e2e | PASS | 0 | 404 | 0 | 1 |
 | test_play_clock | PASS | 0 | 47 | 0 | 0 |
 | test_sk_magic_bodies_keys | PASS | 0 | 76 | 0 | 0 |
+| test_sk_schools_live | PASS | 0 | 294 | 0 | 1 |
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
 | test_w_court_live | PASS | 0 | 256 | 0 | 0 |
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
+| test_ws3_hamlet_talk_live | PASS | 0 | 185 | 0 | 1 |
 | test_ws3_valley_talk_live | **FAIL** | 1 | 132 | 0 | 2 |
 
 **test_card_keeps_keys** (rc=0, 48 s)
@@ -196,6 +198,11 @@ N_WEAVE_E2E_SUMMARY: passed=51 failed=0 total=51
 ```
 ```
 
+**test_sk_schools_live** (rc=0, 294 s)
+```
+SK schools live, yard: 7/7 checks passed
+```
+
 **test_vault_crypt_walk** (rc=0, 101 s)
 ```
 SUMMARY test_vault_crypt_walk: 3 passed, 0 failed
@@ -209,6 +216,10 @@ W_COURT_SUMMARY: passed=22 failed=0 total=22
 **test_w_place_trade_live** (rc=0, 259 s)
 ```
 test_wild_places_change: 5/5 passed
+```
+
+**test_ws3_hamlet_talk_live** (rc=0, 185 s)
+```
 ```
 
 **test_ws3_valley_talk_live** (rc=1, 132 s)
