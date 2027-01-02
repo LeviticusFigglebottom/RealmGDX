@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 59 to come, 12:50 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 58 to come, 12:52 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | test_db_judge | PASS | 0 | 145 | 0 | 0 |
 | test_db_mouths | PASS | 0 | 254 | 0 | 0 |
 | test_door_parking | PASS | 0 | 526 | 0 | 3 |
+| test_envoys | **FAIL** | 1 | 1100 | 0 | 1 |
 | test_errands | PASS | 0 | 55 | 0 | 0 |
 | test_errands_by_screen | **FAIL** | 1 | 371 | 0 | 1 |
 
@@ -94,6 +95,17 @@ SUMMARY: 25/25 PASS, 0 FAIL
 **test_door_parking** (rc=0, 526 s)
 ```
 PROD_PERF_DOOR_PARKING_SUMMARY: passed=10 failed=0 total=10
+```
+
+**test_envoys** (rc=1, 1100 s)
+```
+FAIL [FRIEND] his rider finds the ruler and is heard by the interact key  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state '', pending [])
+FAIL [FRIEND] the friend is attacked and calls on the pact, in numbers  (The War Council Table / Belorgard, the village green / Leave /  / A map held down with daggers. The realm's host marches at your word; no sworn band rides at your own side yet. / The treasury / 217 coin, taxes at 2 in the hundred / The realm / decrees in force: none / Your plot / None. Your standing: 3.4 of 4 /  /  / 1. Realm decrees / Taxes, peace and war, the levy, the walls / 2. How does the war stand? / The hosts, the battles, and what is open to you / 3. Send an envoy / Gifts and pacts with)
+FAIL [FRIEND] he comes: at war beside his friend, the pact stands  ([][])
+FAIL [MUSTER] before the hour of the march nobody fights, though the hosts muster side by side; planted, they fall on each other at once  ({  })
+FAIL [EMBASSY] the envoy walks in and is heard by the interact key; no card opens before that  (prompt '', set out 46 m off, alone true, opened by itself false, card '', state 'coming', pending ["embassy"])
+FAIL [EMBASSY] the card says who asks what, both hosts, and until when  (The chest at Orchard End / Belorgard / Leave /  / An oak chest at the foot of the bed. / In the chest / - / Your purse / 3944 coin /  /  / 1. Put away 10 coin /  / ✕ Take out 10 coin /  / 3. Back /  / )
+FAIL [EMBASSY] the tribute paid: the coin is gone, the embassy too, and there is peace  (treasury 9268 -> 9268; [])
 ```
 
 **test_errands** (rc=0, 55 s)
