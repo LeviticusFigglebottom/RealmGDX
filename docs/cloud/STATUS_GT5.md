@@ -75,7 +75,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 
 **(e) Who waits for me**: nobody.
 
-Heartbeat: 2027-01-02 05:49 UTC; running: test_leaving_asks test_life_sentence; 6 jobs queued or running
+Heartbeat: 2027-01-02 06:03 UTC; running: test_leaving_asks test_leaving_asks_on_a3292b54; 4 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
