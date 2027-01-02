@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 27 to come, 08:32 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 26 to come, 08:33 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -25,6 +25,7 @@
 | test_q6_morning_errand | PASS | 0 | 218 | 0 | 1 |
 | test_siege_seen | PASS | 0 | 346 | 0 | 1 |
 | test_sk_finesse | PASS | 0 | 416 | 0 | 1 |
+| test_sk_magic_tutor | PASS | 0 | 509 | 0 | 1 |
 | test_sk_presence | **FAIL** | 1 | 221 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -142,6 +143,10 @@ SIEGE SEEN: 14/14 passed
 **test_sk_finesse** (rc=0, 416 s)
 ```
 SK FINESSE: 12/12 passed
+```
+
+**test_sk_magic_tutor** (rc=0, 509 s)
+```
 ```
 
 **test_sk_presence** (rc=1, 221 s)
