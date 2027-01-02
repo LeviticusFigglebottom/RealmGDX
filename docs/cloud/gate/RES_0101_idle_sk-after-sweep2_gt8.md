@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (FINAL, 01:14 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (FINAL, 01:15 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -411,4 +411,6 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **test_known_land_journey RED at its first row: parked on purpose, no finding.** The CI list says so itself ("waits: it plays cloud U's map sheet, which is not bound while the interface lane's chart is the one map"). GT8 should not have picked it.
 
 **test_n_siege_look_e2e RED in one row of 24, LIFT "the siege is gone from the people's reasons; nobody hurries" (twice; green on the named head): the world has changed under the test, the people are right.** By a probe the Chronicle of this join lays a real siege to the test's town (Wilowyn: `besieged: true`, and a foreign host stands on the very spot). The test's `siege lift` at the console ends the game's own siege only; the Chronicle's goes on, `update_town_pressure` reads it, so "siege" stays among the town's reasons and whoever is out hurries (1.6). Flags, stalls, watch and market all come back. Cure: pick a seed whose town no host besieges, or lift the Chronicle's siege as well.
+
+**test_playable_wave5_integrated RED in four rows of 36 (W5-19, 21, 22: he walks up to a thing, E, and nothing is written; W5-36 follows from them): again the join's key rule and a test's haste, proved.** The same suite with `LivingValley.planted_unsaid = true` (E acts by the world alone, as before) is 36 of 36. It presses in the same instant as he arrives, while the screen still shows the words of the place before. Cure as for the fishing: let the helper ask `v.hud.ask_prompt_now()` and wait a frame before E.
 
