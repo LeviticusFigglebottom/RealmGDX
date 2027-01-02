@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 175 to come, 08:14 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 164 to come, 08:18 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_actor_fade_and_stick, test_ai_round_three, test_aim_clear, test_anim_events, test_audit11_fixes, test_backlog_pois_integrated, test_barrow_end, test_barrow_keeps_him, test_barrow_mouth, test_beast_lairs, test_blood, test_bodies_one_a_look, test_book_head, test_border_walk, test_bout_and_guard, test_bow_draw, test_bow_in_play, test_bow_on_his_back, test_built_waters, test_calendar_and_console, test_campcraft_hearth_integrated, test_canopy_fade, test_caption_places, test_caravans_integrated, test_card_to_read, test_cartography_integrated, test_character_creator, test_collector_absent, test_colour_not_alone, test_combat_brains, test_combat_rules, test_config_live_combat, test_config_validator_and_calendar_hud, test_counter_deal, test_country_plants, test_creature_voices, test_crime_chain, test_crime_seen, test_crowd_leaves, test_ct_bodies, test_data_packs, test_db_archer, test_db_barrow_traps, test_db_boss_bodies, test_db_by_the_door, test_db_first_room, test_db_loot_reach, test_db_loot_roller, test_db_low_foes, test_db_own, test_db_posts, test_db_posts_e2e, test_dead_teachers, test_deed_sounds, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live, test_door_in_a_fight, test_drop_words, test_dungeon_polish_integrated, test_dungeon_roost, test_dungeon_roster, test_earth_ground, test_elbows, test_enemy_telegraph, test_errand_met, test_errands_wait, test_every_place_page_hamlet, test_every_place_stands, test_far_view_and_vote, test_fear_acts, test_first_half, test_first_look, test_first_morning, test_first_rules, test_fix_companions, test_fix_defeat, test_fix_forge, test_fix_lessons, test_flagon_door, test_flagon_night_counts, test_flagon_own_hall, test_flagon_upper, test_folk_voices, test_goal_plate, test_ground_shortcuts, test_hamlet_hours, test_hamlet_resident_lod, test_hand_line, test_heard_and_read, test_herds_unseen, test_hero_framing, test_homes_enter, test_hub_empty_states, test_inn_purse, test_items_valley_live, test_keys_after_the_pack, test_kin_greets, test_kin_greets_2, test_kin_greets_refused, test_kin_greets_ruler, test_law_abroad, test_life_factions, test_life_house_inside, test_life_house_outside, test_life_skills, test_look_choices, test_loot_by_hand, test_lord_rooms, test_m7_screens, test_m_rank_verbs_live, test_m_warband_live, test_magic_on_the_fallen, test_map_quarters, test_map_truth, test_mare_by_key, test_n_fights_e2e, test_n_fix_barrel_dog, test_n_hall_keys, test_n_house_doors, test_news_asked_for, test_night_in_the_hall, test_no_template_words, test_noise_seams, test_old_ground, test_one_event_one_notice, test_one_mark, test_open_shoulder, test_overhaul_p4_valley_world, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_own_rooms, test_p5_rank_manor_scene, test_pad_layout_routes, test_pages_after_load, test_pages_ahead, test_place_bodies_stand, test_place_book, test_place_moments_dens, test_place_shortcuts, test_place_works, test_plea_book, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_quest_pages, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_rig, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_site_way_out, test_sk_acts, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_ai_round_three, test_aim_clear, test_anim_events, test_audit11_fixes, test_backlog_pois_integrated, test_barrow_end, test_barrow_keeps_him, test_barrow_mouth, test_beast_lairs, test_blood, test_bodies_one_a_look, test_book_head, test_border_walk, test_bout_and_guard, test_bow_draw, test_bow_in_play, test_bow_on_his_back, test_built_waters, test_calendar_and_console, test_campcraft_hearth_integrated, test_caption_places, test_caravans_integrated, test_card_to_read, test_cartography_integrated, test_character_creator, test_collector_absent, test_colour_not_alone, test_combat_brains, test_combat_rules, test_config_live_combat, test_config_validator_and_calendar_hud, test_counter_deal, test_country_plants, test_creature_voices, test_crime_chain, test_crime_seen, test_crowd_leaves, test_ct_bodies, test_data_packs, test_db_archer, test_db_barrow_traps, test_db_boss_bodies, test_db_by_the_door, test_db_first_room, test_db_loot_reach, test_db_loot_roller, test_db_low_foes, test_db_own, test_db_posts, test_db_posts_e2e, test_dead_teachers, test_deed_sounds, test_dg_ways_ground_e2e, test_directional_hud, test_directional_live, test_door_in_a_fight, test_drop_words, test_dungeon_polish_integrated, test_dungeon_roost, test_dungeon_roster, test_earth_ground, test_elbows, test_enemy_telegraph, test_errand_met, test_errands_wait, test_every_place_page_hamlet, test_every_place_stands, test_far_view_and_vote, test_fear_acts, test_first_half, test_first_look, test_first_morning, test_first_rules, test_fix_companions, test_fix_defeat, test_fix_forge, test_fix_lessons, test_flagon_door, test_flagon_night_counts, test_flagon_own_hall, test_folk_voices, test_goal_plate, test_ground_shortcuts, test_hamlet_resident_lod, test_hand_line, test_heard_and_read, test_herds_unseen, test_homes_enter, test_hub_empty_states, test_inn_purse, test_items_valley_live, test_keys_after_the_pack, test_kin_greets, test_kin_greets_2, test_kin_greets_refused, test_kin_greets_ruler, test_law_abroad, test_life_factions, test_life_house_inside, test_life_house_outside, test_life_skills, test_look_choices, test_loot_by_hand, test_lord_rooms, test_m7_screens, test_m_rank_verbs_live, test_m_warband_live, test_magic_on_the_fallen, test_map_truth, test_mare_by_key, test_n_fights_e2e, test_n_fix_barrel_dog, test_n_hall_keys, test_n_house_doors, test_news_asked_for, test_night_in_the_hall, test_no_template_words, test_noise_seams, test_old_ground, test_one_event_one_notice, test_one_mark, test_open_shoulder, test_overhaul_p4_valley_world, test_overhaul_p6b_live_combat, test_own_rooms, test_p5_rank_manor_scene, test_pages_after_load, test_pages_ahead, test_place_bodies_stand, test_place_book, test_place_moments_dens, test_place_shortcuts, test_place_works, test_plea_book, test_pleas_board, test_press_every_button, test_prompt_fits, test_quality_chosen, test_realm_law_book, test_region_close, test_region_places, test_release_dev_gate, test_release_readiness, test_roadside_clear, test_rock_bars, test_settings_dead_no_more, test_settlement_doors, test_sk_acts, test_sk_grit, test_sk_marks_rules, test_sk_might, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_sleep_frame, test_small_village, test_story_anchor_reach, test_story_bots, test_story_fight, test_story_lines, test_story_scene, test_story_theme_words, test_street_net, test_take_over_lord.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -192,11 +192,12 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 
 **test_site_presets RED in P6a: known** (made_bearers_fire_1 stands in a barrow it does not fit; red on 5c687ddab0 as well, RES_0101_131224_dungeons-truth-alone2_gt3).
 
-412 pass, 96 not; SCRIPT ERROR lines 58; leaks at exit: test_arrival_truth, test_bank_and_collector, test_biome_fauna, test_border_walk_1, test_border_walk_3.again, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_kept, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_days_pass, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_every_card, test_every_place_page, test_every_place_page.on_66d7fd8655, test_free_cities, test_gauge_depth, test_getting_on, test_grounded_props, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_companions, test_life_friends, test_life_friends.on_66d7fd8655, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_mornings_upstairs.again, test_mouse_every_page.on_66d7fd8655, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_n_own_bar, test_near_miss, test_orientation_card_moves_on.on_66d7fd8655, test_own_life_beggar, test_own_life_beggar.on_66d7fd8655, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_q6_morning_errand, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sit_in_inns, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_text_fit_largest, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle
+423 pass, 96 not; SCRIPT ERROR lines 58; leaks at exit: test_arrival_truth, test_bank_and_collector, test_biome_fauna, test_border_walk_1, test_border_walk_3.again, test_config_live_wave7b_gameplay_rules, test_config_live_wave7b_gameplay_rules.on_66d7fd8655, test_country_companion, test_country_elders, test_country_fight, test_country_horse, test_country_kept, test_country_night, test_country_rim, test_country_spell, test_country_war, test_country_war.on_66d7fd8655, test_country_year, test_curfew_country, test_days_pass, test_db_save_worst, test_dg_alive_raid_e2e, test_dg_alive_raid_e2e.on_66d7fd8655, test_dg_alive_raid_e2e.once_more, test_enlist_fell, test_every_card, test_every_place_page, test_every_place_page.on_66d7fd8655, test_free_cities, test_gauge_depth, test_getting_on, test_grounded_props, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_companion_falls, test_life_companions, test_life_friends, test_life_friends.on_66d7fd8655, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_m6_integrated, test_mornings_upstairs.again, test_mouse_every_page.on_66d7fd8655, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_inside_e2e, test_n_home_pen_e2e, test_n_own_bar, test_near_miss, test_orientation_card_moves_on.on_66d7fd8655, test_own_life_beggar, test_own_life_beggar.on_66d7fd8655, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pleas_play_2, test_pledge_live, test_prop_collision, test_q6_morning_errand, test_quick_save_behind_play, test_realm_news_e2e, test_region_ride, test_region_safety, test_region_safety.alone, test_region_safety.on_66d7fd8655, test_siege_newcomer, test_siege_newcomer.once_more, test_sit_in_inns, test_sk_acts_rules, test_sk_magic_hallowed, test_sk_magic_marks.on_66d7fd8655, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_text_fit_largest, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | lint_player_singleton | PASS | 2 | 0 | 1 |
+| test_actor_fade_and_stick | PASS | 55 | 3.6 | 2 |
 | test_aim_sound | **red** | 206 | 5.0 | 1 |
 | test_aim_sound.fixed_fps_60 | PASS | 160 | 4.9 | 1 |
 | test_aldric_sweep | PASS | 204 | 4.9 | 1 |
@@ -260,6 +261,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_camp_pay_e2e | PASS | 405 | 4.4 | 1 |
 | test_camp_wild_e2e | PASS | 382 | 4.6 | 1 |
 | test_canal_locks_integrated | PASS | 91 | 3.7 | 2 |
+| test_canopy_fade | PASS | 50 | 3.5 | 2 |
 | test_caravanserai_integrated | PASS | 81 | 3.7 | 2 |
 | test_card_first_focus | PASS | 49 | 3.6 | 1 |
 | test_card_numbers | PASS | 52 | 3.6 | 1 |
@@ -417,6 +419,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_first_calls | PASS | 66 | 4.5 | 2 |
 | test_first_looks | **red** | 48 | 3.6 | 2 |
 | test_flagon_look | PASS | 63 | 3.9 | 1 |
+| test_flagon_upper | PASS | 69 | 3.9 | 2 |
 | test_forestry_glassworks_integrated | PASS | 69 | 3.7 | 1 |
 | test_fp_ribbon | PASS | 64 | 3.6 | 2 |
 | test_free_cities | PASS | 462 | 5.7 | 1 |
@@ -433,12 +436,14 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_guided_road_laws | PASS | 46 | 3.6 | 2 |
 | test_hamlet_ever | PASS | 298 | 5.3 | 1 |
 | test_hamlet_gifts | PASS | 271 | 5.4 | 1 |
+| test_hamlet_hours | PASS | 215 | 3.6 | 2 |
 | test_hamlet_integration | PASS | 279 | 6.1 | 1 |
 | test_hamlet_place_name | PASS | 201 | 5.0 | 2 |
 | test_hand_bars | PASS | 2 | 0 | 2 |
 | test_headgear | PASS | 107 | 3.6 | 2 |
 | test_heard_gauge | PASS | 53 | 3.6 | 1 |
 | test_heraldry_atlas_integrated | PASS | 66 | 3.6 | 2 |
+| test_hero_framing | PASS | 2 | 0 | 2 |
 | test_hero_look | PASS | 57 | 3.6 | 2 |
 | test_home_land_climate | PASS | 285 | 5.2 | 1 |
 | test_home_roads_ridden | PASS | 90 | 4.4 | 2 |
@@ -499,6 +504,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_m7_structures_integrated | **red** | 327 | 3.7 | 2 |
 | test_m8_city_structures_integrated | PASS | 324 | 3.7 | 2 |
 | test_m8_town_structures_integrated | PASS | 320 | 3.6 | 2 |
+| test_map_quarters | PASS | 52 | 3.6 | 2 |
 | test_martas_room | **red** | 208 | 4.9 | 1 |
 | test_martas_room.on_66d7fd8655 | **red** | 196 | 5.1 | 1 |
 | test_merchant_shop | PASS | 241 | 5.1 | 1 |
@@ -536,6 +542,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_orientation_card_moves_on.on_66d7fd8655 | **red** | 210 | 5.1 | 1 |
 | test_over_the_way | PASS | 156 | 3.7 | 2 |
 | test_overhaul_p2_perf_and_viewmodel | **red** | 57 | 3.6 | 2 |
+| test_overhaul_p6a_weapons | PASS | 49 | 3.6 | 2 |
 | test_own_life_beggar | **red** | 192 | 5.0 | 1 |
 | test_own_life_beggar.on_66d7fd8655 | PASS | 181 | 5.1 | 1 |
 | test_own_story | PASS | 521 | 5.8 | 1 |
@@ -546,6 +553,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_own_story_provinces | PASS | 557 | 5.8 | 1 |
 | test_pack_refs | PASS | 74 | 3.7 | 1 |
 | test_pack_whole_e2e | **red** | 323 | 5.4 | 1 |
+| test_pad_layout_routes | PASS | 52 | 3.6 | 2 |
 | test_people_voice | PASS | 59 | 3.7 | 2 |
 | test_place_bodies | **red** | 1561 | 4.2 | 2 |
 | test_place_bodies_walk | **red** | 725 | 3.7 | 2 |
@@ -582,6 +590,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_quarter_things_walk | PASS | 113 | 3.8 | 1 |
 | test_quarters | **red** | 234 | 3.7 | 2 |
 | test_quarters.on_66d7fd8655 | PASS | 207 | 3.6 | 2 |
+| test_quest_pages | PASS | 49 | 3.6 | 2 |
 | test_quick_save_behind_play | PASS | 664 | 9.8 | 1 |
 | test_realm_news | PASS | 51 | 3.6 | 1 |
 | test_realm_news_e2e | PASS | 285 | 5.1 | 1 |
@@ -593,6 +602,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_region_safety.on_66d7fd8655 | **red** | 420 | 5.2 | 1 |
 | test_ride_smooth | PASS | 53 | 3.7 | 2 |
 | test_riding_growers | PASS | 251 | 4.4 | 1 |
+| test_rig | PASS | 65 | 3.6 | 2 |
 | test_river_fall | PASS | 181 | 4.5 | 2 |
 | test_road_dead | PASS | 62 | 3.6 | 2 |
 | test_roadside | PASS | 194 | 4.4 | 1 |
@@ -629,6 +639,7 @@ The same pages at the inn and in the vault are green. **Run once more on the tip
 | test_site_made | PASS | 76 | 3.6 | 2 |
 | test_site_presets | **red** | 341 | 4.8 | 2 |
 | test_site_readings | PASS | 172 | 4.9 | 2 |
+| test_site_way_out | PASS | 202 | 4.0 | 2 |
 | test_sk_acts_keys | PASS | 90 | 3.4 | 1 |
 | test_sk_acts_rules | PASS | 67 | 3.7 | 1 |
 | test_sk_climb | PASS | 171 | 3.4 | 1 |
