@@ -200,10 +200,12 @@ func _region_on() -> void:
 		if String(p["label"]) == "Errand" and (p["pos"] as Vector2).distance_to(_chart(c1.x, c1.y)) < 0.05:
 			found = true
 	_ok(pinned and found, "P4 a pin laid at %s is on the map's chart where it stands (%d pins)" % [roster[1]["name"], wp.size()])
-	var host: Variant = lv.hud_orchestrator.screens_host if lv.hud_orchestrator != null else null
-	var ms: Variant = (host as Object).call(&"get_screen", &"map") if host != null else null
-	lv._refresh_orchestrator_context()
-	_ok(ms is MapScreen and (ms as MapScreen).get_world_pins().size() == wp.size(), "P4 the map page holds them to draw")
+	lv.hud_orchestrator.open_screen(&"map")      # as his key does, and no change of place between the pin and the look
+	await _frames(20)
+	var drawn := lv.hud_orchestrator.screens_host.map_screen.get_world_pins().map(func(q: Dictionary) -> String: return String(q["label"]))
+	_ok(drawn.size() == wp.size() and "Errand" in drawn, "P4 the map he opens then holds them to draw (%s)" % str(drawn))
+	lv.hud_orchestrator.close_screens()
+	await _frames(20)
 
 	# P5: saves.
 	var c2 := RegionPlaces.hamlet_pos(plan[2])

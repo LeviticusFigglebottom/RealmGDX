@@ -164,11 +164,16 @@ func set_sites(p_sites: Array) -> void:
 ## The pins the journey laid for this slot (docs/slice/b1/PLACES.md): `pos` on the chart (0..1 like a site's), `label`,
 ## `kind` ("pin", or "waypoint" for where the pinned quest leads now). Drawn with the slot's own pins.
 func set_world_pins(p_pins: Array) -> void:
+	take_world_pins(p_pins)
+	_render_all()
+
+
+## The same without drawing: for the chart's source, which is asked just before the page is drawn.
+func take_world_pins(p_pins: Array) -> void:
 	_world_pins.clear()
 	for p_v: Variant in p_pins:
 		if p_v is Dictionary and (p_v as Dictionary).get("pos") is Vector2:
 			_world_pins.append((p_v as Dictionary).duplicate(true))
-	_render_all()
 
 
 func get_world_pins() -> Array[Dictionary]:
