@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 4 to come, 01:05 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 3 to come, 01:07 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -45,6 +45,7 @@
 | test_we_roads_e2e | PASS | 0 | 203 | 0 | 1 |
 | test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
 | test_we_sickness_journey_oldkey | **FAIL** | 1 | 419 | 0 | 1 |
+| test_we_sight_journey | **FAIL** | 1 | 170 | 1 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
 
 **test_accessibility_live_reach** (rc=0, 164 s)
@@ -237,10 +238,9 @@ SUMMARY 23/24
 
 **test_n_siege_look_e2e_probe** (rc=1, 183 s)
 ```
-  [FAIL] LIFT :: the siege is gone from the people's reasons; nobody hurries -- ["siege", "war", "story"]
-  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
-== 23 passed, 1 failed ==
-SUMMARY 23/24
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
 
 **test_old_deeds_live** (rc=1, 177 s)
@@ -352,6 +352,14 @@ FAIL SJ5 after F9 he is as sick as he was  [["symptomatic", ""]]
 FAIL SJ5 the same people sick, and no second telling  [[{ "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "216172782113783844": 2000 }]]
 FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 on a plain day, card []]
 WE SICKNESS JOURNEY: 26/30 passed
+```
+
+**test_we_sight_journey** (rc=1, 170 s)
+```
+SCRIPT ERROR: Cannot call method 'get' on a null value.
+  FAIL J2 the lamps burn in the gloom
+  FAIL J4 asked about the weather, he says what truly comes  [overcast -> { "state": "rain", "in_hours": 4.0 }: Don't mind me, I'm only thinking. New boots, or new here? Maud of Nororias sits in our own hall and rules more towns than I could name. The bread costs the same, stranger.]
+  FAIL J7 no script errors, no orphans  [["res://scenes/valley/tests/test_we_sight_journey.gd:158 _j1_theft: Cannot call method \'get\' on a null value. "] orphans 0 of 0]
 ```
 
 **test_wild_hunt_journey** (rc=0, 526 s)
