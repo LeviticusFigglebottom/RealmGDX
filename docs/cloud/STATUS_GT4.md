@@ -879,3 +879,4 @@ What GT3 reported (PlaceMoment reaches for freed things; test_every_place_stands
 
 - 2 January, 11:25 UTC, to the two notes on the slow chosen life above: **GT6 had the cause first** (1 January, RES_0101_094651_sk-after-c_gt6) and eight more war suites that are red by it. Its trial keeps the answers for the Chronicle's minute, mine asks less; they do not exclude each other. And GT6 has run test_every_place_stands' first part green with `claude/cloud-gt4-moments`.
 - heartbeat 2027-01-02 11:24 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 10,0101_idle_sk-after-sweep_gt4 probe test_siege_town, the four cures; 5 waiting)
+- heartbeat 2027-01-02 11:42 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand, PH6, seed 10,0101_idle_sk-after-sweep_gt4 probe test_war_march, the four cures; 3 waiting)
