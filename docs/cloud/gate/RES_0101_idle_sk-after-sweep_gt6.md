@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 18 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 17 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **169 pass, 34 red, 18 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 57
+- **169 pass, 35 red, 17 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 57
 
 1 name(s) not on the branch, not run.
 
@@ -249,6 +249,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_n_home_e2e | 070e4a28 | pass | 301 | 6.0 | 0 |
 | test_n_water_e2e | 070e4a28 | pass | 536 | 5.6 | 0 |
 | test_n_water_rules | 070e4a28 | pass | 174 | 5.0 | 0 |
+| test_nature | 070e4a28 | **FAIL** rc=1 | 271 | 7.0 | 2 |
 | test_no_lawn | 070e4a28 | pass | 92 | 3.8 | 0 |
 | test_onboarding_card_height | 070e4a28 | pass | 64 | 3.8 | 0 |
 | test_overhaul_p1_ui_detox | 070e4a28 | pass | 60 | 3.8 | 0 |
@@ -667,6 +668,14 @@ GT6 after E: hud '[@interact] Kneel at the wayside shrine' target { "id": "place
   [FAIL] CD05 :: the buyer's card closes by itself when she goes home -- d1996 20:48
   [FAIL] CD05 :: and says so: 'The buyer has gone home; come back after six.'
   [FAIL] CD06 :: the player's own work (a cast) goes on at night -- buy:rod(off),leave
+```
+
+**test_nature** @ 070e4a28 (rc=1, 271 s)
+```
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+FAIL N5b home's grass comes up on a worker as on the main thread (0 of 36 cells grown)
+FAILS 1
 ```
 
 **test_owned_places** @ 070e4a28 (rc=1, 536 s)
