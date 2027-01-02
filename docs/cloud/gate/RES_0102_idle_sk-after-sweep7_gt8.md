@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 46 to come, 16:12 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 45 to come, 16:14 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_map_country | **FAIL** | 1 | 376 | 0 | 1 |
 | test_map_truth | PASS | 0 | 316 | 0 | 1 |
 | test_n_family_unit | PASS | 0 | 153 | 0 | 1 |
+| test_n_hound_e2e | PASS | 0 | 606 | 0 | 2 |
 | test_n_household | PASS | 0 | 53 | 0 | 0 |
 
 **test_keys_come_back** (rc=0, 238 s)
@@ -29,6 +30,11 @@ TEST map_country FAIL (73 checks, 2 failed)
 
 **test_n_family_unit** (rc=0, 153 s)
 ```
+```
+
+**test_n_hound_e2e** (rc=0, 606 s)
+```
+FIX DEFEAT: 6/6 passed (walks: keys 26, step 0)
 ```
 
 **test_n_household** (rc=0, 53 s)
