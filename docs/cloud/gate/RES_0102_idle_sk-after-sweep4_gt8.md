@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 2 to come, 06:28 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 1 to come, 06:31 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -18,6 +18,7 @@
 | test_hero_way | PASS | 0 | 128 | 0 | 0 |
 | test_in_the_air | PASS | 0 | 44 | 0 | 0 |
 | test_key_as_told_country | **FAIL** | 3 | 615 | 0 | 1 |
+| test_life_curfew | PASS | 0 | 346 | 0 | 2 |
 | test_line_climb | PASS | 0 | 87 | 0 | 0 |
 | test_living_valley_integrated | PASS | 0 | 354 | 0 | 1 |
 | test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
@@ -140,6 +141,11 @@ FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
   [FAIL] [KC3b] in a site's level the HUD names the way out and E takes it
   [FAIL] [KC4] PLANTED FAULT: a card with no words, and a place without any, are caught  [1039140 min, 120 copper, 0 nights, window false, talk false, mounted false, below false -> 1039140 min, 120 copper, 0 nights, window false, talk false, mounted false, below false]
 KEY AS TOLD: 3 passed, 3 failed
+```
+
+**test_life_curfew** (rc=0, 346 s)
+```
+FIX CRIME: 19/19 passed
 ```
 
 **test_line_climb** (rc=0, 87 s)
