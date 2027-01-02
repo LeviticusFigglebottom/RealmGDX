@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 1 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **255 pass, 63 red, 1 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 91
+- **255 pass, 64 red, 0 to come**; SCRIPT ERROR lines: 29; leak or orphan lines: 92
 
 1 name(s) not on the branch, not run.
 
@@ -182,6 +182,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_dg_perils_fire_e2e | 070e4a28 | **FAIL** rc=1 | 779 | 6.2 | 0 |
 | test_dg_two_slots_e2e | 070e4a28 | pass | 339 | 5.8 | 0 |
 | test_dg_ways_places | 070e4a28 | pass | 76 | 3.8 | 0 |
+| test_dg_perils_fire_e2e (alone) | 070e4a28 | **FAIL** rc=1 | 602 | 6.3 | 0 |
 | test_review_spells_rebuild | 070e4a28 | pass | 175 | 5.0 | 0 |
 | test_ride_beats_running | 070e4a28 | pass | 890 | 5.5 | 0 |
 | test_road_ways | 070e4a28 | pass | 92 | 3.8 | 0 |
@@ -739,6 +740,11 @@ GT6   by 72057594037927948 role.guard: ''
 **test_dg_perils_fire_e2e** @ 070e4a28 (rc=1, 779 s)
 ```
   [FAIL] COST :: looking after a fire of the place costs the main thread under 6 ms a look (holds false, with the fault false) -- 11652 us at most
+```
+
+**test_dg_perils_fire_e2e (alone)** @ 070e4a28 (rc=1, 602 s)
+```
+  [FAIL] COST :: looking after a fire of the place costs the main thread under 6 ms a look (holds false, with the fault false) -- 6145 us at most
 ```
 
 **test_siege_host** @ 070e4a28 (rc=1, 2160 s)
