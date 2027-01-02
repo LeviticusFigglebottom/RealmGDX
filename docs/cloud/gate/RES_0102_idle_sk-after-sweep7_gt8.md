@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 5 to come, 18:19 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 4 to come, 18:20 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -49,6 +49,7 @@
 | test_region_landforms | PASS | 0 | 164 | 0 | 0 |
 | test_region_lands | PASS | 0 | 198 | 0 | 0 |
 | test_region_site_out | PASS | 0 | 48 | 0 | 0 |
+| test_region_stream_cost | **FAIL** | 1 | 400 | 0 | 0 |
 
 **test_keys_come_back** (rc=0, 238 s)
 ```
@@ -315,6 +316,20 @@ SUMMARY PASS (400 worlds)
 ```
 PASS RO1 what a load has freed is passed over, the rest is freed  [empty true, freed true]
 test_region_site_out: 2/2 passed
+```
+
+**test_region_stream_cost** (rc=1, 400 s)
+```
+FAIL every kind of step (seen 200 times or more) stays under about 2 ms headless 99 times in 100 (the slowest: _step_rock_faces under 2750 us); the single worst steps 4792 us _want_pages at the load, 10234 us _step_add_body on the ride
+(tail)
+     frames over 8 ms: 2 of 14853 (load average 2.76 2.74 2.72: the box is shared, and a thread put aside by the scheduler shows here as a slow frame of whatever step it was in)
+ok   the pager's worst main-thread time in one frame: 6.70 ms at the cold load, 10.87 ms on the ride (budget 35 ms headless)
+     frames with steps to do 6651, in 217 of them the looking round had used the budget up before the first (steps_own_share true)
+     steps, the whole run: <anonymous lambda> 1 steps, 99 % under 250 us, worst 53 us, mean 53 us; _caster_shadows 40635 steps, 99 % under 250 us, worst 741 us, mean 7 us; _note_shown 269 steps, 99 % under 250 us, worst 1080 us, mean 36 us; _page_done 19 steps, 99 % under 250 us, worst 108 us, mean 
+FAIL every kind of step (seen 200 times or more) stays under about 2 ms headless 99 times in 100 (the slowest: _step_rock_faces under 2750 us); the single worst steps 4792 us _want_pages at the load, 10234 us _step_add_body on the ride
+ok   the region's buffers stay within 0.8 GB over Belorgard's: at most 312.3 MB on the ride, its site prefabs counted whole (Belorgard's own 611.9 MB)
+ok   no error was printed (0; first: )
+REGION STREAM COST: 1 FAILED (5 checks)
 ```
 
 **Taken by GT8, 15:54 UTC: test_keys_come_back, test_map_country, test_map_truth, test_n_family_unit, test_n_hound_e2e, test_n_household, test_n_household_e2e, test_n_household_home_e2e, test_n_light_hours, test_n_time_e2e, test_n_wish_house_e2e, test_n_wishes, test_n_wishes_e2e, test_no_read_back, test_noble_dynasties_integrated, test_notables_integrated, test_one_money_word, test_optics_integrated, test_overhaul_p3_pbr_foliage, test_own_life_unasked, test_pack_preset_off_e2e, test_pack_story_play, test_pageant_fireworks_integrated, test_papermill_vellum_integrated, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_plot_warned, test_polder_dykes_integrated, test_post_m14_world_systems, test_post_roads_integrated, test_presenter, test_qa_first_hour_and_save_fuzz_bot, test_r104_materials, test_realm_agrarian_hub, test_realm_artisans_hub, test_realm_civic_martial_hub, test_realm_court_spectacle_hub, test_realm_enterprise_hub, test_region_landforms, test_region_lands, test_region_line, test_region_site_out, test_region_stream_cost, test_region_valley_build, test_story_play_war, test_town_remembers.** What is not named here is free.
