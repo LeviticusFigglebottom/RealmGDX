@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 40 to come, 14:13 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 39 to come, 14:14 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,6 +32,7 @@
 | test_item_loop | PASS | 0 | 52 | 0 | 0 |
 | test_killing_in_the_hall | PASS | 0 | 964 | 0 | 1 |
 | test_launcher | PASS | 0 | 264 | 0 | 8 |
+| test_life_home_country | PASS | 0 | 982 | 0 | 1 |
 | test_life_inheritance | **FAIL** | 1 | 778 | 0 | 2 |
 
 **test_any_sword** (rc=0, 289 s)
@@ -227,6 +228,11 @@ CHECK FAIL IT1 he is in the Flagon valley
 
 **test_launcher** (rc=0, 264 s)
 ```
+```
+
+**test_life_home_country** (rc=0, 982 s)
+```
+SUMMARY 22/22
 ```
 
 **test_life_inheritance** (rc=1, 778 s)
