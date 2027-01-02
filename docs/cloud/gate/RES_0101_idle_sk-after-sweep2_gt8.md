@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 3 to come, 01:10 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (FINAL, 01:14 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -23,17 +23,19 @@
 | test_journey_rules_page | PASS | 0 | 218 | 0 | 0 |
 | test_known_land_journey | **FAIL** | 1 | 141 | 1 | 0 |
 | test_live_play_fixes_b | PASS | 0 | 127 | 0 | 1 |
+| test_lives_rules | PASS | 0 | 61 | 0 | 0 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
 | test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
 | test_n_angling_e2e_mended | **FAIL** | 1 | 325 | 0 | 0 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_n_siege_look_e2e | **FAIL** | 1 | 212 | 0 | 1 |
-| test_n_siege_look_e2e_probe | **FAIL** | 1 | 183 | 0 | 1 |
+| test_n_siege_look_e2e_probe | **FAIL** | 1 | 219 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_play_log | PASS | 0 | 202 | 0 | 0 |
 | test_playable_wave5_integrated | **FAIL** | 1 | 241 | 0 | 3 |
+| test_playable_wave5_integrated_oldkey | PASS | 0 | 236 | 0 | 3 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
 | test_road_days | PASS | 0 | 135 | 0 | 0 |
 | test_sellsword_muster_journey | PASS | 0 | 365 | 0 | 0 |
@@ -178,6 +180,10 @@ KNOWN LAND JOURNEY: 0/1 passed
 LIVE_PLAY_FIXES_B_SUMMARY: passed=11 failed=0 total=11
 ```
 
+**test_lives_rules** (rc=0, 61 s)
+```
+```
+
 **test_modkit_pack_e2e** (rc=1, 112 s)
 ```
 CHECK FAIL M5 the settlement planner places the building in the heath's settlements, raised as its model 0
@@ -236,12 +242,12 @@ N_NEEDS_E2E_SUMMARY: passed=16 failed=0 total=16
 SUMMARY 23/24
 ```
 
-**test_n_siege_look_e2e_probe** (rc=1, 183 s)
+**test_n_siege_look_e2e_probe** (rc=1, 219 s)
 ```
-(tail)
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-== lane N item 26: a besieged town looks and acts besieged ==
+  [FAIL] LIFT :: the siege is gone from the people's reasons; nobody hurries -- ["siege", "war", "story"]
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+== 23 passed, 1 failed ==
+SUMMARY 23/24
 ```
 
 **test_old_deeds_live** (rc=1, 177 s)
@@ -291,6 +297,16 @@ PLAY LOG: 17 passed, 0 failed
   [PASS] W5-29 All 18 Wave 3/4 Institutions & Living-World subsystems execute live via `pillar <id>` — passed=18/18 failed=[]
   [FAIL] W5-36 Canonical deterministic WAVE5_DIGEST computed cleanly — sha256=d34d80b4cedeb112
 === Wave 5 Summary: 32 passed, 4 failed (orphan_delta=0, codex=952, subsystems=79) ===
+```
+
+**test_playable_wave5_integrated_oldkey** (rc=0, 236 s)
+```
+  [PASS] W5-25 All 14 Craftworks & Arts pillar subsystems execute live via `pillar <id>` with valid state_hash — passed=14/14 failed=[]
+  [PASS] W5-26 First 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-27 Remaining 11 Civic & Livelihoods pillar subsystems execute live via `pillar <id>` — passed=11/11 failed=[]
+  [PASS] W5-28 All 12 Wayfaring, Seas & Spectacle pillar subsystems execute live via `pillar <id>` — passed=12/12 failed=[]
+  [PASS] W5-29 All 18 Wave 3/4 Institutions & Living-World subsystems execute live via `pillar <id>` — passed=18/18 failed=[]
+=== Wave 5 Summary: 36 passed, 0 failed (orphan_delta=0, codex=952, subsystems=79) ===
 ```
 
 **test_plot_live** (rc=0, 151 s)
