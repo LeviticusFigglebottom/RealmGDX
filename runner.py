@@ -33,7 +33,9 @@ while True:
         used=sum(max(r['mem'],r['peak']) for r in run.values())
         if any(r.get('alone') for r in run.values()): break
         if j.get('alone') and run: break
-        if run and used+j['mem']>BUDGET: continue
+        if run and used+j['mem']>BUDGET:
+            if j.get('first'): break          # it has waited: nothing small slips in before it
+            continue
         os.unlink(f); d=f"{W}/res/{j['req']}"; os.makedirs(d,exist_ok=True)
         j['log']=f"{d}/{j['name']}.log"; j['fh']=open(j['log'],'w'); j['xdg']=tempfile.mkdtemp(prefix='xdg.',dir=W)
         env=dict(os.environ,XDG_DATA_HOME=j['xdg'],REALMGDX_CLOUD_CACHE='/home/user/.cache/realmgdx-cloud',G='/home/user/.cache/realmgdx-cloud/godot/godot',OWN=j['xdg'],**j.get('env',{}))
