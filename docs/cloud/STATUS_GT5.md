@@ -26,6 +26,23 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 5. CREATURES: the pack's hind ends in the tower's wall, FC9, 474 steps on d15eea2f (`0101_115627`).
 6. An imperial town's women bear their family's name twice ("Lutatinia Lutatinia"), seen on 9add78b0; no row asks for it (`0101_121009`).
 
+**(c2) The batch-after tip 070e4a28 (SK), my part of the sweep: 1 January 15:40 to 2 January 04:20 UTC** (pages `0101_idle_sk-after-nevergreen`, `-sweep`, `-sweep2`; every red is explained under Notes there)
+
+*The game, or to be looked at as the game:*
+1. **Two of six realms stand still for twenty years** (free_cities, dark_age), green until 30 December: test_journey_forecast JF2. W, PR.
+2. **Crowns without a single man** are offered in seed 2: test_three_crowns. W, PR.
+3. **A small league's men do not join the host**, and the battle does not come to the ruler's door: test_small_crown, twice alike; f11d5acf (the march the morning after) is the first suspect. W.
+4. **Nobody speaks of the town's own feast** unasked: test_town_feast TF02, since one thing is said at a time. PEOPLE.
+5. Seven autosaves keep 12.7 MB where 8 are allowed, filled once: test_save_memory M2, twice. Z.
+6. The Flame bolt from 9 m does not hit the post: test_sk_magic_seat MS2, twice. SK.
+7. TownStand (town_stand.gd:177) calls `closed_reason` on nothing where a valley has no surfaces; only stand-ins so far. W.
+
+*The tests, one cause each for several:*
+- **They sleep or wait at the Flagon and do not know its new hall:** town_crisis_matters, town_crisis_unrest, town_fair_day, town_feast (TF03), perhaps fair_on_its_feast. One cure in town_drive.gd. T.
+- **The plays' player can no longer earn at the smithy** ("Smithy" became "the forge" at his spot), runs out of coin and waits for weeks: story_play_wild, _wild_2, and it slows every great line. MQ.
+- **Two suites never end and stand in the CI list:** test_stalls_open always, test_valley_cold_site now and then. QUESTS, SK.
+- siege_journey: waits by the wall clock, and the town's own runner is out first. W.
+
 **(d) Traps**: in the runner's README. The chief ones: look with `clash.py` right after a claim; read the whole log before writing a cause; the hub's `seen.py` takes pages named 0101_ for the oldest since New Year.
 
 **(e) Who waits for me**: nobody by name. Requests older than 1 January's joins were dropped by the lead's word.
