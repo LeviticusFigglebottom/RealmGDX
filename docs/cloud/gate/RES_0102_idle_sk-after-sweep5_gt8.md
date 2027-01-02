@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 33 to come, 08:14 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 32 to come, 08:18 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -19,6 +19,7 @@
 | test_n_city_e2e | PASS | 0 | 609 | 0 | 0 |
 | test_n_family_e2e | PASS | 0 | 406 | 0 | 2 |
 | test_n_own_bar | PASS | 0 | 260 | 0 | 1 |
+| test_n_quarter_hours | PASS | 0 | 459 | 0 | 0 |
 | test_n_village_day | PASS | 0 | 126 | 0 | 0 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -107,6 +108,11 @@ N_CITY_E2E_SUMMARY: passed=10 failed=0
 **test_n_own_bar** (rc=0, 260 s)
 ```
 THE HOUSE'S OWN BAR: 13/13 passed
+```
+
+**test_n_quarter_hours** (rc=0, 459 s)
+```
+SUMMARY 10 passed, 0 failed
 ```
 
 **test_n_village_day** (rc=0, 126 s)
