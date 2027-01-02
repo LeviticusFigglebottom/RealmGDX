@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-unlisted_gt8 (part, 16 to come, 20:00 UTC, by GT8)
+# Result 0102_idle_sk-after-unlisted_gt8 (part, 15 to come, 20:02 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_barrow_nowhere_safe | PASS | 0 | 239 | 0 | 0 |
 | test_biome_flora | **FAIL** | 1 | 534 | 0 | 0 |
 | test_city_state | PASS | 0 | 103 | 0 | 1 |
+| test_dress_countries | PASS | 0 | 143 | 0 | 0 |
 
 **test_barrow_nowhere_safe** (rc=0, 239 s)
 ```
@@ -30,6 +31,11 @@ FAILS 2
 **test_city_state** (rc=0, 103 s)
 ```
 SUMMARY 7 passed, 0 failed
+```
+
+**test_dress_countries** (rc=0, 143 s)
+```
+SUMMARY PASS (0 breaches in 108 settlements of 36 countries)
 ```
 
 **Taken by GT8, 19:50 UTC: test_barrow_nowhere_safe, test_biome_flora, test_city_state, test_dress_countries, test_dungeon_space, test_hamlets_whole, test_home_plants, test_m2_fixes, test_place_finds, test_poi_setpieces, test_region_pages, test_cloak_under_board, test_unified_playable_audit, test_z_long_play, test_wave7_perf_certification, test_grand_full_game_e2e, test_life_led_to_cell, test_settle_arson, test_fall.** What is not named here is free.
