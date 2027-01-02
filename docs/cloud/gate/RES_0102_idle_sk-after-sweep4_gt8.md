@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 46 to come, 05:09 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 45 to come, 05:11 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_db_site_after | PASS | 0 | 55 | 0 | 0 |
 | test_dodge_feet | PASS | 0 | 92 | 0 | 0 |
 | test_flagon_first_minute | PASS | 0 | 100 | 0 | 1 |
+| test_lord_sounds | PASS | 0 | 110 | 0 | 0 |
 | test_roll_held | PASS | 0 | 99 | 0 | 0 |
 | test_roll_key | PASS | 0 | 137 | 0 | 0 |
 | test_save_scale_recovery_and_migration | PASS | 0 | 51 | 0 | 0 |
@@ -48,6 +49,11 @@ DB_SITE_AFTER_SUMMARY: passed=38 failed=0 total=38
 **test_flagon_first_minute** (rc=0, 100 s)
 ```
 FLAGON_FIRST_MINUTE_SUMMARY: passed=7 failed=0
+```
+
+**test_lord_sounds** (rc=0, 110 s)
+```
+SUMMARY: 28 passed, 0 failed
 ```
 
 **test_roll_held** (rc=0, 99 s)
