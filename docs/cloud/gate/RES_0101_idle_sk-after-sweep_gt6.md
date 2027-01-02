@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 19 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 20 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **207 pass, 56 red, 19 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 79
+- **207 pass, 56 red, 20 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 79
 
 1 name(s) not on the branch, not run.
 
@@ -61,6 +61,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_w_trade_felt TF0: the same, he stands before shut stalls at 06:15.** **09:10 UTC: the copy that waits for the day is green whole, seven rows.** So for W, three suites (w_grain_run_live, w_haggle_live, w_trade_felt) want two lines before their first stall: `ValleyOrientation.pass_minutes(p.v, posmod(15 * 60 - posmod(ValleyOrientation.visible_minute(p.v), 1440), 1440))` and `await p.frames(90)`.
 - **test_w_trading_days_live TD1 and TD4: KNOWN, the test's.** It asks for its bed at the Flagon's door and the beds are let at the bar now, as on a4116080 (0 beds in ten evenings; then he leaves Belorgard once only, which is TD4). T's `cloud-t-newhall` has the row mended: ten beds in ten evenings and green whole on 8fabf5d2 (GT6, 1 January).
 - **test_war_brought, rc 1 after 1560 s:** a ruler at war again, and slow; it is asked on the cured tree.
+- **test_we_hamlet_sky_journey HJ3, 11 of 12, by one head:** after F5 and F9 in the cloudburst ten of ninety people are out, where eight were before and nine are allowed. Nobody at the well, the beasts under their roof, all else green. One run; no fault seen.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
