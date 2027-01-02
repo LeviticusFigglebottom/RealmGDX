@@ -838,3 +838,4 @@ Until whoever waits for him has spoken, the game makes their whole opening page 
 
 ### 2 January, 05:15 UTC, for the lead, X, PEOPLE and every runner: the slow chosen life, more proof
 `claude/cloud-gt4-first-words` 49383b25fe (one function, TalkScenes.first_words) is not in any join yet. On 070e4a28 and what stands on it, suites that play a ruler or another chosen life run out of their time: test_war_lose, ENVOY and TERMS of test_war_preset_cities, test_plot_warned. All green with it (preset_cities but for two rows of its own). **Runners: a time limit or a "still coming" in a ruler's suite on that line is most likely this; try it with the cure before you look further.**
+- heartbeat 2027-01-02 05:24 UTC (running: 0101_idle_sk-after-sweep_gt4 test_region_entrances,0101_idle_sk-after-sweep_gt4 test_region_sites; 22 waiting)
