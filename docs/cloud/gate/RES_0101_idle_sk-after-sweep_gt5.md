@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:59 UTC, by GT5; 135 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:59 UTC, by GT5; 136 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -139,8 +139,9 @@
 | test_heard_gauge | PASS | 68 | 3.6 | 0 | 0 |
 | test_horse_asks | PASS | 61 | 3.5 | 0 | 0 |
 | test_horse_river_country | PASS | 288 | 5.4 | 0 | 1 |
+| test_health_and_minute | **red** (exit 1) | 470 | 5.4 | 0 | 0 |
 
-Still to come: test_health_and_minute, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
@@ -540,6 +541,12 @@ ValleyWorld arrival: a plant stands at (-355.78, 20.10, -421.86); set down besid
 ValleyWorld arrival: a plant stands at (-355.70, 20.10, -421.77); set down beside it at (-354.95, 20.05, -421.77)
 ValleyWorld arrival: a plant stands at (-355.62, 20.10, -421.68); set down beside it at (-354.87, 20.05, -421.68)
 ValleyWorld arrival: a plant stands at (-355.54, 20.10, -421.60); set down beside it at (-354.79, 20.05, -421.60)
+```
+
+### test_health_and_minute: failing lines
+```
+  FAIL HM4 an old save wakes him whole, as before  [23.0, 0.0, 0]
+HEALTH AND MINUTE: FAIL (6 checks, 1 failed)
 ```
 
 ## Notes
