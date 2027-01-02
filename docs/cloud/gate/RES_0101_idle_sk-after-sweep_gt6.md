@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 30 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 29 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **158 pass, 32 red, 30 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
+- **158 pass, 33 red, 29 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 53
 
 1 name(s) not on the branch, not run.
 
@@ -241,6 +241,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_onboarding_card_height | 070e4a28 | pass | 64 | 3.8 | 0 |
 | test_overhaul_p1_ui_detox | 070e4a28 | pass | 60 | 3.8 | 0 |
 | test_owned_places | 070e4a28 | **FAIL** rc=1 | 536 | 5.5 | 0 |
+| test_n_cards_gt6copy (what_holds_the_key) | 070e4a28 | **FAIL** rc=1 | 279 | 5.0 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -660,4 +661,30 @@ GT6 after E: hud '[@interact] Kneel at the wayside shrine' target { "id": "place
 FAIL land 55120011, an old save: his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had
 FAIL land 7, an old save: his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had
 SUMMARY 2 FAILED
+```
+
+**test_n_cards_gt6copy (what_holds_the_key)** @ 070e4a28 (rc=1, 279 s)
+```
+  [FAIL] CD01 :: at field the prompt says what E does -- '' (name: 'The rented strip')
+  [FAIL] CD01 :: at pen the prompt says what E does -- '' (name: 'The goat pen gate')
+  [FAIL] CD01 :: at fishing the prompt says what E does -- '' (name: 'The mill race')
+  [FAIL] CD01 :: at quarry the prompt says what E does -- '[@interact] Talk to Edric Reeve, minstrel bound for Halarthas' (name: 'The quarry face')
+  [FAIL] CD01 :: at hunt the prompt says what E does -- '' (name: 'The hunting ground')
+  [FAIL] CD01 :: at buyer the prompt says what E does -- '' (name: 'The produce buyer')
+  [FAIL] CD01 :: the produce buyer's prompt by day is 'Sell your produce'
+  [FAIL] CD03 :: the strip's card opens
+  [FAIL] CD05 :: before 20:00 the buyer's card opens with the buyer there -- d1996 20:00 here=false
+  [FAIL] CD05 :: the buyer's card closes by itself when she goes home -- d1996 20:48
+  [FAIL] CD05 :: and says so: 'The buyer has gone home; come back after six.'
+  [FAIL] CD06 :: the player's own work (a cast) goes on at night -- buy:rod(off),leave
+```
+
+test_n_cards_gt6copy (what_holds_the_key) @ 070e4a28, lines asked for:
+```
+GT6 field: fight '' modal false cands ["rehost:smithy:80.6", "rehost:campfire:191.7", "rehost:quarry:201.8", "rehost:prop:sparring_ring:50.8", "rehost:prop:guild_strongbox:90.6", "rehost:prop:war_council_table:143.9"] use {  } foes 1.20017433166504
+GT6 pen: fight '' modal false cands ["rehost:smithy:98.5", "rehost:campfire:212.7", "rehost:quarry:202.6", "rehost:prop:sparring_ring:69.2", "rehost:prop:guild_strongbox:101.6", "rehost:prop:war_council_table:158.8"] use {  } foes 1.32886743545532
+GT6 fishing: fight '' modal false cands ["rehost:smithy:121.6", "rehost:campfire:3.2", "rehost:quarry:207.9", "rehost:prop:sparring_ring:150.1", "rehost:prop:guild_strongbox:138.5", "rehost:prop:war_council_table:85.0"] use {  } foes 1.20000171661377
+GT6 quarry: fight '' modal false cands ["rehost:smithy:159.4", "rehost:campfire:208.5", "rehost:quarry:5.9", "rehost:prop:sparring_ring:170.0", "rehost:prop:guild_strongbox:121.1", "rehost:prop:war_council_table:128.5"] use { "words": "[@interact] Talk to Edric Reeve, minstrel bound for Halarthas", "pick": { "id": "roadlife:390732038813", "pos": (12.15074, 11.75, -144.5857), "reach foes 1.19999873638153
+GT6 hunt: fight '' modal false cands ["rehost:smithy:75.0", "rehost:campfire:107.6", "rehost:quarry:238.7", "rehost:prop:sparring_ring:67.6", "rehost:prop:guild_strongbox:112.6", "rehost:prop:war_council_table:132.6"] use {  } foes 1.20278525352478
+GT6 buyer: fight '' modal false cands ["rehost:smithy:42.5", "rehost:campfire:106.0", "rehost:quarry:131.8", "rehost:prop:sparring_ring:68.6", "rehost:prop:guild_strongbox:34.8", "rehost:prop:war_council_table:27.7"] use {  } foes 1.20000171661377
 ```
