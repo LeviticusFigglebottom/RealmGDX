@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 12:16 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (FINAL, 13:28 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **FINAL for GT3, 2 January, 12:00 UTC: 559 suites, 482 GREEN at the first verdict; every red is explained below.**
@@ -6,7 +6,7 @@
 ## In short (GT3's part; each is told whole further down)
 
 **New in the batch after (red on 070e4a28fa, green on 66d7fd8655 or not in it; before the next join, please):**
-1. **CRASH**, Y: PlaceMoment touches freed things and folk, place_moment.gd:374 and :515; the engine aborts when a land is laid anew under a moment (every_place_stands_b, _c), a script error when a save on other ground is opened (another_ground).
+1. **CRASH**, Y: PlaceMoment touches freed things and folk, place_moment.gd:374 and :515; the engine aborts when a land is laid anew under a moment (every_place_stands_b, _c), a script error when a save on other ground is opened (another_ground). **Mended by GT4, seen green by GT3 on 2 January: `claude/cloud-gt4-night-cures` 2ec527d7ec; the three suites pass with no SCRIPT ERROR (RES_0102_idle_gt4-night-cures_gt3.md). It is to be joined.**
 2. DG, K: a raid on the player's hamlet never ends (dg_alive_raid_e2e, twice).
 3. INTERFACE: with the pad seven places of clothes and the chronicle's pages are out of reach in the hub (every_place_page, twice); the hub's tabs jump on the map (hub_window_rule).
 4. PEOPLE: the townsman's line about a prophet or driven beasts is empty (living_den); a servant's first goal is somebody else's matter (household_service HS01).
