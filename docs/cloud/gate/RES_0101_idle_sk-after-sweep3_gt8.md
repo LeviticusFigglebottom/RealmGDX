@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 21 to come, 02:06 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 20 to come, 02:10 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -17,6 +17,7 @@
 | test_sk_magic_bodies_keys | PASS | 0 | 76 | 0 | 0 |
 | test_sk_reach_player | PASS | 0 | 196 | 0 | 2 |
 | test_sk_schools_live | PASS | 0 | 294 | 0 | 1 |
+| test_town_home_journey | PASS | 0 | 230 | 0 | 1 |
 | test_vault_crypt_walk | PASS | 0 | 101 | 0 | 0 |
 | test_w_court_live | PASS | 0 | 256 | 0 | 0 |
 | test_w_place_trade_live | PASS | 0 | 259 | 0 | 0 |
@@ -238,6 +239,11 @@ SK reach (player): 8/8 checks passed
 **test_sk_schools_live** (rc=0, 294 s)
 ```
 SK schools live, yard: 7/7 checks passed
+```
+
+**test_town_home_journey** (rc=0, 230 s)
+```
+TOWN HOME JOURNEY: 22/22 passed
 ```
 
 **test_vault_crypt_walk** (rc=0, 101 s)
