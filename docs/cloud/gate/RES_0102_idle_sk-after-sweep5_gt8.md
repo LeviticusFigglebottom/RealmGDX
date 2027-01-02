@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 26 to come, 08:33 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 26 to come, 08:37 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -170,4 +170,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 **KT9 stays, red in both runs:** the words of a fighter who walks up come 213 and 226 ms after he is in reach; the row allows a tenth of a second and two of the longest frames (200 and 182). As I read it, the HUD now asks the world a piece a frame, five frames for the whole (valley_hud.gd), and that comes on top of the tenth of a second. Here, without a graphics card and beside another game, a frame is 33 to 50 ms; at 60 frames a second it would be some 80 ms more, not seen here. If that is meant so, the row wants five frames more.
 
 **test_life_regard: stopped by me after 20 minutes (rc 143 or 124), RG3, RG3b, RG5 and RG4 red till then: known, the test's.** GT7 has settled it: RES_idle_0101_warden_gt7, two lines in the test, after which one row is left (RG12). He does not become a Warden at the hall, and the rows after that wait long for one. A whole run takes some 44 minutes. The cure is not in this join.
+
+**test_sk_presence RED in two rows of 15, PRES1 and PRES3: the test's.** It opens a talk with any townsman and presses Charm; since the talk's new menu (7aeca29141) Charm stands there only where something is at stake, so there is no row to press. With `TalkMenu.planted = "all"` before the charm part (the menu's own switch for tests) the suite is green, 15 of 15 (230 s). The skill itself works: it is learnt and its choice counts. Then nobody watches here that a player meets Charm at a stake; a better cure is a talk in which there is one.
 
