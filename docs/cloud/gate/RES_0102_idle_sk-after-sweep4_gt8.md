@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep4_gt8 (part, 41 to come, 05:16 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep4_gt8 (part, 39 to come, 05:17 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,10 +16,12 @@
 | test_riddle_memory | PASS | 0 | 154 | 0 | 0 |
 | test_roll_held | PASS | 0 | 99 | 0 | 0 |
 | test_roll_key | PASS | 0 | 137 | 0 | 0 |
+| test_room_words | PASS | 0 | 42 | 0 | 0 |
 | test_rumours_model | PASS | 0 | 42 | 0 | 0 |
 | test_save_scale_recovery_and_migration | PASS | 0 | 51 | 0 | 0 |
 | test_shot_as_drawn | PASS | 0 | 356 | 0 | 1 |
 | test_valley_soak | PASS | 0 | 206 | 0 | 2 |
+| test_whole_notices | PASS | 0 | 38 | 0 | 0 |
 | test_wild_encounter_save | PASS | 0 | 645 | 0 | 1 |
 | test_wild_road_party | **FAIL** | 1 | 133 | 0 | 0 |
 
@@ -513,6 +515,11 @@ ERROR: Condition "det == 0" is true.
        [1] _press (res://tests/ui/test_roll_key.gd:70)
 ```
 
+**test_room_words** (rc=0, 42 s)
+```
+SUMMARY: 9/9 PASS, 0 FAIL
+```
+
 **test_rumours_model** (rc=0, 42 s)
 ```
 RUMOURS MODEL: 32/32 passed
@@ -529,6 +536,10 @@ RUMOURS MODEL: 32/32 passed
 **test_valley_soak** (rc=0, 206 s)
 ```
 AI_VALLEY_SOAK_SUMMARY: passed=9 failed=0 total=9
+```
+
+**test_whole_notices** (rc=0, 38 s)
+```
 ```
 
 **test_wild_encounter_save** (rc=0, 645 s)
