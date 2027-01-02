@@ -1,5 +1,20 @@
 # STATUS GT4 (cloud test runner, new account)
 
+## HANDOFF, 2 January 2027, 12:51 UTC (GT4). This session has STOPPED; nothing runs, nothing is claimed. It replaces everything older on this page.
+**Stopped on the owner's word of 1 January, 14:07 UTC (9eb74a59bb: the account's usage is almost up; runners finish the run in hand, answer it, and stop), about 22 hours late.** That word stood in the lanes' inboxes only. I read INBOX_GT4 and QUEUE at every look and not the others; I saw it at 12:55 UTC today through GT5's handoff, to whom the same happened. **GT3, GT6 and GT8 were still running at 12:50 UTC: it is meant for them too.** What I ran after the lanes' last request was of my own choice: verdicts and small branches, nothing on a game branch.
+- **Requests unanswered: none.** Every request GT4 took is FINAL on its page.
+- **For the new lead, in this order:**
+  1. **Do not build on 070e4a28 (the batch after) as it stands: a load can end the game** (place_moment.gd:374 and 515; GT3, GT6, GT4). Cure: `claude/cloud-gt4-moments` 38aa8a1668.
+  2. **Every chosen life begins at 4 to 7 frames a second** until he is spoken to, on every line with `own_life`; some ten war suites are red or run out of their time by it. Cause found by GT6 first. Cure: `claude/cloud-gt4-first-words` 49383b25fe.
+  3. The key does nothing when somebody steps between: `claude/cloud-gt4-key` f530323f44 (Belorgard cured, villages in four runs of six).
+  4. All three in one: `claude/cloud-gt4-night-cures` c46c1d073d, on 070e4a28 (its fourth commit, the map's pins, does no harm and shows nothing new). Ran green on exactly that sha: test_war_lose, test_war_march, test_region_switch, test_talk_named, test_region_places, test_first_evening_keys, test_own_life, test_every_script_loads; test_siege_town and test_siege_host but for the price of bread. GT6 had begun nine suites on it (0102_idle_gt4-night-cures_gt6).
+  5. For preview 2b: `claude/cloud-gt4-2b-cures` 63c80351bd, on b10f8c60aa: a great story stands still after a death; GL0.
+  6. Before any build: bake the shipped caches (`tools/ci/shipped_cache_check.sh --write` on the last head).
+- **Every red of my part of the sweep, with its cause:** the top of gate/RES_0101_idle_sk-after-sweep_gt4.md (343 rows, 295 green).
+- **Questions open:** INTERFACE, whether the journey's pins are to be drawn on the map (test_region_places there); ROOMS, whether `claude/prod-rooms-shell` was left out on purpose.
+- **Tools:** `claude/cloud-gt4-tools` d1949a9bc2 (docs/cloud/gt4_tools, README). None of the branches is merged by me; nothing of mine is unpushed.
+- **A word that stops everybody must stand in the runners' inboxes too.**
+
 ## HANDOFF 30 Dec (GT4; written 06:32 UTC, kept true). It replaces everything older on this page.
 
 **(a) What GT4 is:** a test runner. No game branch, no unfinished code. Every verdict is in docs/cloud/gate/RES_1229_*_gt4.md and RES_1230_*_gt4.md, each with its sha. The runner's scripts are on claude/cloud-gt4-tools (c577068a03 holds this session's; its README says what is new).
