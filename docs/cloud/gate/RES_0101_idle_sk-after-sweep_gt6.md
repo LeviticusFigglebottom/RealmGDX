@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 36 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 35 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **192 pass, 42 red, 36 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 68
+- **192 pass, 43 red, 35 to come**; SCRIPT ERROR lines: 28; leak or orphan lines: 69
 
 1 name(s) not on the branch, not run.
 
@@ -295,6 +295,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_pad_reach_in_world (preview_2b) | c8fdc7b2 | pass | 261 | 5.1 | 0 |
 | test_place_asks_gt6copy (the_face_to_the_road) | 070e4a28 | pass | 183 | 3.8 | 0 |
 | test_voice_lines_gt6copy (why_she_is_silent) | 070e4a28 | **FAIL** rc=1 | 233 | 5.1 | 0 |
+| test_voice_lines_gt6copy (what_she_has_heard) | 070e4a28 | **FAIL** rc=1 | 173 | 5.1 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -873,4 +874,42 @@ GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak w
 GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
 GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
 GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+```
+
+**test_voice_lines_gt6copy (what_she_has_heard)** @ 070e4a28 (rc=1, 173 s)
+```
+FAIL VL2 Maren through a day: something fitting each time (joined, good, cruel, rain, fight, road, night, camp), never the same line twice  [join=true fitting=1/9 heard=5 repeats=[] camp=["Thyme in the pot makes even road bread taste of something."] misfit=["wanted good, talked of ?", "?:", "wanted cruel, talked of ?", "?:", "wanted rain, talked of ?", "?:", "wanted fight, talked of ?", "?:", "?:", "?:", "wanted night, talked of ?", "?:", "wanted night, talked of ?", "?:"]]
+FAIL VL5 the weather changes the pick: rain lines in the rain (3), none in the dry; Maren in the rain speaks of it  [rain=["Well met.", "Rain\'s good for it.", "Weeds again.", "Wet enough for you?", "Good soil this year.", "Hard row to hoe.", "Get in out of the rain.", "Busy day in town.", "Rain by dusk, I say.", "Mind how you go.", "Good day to you."] dry=["Needs rain, this.", "Fair weather for it.", "Mind how you go.", "Hard row to hoe.", "Good soil this year.", "Good day to you.", "Rain by dusk, I say.", "Busy day in town.", "Well met.", "Weeds again."] maren=]
+```
+
+test_voice_lines_gt6copy (what_she_has_heard) @ 070e4a28, lines asked for:
+```
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [], approval 25
+GT6 deed { "ok": true, "player_slot": 0, "deed_kind": "help_poor", "reactions": [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "note": "" }], "newly_loyal": [], "warned": [], "walkouts": [], "repeats": [], "party_size": 1 }
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing true, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 54
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.0 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
+GT6 talk comp_maren: target comp:card:comp_maren, 1.1 m, hud [@interact] Speak with Sister Maren, pacing false, fight 
+GT6   card ["gear", "follow", "hold", "dismiss", "card:more", "leave"]
+GT6   in the party comp_maren: history [{ "companion_id": "comp_maren", "name": "Sister Maren", "deed_kind": "help_poor", "delta": 29, "prev_approval": 25, "approval": 54, "prev_tier": "neutral", "tier": "warm", "loyalty_perk_active": false, "event": "reaction", "bark": "Bless you. Folk will remember that kindness when winter bites.", "n, approval 36
 ```
