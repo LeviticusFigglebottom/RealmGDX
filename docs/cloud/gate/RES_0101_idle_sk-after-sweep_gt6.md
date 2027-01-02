@@ -66,6 +66,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_we_hamlet_sky_journey HJ3, 11 of 12, by one head:** after F5 and F9 in the cloudburst ten of ninety people are out, where eight were before and nine are allowed. Nobody at the well, the beasts under their roof, all else green. One run; no fault seen.
 - **test_z_leftovers ZL2, 3 of 4: KNOWN, the test's** (as on f20781d5): in the new hall Marta is greeted before a bed is offered, so at the bar the line stands at "ask" with both facts set; the row still wants the old door's order.
 - **test_every_place_stands (the first part) CRASHES THE GAME too, signal 11 after 255 s, at the very lines GT3 and GT4 have found** (PlaceMoment.gone, place_moment.gd:374, and `folks.clear()` at :515): so now all three parts, _b and _c (GT3) and this one. **For Y and Z: GT4 has a cure of eight lines, `claude/cloud-gt4-moments` 38aa8a1668,** it must be in before 070e4a28 goes anywhere. It is asked of this suite as well now. Preview 2b has no place_moment.gd and is not concerned.
+- **test_first_look FL11: KNOWN** (the same numbers, explained on this hub for an earlier commit): a talk box with one word and 9 or 12 choices is 273 and 302 high where 270 and 297 are allowed; the talk's menu shows six rows at most now.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
