@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 11 to come, 10:29 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 10 to come, 10:47 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -42,6 +42,7 @@
 | test_valley_matters | PASS | 0 | 234 | 0 | 0 |
 | test_w_country_run_live | PASS | 0 | 220 | 0 | 1 |
 | test_w_far_haggle_live | PASS | 0 | 165 | 0 | 1 |
+| test_w_grain_run_live | **FAIL** | 1 | 1136 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -296,6 +297,17 @@ W_FAR_HAGGLE_SUMMARY: passed=9 failed=0
 **test_w_far_haggle_live** (rc=0, 165 s)
 ```
 W_FAR_HAGGLE_SUMMARY: passed=10 failed=0
+```
+
+**test_w_grain_run_live** (rc=1, 1136 s)
+```
+  [FAIL] [GR0] he stands at a stall with its card open
+  [FAIL] [GR1] the price rises as he buys, and the card names it  -- 3 -> 3 over 0 measures; ''
+  [FAIL] [GR2] the stall sells out for the day and says so  -- 0 of 60; {  }
+  [FAIL] [GR3] 0 measures are one line in the journal  -- 0
+  [FAIL] [GR2] the next day some of it is back, not all  -- 20
+  [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 0 for 0; sold 0, the purse -300 since the fire, 300 owed yet: -600. not jailed; he came again at d36197 10:10 (+28h10), a stall kept: true; the fine first: { "ok": true, "guard": { "guard": 72057594037927960, "guard_key": "night_watch", "guard_name": "Watchman Jory Wick", "cause": 648518346341351429, "here": true }; no sale: stall true, clock d36197 10:20 (+28h20), card { "title": "Vela\'s Stall", "body": "“I know what I am asking for grain.”", "notice": "", "choices": [{ "id": "buy:cloth", "text": "Buy Cloth for 20 cp", "on": true, "hint": "18 left on the stall. Your purse holds 1500 cp." }, { "id": "buy_grain", "text": "Buy Grain for 42 cp", "on": true, "hint": "42 copper a measure; 48 left today." }, { "id": "buy:iron", "text": "Buy Iron for 33 cp", "on": true, "hint": "16 left on the stall. Your purse holds 1500 cp." }, { "id": "buy:luxury", "text": "Buy Luxury Goods for 104 cp", "on": true, "hint": "3 left on the stall. Your purse holds 1500 cp." }, { "id": "buy:meat_fish", "text": "Buy Meat and Fish for 8 cp", "on": true, "hint": "60 left on the stall, closed '', goal {  }
+W_GRAIN_RUN: 3 passed, 6 failed
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
