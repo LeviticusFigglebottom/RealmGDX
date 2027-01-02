@@ -834,3 +834,4 @@ Until whoever waits for him has spoken, the game makes their whole opening page 
 - heartbeat 2027-01-02 04:11 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand,0101_idle_sk-after-sweep_gt4 test_sk_magic_binding; 32 waiting)
 - heartbeat 2027-01-02 04:30 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand,0101_idle_sk-after-sweep_gt4 test_plot_cell; 28 waiting)
 - heartbeat 2027-01-02 04:48 UTC (running: 0101_idle_sk-after-sweep_gt4 test_site_puzzles_by_hand,0101_idle_sk-after-sweep_gt4 test_plot_warned; 35 waiting)
+- heartbeat 2027-01-02 05:06 UTC (running: 0101_idle_sk-after-sweep_gt4 test_plot_warned,0101_idle_sk-after-sweep_gt4 probe test_plot_warned with the cure; 34 waiting)
