@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 06:56 UTC, 16 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 07:01 UTC, 15 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 208 pass, 42 not green; SCRIPT ERROR 776
+- 209 pass, 42 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -312,6 +312,7 @@
 | test_town_nav | - | PASS | 3 | 0 | 0 | - | 070e4a28 |
 | test_town_sizes | - | PASS | 52 | 3.6 | 0 | - | 070e4a28 |
 | probe: s6_site_7, what he knows | - | RED (exit 1) | 425 | 4.4 | 0 | - | 070e4a28 |
+| test_town_trade_rooms | - | PASS | 282 | 5.3 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -679,4 +680,4 @@ PROBE unsolved pz1: model seal, told false, clues [{ &"key": "puzzle.history_sea
 PROBE notes: ["refused: L2 reward:3 (the_mechanism_holds_it) from L2R07", "refused: L2 reward:2 (the_mechanism_holds_it) from L2R05", "lock lock0 kind=key open=true key=true", "lock lock1 kind=key open=true key=true", "levels seen [0, 1, 2]; reached points [\"reward:1\", \"reward:5\", \"secret:sec1\", \"set_piece:L0R02\", \"trap:trap1\", \"trap:trap3\"]", "at level 0: grid rooms [\"L0R07\", \"L0R00\", \"L0R05\", \"L0R04\", \"L0R06\", \"L0R01\", \"L0R02\", \"L0R03\"]; peeked []; reached links [\"K00\", \"K01\", \"K03\"]; links [\"K00->{  }\", \"K01->{ &\\\"level\\\": 1, &\\\"room\\\": \\\"L1R01\\\", &\\\"link\\\": \\\"K01\\\" }\", \"K03->{  }\"]", "plan links [\"K00:-1->0 surface\", \"K01:0->1 stair\", \"K02:1->2 stair\", \"K03:2->0 rope\"]"]
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_towns_journey, test_town_trade_rooms, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: town_market_day, the inn as before
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_town_towns_journey, test_town_variants, test_trade_and_talk_small, test_trade_met, test_troll_signs, test_two_rooms, test_ui_review_kit, test_valley_deeds_live, test_valley_grounding, probe: town_market_day, the inn as before
