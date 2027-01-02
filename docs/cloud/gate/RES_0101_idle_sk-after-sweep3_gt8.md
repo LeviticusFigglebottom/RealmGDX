@@ -1,10 +1,12 @@
-# Result 0101_idle_sk-after-sweep3_gt8 (part, 37 to come, 01:30 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep3_gt8 (part, 35 to come, 01:32 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_card_keeps_keys | PASS | 0 | 48 | 0 | 0 |
 | test_journey_experiences | PASS | 0 | 211 | 0 | 0 |
+| test_play_clock | PASS | 0 | 47 | 0 | 0 |
+| test_sk_magic_bodies_keys | PASS | 0 | 76 | 0 | 0 |
 | test_ws3_valley_talk_live | **FAIL** | 1 | 132 | 0 | 2 |
 
 **test_card_keeps_keys** (rc=0, 48 s)
@@ -12,6 +14,14 @@
 ```
 
 **test_journey_experiences** (rc=0, 211 s)
+```
+```
+
+**test_play_clock** (rc=0, 47 s)
+```
+```
+
+**test_sk_magic_bodies_keys** (rc=0, 76 s)
 ```
 ```
 
