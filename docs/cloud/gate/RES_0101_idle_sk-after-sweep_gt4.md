@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 10:21 UTC, 22 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 10:21 UTC, 21 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28, night; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 267 pass, 47 not green; SCRIPT ERROR 776
+- 268 pass, 47 not green; SCRIPT ERROR 776
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -394,6 +394,7 @@
 | probe: test_every_script_loads, the four together | - | PASS | 140 | 3.6 | 0 | - | night |
 | probe: test_first_evening_keys, the four together | - | PASS | 307 | 6.5 | 0 | - | night |
 | probe: test_own_life, the four together | - | PASS | 191 | 5.2 | 0 | - | night |
+| test_m7_screens | --fixed-fps 30 | PASS | 50 | 3.6 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -791,4 +792,4 @@ test_region_places, the failing lines:
 FAIL P4 the map page holds them to draw
 ```
 
-To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_lord_rooms, test_m7_screens, test_m_rank_verbs_live, test_m_warband_live, test_n_hall_keys, test_n_house_doors, test_no_template_words, test_noise_seams, test_old_ground, test_one_event_one_notice, test_one_mark, test_open_shoulder, test_overhaul_p4_valley_world, test_overhaul_p6b_live_combat, test_own_rooms, test_p5_rank_manor_scene
+To come: test_site_puzzles_by_hand, PH6, seed 8, test_site_puzzles_by_hand, PH6, seed 9, test_site_puzzles_by_hand, PH6, seed 10, test_site_puzzles_by_hand, PH6, seed 11, test_site_puzzles_by_hand, PH6, seed 12, test_region_close, test_lord_rooms, test_m_rank_verbs_live, test_m_warband_live, test_n_hall_keys, test_n_house_doors, test_no_template_words, test_noise_seams, test_old_ground, test_one_event_one_notice, test_one_mark, test_open_shoulder, test_overhaul_p4_valley_world, test_overhaul_p6b_live_combat, test_own_rooms, test_p5_rank_manor_scene
