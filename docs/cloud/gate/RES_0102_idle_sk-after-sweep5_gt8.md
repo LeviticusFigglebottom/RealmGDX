@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 17 to come, 09:54 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 17 to come, 09:55 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -279,4 +279,6 @@ Half a cure, tried on the head with the commit: in `_prompt`, not for him whose 
 - EHa4: the bakery (04 to 14) and the cooper (07 to 18) were never used though open for part of the time he walked about. Not looked into.
 
 **test_town_market_day RED in MD3 and MD4a (the rest not reached): the test's, the same silent door of Belorgard's inn.** It reads at the inn who comes to the market. With `TownLife.planted = "two_bars"` it is green, 12 of 12 (189 s). Better: ask at the Flagon's bar. Every test that goes to Belorgard's inn by its door wants this.
+
+**test_town_towns_journey RED in one row, TTcA: arriving in Varaholt he is shown four notices, two are allowed.** "You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon.": each from another lane, and they come together by where he is set down and by the weather. The other rows are green. Whether the named head has it too is being looked at.
 
