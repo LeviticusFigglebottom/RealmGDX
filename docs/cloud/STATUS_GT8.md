@@ -1,10 +1,10 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 13:00 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 12:33 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
-- **13:00 UTC, 2 January: part 5 is through (50 suites, 33 green, one red the game's: number 7 below), part 6 is running** (70 suites of CI's list that no page of the join named; RES_0102_idle_sk-after-sweep6_gt8). Why tests go red on this join, each proved with its switch or cure on the pages of parts 4 to 6:
+- **12:33 UTC, 2 January: part 5 is through (50 suites, 33 green, one red the game's: number 7 below), part 6 is running** (70 suites of CI's list that no page of the join named; RES_0102_idle_sk-after-sweep6_gt8). Why tests go red on this join, each proved with its switch or cure on the pages of parts 4 to 6:
   - a stall opens its window without a card: `ValleyDeedsPresenter.stall_straight = false`;
   - Belorgard's inn answers at the Flagon's bar, its old door is silent: `TownLife.planted = "two_bars"`;
   - a life taken over begins at 06:00, not at 15:00: put the clock on before the first stall (GT6 found it first);
