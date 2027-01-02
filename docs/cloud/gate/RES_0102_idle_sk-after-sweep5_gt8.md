@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 18 to come, 09:36 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 17 to come, 09:51 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -35,6 +35,7 @@
 | test_town_every_house | **FAIL** | 1 | 1774 | 0 | 1 |
 | test_town_life_journey | **FAIL** | 1 | 199 | 0 | 1 |
 | test_town_market_day | **FAIL** | 1 | 517 | 0 | 0 |
+| test_town_towns_journey | **FAIL** | 1 | 899 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
 ```
@@ -231,6 +232,21 @@ TOWNLIFE JOURNEY: 13/24 passed
 FAIL MD3 the evening before (0.9 h, after 15 nights) the inn's card says who comes
 FAIL MD4a market day, 1.0 h: the three who were named stand on the cross, 4 m and more apart  [[]]
 TOWN MARKET DAY: 6/8 passed
+```
+
+**test_town_towns_journey** (rc=1, 899 s)
+```
+FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon."]]
+SUMMARY 17/18
+(tail)
+region settlement hamlet_2 "Keliawyn" at (620, 40): cloth, scatter round market, 109 buildings, hearthfolk, highland_moor
+region settlement hamlet_3 "Ithiven" at (460, 560): trade, cross round well_square, 78 buildings, hearthfolk, blossom_vale
+ValleyWorld arrival: @CharacterBody3D@16755 held at (-63.43, -2.20, 673.77) until the ground there is live
+PASS TT8 quick save in Varaholt, a purchase, quick load: the town's state and the place come back as saved  [stood 0 m from the save spot]
+TOWN TOWNS JOURNEY: 1 FAILED
+SUMMARY 17/18
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 06:35 UTC: test_awareness_eye, test_city_hours, test_country_errand, test_crime_notice, test_fix_crime, test_key_by_the_look, test_life_bond, test_life_family_home, test_life_regard, test_life_regard_station, test_life_wanted, test_map_stall, test_n_city_e2e, test_n_family_e2e, test_n_own_bar, test_n_quarter_hours, test_n_village_day, test_n_villages_e2e, test_q6_morning_errand, test_siege_seen, test_sk_finesse, test_sk_magic_tutor, test_sk_presence, test_sk_wits, test_stall_window, test_taken_by_the_watch, test_text_fit_world_cards, test_theme_data, test_town_every_house, test_town_life_journey, test_town_market_day, test_town_services_gate, test_town_towns_journey, test_trade_met, test_two_cards_a_door, test_valley_matters, test_w_country_run_live, test_w_far_haggle_live, test_w_fix_trade_live, test_w_grain_run_live, test_w_haggle_live, test_w_ledger_law, test_w_no_money_loop, test_w_own_trade_live, test_w_trade_felt, test_w_trading_days_live, test_w_watch_comes, test_walk_smooth, test_we_horse_e2e, test_key_as_told.** What is not named here is free.
