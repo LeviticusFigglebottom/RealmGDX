@@ -1,10 +1,10 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 01:45 UTC, 2 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 01:25 UTC, 2 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
-- **01:45 UTC, 2 January: no request since 14:15 the day before. GT8 has swept 90 played suites on SK's join 070e4a28** (RES_0101_idle_sk-after-sweep_gt8 and -sweep2_gt8; every red has its cause there, most are the tests' own). **What touches the game:**
+- **01:25 UTC, 2 January: no request since 14:15 the day before. GT8 has swept 90 played suites on SK's join 070e4a28** (RES_0101_idle_sk-after-sweep_gt8 and -sweep2_gt8; every red has its cause there, most are the tests' own). **What touches the game:**
   1. **The town's word on a story is ticked off and not said** (1 of 7 heard; MQ and PEOPLE; the named head has the same two rules). test_story_play_*, P8.
   2. **The barrow every journey has breaks the map's list of readings** once he has read something there (2 script errors, site_readings.gd; DUNGEONS; on the named head too).
   3. **A world's own first meeting can be lost to a beast** (WE's fear; dark_age, seed 11: a bear 16 m from her, she runs, no prompt ever comes). SK's join only.
