@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep5_gt8 (part, 10 to come, 10:47 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep5_gt8 (part, 9 to come, 10:58 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -42,6 +42,7 @@
 | test_valley_matters | PASS | 0 | 234 | 0 | 0 |
 | test_w_country_run_live | PASS | 0 | 220 | 0 | 1 |
 | test_w_far_haggle_live | PASS | 0 | 165 | 0 | 1 |
+| test_w_fix_trade_live | **FAIL** | 1 | 1850 | 0 | 1 |
 | test_w_grain_run_live | **FAIL** | 1 | 1136 | 0 | 1 |
 
 **test_awareness_eye** (rc=0, 143 s)
@@ -297,6 +298,16 @@ W_FAR_HAGGLE_SUMMARY: passed=9 failed=0
 **test_w_far_haggle_live** (rc=0, 165 s)
 ```
 W_FAR_HAGGLE_SUMMARY: passed=10 failed=0
+```
+
+**test_w_fix_trade_live** (rc=1, 1850 s)
+```
+  [PASS] [T1] START: the merchant's pack holds goods to trade -- inv { "iron": 4, "cloth": 6, "luxury": 2 } purse 1800 at d36196 06:01 (+0h01)
+  [FAIL] [T2] CARD: the stall offers its own goods and buys what the pack holds -- : []
+  [FAIL] [T3] SELL: three cloth sold at the card's price, and Belorgard's board price of cloth falls with each -- paid [0], card said [""], board cloth [20, 20]
+  [FAIL] [T4] BUY: a good of the stall's own line from the purse into the pack -- : 0 -> 0, purse 1793 -> 1793 (price 0)
+  [FAIL] [T5] HOURS: by day most stalls are kept (at least 2 of 5 at 08:00, 12:00 and 15:00) -- open 0 / 3 / 1
+W FIX TRADE: 6 passed, 4 failed
 ```
 
 **test_w_grain_run_live** (rc=1, 1136 s)
