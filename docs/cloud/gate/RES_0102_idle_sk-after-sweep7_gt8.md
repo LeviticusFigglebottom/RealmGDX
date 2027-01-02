@@ -1,13 +1,23 @@
-# Result 0102_idle_sk-after-sweep7_gt8 (part, 50 to come, 15:59 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep7_gt8 (part, 49 to come, 16:02 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_keys_come_back | PASS | 0 | 238 | 0 | 0 |
+| test_map_country | **FAIL** | 1 | 376 | 0 | 1 |
 
 **test_keys_come_back** (rc=0, 238 s)
 ```
 === test_keys_come_back, flagon, alone 1 of 2: 45 passed, 0 failed ===
+```
+
+**test_map_country** (rc=1, 376 s)
+```
+CHECK FAIL CM16: the towns' names stay where they were as he learns his map: 3 of 112 moved [["Belorgard", (740.0, 606.0), 1.5, 2], ["Belorgard", (740.0, 606.0), 1.5, 5], ["Belorgard", (740.0, 606.0), 1.5, 6]]
+CHECK FAIL CM16: on the smallest frame 7 moved; planted: names placed by what he knows alone go about 17 times [["Belorgard", (450.0, 370.0), 1.0, 2], ["Belorgard", (450.0, 370.0), 1.0, 5], ["Belorgard", (450.0, 370.0), 1.5, 1], ["Belorgard", (450.0, 370.0), 1.5, 2], ["Belorgard", (450.0, 370.0), 1.5, 3], ["Belorgard", (450.0, 370.0), 1.5, 4], ["Belorgard", (450.0, 370.0), 1.5, 5]]
+INFO CM24: lines { false: 15, true: 14 }, signs passed 1 (planted 4): [["Shelter", 1, (1500.0, 900.0), 330.0]]
+CHECK ok   CM24 planted: the first free place, and more signs are passed [["Market Cross", 1, (1200.0, 560.0), 210.0], ["Shelter", 1, (1200.0, 560.0), 210.0], ["Shelter", 1, (420.0, 640.0), 210.0], ["Shelter", 1, (1500.0, 900.0), 330.0]]
+TEST map_country FAIL (73 checks, 2 failed)
 ```
 
 **Taken by GT8, 15:54 UTC: test_keys_come_back, test_map_country, test_map_truth, test_n_family_unit, test_n_hound_e2e, test_n_household, test_n_household_e2e, test_n_household_home_e2e, test_n_light_hours, test_n_time_e2e, test_n_wish_house_e2e, test_n_wishes, test_n_wishes_e2e, test_no_read_back, test_noble_dynasties_integrated, test_notables_integrated, test_one_money_word, test_optics_integrated, test_overhaul_p3_pbr_foliage, test_own_life_unasked, test_pack_preset_off_e2e, test_pack_story_play, test_pageant_fireworks_integrated, test_papermill_vellum_integrated, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_plot_warned, test_polder_dykes_integrated, test_post_m14_world_systems, test_post_roads_integrated, test_presenter, test_qa_first_hour_and_save_fuzz_bot, test_r104_materials, test_realm_agrarian_hub, test_realm_artisans_hub, test_realm_civic_martial_hub, test_realm_court_spectacle_hub, test_realm_enterprise_hub, test_region_landforms, test_region_lands, test_region_line, test_region_site_out, test_region_stream_cost, test_region_valley_build, test_story_play_war, test_town_remembers.** What is not named here is free.
