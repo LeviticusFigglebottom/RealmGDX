@@ -1,4 +1,4 @@
-# Result 0102_idle_sk-after-sweep6_gt8 (part, 7 to come, 15:30 UTC, by GT8)
+# Result 0102_idle_sk-after-sweep6_gt8 (part, 6 to come, 15:33 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -65,6 +65,7 @@
 | test_town_talk | PASS | 0 | 59 | 0 | 0 |
 | test_ui_strings | PASS | 0 | 53 | 0 | 0 |
 | test_viewmodel_coverage | PASS | 0 | 60 | 0 | 0 |
+| test_war_small_matter | **FAIL** | 1 | 573 | 0 | 1 |
 | test_we_open_sky_journey | PASS | 0 | 352 | 0 | 1 |
 
 All 3 rows whole: `RES_0102_idle_sk-after-sweep6_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
@@ -463,6 +464,13 @@ UI_STRINGS_TESTS: passed=172 failed=0 master_digest=fb271b510331ec065a00c336a970
 
 **test_viewmodel_coverage** (rc=0, 60 s)
 ```
+```
+
+**test_war_small_matter** (rc=1, 573 s)
+```
+FAIL [SM1] told by a person, with who, how much, by when, and what may come of a no  (prompt '', set out 46 m off, alone true, opened by itself false, card '', state 'coming', pending ["embassy"])
+FAIL [SM11] the envoy let wait stands in the journal, the realm's size, with his last day  ({  })
+FAIL [SM2] a war comes of it  (wars 0)
 ```
 
 **test_we_open_sky_journey** (rc=0, 352 s)
