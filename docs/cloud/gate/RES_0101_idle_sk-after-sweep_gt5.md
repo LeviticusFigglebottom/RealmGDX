@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:01 UTC, by GT5; 120 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 01:06 UTC, by GT5; 121 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -124,8 +124,9 @@
 | test_enlist_serve | PASS | 633 | 5.7 | 0 | 1 |
 | test_siege_journey_where_tessa_stands | **red** (exit 3) | 846 | 4.7 | 0 | 0 |
 | test_enlist_walk | PASS | 508 | 5.2 | 0 | 1 |
+| test_failed_quick_load_keeps_band | **red** (exit 1) | 278 | 5.0 | 0 | 0 |
 
-Still to come: test_esc_hamlet_inn, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
+Still to come: test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
 
 
@@ -496,6 +497,16 @@ PROBE tessa_road at (10.5031, 3.25, -20.56524), phase at, activity stall_front, 
 ```
 FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 10:15. You can sit in the common room, or wait anywhere with the rest key. / Time / 10:15 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
 FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
+```
+
+### test_failed_quick_load_keeps_band: failing lines
+```
+FAIL FQ1 at the rail E opens the muster card and two swords are hired on its buttons  [card false, band 0, purse 130]
+FAIL FQ3 a third sword hired after the quick save, the card left  [0]
+FAIL FQ4 F9 on a truncated quick save fails, says so, and the war band of 0 is as it was  [toast 'The saved journey could not be opened.', band 0 -> 0]
+FAIL FQ5 F9 on a quick save with a damaged chunk fails, says so, and the war band of 0 is as it was  [toast 'The saved journey could not be opened.', band 0 -> 0]
+FAIL FQ7 with the good file back F9 restores the band of two  [band 0]
+FAILED QUICK LOAD: 5/10 passed
 ```
 
 ## Notes
