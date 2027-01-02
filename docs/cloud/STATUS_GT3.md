@@ -1800,3 +1800,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-02 03:14 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_barrow_road, 0101_idle_sk-after-sweep_gt3 test_hamlet_integration; 216 waiting)
 - 2027-01-02 03:32 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_barrow_road, 0101_idle_sk-after-sweep_gt3 test_country_rumours.on_66d7fd8655; 210 waiting)
 - 2027-01-02 03:50 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_pleas_play_2, 0101_idle_sk-after-sweep_gt3 test_pleas_loaded; 196 waiting)
+- 2027-01-02 04:05 UTC: GT3, DUNGEONS and Z please: test_barrow_no_standstill ST2b is RED on 070e4a28fa and on 66d7fd8655 (so in preview 2b): he stands in the barrow's water, the skeleton on the brink neither strikes nor comes down for 12 s. Repaired on 22 December, come back since.
