@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 7 to come, 00:52 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 6 to come, 00:54 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
 | test_hall_pages_by_keys | PASS | 0 | 85 | 0 | 0 |
 | test_journey_rules_page | PASS | 0 | 218 | 0 | 0 |
+| test_known_land_journey | **FAIL** | 1 | 141 | 1 | 0 |
 | test_live_play_fixes_b | PASS | 0 | 127 | 0 | 1 |
 | test_modkit_pack_e2e | **FAIL** | 1 | 112 | 0 | 0 |
 | test_n_angling_e2e | **FAIL** | 5 | 557 | 0 | 0 |
@@ -152,6 +153,13 @@ HALL PAGES BY KEYS: 40 passed, 0 failed
 ```
 RULES PAGE FIT: passed=30 failed=0 cut=0
 JOURNEY RULES: 8 passed, 0 failed
+```
+
+**test_known_land_journey** (rc=1, 141 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'atlas_view' on a base object of type 'Nil'.
+FAIL KJ1a the map key opens the atlas on the valley's sheet
+KNOWN LAND JOURNEY: 0/1 passed
 ```
 
 **test_live_play_fixes_b** (rc=0, 127 s)
